@@ -2,7 +2,7 @@
 
 Feu vert de l'auteur (2026-12-22) pour tout le projet. Claude avance seul, la nuit comprise.
 **À chaque relance :** lire ce fichier seulement (pas tout le dossier), prendre la première tâche non cochée,
-la finir, la vérifier (godot sans erreur + capture lue), committer en local (jamais de push),
+la finir, la vérifier (godot sans erreur + capture lue), committer puis `git push` (dépôt public : rien de privé, aucun chemin perso, aucun courriel),
 cocher, ajouter une ligne au journal. Ménager les jetons : lire le code ciblé, pas tout.
 
 Règles fixes : aucun contenu repris d'un jeu existant (seulement des mécaniques) ; corps LPC non modifiés, pas de tenue sexy ;
