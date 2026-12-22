@@ -1,0 +1,146 @@
+extends Control
+## Menu de création de l'aventurier : nom, sexe, classe et apparence.
+
+signal termine(donnees: Dictionary)
+
+const Apparence = preload("res://scripts/apparence.gd")
+const Apercu = preload("res://scripts/apercu.gd")
+const PARCHEMIN := Color("f3e6c4")
+
+var d: Dictionary = Apparence.defaut()
+var valeurs := {}
+var listes := {}
+var champ_nom: LineEdit
+var apercu
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var fond := ColorRect.new()
+	fond.color = Color("2a2018")
+	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(fond)
+
+	var marge := MarginContainer.new()
+	marge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for cote in ["left", "right", "top", "bottom"]:
+		marge.add_theme_constant_override("margin_" + cote, 32)
+	add_child(marge)
+
+	var rangee := HBoxContainer.new()
+	rangee.add_theme_constant_override("separation", 40)
+	marge.add_child(rangee)
+
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rangee.add_child(col)
+
+	col.add_child(_texte("Ajuste ton aventurier", 32))
+	col.add_child(_texte("Les Exilés de l'Illgarde t'attendent à Ambiosse, sur La Hurlante.", 17))
+
+	var ligne_nom := HBoxContainer.new()
+	var lbl := _texte("Nom", 19)
+	lbl.custom_minimum_size.x = 130
+	ligne_nom.add_child(lbl)
+	champ_nom = LineEdit.new()
+	champ_nom.text = d["nom"]
+	champ_nom.max_length = 20
+	champ_nom.custom_minimum_size.x = 288
+	champ_nom.text_changed.connect(func(s: String): d["nom"] = s)
+	ligne_nom.add_child(champ_nom)
+	col.add_child(ligne_nom)
+
+	col.add_child(_choix("Sexe", "sexe", Apparence.SEXES))
+	col.add_child(_choix("Classe", "classe", Apparence.CLASSES))
+	col.add_child(_choix("Peau", "peau", Apparence.PEAUX))
+	col.add_child(_choix("Yeux", "yeux", Apparence.YEUX))
+	col.add_child(_choix("Coiffure", "coiffure", Apparence.COIFFURES))
+	col.add_child(_choix("Cheveux", "cheveux", Apparence.CHEVEUX))
+	col.add_child(_choix("Barbe", "barbe", Apparence.BARBES))
+	col.add_child(_choix("Tenue", "style", Apparence.STYLES))
+	col.add_child(_choix("Couleur", "tenue", Apparence.TENUES))
+	col.add_child(_choix("Fantaisie", "fantaisie", Apparence.FANTAISIES))
+
+	var partir := Button.new()
+	partir.text = "Partir pour La Hurlante"
+	partir.add_theme_font_size_override("font_size", 21)
+	partir.custom_minimum_size = Vector2(420, 48)
+	partir.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	partir.pressed.connect(_partir)
+	col.add_child(partir)
+
+	apercu = Apercu.new()
+	apercu.custom_minimum_size = Vector2(460, 620)
+	rangee.add_child(apercu)
+	apercu.montrer(d)
+
+	champ_nom.grab_focus()
+
+
+func _texte(s: String, taille: int) -> Label:
+	var l := Label.new()
+	l.text = s
+	l.add_theme_font_size_override("font_size", taille)
+	l.add_theme_color_override("font_color", PARCHEMIN)
+	return l
+
+
+func _choix(titre: String, cle: String, options: Array) -> HBoxContainer:
+	listes[cle] = options
+	var ligne := HBoxContainer.new()
+	ligne.add_theme_constant_override("separation", 8)
+	var lbl := _texte(titre, 19)
+	lbl.custom_minimum_size.x = 130
+	ligne.add_child(lbl)
+	var moins := Button.new()
+	moins.text = "<"
+	moins.tooltip_text = titre + " : choix précédent"
+	moins.custom_minimum_size = Vector2(40, 34)
+	moins.pressed.connect(_changer.bind(cle, -1))
+	ligne.add_child(moins)
+	var val := _texte("", 19)
+	val.custom_minimum_size.x = 196
+	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ligne.add_child(val)
+	valeurs[cle] = val
+	var plus := Button.new()
+	plus.text = ">"
+	plus.tooltip_text = titre + " : choix suivant"
+	plus.custom_minimum_size = Vector2(40, 34)
+	plus.pressed.connect(_changer.bind(cle, 1))
+	ligne.add_child(plus)
+	_afficher(cle)
+	return ligne
+
+
+func _index(cle: String) -> int:
+	var options: Array = listes[cle]
+	for i in options.size():
+		if options[i][0] == d[cle]:
+			return i
+	return 0
+
+
+func _changer(cle: String, pas: int) -> void:
+	var options: Array = listes[cle]
+	var nom_defaut: bool = d["nom"] == ("Voyageuse" if d["sexe"] == "femme" else "Voyageur")
+	d[cle] = options[posmod(_index(cle) + pas, options.size())][0]
+	if cle == "sexe":
+		if nom_defaut:
+			d["nom"] = "Voyageuse" if d["sexe"] == "femme" else "Voyageur"
+			champ_nom.text = d["nom"]
+	_afficher(cle)
+	apercu.montrer(d)
+
+
+func _afficher(cle: String) -> void:
+	var options: Array = listes[cle]
+	var val: Label = valeurs[cle]
+	val.text = str(options[_index(cle)][1])
+
+
+func _partir() -> void:
+	if d["nom"].strip_edges() == "":
+		d["nom"] = "Voyageuse" if d["sexe"] == "femme" else "Voyageur"
+	termine.emit(d)

@@ -1,0 +1,28 @@
+# Feuille de route — travail autonome de Claude
+
+Feu vert de l'auteur (2026-12-22) pour tout le projet. Claude avance seul, la nuit comprise.
+**À chaque relance :** lire ce fichier seulement (pas tout le dossier), prendre la première tâche non cochée,
+la finir, la vérifier (godot sans erreur + capture lue), committer en local (jamais de push),
+cocher, ajouter une ligne au journal. Ménager les jetons : lire le code ciblé, pas tout.
+
+Règles fixes : aucun contenu repris d'un jeu existant (seulement des mécaniques) ; corps LPC non modifiés, pas de tenue sexy ;
+le coffre privé du lore fait foi, rien n'y entre sans l'auteur ;
+noms inventés = provisoires (liste dans le dossier de design).
+Outils : vérifier licence (MIT/Apache/Unlicense/CC0/CC-BY-SA) ; addons dans `addons/`, crédits dans `CREDITS-LPC.md` ou `CREDITS.md`.
+
+## Tâches (dans l'ordre)
+
+- [ ] 1. Corriger les sapins (feuillage décollé du tronc) dans `scripts/ile.gd` `_objets`.
+- [ ] 2. HUD : carte ronde ancrée au coin haut droit (suit la taille de la fenêtre), bouton menu d'options collé à la carte (Reprendre, Sauvegarder, Quitter) ; tous les éléments du HUD en ancres, pas en positions fixes.
+- [ ] 3. Sauvegarde `user://sauvegarde.json` : apparence, position, état des quêtes ; menu « Continuer / Nouvelle partie » au lancement.
+- [ ] 4. Dialogue Manager (nathanhoad, MIT) : installer dans `addons/` (vérifier compat Godot 4.3, sinon version compatible), retirer l'IA des dialogues (garder `ollama.gd` hors service), écrire `dialogues/*.dialogue` des six Exilés avec choix ; Maëlle = tutoriel.
+- [ ] 5. Quêtes simples suivies par le jeu (journal touche J) : bois des landes (Bastien), mousses lumineuses (Ysolde), carte de l'île (Anouk : visiter nord, sud, ouest, volcan), poissons ternes (Corentin). Objets ramassables sur la carte.
+- [ ] 6. Relief du volcan : paliers de falaises LPC (`mountains.png`) en anneaux, rampe d'accès par le sentier ; falaises de l'Ouest en vrai relief.
+- [ ] 7. Créatures : 6-8 créatures de La Hurlante (art LPC/OpenGameArt libre, crédits), apparitions selon le biome, elles suivent le joueur (6 max).
+- [ ] 8. Combat au tour par tour 1 contre 1 (scène isolée) : types, vitesse, changement de créature, aventurier en duel final ; capture/apprivoisement ; défaite → Ovox relève.
+- [ ] 9. Ranch : s'établir près d'Ambiosse (quête de Maëlle), créatures en trop envoyées au ranch.
+- [ ] 10. Évaluer LDtk + importateur pour dessiner Ambiosse à la main (installer LDtk seulement si sans risque ; sinon noter pour l'auteur).
+- [ ] 11. Performance : génération de l'île < 3 s (cache de la carte dans `user://`).
+
+## Journal
+- 2026-12-22 : feuille créée. État : île LPC, création de perso, 6 PNJ (IA locale), carte.

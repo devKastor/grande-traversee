@@ -1,0 +1,578 @@
+extends RefCounted
+## La Hurlante : île volcanique, générée selon les règles du dossier de design (section 15).
+## Volcan au centre ; nord aride (vent du Grand Désert) ; sud tropical (à l'abri du volcan) ;
+## landes et falaises venteuses à l'ouest ; Ambiosse et son port à l'est.
+## Rendu avec les tuiles LPC (assets/tuiles) : transitions calculées par coins (grille duale).
+
+const T := 32
+const W := 180
+const H := 130
+const MORCEAU := 1024  # taille des textures de la carte, en pixels
+
+enum Sol { EAU_PROFONDE, EAU, SABLE, SABLE_NOIR, HERBE_SECHE, TERRE_ARIDE, JUNGLE, PRAIRIE,
+	LANDE, FALAISE, ROCHE, ROCHE_VOLC, LAVE, CHEMIN, PAVE, PONTON }
+enum Deco { RIEN, ARBRE_ROND, SAPIN, BUISSON_SEC, ROCHER, OCCUPE, TRONC }
+enum Zone { MER, AMBIOSSE, NORD, SUD, OUEST, VOLCAN, EST }
+
+const NOMS_ZONES := {
+	Zone.MER: "Le large",
+	Zone.AMBIOSSE: "Ambiosse — port des Exilés de l'Illgarde",
+	Zone.NORD: "Nord de La Hurlante — vent du Grand Désert",
+	Zone.SUD: "Sud de La Hurlante — forêt tropicale",
+	Zone.OUEST: "Landes et falaises de l'Ouest",
+	Zone.VOLCAN: "Le volcan de La Hurlante",
+	Zone.EST: "Côte est de La Hurlante",
+}
+
+const BLOQUANTS := [Sol.EAU_PROFONDE, Sol.EAU, Sol.FALAISE, Sol.LAVE]
+
+## Couches de terrain, de la plus basse à la plus haute : [sol, fichier, teinte]
+## teinte = [décalage de teinte, facteur de saturation, facteur de luminosité] ou []
+const COUCHES := [
+	[Sol.SABLE_NOIR, "lavarock", []],
+	[Sol.SABLE, "dirt2", [0.03, 0.75, 1.3]],
+	[Sol.PAVE, "cement", []],
+	[Sol.CHEMIN, "dirt", []],
+	[Sol.TERRE_ARIDE, "dirt", [-0.01, 1.15, 1.1]],
+	[Sol.HERBE_SECHE, "grass", [-0.14, 0.62, 1.18]],
+	[Sol.PRAIRIE, "grass", []],
+	[Sol.LANDE, "grass", [0.02, 0.45, 0.92]],
+	[Sol.JUNGLE, "grassalt", [0.02, 1.2, 0.82]],
+	[Sol.FALAISE, "dirt", [0.0, 0.15, 0.85]],
+	[Sol.ROCHE, "dirt", [0.0, 0.35, 0.55]],
+	[Sol.ROCHE_VOLC, "lavarock", []],
+	[Sol.LAVE, "lava", []],
+]
+
+var sol := PackedByteArray()
+var deco := PackedByteArray()
+var zone := PackedByteArray()
+var morceaux: Array = []  # [Image, position en pixels]
+var depart := Vector2.ZERO
+var rng := RandomNumberGenerator.new()
+var batiments: Array = []  # [type, x tuile, y tuile, variante]
+var arbres: Array = []     # [type, x tuile, y tuile]
+
+
+func generer(graine: int) -> void:
+	rng.seed = graine
+	sol.resize(W * H)
+	deco.resize(W * H)
+	zone.resize(W * H)
+	deco.fill(Deco.RIEN)
+	_terrain(graine)
+	_ambiosse()
+	_chemins()
+	_decor()
+	_rendre()
+
+
+func idx(x: int, y: int) -> int:
+	return y * W + x
+
+
+func dans(x: int, y: int) -> bool:
+	return x >= 0 and y >= 0 and x < W and y < H
+
+
+func marchable_px(p: Vector2) -> bool:
+	var x := int(floor(p.x / T))
+	var y := int(floor(p.y / T))
+	if not dans(x, y):
+		return false
+	var i := idx(x, y)
+	return deco[i] == Deco.RIEN and not (sol[i] in BLOQUANTS)
+
+
+func zone_px(p: Vector2) -> int:
+	var x := int(floor(p.x / T))
+	var y := int(floor(p.y / T))
+	if not dans(x, y):
+		return Zone.MER
+	return zone[idx(x, y)]
+
+
+# ---------------------------------------------------------------- Terrain
+
+func _terrain(graine: int) -> void:
+	var n1 := FastNoiseLite.new()
+	n1.seed = graine
+	n1.frequency = 0.037
+	n1.fractal_octaves = 4
+	var n2 := FastNoiseLite.new()
+	n2.seed = graine + 1
+	n2.frequency = 0.07
+	var n3 := FastNoiseLite.new()
+	n3.seed = graine + 2
+	n3.frequency = 0.025
+	n3.fractal_octaves = 3
+	var cx := W * 0.5
+	var cy := H * 0.5
+	for y in H:
+		for x in W:
+			var nx := (x - cx) / (W * 0.42)
+			var ny := (y - cy) / (H * 0.42)
+			var d := sqrt(nx * nx + ny * ny)
+			var e := 1.0 - d + n1.get_noise_2d(x, y) * 0.35
+			var dv := Vector2(x - cx, y - cy).length()
+			var b := n2.get_noise_2d(x, y)
+			var f := n3.get_noise_2d(x, y)
+			var ouest := nx < -0.5 + f * 0.6 + b * 0.1
+			var nord := ny + n3.get_noise_2d(x + 500, y) * 0.6 + b * 0.1 < -0.08
+			var s: int
+			var z: int
+			if e < -0.1:
+				s = Sol.EAU_PROFONDE; z = Zone.MER
+			elif e < 0.0:
+				s = Sol.EAU; z = Zone.MER
+			elif dv < 3.5:
+				s = Sol.LAVE; z = Zone.VOLCAN
+			elif dv < 7.5 + b * 1.5:
+				s = Sol.ROCHE_VOLC; z = Zone.VOLCAN
+			elif dv < 14.0 + b * 3.0:
+				s = Sol.ROCHE; z = Zone.VOLCAN
+			elif e < 0.08:
+				if ouest:
+					s = Sol.FALAISE; z = Zone.OUEST
+				elif nord:
+					s = Sol.SABLE; z = Zone.NORD
+				else:
+					s = Sol.SABLE_NOIR; z = Zone.SUD
+			elif ouest:
+				s = Sol.LANDE; z = Zone.OUEST
+			elif nord:
+				s = Sol.HERBE_SECHE if b > -0.15 else Sol.TERRE_ARIDE
+				z = Zone.NORD
+			elif nx > 0.25 + f * 0.3 and absf(ny) < 0.14 + b * 0.1:
+				s = Sol.PRAIRIE; z = Zone.EST
+			else:
+				s = Sol.JUNGLE; z = Zone.SUD
+			var i := idx(x, y)
+			sol[i] = s
+			zone[i] = z
+
+
+func _est_eau(x: int, y: int) -> bool:
+	if not dans(x, y):
+		return true
+	var s := sol[idx(x, y)]
+	return s == Sol.EAU or s == Sol.EAU_PROFONDE
+
+
+# ---------------------------------------------------------------- Ambiosse
+
+var vx := 0
+var vy := 0
+var cote := 0
+
+
+func _poser(x: int, y: int, s: int, z: int = Zone.AMBIOSSE) -> void:
+	if dans(x, y):
+		var i := idx(x, y)
+		sol[i] = s
+		zone[i] = z
+		deco[i] = Deco.RIEN
+
+
+func _occuper(x0: int, y0: int, w: int, h: int) -> void:
+	for y in range(y0, y0 + h):
+		for x in range(x0, x0 + w):
+			if dans(x, y):
+				if _est_eau(x, y):
+					_poser(x, y, Sol.PRAIRIE)
+				deco[idx(x, y)] = Deco.OCCUPE
+
+
+func _ambiosse() -> void:
+	vy = int(H * 0.5)
+	cote = W - 1
+	for x in range(W - 1, 0, -1):
+		if not _est_eau(x, vy):
+			cote = x
+			break
+	vx = cote - 15
+	# Terrain du village : on comble les anses entre les maisons.
+	for y in range(vy - 10, vy + 12):
+		for x in range(vx - 14, cote + 1):
+			var bord := absi(y - vy) > 9 and _est_eau(x, y)
+			if dans(x, y) and not bord:
+				_poser(x, y, Sol.PRAIRIE)
+	# Rue principale vers le quai, rue transversale
+	for x in range(vx - 14, cote + 1):
+		_poser(x, vy, Sol.PAVE)
+		_poser(x, vy + 1, Sol.PAVE)
+	for y in range(vy - 9, vy + 11):
+		_poser(vx, y, Sol.PAVE)
+		_poser(vx + 1, y, Sol.PAVE)
+	# Quai (sur l'eau)
+	for x in range(cote + 1, cote + 9):
+		for y in [vy, vy + 1]:
+			if dans(x, y):
+				var i := idx(x, y)
+				sol[i] = Sol.PONTON
+				zone[i] = Zone.AMBIOSSE
+	# Maisons (5 × 5 tuiles : toit 3, murs 2) et Halle des Exilés (7 × 6)
+	var maisons := [[vx - 12, vy - 6], [vx - 6, vy - 6], [vx + 3, vy - 6], [vx + 9, vy - 6],
+		[vx - 12, vy + 3], [vx - 6, vy + 3]]
+	var v := 0
+	for m in maisons:
+		_occuper(m[0], m[1], 5, 5)
+		batiments.append(["maison", m[0], m[1], v])
+		v += 1
+	_occuper(vx + 3, vy + 3, 7, 6)
+	batiments.append(["halle", vx + 3, vy + 3, 0])
+	for c in [[cote - 1, vy - 1], [cote, vy - 1], [cote, vy + 2]]:
+		_occuper(c[0], c[1], 1, 1)
+		batiments.append(["tonneau", c[0], c[1], 0])
+	_occuper(vx - 14, vy - 1, 1, 1)
+	batiments.append(["tonneau", vx - 14, vy - 1, 0])
+	batiments.append(["bateau", cote + 4, vy + 2, 0])
+	depart = Vector2((vx - 4) * T + 16, vy * T + 28)
+
+
+# ---------------------------------------------------------------- Chemins
+
+func _sentier(x: int, y: int) -> bool:
+	## Pose deux tuiles de sentier ; renvoie faux si on touche l'eau, une falaise ou la lave.
+	if not dans(x, y) or _est_eau(x, y):
+		return false
+	var s := sol[idx(x, y)]
+	if s == Sol.FALAISE or s == Sol.LAVE:
+		return false
+	for yy in [y, y + 1]:
+		if dans(x, yy) and not _est_eau(x, yy):
+			var i := idx(x, yy)
+			if sol[i] in [Sol.PAVE, Sol.PONTON, Sol.ROCHE_VOLC, Sol.FALAISE] or deco[i] == Deco.OCCUPE:
+				continue
+			sol[i] = Sol.CHEMIN
+			deco[i] = Deco.RIEN
+	return true
+
+
+func _chemins() -> void:
+	var cx := int(W * 0.5)
+	for x in range(vx - 15, cx, -1):
+		var y: int = vy + int(sin(x * 0.15) * 2.0)
+		if sol[idx(x, y)] == Sol.ROCHE_VOLC:
+			break
+		if not _sentier(x, y):
+			break
+	var jx := vx - 26
+	for dir in [-1, 1]:
+		var y: int = vy + dir * 2
+		while dans(jx, y):
+			var x: int = jx + int(sin(y * 0.12) * 4.0)
+			if not _sentier(x, y):
+				break
+			_sentier(x + 1, y)
+			y += dir
+	var y2 := vy - 19
+	for x in range(jx, 0, -1):
+		var yy: int = y2 + int(sin(x * 0.1) * 3.0)
+		if not _sentier(x, yy):
+			break
+
+
+# ---------------------------------------------------------------- Décor
+
+func _libre_autour(x: int, y: int, r: int) -> bool:
+	for yy in range(y - r, y + r + 1):
+		for xx in range(x - r, x + r + 1):
+			if dans(xx, yy):
+				if deco[idx(xx, yy)] != Deco.RIEN:
+					return false
+				var s := sol[idx(xx, yy)]
+				if s in [Sol.CHEMIN, Sol.PAVE, Sol.PONTON] and absi(xx - x) <= 1 and absi(yy - y) <= 1:
+					return false
+	return true
+
+
+func _decor() -> void:
+	for y in range(5, H):
+		for x in range(1, W - 1):
+			var i := idx(x, y)
+			if deco[i] != Deco.RIEN or zone[i] == Zone.AMBIOSSE:
+				continue
+			# Une marge sans arbres autour d'Ambiosse
+			if x >= vx - 17 and x <= cote + 2 and y >= vy - 13 and y <= vy + 15:
+				continue
+			var r := rng.randf()
+			var dd: int = Deco.RIEN
+			match sol[i]:
+				Sol.JUNGLE:
+					if r < 0.22: dd = Deco.ARBRE_ROND
+				Sol.PRAIRIE:
+					if r < 0.05: dd = Deco.ARBRE_ROND
+				Sol.LANDE:
+					if r < 0.08: dd = Deco.SAPIN
+					elif r < 0.11: dd = Deco.ROCHER
+				Sol.HERBE_SECHE, Sol.TERRE_ARIDE:
+					if r < 0.05: dd = Deco.BUISSON_SEC
+					elif r < 0.07: dd = Deco.ROCHER
+				Sol.SABLE, Sol.SABLE_NOIR:
+					if r < 0.02: dd = Deco.ROCHER
+				Sol.ROCHE:
+					if r < 0.06: dd = Deco.ROCHER
+			if dd == Deco.RIEN:
+				continue
+			var grand := dd == Deco.ARBRE_ROND or dd == Deco.SAPIN
+			if not _libre_autour(x, y, 2 if grand else 1):
+				continue
+			deco[i] = Deco.TRONC if grand else dd
+			arbres.append([dd, x, y])
+
+
+# ---------------------------------------------------------------- Rendu
+
+var tuiles := {}   # fichier -> Image
+
+
+func _tuile(nom: String) -> Image:
+	if not tuiles.has(nom):
+		var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tuiles/%s.png" % nom))
+		img.convert(Image.FORMAT_RGBA8)
+		tuiles[nom] = img
+	return tuiles[nom]
+
+
+static func _teinter(src: Image, t: Array) -> Image:
+	var img: Image = src.duplicate()
+	if t.is_empty():
+		return img
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a == 0.0:
+				continue
+			var h := fposmod(c.h + float(t[0]), 1.0)
+			var s := clampf(c.s * float(t[1]), 0.0, 1.0)
+			var v := clampf(c.v * float(t[2]), 0.0, 1.0)
+			img.set_pixel(x, y, Color.from_hsv(h, s, v, c.a))
+	return img
+
+
+## Pièces d'un terrain au format LPC (3 × 6 tuiles) selon les quatre coins présents.
+## Coins : 1 = haut-gauche, 2 = haut-droite, 4 = bas-gauche, 8 = bas-droite.
+const PIECES := {
+	8: [[0, 2]], 4: [[2, 2]], 2: [[0, 4]], 1: [[2, 4]],
+	12: [[1, 2]], 3: [[1, 4]], 5: [[2, 3]], 10: [[0, 3]],
+	7: [[1, 0]], 11: [[2, 0]], 13: [[1, 1]], 14: [[2, 1]],
+	9: [[2, 4], [0, 2]], 6: [[0, 4], [2, 2]],
+}
+
+
+func _rendre() -> void:
+	var image := Image.create(W * T, H * T, false, Image.FORMAT_RGBA8)
+	var r := RandomNumberGenerator.new()
+	r.seed = 99
+	# Fond : l'eau partout
+	var eau := _tuile("water")
+	for y in H:
+		for x in W:
+			var fx := (r.randi() % 3) * T
+			image.blit_rect(eau, Rect2i(fx, 5 * T, T, T), Vector2i(x * T, y * T))
+	# Rang de chaque case selon sa couche (0 = eau)
+	var rang := {}
+	for k in COUCHES.size():
+		rang[COUCHES[k][0]] = k + 1
+	var rangs := PackedInt32Array()
+	rangs.resize(W * H)
+	for i in W * H:
+		rangs[i] = rang.get(sol[i], 0)
+	# Chaque couche, en grille duale : la tuile (x, y) couvre les centres des cases (x, y) à (x+1, y+1).
+	for k in COUCHES.size():
+		var niveau := k + 1
+		var tex := _teinter(_tuile(COUCHES[k][1]), COUCHES[k][2])
+		for y in range(-1, H):
+			for x in range(-1, W):
+				var m := 0
+				if _rang(rangs, x, y) >= niveau: m |= 1
+				if _rang(rangs, x + 1, y) >= niveau: m |= 2
+				if _rang(rangs, x, y + 1) >= niveau: m |= 4
+				if _rang(rangs, x + 1, y + 1) >= niveau: m |= 8
+				if m == 0:
+					continue
+				var dest := Vector2i(x * T + T / 2, y * T + T / 2)
+				if m == 15:
+					image.blend_rect(tex, Rect2i(T, 3 * T, T, T), dest)
+				else:
+					for p in PIECES[m]:
+						image.blend_rect(tex, Rect2i(p[0] * T, p[1] * T, T, T), dest)
+	_quai(image)
+	_objets(image)
+	# Découpe en morceaux pour des textures de taille raisonnable
+	for my in range(0, H * T, MORCEAU):
+		for mx in range(0, W * T, MORCEAU):
+			var w := mini(MORCEAU, W * T - mx)
+			var h := mini(MORCEAU, H * T - my)
+			morceaux.append([image.get_region(Rect2i(mx, my, w, h)), Vector2(mx, my)])
+
+
+func image_reduite(facteur: int) -> Image:
+	## Carte entière réduite, pour vérifier la génération (--carte).
+	var img := Image.create(W * T / facteur, H * T / facteur, false, Image.FORMAT_RGBA8)
+	for m in morceaux:
+		var part: Image = m[0].duplicate()
+		part.resize(part.get_width() / facteur, part.get_height() / facteur, Image.INTERPOLATE_BILINEAR)
+		var pos: Vector2 = m[1]
+		img.blit_rect(part, Rect2i(Vector2i.ZERO, part.get_size()), Vector2i(pos / facteur))
+	return img
+
+
+## Couleurs de la carte du coin de l'écran
+const COULEURS_CARTE := {
+	Sol.EAU_PROFONDE: Color("1d4e89"), Sol.EAU: Color("2f78b5"), Sol.SABLE: Color("e3c27a"),
+	Sol.SABLE_NOIR: Color("3b3638"), Sol.HERBE_SECHE: Color("c2b062"), Sol.TERRE_ARIDE: Color("c08850"),
+	Sol.JUNGLE: Color("2f7a32"), Sol.PRAIRIE: Color("5aa64a"), Sol.LANDE: Color("7c8f6a"),
+	Sol.FALAISE: Color("8a8580"), Sol.ROCHE: Color("5a5048"), Sol.ROCHE_VOLC: Color("2a2422"),
+	Sol.LAVE: Color("ff6a1b"), Sol.CHEMIN: Color("d8b888"), Sol.PAVE: Color("a8a49c"),
+	Sol.PONTON: Color("8a5a2b"),
+}
+
+
+func carte_mini() -> Image:
+	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
+	for y in H:
+		for x in W:
+			var i := idx(x, y)
+			var c: Color = COULEURS_CARTE[sol[i]]
+			if deco[i] == Deco.TRONC:
+				c = c.darkened(0.35)
+			elif deco[i] == Deco.OCCUPE:
+				c = Color("8a3a2a")
+			img.set_pixel(x, y, c)
+	return img
+
+
+## Position (en pixels) d'un habitant : lieu de base + décalage en tuiles.
+func lieu(nom: String, dx: int, dy: int) -> Vector2:
+	var base := Vector2i(vx, vy)
+	match nom:
+		"halle": base = Vector2i(vx + 3, vy + 3)
+		"quai": base = Vector2i(cote, vy)
+		"maison":
+			var b: Array = batiments[dx]
+			base = Vector2i(b[1] + 2, b[2] + 5)
+			dx = 0
+	var t := base + Vector2i(dx, dy)
+	for r in 4:
+		for yy in range(t.y - r, t.y + r + 1):
+			for xx in range(t.x - r, t.x + r + 1):
+				var p := Vector2(xx * T + 16, yy * T + 28)
+				if marchable_px(p):
+					return p
+	return depart
+
+
+func _rang(rangs: PackedInt32Array, x: int, y: int) -> int:
+	if not dans(x, y):
+		return 0
+	return rangs[idx(x, y)]
+
+
+func _quai(image: Image) -> void:
+	var ponts := _tuile("bridges")
+	for y in H:
+		for x in W:
+			if sol[idx(x, y)] == Sol.PONTON:
+				image.blend_rect(ponts, Rect2i(0, 3 * T, T, T), Vector2i(x * T, y * T))
+
+
+func _objets(image: Image) -> void:
+	# Tout ce qui dépasse vers le haut, trié par rangée pour que le devant recouvre le fond.
+	var liste: Array = []
+	for a in arbres:
+		liste.append(["arbre", a[1], a[2], a[0]])
+	for b in batiments:
+		var bas: int = b[2]
+		match b[0]:
+			"maison": bas += 4
+			"halle": bas += 5
+		liste.append([b[0], b[1], bas, b])
+	liste.sort_custom(func(a, b): return a[2] < b[2])
+	var haut := _tuile("treetop")
+	var tronc := _tuile("trunk")
+	var roc := _tuile("rock")
+	var mont := _tuile("mountains")
+	for e in liste:
+		var x: int = e[1]
+		var y: int = e[2]
+		if e[0] == "arbre":
+			var px := x * T - T
+			var py := y * T
+			match e[3]:
+				Deco.ARBRE_ROND:
+					var v := (x + y) % 2
+					image.blend_rect(tronc, Rect2i(v * 3 * T, 0, 3 * T, 3 * T), Vector2i(px, py - 2 * T))
+					image.blend_rect(haut, Rect2i(v * 3 * T, 0, 3 * T, 3 * T), Vector2i(px, py - 4 * T))
+				Deco.SAPIN:
+					var v := (x * 3 + y) % 2
+					image.blend_rect(tronc, Rect2i(v * 3 * T, 0, 3 * T, 3 * T), Vector2i(px, py - 2 * T))
+					image.blend_rect(haut, Rect2i(v * 3 * T, 3 * T, 3 * T, 4 * T), Vector2i(px, py - 5 * T))
+				Deco.ROCHER:
+					var v := (x + y) % 2
+					image.blend_rect(roc, Rect2i(v * T, 0, T, T), Vector2i(x * T, y * T))
+				Deco.BUISSON_SEC:
+					image.blend_rect(mont, Rect2i(0, 8 * T, T, T), Vector2i(x * T, y * T))
+		else:
+			_batiment(image, e[3])
+
+
+func _batiment(image: Image, b: Array) -> void:
+	var x: int = b[1] * T
+	var y: int = b[2] * T
+	match b[0]:
+		"maison":
+			image.blend_rect(_maison(5, 3, 2, int(b[3])), Rect2i(0, 0, 5 * T, 5 * T), Vector2i(x, y))
+		"halle":
+			image.blend_rect(_maison(7, 3, 3, 99), Rect2i(0, 0, 7 * T, 6 * T), Vector2i(x, y))
+		"tonneau":
+			image.blend_rect(_tuile("barrel"), Rect2i(0, 0, T, 2 * T), Vector2i(x, y - T))
+		"panneau":
+			image.blend_rect(_tuile("signs"), Rect2i(0, 0, T, T), Vector2i(x, y))
+		"bateau":
+			var bat := _bateau()
+			image.blend_rect(bat, Rect2i(0, 0, bat.get_width(), bat.get_height()), Vector2i(x, y))
+
+
+func _maison(w: int, h_toit: int, h_mur: int, variante: int) -> Image:
+	## Maison LPC : toit d'ardoise (9 tranches) sur des murs de brique à coins de pierre.
+	var src := _tuile("house")
+	var img := Image.create(w * T, (h_toit + h_mur) * T, false, Image.FORMAT_RGBA8)
+	for ty in h_toit:
+		var sy := 3 if ty == 0 else (6 if ty == h_toit - 1 else 4)
+		for tx in w:
+			var sx := 3 if tx == 0 else (5 if tx == w - 1 else 4)
+			img.blend_rect(src, Rect2i(sx * T, sy * T, T, T), Vector2i(tx * T, ty * T))
+	for ty in h_mur:
+		var sy := 0 if ty == 0 else (2 if ty == h_mur - 1 else 1)
+		for tx in w:
+			var sx := 0 if tx == 0 else (2 if tx == w - 1 else 1)
+			img.blend_rect(src, Rect2i(sx * T, sy * T, T, T), Vector2i(tx * T, (h_toit + ty) * T))
+	var porte := 3 if variante % 2 == 0 else 5
+	img.blend_rect(src, Rect2i(porte * T, 0, T, 2 * T), Vector2i((w / 2) * T, (h_toit + h_mur - 2) * T))
+	for fx in [1, w - 2]:
+		if fx != w / 2:
+			img.blend_rect(src, Rect2i(7 * T, 0, T, T), Vector2i(fx * T, (h_toit + h_mur - 2) * T + 8))
+	if variante != 99:
+		img.blend_rect(src, Rect2i(6 * T, 0, T, 2 * T), Vector2i((1 + variante % (w - 2)) * T, 0))
+	return img
+
+
+func _bateau() -> Image:
+	## Cogue médiévale amarrée au quai d'Ambiosse (dessinée par le code, en attendant une vraie image).
+	var img := Image.create(160, 96, false, Image.FORMAT_RGBA8)
+	for y in range(60, 84):
+		var retrait := (y - 60) / 2
+		img.fill_rect(Rect2i(12 + retrait, y, 136 - retrait * 2, 1), Color("7a4a24").darkened(0.15 * float(y - 60) / 24.0))
+	for y in range(64, 84, 6):
+		img.fill_rect(Rect2i(16, y, 128, 1), Color("4a2a14"))
+	img.fill_rect(Rect2i(12, 60, 136, 4), Color("5a3418"))
+	img.fill_rect(Rect2i(8, 52, 20, 10), Color("7a4a24"))
+	img.fill_rect(Rect2i(132, 52, 20, 10), Color("7a4a24"))
+	img.fill_rect(Rect2i(77, 4, 6, 58), Color("5a3a22"))
+	img.fill_rect(Rect2i(48, 10, 64, 40), Color("e8e0c8"))
+	img.fill_rect(Rect2i(48, 10, 64, 2), Color("c8c0a8"))
+	img.fill_rect(Rect2i(48, 26, 64, 8), Color("2d4a8f"))
+	img.fill_rect(Rect2i(83, 0, 16, 8), Color("2d4a8f"))
+	return img
