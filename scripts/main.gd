@@ -97,6 +97,34 @@ func _ready() -> void:
 		m.hud.basculer_journal(m.Quetes.journal(m.quetes))
 		await _capturer(args[args.find("--capture-journal") + 1])
 		return
+	if "--capture-combat" in args:
+		var d: Dictionary = Apparence.defaut()
+		d["classe"] = "barbare"
+		var m = _lancer_monde(d)
+		for i in 10:
+			await get_tree().process_frame
+		m.equipe = [{"id": "braisille", "niveau": 5}, {"id": "gueulombre", "niveau": 4}]
+		if "--defaite" in args:
+			m.equipe = []
+			m.aventurier_etat["pv"] = 1
+		m._former_equipe()
+		m.quetes["potions"] = 2
+		var cible = null
+		for c in m.sauvages:
+			if c.fiche["id"] == "lucibee":
+				cible = c
+				break
+		m.joueur.position = cible.position
+		m._rencontre(cible)
+		await get_tree().create_timer(3.5).timeout
+		if "--tour" in args:
+			m.combat._tour({"type": "attaque", "attaque": m.combat.actif["attaques"][1]})
+			await get_tree().create_timer(2.2).timeout
+		if "--fin" in args:
+			await get_tree().create_timer(9.0).timeout
+			print("FIN combat=", m.combat, " equipe=", m.equipe, " heros=", m.aventurier_etat, " sauvages=", m.sauvages.size())
+		await _capturer(args[args.find("--capture-combat") + 1])
+		return
 	if "--capture-titre" in args:
 		_accueil()
 		await _capturer(args[args.find("--capture-titre") + 1])

@@ -10,6 +10,7 @@ var niveau := 1
 var ile
 var gite := Vector2.ZERO
 var compagne := false
+var en_combat := false         # figée sur la scène de combat : elle respire, sans marcher
 var cible := Vector2.ZERO      # point à rejoindre (compagne : sa place dans la file)
 var direction := 2
 var _sprite: Sprite2D
@@ -73,6 +74,15 @@ func montrer_nom(oui: bool) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if en_combat:
+		_sprite.frame = direction * 3 + (int(_t * 4.0) % 3)
+		_sprite.position.y = sin(_t * 3.0) * 2.0
+		if _lueur:
+			_lueur.frame = _sprite.frame
+			_lueur.position.y = _sprite.position.y
+			_lueur.modulate.a = 0.45 + 0.25 * sin(_t * 2.2)
+		queue_redraw()
+		return
 	var vise := cible if compagne else _but
 	var ecart := vise - position
 	var bouge := false

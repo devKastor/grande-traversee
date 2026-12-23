@@ -15,7 +15,7 @@ var _icones: Dictionary = {}
 
 
 func _ready() -> void:
-	for n in ["survol", "clic", "ouvrir", "fermer", "quete", "avance", "ramasser", "lieu"]:
+	for n in ["survol", "clic", "ouvrir", "fermer", "quete", "avance", "ramasser", "lieu", "coup", "capture", "rate", "ko"]:
 		var s = AudioStreamOggVorbis.load_from_file(ProjectSettings.globalize_path("res://assets/sons/%s.ogg" % n))
 		if s:
 			_sons[n] = s

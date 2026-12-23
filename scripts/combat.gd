@@ -1,0 +1,524 @@
+extends CanvasLayer
+## Le combat au tour par tour, 1 contre 1, sur une scène isolée qui reprend le décor de la carte.
+## Les créatures de l'équipe se battent d'abord ; quand toutes sont tombées, l'aventurier entre
+## en duel (le barbare entre en furie). Actions : deux attaques, changer de créature (coûte le tour),
+## potion, apprivoiser, fuir. Résultat : « victoire », « capture », « fuite » ou « defaite ».
+
+signal fini(resultat: String)
+
+const R = preload("res://scripts/regles_combat.gd")
+const Creature = preload("res://scripts/creature.gd")
+const Personnage = preload("res://scripts/personnage.gd")
+const ICONES_ELEMENT := {"feu": "🔥", "air": "≈", "lumiere": "✦", "plante": "❦", "terre": "▲", "poison": "☠", "esprit": "◎", "neutre": "•", "soin": "✚"}
+
+var monde
+var equipe: Array = []      # combattants (dictionnaires de regles_combat) de l'équipe
+var heros: Dictionary       # l'aventurier
+var ennemi: Dictionary
+var actif: Dictionary       # qui se bat de notre côté
+var occupe := false
+var _fin := ""
+
+var scene: Node2D
+var vue_ennemi
+var vue_actif
+var info_ennemi: Dictionary
+var info_actif: Dictionary
+var texte: RichTextLabel
+var actions: GridContainer
+var liste: VBoxContainer
+
+
+func commencer(p_monde, sauvage) -> void:
+	monde = p_monde
+	layer = 5
+	for e in monde.equipe:
+		var c := R.creature(monde.fiches_creatures[e["id"]], int(e["niveau"]), int(e.get("pv", -1)))
+		c["entree"] = e
+		equipe.append(c)
+	var a: Dictionary = monde.aventurier_etat
+	heros = R.aventurier(monde.donnees["nom"], monde.donnees["classe"], int(a["niveau"]), int(a.get("pv", -1)))
+	ennemi = R.creature(sauvage.fiche, sauvage.niveau)
+	_decor()
+	_interface()
+	actif = _premier_debout()
+	_montrer_ennemi()
+	_montrer_actif()
+	var arrivee := "Un %s sauvage surgit !" % ennemi["nom"] if not _feminin(ennemi) else "Une %s sauvage surgit !" % ennemi["nom"]
+	await _dire(arrivee)
+	if actif == heros:
+		await _entrer_en_duel()
+	_menu()
+
+
+func _feminin(c: Dictionary) -> bool:
+	return str(c["nom"]).ends_with("e")
+
+
+# ------------------------------------------------------------------ Décor et interface
+
+func _decor() -> void:
+	# Fond : la carte autour de l'aventurier, agrandie et assombrie, sur un fond opaque.
+	var base := ColorRect.new()
+	base.color = Color("0e0b08")
+	base.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(base)
+	var fond := TextureRect.new()
+	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fond.texture = _vue_carte()
+	fond.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	fond.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fond.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	fond.modulate = Color(0.55, 0.55, 0.6)
+	add_child(fond)
+	var voile := TextureRect.new()
+	var g := GradientTexture2D.new()
+	g.fill = GradientTexture2D.FILL_RADIAL
+	g.fill_from = Vector2(0.5, 0.5)
+	g.fill_to = Vector2(1.0, 1.0)
+	g.gradient = Gradient.new()
+	g.gradient.set_color(0, Color(0, 0, 0, 0))
+	g.gradient.set_color(1, Color(0, 0, 0, 0.75))
+	voile.texture = g
+	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	voile.stretch_mode = TextureRect.STRETCH_SCALE
+	voile.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	add_child(voile)
+	scene = Node2D.new()
+	add_child(scene)
+
+
+func _vue_carte() -> Texture2D:
+	var p: Vector2 = monde.joueur.position
+	var img := Image.create(480, 270, false, Image.FORMAT_RGBA8)
+	var coin := Vector2i(p) - Vector2i(240, 135)
+	img.fill(Color("1b2a1b"))
+	for m in monde.morceaux:
+		var im: Image = m[0].get_image()
+		var o: Vector2i = Vector2i(m[1])
+		var r := Rect2i(o, im.get_size()).intersection(Rect2i(coin, Vector2i(480, 270)))
+		if r.size.x > 0 and r.size.y > 0:
+			img.blit_rect(im, Rect2i(r.position - o, r.size), r.position - coin)
+	return ImageTexture.create_from_image(img)
+
+
+func _socle(pos: Vector2, rayon: float) -> void:
+	var s := Node2D.new()
+	s.position = pos
+	s.draw.connect(func():
+		s.draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.32))
+		s.draw_circle(Vector2.ZERO, rayon, Color(0, 0, 0, 0.35))
+		s.draw_arc(Vector2.ZERO, rayon, 0, TAU, 48, Color(0.9, 0.75, 0.45, 0.35), 3.0))
+	scene.add_child(s)
+
+
+func _interface() -> void:
+	var taille := get_viewport().get_visible_rect().size
+	_socle(Vector2(taille.x * 0.72, taille.y * 0.42), 110)
+	_socle(Vector2(taille.x * 0.27, taille.y * 0.7), 130)
+	info_ennemi = _fiche_vie(Vector2(40, 40))
+	info_actif = _fiche_vie(Vector2(taille.x - 400, taille.y * 0.5))
+	var bas := PanelContainer.new()
+	bas.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	bas.offset_top = -190
+	bas.offset_left = 24
+	bas.offset_right = -24
+	bas.offset_bottom = -16
+	add_child(bas)
+	var rangee := HBoxContainer.new()
+	rangee.add_theme_constant_override("separation", 18)
+	bas.add_child(rangee)
+	texte = RichTextLabel.new()
+	texte.bbcode_enabled = true
+	texte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texte.add_theme_font_size_override("normal_font_size", 20)
+	texte.add_theme_font_size_override("bold_font_size", 20)
+	texte.add_theme_color_override("default_color", Color("f3e6c4"))
+	rangee.add_child(texte)
+	var droite := VBoxContainer.new()
+	droite.custom_minimum_size.x = 560
+	rangee.add_child(droite)
+	actions = GridContainer.new()
+	actions.columns = 3
+	actions.add_theme_constant_override("h_separation", 8)
+	actions.add_theme_constant_override("v_separation", 8)
+	droite.add_child(actions)
+	liste = VBoxContainer.new()
+	droite.add_child(liste)
+
+
+func _fiche_vie(pos: Vector2) -> Dictionary:
+	var p := PanelContainer.new()
+	p.position = pos
+	p.custom_minimum_size = Vector2(360, 0)
+	add_child(p)
+	var col := VBoxContainer.new()
+	p.add_child(col)
+	var nom := Label.new()
+	nom.add_theme_font_size_override("font_size", 20)
+	nom.add_theme_color_override("font_color", Color("f0cf7f"))
+	col.add_child(nom)
+	var barre := ProgressBar.new()
+	barre.show_percentage = false
+	barre.custom_minimum_size = Vector2(330, 14)
+	var fond := StyleBoxFlat.new()
+	fond.bg_color = Color(0, 0, 0, 0.5)
+	fond.set_corner_radius_all(4)
+	barre.add_theme_stylebox_override("background", fond)
+	var plein := StyleBoxFlat.new()
+	plein.bg_color = Color("6fd46a")
+	plein.set_corner_radius_all(4)
+	barre.add_theme_stylebox_override("fill", plein)
+	col.add_child(barre)
+	var chiffres := Label.new()
+	chiffres.add_theme_font_size_override("font_size", 14)
+	chiffres.add_theme_color_override("font_color", Color("c9b48a"))
+	col.add_child(chiffres)
+	return {"panneau": p, "nom": nom, "barre": barre, "plein": plein, "chiffres": chiffres}
+
+
+func _maj_vie(info: Dictionary, c: Dictionary, anime := true) -> void:
+	var elem: String = ICONES_ELEMENT.get(c["element"], "•")
+	info["nom"].text = "%s %s   niv. %d" % [elem, c["nom"], c["niveau"]] + ("   (furie)" if c["furie"] > 0 else "")
+	info["barre"].max_value = c["pv_max"]
+	var ratio := float(c["pv"]) / float(c["pv_max"])
+	info["plein"].bg_color = Color("6fd46a") if ratio > 0.5 else (Color("e8c547") if ratio > 0.2 else Color("e0553f"))
+	info["chiffres"].text = "%d / %d PV" % [c["pv"], c["pv_max"]]
+	if anime:
+		create_tween().tween_property(info["barre"], "value", c["pv"], 0.35)
+	else:
+		info["barre"].value = c["pv"]
+
+
+func _montrer_ennemi() -> void:
+	vue_ennemi = Creature.new()
+	vue_ennemi.fiche = ennemi["fiche"]
+	vue_ennemi.niveau = ennemi["niveau"]
+	vue_ennemi.en_combat = true
+	vue_ennemi.direction = 2
+	var taille := get_viewport().get_visible_rect().size
+	vue_ennemi.position = Vector2(taille.x * 0.72, taille.y * 0.42)
+	vue_ennemi.scale = Vector2(3, 3)
+	scene.add_child(vue_ennemi)
+	_maj_vie(info_ennemi, ennemi, false)
+
+
+func _montrer_actif() -> void:
+	if vue_actif:
+		vue_actif.queue_free()
+	var taille := get_viewport().get_visible_rect().size
+	if actif.get("aventurier", false):
+		vue_actif = Personnage.new()
+		scene.add_child(vue_actif)
+		vue_actif.appliquer(monde.donnees)
+		vue_actif.direction = 0
+		vue_actif.scale = Vector2(3, 3)
+	else:
+		vue_actif = Creature.new()
+		vue_actif.fiche = actif["fiche"]
+		vue_actif.niveau = actif["niveau"]
+		vue_actif.en_combat = true
+		vue_actif.direction = 0
+		vue_actif.scale = Vector2(3.4, 3.4)
+		scene.add_child(vue_actif)
+	vue_actif.position = Vector2(taille.x * 0.27, taille.y * 0.7)
+	_maj_vie(info_actif, actif, false)
+
+
+# ------------------------------------------------------------------ Menus
+
+func _vider() -> void:
+	for b in actions.get_children():
+		b.queue_free()
+	for b in liste.get_children():
+		b.queue_free()
+
+
+func _bouton(parent: Control, txt: String, f: Callable, actif_ := true, icone := "") -> Button:
+	var b := Button.new()
+	b.text = txt
+	b.disabled = not actif_
+	b.custom_minimum_size = Vector2(180, 44)
+	if icone != "":
+		b.icon = Style.icone(icone)
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", 26)
+	b.pressed.connect(f)
+	parent.add_child(b)
+	return b
+
+
+func _menu() -> void:
+	_vider()
+	texte.text = "Que fait [b]%s[/b] ?" % actif["nom"]
+	for att in actif["attaques"]:
+		var a: Array = att
+		_bouton(actions, "%s %s" % [ICONES_ELEMENT.get(a[1], "•"), a[0]], func(): _tour({"type": "attaque", "attaque": a}))
+	var debout := _debout().filter(func(c): return c != actif)
+	_bouton(actions, "Changer", func(): _choisir_creature(false), not debout.is_empty() and not actif.get("aventurier", false))
+	var potions := int(monde.quetes.get("potions", 0))
+	_bouton(actions, "Potion (%d)" % potions, func(): _tour({"type": "potion"}), potions > 0 and actif["pv"] < actif["pv_max"], "potion")
+	_bouton(actions, "Apprivoiser", func(): _tour({"type": "capture"}), true, "mousse")
+	_bouton(actions, "Fuir", func(): _tour({"type": "fuite"}))
+	(actions.get_child(0) as Button).grab_focus.call_deferred()
+
+
+func _choisir_creature(force: bool) -> void:
+	_vider()
+	texte.text = "Qui envoies-tu au combat ?" if force else "Qui prend la relève ? (changer coûte le tour)"
+	for c in equipe:
+		var cc: Dictionary = c
+		var b := _bouton(liste, "%s  niv. %d   %d/%d PV" % [cc["nom"], cc["niveau"], cc["pv"], cc["pv_max"]],
+			func():
+				if force:
+					_envoyer(cc)
+				else:
+					_tour({"type": "changer", "vers": cc}), cc["pv"] > 0 and cc != actif)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if not force:
+		_bouton(liste, "Retour", _menu)
+	(liste.get_child(0) as Button).grab_focus.call_deferred()
+
+
+# ------------------------------------------------------------------ Déroulement
+
+func _tour(action: Dictionary) -> void:
+	if occupe:
+		return
+	occupe = true
+	_vider()
+	var riposte := _choix_ennemi()
+	var moi_d_abord: bool = action["type"] != "attaque" or actif["vitesse"] > ennemi["vitesse"] \
+		or (actif["vitesse"] == ennemi["vitesse"] and randf() < 0.5)
+	if moi_d_abord:
+		await _agir(action)
+		if _fin == "" and ennemi["pv"] > 0:
+			await _attaquer(ennemi, actif, riposte, false)
+	else:
+		await _attaquer(ennemi, actif, riposte, false)
+		if _fin == "" and actif["pv"] > 0:
+			await _agir(action)
+	if _fin == "":
+		await _apres_tour()
+	occupe = false
+	if _fin != "":
+		await _terminer()
+	elif actif["pv"] > 0:
+		_menu()
+
+
+func _agir(action: Dictionary) -> void:
+	match action["type"]:
+		"attaque":
+			await _attaquer(actif, ennemi, action["attaque"], true)
+		"changer":
+			await _dire("%s revient. %s, à toi !" % [actif["nom"], action["vers"]["nom"]])
+			actif = action["vers"]
+			_montrer_actif()
+		"potion":
+			monde.quetes["potions"] = int(monde.quetes.get("potions", 0)) - 1
+			actif["pv"] = mini(actif["pv_max"], actif["pv"] + 25)
+			_maj_vie(info_actif, actif)
+			Style.jouer("ramasser")
+			await _dire("%s boit une potion de soin." % actif["nom"] if actif.get("aventurier", false)
+				else "Tu soignes %s avec une potion." % actif["nom"])
+		"capture":
+			await _apprivoiser()
+		"fuite":
+			if randf() < R.chance_fuite(actif, ennemi):
+				await _dire("Tu t'éloignes sans te retourner.")
+				_fin = "fuite"
+			else:
+				await _dire("Impossible de fuir !")
+
+
+func _apprivoiser() -> void:
+	await _dire("Tu tends la main vers %s, doucement…" % ennemi["nom"])
+	var tw := create_tween().set_loops(3)
+	tw.tween_property(vue_ennemi, "scale", Vector2(2.7, 3.3), 0.18)
+	tw.tween_property(vue_ennemi, "scale", Vector2(3, 3), 0.18)
+	await tw.finished
+	if randf() < R.chance_capture(ennemi, heros["niveau"]):
+		Style.jouer("capture", -4.0)
+		var t2 := create_tween()
+		t2.tween_property(vue_ennemi, "modulate", Color(2, 2, 1.6), 0.25)
+		t2.tween_property(vue_ennemi, "modulate", Color.WHITE, 0.4)
+		await t2.finished
+		await _dire("%s t'accepte. Désormais, %s te suit." % [ennemi["nom"], "elle" if _feminin(ennemi) else "il"])
+		_fin = "capture"
+	else:
+		Style.jouer("rate", -6.0)
+		await _dire("%s se dérobe. Affaiblis-%s encore un peu." % [ennemi["nom"], "la" if _feminin(ennemi) else "le"])
+
+
+func _choix_ennemi() -> Array:
+	var cible := actif
+	var meilleur: Array = ennemi["attaques"][0]
+	for a in ennemi["attaques"]:
+		if R.degats(ennemi, cible, a) > R.degats(ennemi, cible, meilleur):
+			meilleur = a
+	return meilleur if randf() > 0.3 else ennemi["attaques"][randi() % ennemi["attaques"].size()]
+
+
+func _attaquer(att: Dictionary, def: Dictionary, attaque: Array, de_mon_cote: bool) -> void:
+	var vue_att = vue_actif if de_mon_cote else vue_ennemi
+	var vue_def = vue_ennemi if de_mon_cote else vue_actif
+	var info_def: Dictionary = info_ennemi if de_mon_cote else info_actif
+	if attaque[1] == "soin":
+		att["pv"] = mini(att["pv_max"], att["pv"] + int(att["pv_max"] * 0.35))
+		_maj_vie(info_actif if de_mon_cote else info_ennemi, att)
+		Style.jouer("ramasser")
+		await _dire("%s prie : une lumière douce referme ses blessures." % att["nom"])
+		return
+	await _dire("%s utilise [b]%s[/b] !" % [att["nom"], attaque[0]], false)
+	# Élan vers l'adversaire, puis retour.
+	var depart: Vector2 = vue_att.position
+	var vers: Vector2 = depart.lerp(vue_def.position, 0.18)
+	var tw := create_tween()
+	tw.tween_property(vue_att, "position", vers, 0.12).set_ease(Tween.EASE_OUT)
+	tw.tween_property(vue_att, "position", depart, 0.18)
+	await tw.finished
+	var n := R.degats(att, def, attaque, randf_range(0.85, 1.0))
+	def["pv"] = maxi(0, def["pv"] - n)
+	Style.jouer("coup", -4.0)
+	_toucher(vue_def, n)
+	_maj_vie(info_def, def)
+	await get_tree().create_timer(0.45).timeout
+	var e := R.efficacite(attaque[1], def["element"])
+	if e > 1.0:
+		await _dire("C'est très efficace !")
+	elif e < 1.0:
+		await _dire("Ce n'est pas très efficace…")
+	if def["pv"] <= 0:
+		Style.jouer("ko", -8.0)
+		var t2 := create_tween().set_parallel()
+		t2.tween_property(vue_def, "modulate:a", 0.0, 0.5)
+		t2.tween_property(vue_def, "position:y", vue_def.position.y + 20, 0.5)
+		await t2.finished
+		await _dire("%s est à terre." % def["nom"])
+		if def == ennemi:
+			_fin = "victoire"
+
+
+func _toucher(vue: Node2D, n: int) -> void:
+	var tw := create_tween()
+	tw.tween_property(vue, "modulate", Color(3, 3, 3), 0.05)
+	tw.tween_property(vue, "modulate", Color.WHITE, 0.15)
+	var x := vue.position.x
+	var t2 := create_tween()
+	for k in 3:
+		t2.tween_property(vue, "position:x", x + 8, 0.04)
+		t2.tween_property(vue, "position:x", x - 8, 0.04)
+	t2.tween_property(vue, "position:x", x, 0.04)
+	# Chiffre des dégâts qui s'envole.
+	var l := Label.new()
+	l.text = "-%d" % n
+	l.add_theme_font_size_override("font_size", 30)
+	l.add_theme_color_override("font_color", Color("ffe08a"))
+	l.add_theme_color_override("font_outline_color", Color("2a1208"))
+	l.add_theme_constant_override("outline_size", 8)
+	l.position = vue.position + Vector2(-20, -150)
+	add_child(l)
+	var t3 := create_tween().set_parallel()
+	t3.tween_property(l, "position:y", l.position.y - 50, 0.8)
+	t3.tween_property(l, "modulate:a", 0.0, 0.8).set_delay(0.3)
+	t3.chain().tween_callback(l.queue_free)
+
+
+func _apres_tour() -> void:
+	if actif["furie"] > 0:
+		actif["furie"] -= 1
+		_maj_vie(info_actif, actif, false)
+	if actif["pv"] > 0:
+		return
+	if not _debout().is_empty():
+		occupe = false
+		_choisir_creature(true)
+		occupe = true
+		await _attendre_envoi()
+	elif actif != heros:
+		actif = heros
+		_montrer_actif()
+		await _entrer_en_duel()
+	else:
+		_fin = "defaite"
+
+
+var _envoye := false
+
+
+func _envoyer(c: Dictionary) -> void:
+	actif = c
+	_montrer_actif()
+	_envoye = true
+
+
+func _attendre_envoi() -> void:
+	_envoye = false
+	while not _envoye:
+		await get_tree().process_frame
+	await _dire("%s, à toi !" % actif["nom"])
+
+
+func _entrer_en_duel() -> void:
+	await _dire("Plus aucune créature debout. [b]%s[/b] s'avance pour le duel !" % heros["nom"])
+	if heros.get("classe") == "barbare" and heros["pv"] > 0:
+		heros["furie"] = 3
+		_maj_vie(info_actif, heros, false)
+		var tw := create_tween()
+		tw.tween_property(vue_actif, "modulate", Color(2.2, 0.8, 0.6), 0.2)
+		tw.tween_property(vue_actif, "modulate", Color.WHITE, 0.5)
+		await _dire("La furie du barbare s'éveille : sa force grimpe pour trois tours !")
+
+
+func _terminer() -> void:
+	_vider()
+	if _fin == "victoire" or _fin == "capture":
+		var gain := R.experience(ennemi["niveau"])
+		var monte: Array = []
+		for c in [actif, heros]:
+			if c["pv"] <= 0 and c != heros:
+				continue
+			var entree: Dictionary = c["entree"] if c.has("entree") else monde.aventurier_etat
+			entree["xp"] = int(entree.get("xp", 0)) + gain
+			while int(entree["xp"]) >= R.seuil(int(entree["niveau"])):
+				entree["xp"] = int(entree["xp"]) - R.seuil(int(entree["niveau"]))
+				entree["niveau"] = int(entree["niveau"]) + 1
+				monte.append("%s passe au niveau %d !" % [c["nom"], entree["niveau"]])
+		await _dire("Victoire ! Chacun gagne %d points d'expérience." % gain if _fin == "victoire"
+			else "Tu gagnes %d points d'expérience." % gain)
+		for m in monte:
+			Style.jouer("quete", -6.0)
+			await _dire(m)
+	elif _fin == "defaite":
+		await _dire("Ta vue se brouille… tout devient noir.")
+	# Les blessures restent : on garde les PV de chacun.
+	for c in equipe:
+		c["entree"]["pv"] = c["pv"]
+	monde.aventurier_etat["pv"] = heros["pv"]
+	var voile := ColorRect.new()
+	voile.color = Color(0, 0, 0, 0)
+	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(voile)
+	await create_tween().tween_property(voile, "color:a", 1.0, 0.45).finished
+	fini.emit(_fin)
+	queue_free()
+
+
+func _dire(t: String, attendre := true) -> void:
+	texte.text = t
+	texte.visible_ratio = 0.0
+	var tw := create_tween()
+	tw.tween_property(texte, "visible_ratio", 1.0, clampf(t.length() * 0.018, 0.2, 0.9))
+	await tw.finished
+	if attendre:
+		await get_tree().create_timer(0.75).timeout
+
+
+func _premier_debout() -> Dictionary:
+	var d := _debout()
+	return d[0] if not d.is_empty() else heros
+
+
+func _debout() -> Array:
+	return equipe.filter(func(c): return c["pv"] > 0)

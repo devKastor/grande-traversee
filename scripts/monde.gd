@@ -11,6 +11,7 @@ const Sauvegarde = preload("res://scripts/sauvegarde.gd")
 const Quetes = preload("res://scripts/quetes.gd")
 const Objet = preload("res://scripts/objet.gd")
 const Creature = preload("res://scripts/creature.gd")
+const Combat = preload("res://scripts/combat.gd")
 const EQUIPE_MAX := 6
 const LIEUX_CARTE := ["NORD", "SUD", "OUEST", "VOLCAN"]
 const PORTEE := 44.0
@@ -30,6 +31,10 @@ var fiches_creatures: Dictionary = {}
 var sauvages: Array = []
 var equipe: Array = []        # [{id, niveau}] : les créatures qui suivent l'aventurier (6 au plus)
 var compagnes: Array = []
+var morceaux: Array = []     # [texture, position] : la carte, pour le décor des combats
+var aventurier_etat: Dictionary = {"niveau": 1, "xp": 0}
+var combat = null
+var _repit := 0.0             # quelques secondes sans rencontre après un combat
 var _trace: Array = []        # positions passées de l'aventurier, pour la file des compagnes
 var _avant_dialogue: Dictionary = {}
 
@@ -38,6 +43,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	donnees = d.duplicate()
 	quetes = partie.get("quetes", {})
 	equipe = partie.get("equipe", [])
+	aventurier_etat = partie.get("aventurier", aventurier_etat)
 	for c in Apparence.CLASSES:
 		if c[0] == donnees["classe"]:
 			donnees["classe_nom"] = c[1]
@@ -49,6 +55,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 		s.centered = false
 		s.position = m[1]
 		add_child(s)
+		morceaux.append([s.texture, m[1]])
 	ile.morceaux.clear()
 
 	# Personnages triés par profondeur : qui est plus bas passe devant.
@@ -204,6 +211,74 @@ func _voir_creatures() -> void:
 			Style.jouer("quete", -10.0)
 
 
+func _rencontre(c) -> void:
+	combat = Combat.new()
+	hud.visible = false
+	add_child(combat)
+	combat.fini.connect(_fin_combat.bind(c))
+	combat.commencer(self, c)
+
+
+func _fin_combat(resultat: String, c) -> void:
+	combat = null
+	hud.visible = true
+	_repit = 2.5
+	match resultat:
+		"victoire", "capture":
+			sauvages.erase(c)
+			var fiche: Dictionary = c.fiche
+			var gite: Vector2 = c.gite
+			c.queue_free()
+			if resultat == "capture":
+				quetes["pris_creature_" + fiche["id"]] = 1
+				if equipe.size() < EQUIPE_MAX:
+					equipe.append({"id": fiche["id"], "niveau": c.niveau, "xp": 0})
+					_former_equipe()
+					hud.dire("%s rejoint ton équipe." % fiche["nom"], "quete")
+				else:
+					hud.dire("Ton équipe est complète : %s attendra au ranch (bientôt)." % fiche["nom"], "quete")
+			# La nature reprend ses droits : une autre créature revient au gîte plus tard.
+			get_tree().create_timer(90.0).timeout.connect(_repeupler.bind(fiche, gite))
+		"fuite":
+			_repit = 4.0
+		"defaite":
+			_releve_par_ovox()
+	sauver()
+
+
+func _repeupler(fiche: Dictionary, gite: Vector2) -> void:
+	if not is_instance_valid(self):
+		return
+	var c = Creature.new()
+	c.fiche = fiche
+	c.ile = ile
+	c.niveau = randi_range(fiche["niveaux"][0], fiche["niveaux"][1])
+	c.position = gite
+	c.gite = gite
+	entites.add_child(c)
+	sauvages.append(c)
+
+
+## Défaite contre la nature : Ovox relève l'aventurier (la scène mythique viendra avec la tâche 8b).
+func _releve_par_ovox() -> void:
+	joueur.position = ile.depart
+	_trace.clear()
+	_soigner_tous("")
+	quetes["potions"] = int(quetes.get("potions", 0)) + 1
+	hud.dire("Une main ridée t'a relevé. « Debout, voyageur. Le monde a encore besoin de toi. »", "potion")
+
+
+func _soigner_tous(message: String) -> void:
+	var blesse := aventurier_etat.has("pv")
+	aventurier_etat.erase("pv")
+	for e in equipe:
+		if e.has("pv"):
+			blesse = true
+			e.erase("pv")
+	if blesse and message != "":
+		hud.dire(message, "potion")
+
+
 func _ramasser(o) -> void:
 	objets.erase(o)
 	quetes["pris_" + o.id] = 1
@@ -217,7 +292,7 @@ func sauver() -> bool:
 	var app := donnees.duplicate()
 	app.erase("classe_nom")
 	return Sauvegarde.ecrire({"apparence": app, "position": [joueur.position.x, joueur.position.y],
-		"quetes": quetes, "equipe": equipe})
+		"quetes": quetes, "equipe": equipe, "aventurier": aventurier_etat})
 
 
 func _notification(what: int) -> void:
@@ -273,7 +348,10 @@ func _fin_dialogue() -> void:
 func _process(_delta: float) -> void:
 	if joueur == null:
 		return
-	joueur.bloque = dialogue.visible or hud.ouvert()
+	joueur.bloque = dialogue.visible or hud.ouvert() or combat != null
+	if combat != null:
+		return
+	_repit = maxf(0.0, _repit - _delta)
 	hud.aide.visible = not dialogue.visible
 	var z: int = ile.zone_px(joueur.position)
 	if z != zone_actuelle:
@@ -281,6 +359,8 @@ func _process(_delta: float) -> void:
 		hud.lieu(Ile.NOMS_ZONES[z])
 		if z != Ile.Zone.MER:
 			Style.jouer("lieu", -14.0)
+		if z == Ile.Zone.AMBIOSSE:
+			_soigner_tous("Les Exilés soignent ton équipe.")
 		var nom_zone: String = Ile.Zone.keys()[z]
 		if nom_zone in LIEUX_CARTE and not quetes.has("vu_" + nom_zone):
 			quetes["vu_" + nom_zone] = 1
@@ -295,6 +375,11 @@ func _process(_delta: float) -> void:
 			_ramasser(o)
 	_suivre_compagnes()
 	_voir_creatures()
+	if _repit <= 0.0 and not dialogue.visible and not hud.ouvert():
+		for c in sauvages:
+			if is_instance_valid(c) and c.position.distance_to(joueur.position) < 20.0:
+				_rencontre(c)
+				break
 	hud.suivre(joueur.position)
 	proche = null
 	var meilleur := PORTEE
