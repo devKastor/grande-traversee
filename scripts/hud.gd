@@ -13,6 +13,7 @@ var ile
 var carte: TextureRect
 var plan: PanelContainer
 var point_plan: ColorRect
+var monde_vue: Control
 var bandeau: Label
 var indice: Label
 var qui: Label
@@ -87,13 +88,34 @@ func preparer(p_ile, titre: String) -> void:
 
 	# Grand plan
 	plan = _panneau()
+	var boite := VBoxContainer.new()
+	boite.add_theme_constant_override("separation", 8)
+	plan.add_child(boite)
+	var onglets := HBoxContainer.new()
+	onglets.add_theme_constant_override("separation", 6)
+	boite.add_child(onglets)
 	var grand := TextureRect.new()
 	grand.texture = tex
 	grand.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	grand.custom_minimum_size = Vector2(ile.W, ile.H) * 4
 	grand.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	grand.stretch_mode = TextureRect.STRETCH_SCALE
-	plan.add_child(grand)
+	boite.add_child(grand)
+	# Le monde : la carte des cartographes, avec les blocs de l'Illgarde.
+	monde_vue = preload("res://scripts/carte_monde.gd").new()
+	monde_vue.preparer(str(ile.get("region")))
+	monde_vue.visible = false
+	boite.add_child(monde_vue)
+	for o in [["Cette région", "plan", false], ["Le monde", "lieu", true]]:
+		var b := Button.new()
+		b.text = o[0]
+		b.icon = Style.icone(o[1])
+		b.custom_minimum_size = Vector2(170, 36)
+		var vers_monde: bool = o[2]
+		b.pressed.connect(func():
+			montrer_monde(vers_monde)
+			Style.jouer("clic"))
+		onglets.add_child(b)
 	point_plan = ColorRect.new()
 	point_plan.color = Color("e01818")
 	point_plan.size = Vector2(8, 8)
@@ -234,6 +256,12 @@ func basculer_journal(texte: String) -> void:
 	journal_texte.text = texte
 	Style.jouer("ouvrir" if journal.visible else "fermer")
 	_apparaitre(journal)
+
+
+## Le grand plan montre la région (la carte du jeu) ou le monde (la carte des cartographes).
+func montrer_monde(oui: bool) -> void:
+	monde_vue.visible = oui
+	point_plan.get_parent().visible = not oui
 
 
 func basculer_plan() -> void:

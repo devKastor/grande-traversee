@@ -1,0 +1,35 @@
+# Hamid, chef de la caravane du sel : il annonce la piste de Néfra (le bloc suivant de l'Illgarde).
+~ debut
+[si sceau == 2] => sceau
+[si nefra_annonce == 1] => attente
+Hamid: Le vent du nord se lève. Pas encore aujourd'hui.
+Hamid: Je suis Hamid. Je mène la caravane du sel jusqu'à l'oasis de Néfra, au cœur des Dunes de Khar-Ashan.
+Hamid: Mais la piste est fermée : c'est la saison des tempêtes. Le sable monte si haut qu'on ne voit plus ses propres chameaux.
+Hamid: Et puis, on n'emmène pas n'importe qui. Les Marcheurs veulent voir le Sceau de Zahir avant de partager leur eau sur la grande piste.
+set nefra_annonce = 1
+=> questions
+
+~ attente
+Hamid: Toujours fermée, la piste. Le sable n'a pas fini de danser.
+=> questions
+
+~ questions
+- Parle-moi de Néfra. => nefra
+- On parle d'un dragon, dans les dunes ? => khamsin
+- À bientôt, Hamid. => FIN
+
+~ nefra
+Hamid: Une oasis grande comme une ville. Des bassins, des palmes, un marché de sel où se croisent toutes les caravanes du désert.
+Hamid: Et des gens qui viennent de partout : des centaures des Steppes d'Orvent, des nains de Khazdur qui suent sous leurs casques.
+=> questions
+
+~ khamsin
+Hamid: Khamsin. Le dragon des sables. On l'aperçoit parfois, très loin, quand le vent tourne.
+Hamid: Les vieux disent qu'il n'obéit plus à la matriarche des sept mers. Un paria. Moi, je dis qu'il vaut mieux ne pas le croiser seul.
+=> questions
+
+~ sceau
+Hamid: Le Sceau des Marcheurs ! Montre… Oui, c'est bien celui de Zahir.
+Hamid: Alors c'est dit : quand la tempête tombera, tu montes avec nous. Néfra t'attend, voyageur.
+Hamid: Reviens me voir de temps en temps. Le ciel du nord finira bien par se calmer.
+=> questions

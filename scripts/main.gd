@@ -150,6 +150,12 @@ func _ready() -> void:
 				m._repit = 0.0
 				m._rencontre(m.gardiens[0])
 				await get_tree().create_timer(3.5).timeout
+		if "--plan-monde" in args:
+			for i in 10:
+				await get_tree().process_frame
+			m.hud.basculer_plan()
+			m.hud.montrer_monde(true)
+			await get_tree().create_timer(1.0).timeout
 		if "--arene" in args:
 			# Entre dans l'Arène des Mirages ; --epreuve n lance l'épreuve n, --gagner la donne gagnée.
 			for i in 10:
@@ -176,7 +182,7 @@ func _ready() -> void:
 			# Place l'aventurier à un lieu nommé de la région (souk, palmeraie, dents_rouges…).
 			for i in 10:
 				await get_tree().process_frame
-			m.joueur.position = m.ile.lieu(args[args.find("--lieu") + 1], 0, 3)
+			m.joueur.position = m.ile.lieu(args[args.find("--lieu") + 1], 0, 3 if not "--haut" in args else -1)
 			m._camera(true)
 			for i in 30:
 				await get_tree().process_frame

@@ -153,9 +153,19 @@ func _ambiosse() -> void:
 		_poser(vx - 22, y, Sol.CHEMIN)
 	_occuper(vx - 25, vy - 9, 7, 5)
 	batiments.append(["sprite", vx - 25, vy - 9, "desert_arene", 7, 5])
+	# Le relais des caravanes, au bout de la route de l'ouest : la piste de Néfra part d'ici.
+	var cy := vy + int(sin(6 * 0.11) * 2.0)
+	for y in range(cy - 6, cy + 5):
+		for x in range(1, 14):
+			if dans(x, y):
+				deco[idx(x, y)] = Deco.RIEN    # on dégage le campement, sans toucher au sol des mesas
+	for p in [["desert_tente", 2, cy - 5, 4, 2], ["desert_chameau", 8, cy - 4, 2, 1], ["desert_chameau", 10, cy + 3, 2, 1],
+			["desert_jarres", 7, cy - 5, 1, 1], ["desert_jarres", 2, cy + 3, 1, 1]]:
+		_occuper(p[1], p[2], p[3], p[4])
+		batiments.append(["sprite", p[1], p[2], p[0], p[3], p[4]])
 	lieux = {"souk": Vector2i(vx - 8, vy + 6), "capitainerie": Vector2i(vx + 10, vy - 1),
 		"puits": Vector2i(vx - 8, vy + 10), "dents_rouges": Vector2i(int(W * 0.3) - 6, vy + 1),
-		"forge_site": Vector2i(vx + 7, vy + 10), "tal_ashir": Vector2i(rx + 2, ry - 3), "arene": Vector2i(vx - 22, vy - 7), "forge": Vector2i(vx + 9, vy + 12), "palmeraie": Vector2i(int(W * 0.52), int(H * 0.62) - 6)}
+		"forge_site": Vector2i(vx + 7, vy + 10), "tal_ashir": Vector2i(rx + 2, ry - 3), "arene": Vector2i(vx - 22, vy - 7), "relais": Vector2i(5, cy - 1), "forge": Vector2i(vx + 9, vy + 12), "palmeraie": Vector2i(int(W * 0.52), int(H * 0.62) - 6)}
 	depart = Vector2((cote - 3) * T + 16, vy * T + 28)
 
 

@@ -1,0 +1,74 @@
+extends Control
+## La carte d'Héréga, telle que la dessinent les cartographes de Sablerive : l'Illgarde découpée en
+## blocs (un bloc = une carte du jeu), et La Hurlante au large. Les blocs pas encore ouverts sont
+## estompés ; le bloc où se trouve l'aventurier est marqué.
+
+## [région, nom, peuple, centre sur la carte (640 × 400)]
+const BLOCS := [
+	["hurlante", "La Hurlante", "les Exilés", Vector2(566, 352)],
+	["sablerive", "Sablerive", "Marcheurs du désert", Vector2(432, 304)],
+	["nefra", "Dunes de Khar-Ashan", "oasis de Néfra", Vector2(408, 214)],
+	["orvent", "Steppes d'Orvent", "Centaures", Vector2(272, 206)],
+	["elenwe", "Sylve d'Elenwë", "Sylvains", Vector2(124, 226)],
+	["khazdur", "Monts Khazdur", "Nains, Guerriers du Nord", Vector2(282, 112)],
+	["azurea", "Azuréa", "Arcanistes", Vector2(470, 112)],
+]
+const OUVERTS := ["hurlante", "sablerive"]
+const ECHELLE := 1.25
+
+
+func preparer(region: String) -> void:
+	custom_minimum_size = Vector2(640, 400) * ECHELLE
+	var fond := TextureRect.new()
+	fond.texture = ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path("res://assets/decor/carte_herega.png")))
+	fond.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	fond.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fond.stretch_mode = TextureRect.STRETCH_SCALE
+	fond.size = custom_minimum_size
+	add_child(fond)
+	# La route de la cogue, de La Hurlante à Sablerive.
+	var route := Line2D.new()
+	route.width = 2.0
+	route.default_color = Color(0.42, 0.28, 0.16, 0.8)
+	for k in 13:
+		var t := k / 12.0
+		route.add_point((BLOCS[0][3].lerp(BLOCS[1][3], t) + Vector2(0, sin(t * PI) * 22)) * ECHELLE)
+	add_child(route)
+	for b in BLOCS:
+		var ouvert: bool = b[0] in OUVERTS
+		var ici: bool = b[0] == region
+		var centre: Vector2 = b[3] * ECHELLE
+		var nom := _texte(b[1], 17 if b[0] != "hurlante" else 14, Color("3a2412") if ouvert else Color(0.3, 0.2, 0.12, 0.5))
+		nom.position = centre - Vector2(110, 18)
+		var sous: String = b[2]
+		if ici:
+			sous = "Tu es ici"
+		elif not ouvert:
+			sous = "Bientôt, par la caravane" if b[0] == "nefra" else "Terres à venir"
+		var detail := _texte(sous, 12, Color("a01818") if ici else (Color("4a3018") if ouvert else Color(0.3, 0.2, 0.12, 0.45)))
+		detail.position = centre + Vector2(-110, 4)
+		if ici:
+			var point := ColorRect.new()
+			point.color = Color("c01818")
+			point.size = Vector2(9, 9)
+			point.rotation = PI / 4
+			point.position = centre + Vector2(0, -26)
+			add_child(point)
+			var tw := point.create_tween().set_loops()
+			tw.tween_property(point, "modulate:a", 0.35, 0.6)
+			tw.tween_property(point, "modulate:a", 1.0, 0.6)
+	var titre := _texte("Héréga — l'Illgarde et La Hurlante", 15, Color("3a2412"))
+	titre.position = Vector2(custom_minimum_size.x / 2 - 110, 16)
+
+
+func _texte(t: String, taille: int, couleur: Color) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.size = Vector2(220, 20)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", taille)
+	l.add_theme_color_override("font_color", couleur)
+	l.add_theme_color_override("font_outline_color", Color(0.93, 0.86, 0.68, 0.8))
+	l.add_theme_constant_override("outline_size", 4)
+	add_child(l)
+	return l

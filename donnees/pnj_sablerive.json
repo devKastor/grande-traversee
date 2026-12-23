@@ -350,5 +350,37 @@
    "Le désert ne soigne personne.",
    "Une créature qui tient debout sans eau, voilà une vraie créature."
   ]
+ },
+ {
+  "id": "hamid",
+  "nom": "Hamid",
+  "role": "chef de la caravane du sel",
+  "lieu": [
+   "relais",
+   0,
+   0
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "paladin",
+   "peau": "brown",
+   "coiffure": "ch_courte",
+   "cheveux": "gray",
+   "yeux": "brown",
+   "barbe": "barbe_hiver",
+   "tenue": "navy",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Patient comme un chameau, il compte en jours de marche et en gorgées d'eau.",
+  "raison": "Ramener la caravane du sel à Néfra, et tout le monde avec.",
+  "quotidien": "Il recoud les outres, soigne les chameaux et regarde le ciel du nord.",
+  "salut": "Le vent du nord se lève. Pas encore aujourd'hui.",
+  "secours": [
+   "La piste de Néfra rouvrira après les tempêtes.",
+   "Les Marcheurs veulent voir le Sceau de Zahir avant de partager l'eau de la grande piste.",
+   "Néfra, c'est une ville de palmes au milieu du sable."
+  ]
  }
 ]
