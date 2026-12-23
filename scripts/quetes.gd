@@ -85,6 +85,8 @@ const QUETES := [
 		"but": "Cueillir 4 fleurs d'azur dans les jardins suspendus, au nord de la cité, pour Pell.", "compte": "sac_fleur_azur", "sur": 4},
 	{"id": "voutes", "titre": "Le métier brisé", "qui": "Aubin", "region": "azurea", "cap": "voutes",
 		"but": "Descendre dans les Voûtes du Fil, sous la grande arche des ruines, et trouver ce qui défait le Fil.", "compte": "voutes_boss", "sur": 1},
+	{"id": "epreuve_fil", "titre": "L'Épreuve du Fil", "qui": "Corisande", "region": "azurea", "cap": "village",
+		"but": "Battre Thibaut, puis Solène, puis Corisande à l'Épreuve du Fil, sur la place d'Azuréa.", "compte": "fils_gagnes", "sur": 3},
 	{"id": "maitrise_alchimie", "titre": "L'épreuve de l'encre", "qui": "Mirelle", "region": "azurea",
 		"but": "Fabriquer 2 encres runiques de ta main (fleur d'azur, éclat du Fil, une fiole) et les montrer à Mirelle.", "compte": "sac_encre_runique", "sur": 2},
 	{"id": "chameau", "titre": "Un chameau pour la route", "qui": "Hamid", "region": "nefra",

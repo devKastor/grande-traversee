@@ -28,6 +28,14 @@ const EPREUVES := [
 	{"dresseur": "Haldora", "f": true, "gain": 150, "equipe": [["glacivore", 22], ["roccaille", 23], ["givrelin", 23]],
 		"regles": {"trois": true, "interdit": "air",
 			"texte": "L'épreuve de l'Enclume : trois créatures, et rien qui s'envole. La pierre ne craint pas le vent : pas d'attaque d'air."}},
+	# L'Épreuve du Fil, devant la Tour d'Azur : la dernière donne le Sceau de la Tour.
+	{"dresseur": "Thibaut", "gain": 90, "equipe": [["azurine", 24], ["filandre", 25]],
+		"regles": {"sans_potion": true, "texte": "L'épreuve du silence : on ne boit pas pendant qu'on lit le Fil. Ni potion ni remède."}},
+	{"dresseur": "Solène", "f": true, "gain": 100, "equipe": [["petalune", 25], ["lacrimel", 25], ["glyphelin", 26]],
+		"regles": {"trois": true, "interdit": "feu", "texte": "L'épreuve des livres : trois créatures, et pas de feu près des grimoires."}},
+	{"dresseur": "Corisande", "f": true, "gain": 170, "equipe": [["mantelac", 26], ["glyphelin", 27], ["lacrimel", 27]],
+		"regles": {"trois": true, "interdit": "poison",
+			"texte": "L'épreuve du Fil : trois créatures, et rien qui défasse. Pas d'attaque de poison : le poison défait le Fil, comme la Brèche."}},
 ]
 const TEINTES_FOULE := ["b03a2e", "2e5fa8", "d9a23a", "4f8a3a", "7a3a8a", "e0d2b0", "3a2a22", "c86a2a"]
 const PEAUX := ["f1c9a0", "d9a77a", "a8744a", "7a4a2a"]

@@ -1,0 +1,33 @@
+# Thibaut, premier arcaniste de l'Épreuve du Fil : l'épreuve du silence.
+~ debut
+[si arene_10 == 1] => fini
+Thibaut: …Oui ?
+- Qu'est-ce que l'Épreuve du Fil ? => quoi
+- Je te défie. => defier
+- Rien. => FIN
+
+~ quoi
+Thibaut: Trois arcanistes. Moi. Solène. Corisande. Qui bat Corisande porte le Sceau de la Tour.
+Thibaut: Il faut trois sceaux pour nous défier. Les Marcheurs, les Vents, l'Enclume.
+=> debut
+
+~ defier
+set epreuve_fil = 1
+[si sceaux < 3] => trop_tot
+Thibaut: L'épreuve du silence. Ni potion ni remède.
+- Au combat. => defi
+- Pas encore. => FIN
+
+~ trop_tot
+Thibaut: Trois sceaux. Reviens avec.
+=> FIN
+
+~ defi
+set defi = 10
+Thibaut: …
+=> FIN
+
+~ fini
+Thibaut: Bien joué. Solène t'attend. Elle va parler. Beaucoup.
+- Une revanche ? => defi
+- À plus tard. => FIN

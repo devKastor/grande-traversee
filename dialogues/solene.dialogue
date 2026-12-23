@@ -1,0 +1,33 @@
+# Solène, deuxième arcaniste de l'Épreuve du Fil : l'épreuve des livres.
+~ debut
+[si arene_11 == 1] => fini
+Solène: Un voyageur ! Tu as lu quelque chose, en route ? N'importe quoi ?
+- Je te défie. => defier
+- Un panneau, peut-être. => panneau
+- Au revoir. => FIN
+
+~ panneau
+Solène: Un panneau ! C'est un début. Les meilleurs livres commencent par une seule phrase, tu sais.
+=> debut
+
+~ defier
+[si arene_10 < 1] => trop_tot
+set epreuve_fil = 1
+Solène: L'épreuve des livres : trois créatures, et pas de feu près des grimoires. Le premier qui brûle une page perd, c'est la règle. Enfin, c'est ma règle.
+- Au combat. => defi
+- Pas encore. => FIN
+
+~ trop_tot
+Solène: Thibaut d'abord ! Il ne te dira rien, mais il se battra très bien.
+set epreuve_fil = 1
+=> FIN
+
+~ defi
+set defi = 11
+Solène: Chapitre un !
+=> FIN
+
+~ fini
+Solène: Tu m'as battue. Je vais l'écrire quelque part. Corisande t'attend, sur les marches de la Tour.
+- Une revanche ? => defi
+- À plus tard. => FIN

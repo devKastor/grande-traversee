@@ -222,5 +222,101 @@
    "Là où le Fil affleure, la pierre brille un peu.",
    "La Brèche ? Les archives n'en disent rien d'utile. Rien de sûr, en tout cas."
   ]
+ },
+ {
+  "id": "thibaut",
+  "nom": "Thibaut",
+  "role": "premier arcaniste de l'Épreuve du Fil",
+  "lieu": [
+   "village",
+   -6,
+   1
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "mage",
+   "peau": "light",
+   "coiffure": "ch_courte",
+   "cheveux": "chestnut",
+   "yeux": "blue",
+   "barbe": "",
+   "tenue": "navy",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Taiseux, précis, il ne parle que pour dire l'essentiel.",
+  "raison": "Prouver qu'on gagne mieux en silence.",
+  "quotidien": "Il lit, debout, sans jamais tourner les pages trop vite.",
+  "salut": "…Oui ?",
+  "secours": [
+   "Le silence aide à lire le Fil.",
+   "Solène parle pour deux. Moi, pour personne.",
+   "Corisande ? Elle ne perd jamais. Presque."
+  ]
+ },
+ {
+  "id": "solene",
+  "nom": "Solène",
+  "role": "deuxième arcaniste de l'Épreuve du Fil",
+  "lieu": [
+   "village",
+   6,
+   -3
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "barde",
+   "peau": "amber",
+   "coiffure": "ch_queue_haute",
+   "cheveux": "ginger",
+   "yeux": "green",
+   "barbe": "",
+   "tenue": "teal",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Vive, bavarde, elle cite un livre à chaque phrase.",
+  "raison": "Lire tous les grimoires de la Tour avant ses trente ans.",
+  "quotidien": "Elle porte toujours trois livres, et en lit un en marchant.",
+  "salut": "Un voyageur ! Tu as lu quelque chose, en route ? N'importe quoi ?",
+  "secours": [
+   "Pas de feu près des grimoires. Jamais.",
+   "Thibaut et moi, on se complète : il se tait, je parle.",
+   "Corisande a écrit la moitié des livres de la Tour."
+  ]
+ },
+ {
+  "id": "corisande",
+  "nom": "Corisande",
+  "role": "maîtresse de l'Épreuve du Fil",
+  "lieu": [
+   "village",
+   0,
+   -5
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "mage",
+   "peau": "brown",
+   "coiffure": "ch_longue_raie",
+   "cheveux": "white",
+   "yeux": "gray",
+   "barbe": "",
+   "tenue": "purple",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Posée, bienveillante, mais d'une exigence sans faille.",
+  "raison": "Que le Sceau de la Tour ne soit porté que par ceux qui comprennent.",
+  "quotidien": "Elle observe la place depuis les marches de la Tour, un grimoire fermé sur les genoux.",
+  "salut": "Bienvenue. On dit que tu as déjà trois sceaux. Montre-moi ce qu'ils t'ont appris.",
+  "secours": [
+   "Le poison défait le Fil, comme la Brèche.",
+   "Un sceau ne rend pas fort. Il rend responsable.",
+   "Après la Tour, il reste le Conclave. Mais ça, c'est une autre histoire."
+  ]
  }
 ]
