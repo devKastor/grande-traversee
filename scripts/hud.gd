@@ -16,6 +16,9 @@ var bandeau: Label
 var indice: Label
 var qui: Label
 var menu: PanelContainer
+var aide: Label
+var journal: PanelContainer
+var journal_texte: RichTextLabel
 var message: Label
 
 
@@ -90,11 +93,11 @@ func preparer(p_ile, titre: String) -> void:
 	qui.text = titre
 	add_child(qui)
 
-	var aide := _etiquette(15)
+	aide = _etiquette(15)
 	aide.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	aide.offset_left = 16
 	aide.offset_top = -32
-	aide.text = "WASD ou flèches : se déplacer · E : parler · M : plan · Échap : menu"
+	aide.text = "WASD ou flèches : se déplacer · E : parler · J : journal · M : plan · Échap : menu"
 	add_child(aide)
 
 	indice = _etiquette(18)
@@ -132,6 +135,26 @@ func preparer(p_ile, titre: String) -> void:
 	menu.visible = false
 	add_child(_centre(menu))
 
+	journal = _panneau()
+	journal.custom_minimum_size = Vector2(560, 360)
+	var jc := VBoxContainer.new()
+	journal.add_child(jc)
+	var jt := _etiquette(24)
+	jt.text = "Journal"
+	jc.add_child(jt)
+	journal_texte = RichTextLabel.new()
+	journal_texte.bbcode_enabled = true
+	journal_texte.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	journal_texte.add_theme_font_size_override("normal_font_size", 17)
+	journal_texte.add_theme_font_size_override("bold_font_size", 18)
+	journal_texte.add_theme_color_override("default_color", Color("f3e6c4"))
+	jc.add_child(journal_texte)
+	var jf := _etiquette(13)
+	jf.text = "J ou Échap : fermer"
+	jc.add_child(jf)
+	journal.visible = false
+	add_child(_centre(journal))
+
 
 func _centre(c: Control) -> CenterContainer:
 	var cc := CenterContainer.new()
@@ -168,6 +191,11 @@ func basculer_menu() -> void:
 		(menu.get_child(0).get_child(1) as Button).grab_focus()
 
 
+func basculer_journal(texte: String) -> void:
+	journal.visible = not journal.visible
+	journal_texte.text = texte
+
+
 func basculer_plan() -> void:
 	plan.visible = not plan.visible
 
@@ -195,4 +223,4 @@ func dire(texte: String) -> void:
 
 
 func ouvert() -> bool:
-	return menu.visible or plan.visible
+	return menu.visible or plan.visible or journal.visible

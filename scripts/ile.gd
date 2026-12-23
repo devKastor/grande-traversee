@@ -84,6 +84,12 @@ func marchable_px(p: Vector2) -> bool:
 	return deco[i] == Deco.RIEN and not (sol[i] in BLOQUANTS)
 
 
+func sol_px(p: Vector2) -> int:
+	var x := int(floor(p.x / T))
+	var y := int(floor(p.y / T))
+	return sol[idx(x, y)] if dans(x, y) else Sol.EAU_PROFONDE
+
+
 func zone_px(p: Vector2) -> int:
 	var x := int(floor(p.x / T))
 	var y := int(floor(p.y / T))

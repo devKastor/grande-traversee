@@ -57,6 +57,24 @@ func _ready() -> void:
 			await get_tree().process_frame
 		await _capturer(args[args.find("--capture-dialogue") + 1])
 		return
+	if "--capture-journal" in args:
+		var m = _lancer_monde(Apparence.defaut())
+		for i in 10:
+			await get_tree().process_frame
+		m.quetes.merge({"bois": 1, "bois_ramasse": 2, "mousses": 1, "mousses_ramassees": 5, "carte": 2})
+		var o = m.objets[0]
+		var cle: String = o.compteur
+		m.joueur.position = o.position + Vector2(40, 0)
+		for i in 5:
+			await get_tree().process_frame
+		print("OBJETS=", m.objets.size(), " AVANT=", m.quetes["bois_ramasse"])
+		m.joueur.position = o.position
+		for i in 3:
+			await get_tree().process_frame
+		print("APRES=", m.quetes.get(cle), " RESTE=", m.objets.size())
+		m.hud.basculer_journal(m.Quetes.journal(m.quetes))
+		await _capturer(args[args.find("--capture-journal") + 1])
+		return
 	if "--capture-titre" in args:
 		_accueil()
 		await _capturer(args[args.find("--capture-titre") + 1])
