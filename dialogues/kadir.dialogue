@@ -1,5 +1,7 @@
 # Kadir, forgeron sans forge.
 ~ debut
+[si forge == 2] => forge_ok
+[si forge == 1] => attente
 [si argile == 2] => espoir
 Kadir: Une forge sans feu, c'est un forgeron sans mains. Qu'est-ce que tu veux ?
 Kadir: La tempête a couché ma forge. Trois jours que je tourne en rond.
@@ -9,6 +11,28 @@ Kadir: La tempête a couché ma forge. Trois jours que je tourne en rond.
 ~ aider
 Kadir: Moi, je forge. Bâtir, c'est le métier d'Oumar. Va le voir : il te dira ce qu'il lui manque.
 Kadir: Et quand mon feu reprendra, je t'apprendrai à travailler le fer. Promis.
+=> FIN
+
+~ attente
+Kadir: Oumar m'a dit que tu cherches le fer et le bois. Le fer des Dents Rouges, rien de mieux. Dépêche-toi : mes mains s'ennuient.
+=> FIN
+
+~ forge_ok
+[si forge_rang >= 1] => forger
+Kadir: MA FORGE ! Regarde-moi ce feu. Il ronfle comme un dragon qui dort.
+Kadir: Je t'avais promis : je t'apprends. Tiens, un marteau. Le fer se travaille rouge, jamais blanc, jamais noir.
+set forge_rang = 1
+Kadir: Deux fers, un lingot. Et avec l'obsidienne du volcan de ton île et un peu de sel de la grève, on souffle des fioles : Ilyas en rêve.
+- Allons-y. => ouvrir
+- Plus tard. => FIN
+
+~ forger
+Kadir: Le feu est chaud. Tu forges ?
+- Au travail. => ouvrir
+- Pas maintenant. => FIN
+
+~ ouvrir
+set atelier = 1
 => FIN
 
 ~ espoir

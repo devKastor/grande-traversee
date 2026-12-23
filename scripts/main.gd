@@ -10,6 +10,7 @@ const Monde = preload("res://scripts/monde.gd")
 const Creation = preload("res://scripts/creation.gd")
 const Apparence = preload("res://scripts/apparence.gd")
 const Sauvegarde = preload("res://scripts/sauvegarde.gd")
+const Metiers = preload("res://scripts/metiers.gd")
 
 
 func _ready() -> void:
@@ -71,6 +72,21 @@ func _ready() -> void:
 				await get_tree().process_frame
 			for i in 30:
 				await get_tree().process_frame
+		if "--forge" in args:
+			# La forge bâtie, et (avec --atelier forge|alchimie) l'atelier ouvert, sac garni pour l'essai.
+			for i in 10:
+				await get_tree().process_frame
+			m.quetes["forge"] = 2
+			m._poser_forge()
+			if "--atelier" in args:
+				m.quetes.merge({"sac_obsidienne": 2, "sac_sel": 3, "sac_fer": 5, "sac_cuivre": 1, "sac_armoise": 2,
+					"sac_fiole": 1, "sac_trefle": 1, "forge_rang": 1, "alchimie_rang": 1, "forge_xp": 3, "alchimie_xp": 1})
+				m._ouvrir_atelier(args[args.find("--atelier") + 1])
+				await get_tree().process_frame
+				if "--fabriquer" in args:
+					m.combat._fabriquer(Metiers.RECETTES[m.combat.metier][0])
+				await get_tree().create_timer(0.6).timeout
+				print("FIOLES=", m.quetes.get("sac_fiole"), " POTIONS=", m.quetes.get("potions"), " XP=", m.quetes.get("forge_xp"))
 		if "--recolte" in args:
 			# Devant le premier filon ou la première plante du métier donné, appris, puis une récolte.
 			for i in 10:

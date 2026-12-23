@@ -8,6 +8,7 @@ const PRIX_POTION := 10
 
 var etat: Dictionary
 var boutique := false
+var nom_boutique := "La Halle des Exilés"
 var _grille: GridContainer
 var _pieces: Label
 var _achats: VBoxContainer
@@ -32,7 +33,7 @@ func ouvrir(p_etat: Dictionary, p_boutique := false) -> void:
 	var tete := HBoxContainer.new()
 	col.add_child(tete)
 	var titre := Label.new()
-	titre.text = "La Halle des Exilés" if boutique else "Ton sac"
+	titre.text = nom_boutique if boutique else "Ton sac"
 	titre.add_theme_font_size_override("font_size", 26)
 	titre.add_theme_color_override("font_color", Color("f0cf7f"))
 	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL

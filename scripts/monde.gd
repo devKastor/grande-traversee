@@ -27,6 +27,7 @@ const Suivi = preload("res://scripts/suivi.gd")
 const Interieur = preload("res://scripts/interieur.gd")
 const Metiers = preload("res://scripts/metiers.gd")
 const Recolte = preload("res://scripts/recolte.gd")
+const PanneauAtelier = preload("res://scripts/panneau_atelier.gd")
 const SAC_DE := {"bois_ramasse": "sac_branche", "mousses_ramassees": "sac_mousse", "palmes_ramassees": "sac_palme",
 	"racines_ramassees": "sac_racine", "argile_ramassee": "sac_argile"}
 const EQUIPE_MAX := 6
@@ -49,6 +50,7 @@ var _porte_proche: Dictionary = {}
 var _pres_coffre := false
 var recoltes: Array = []       # plantes et filons
 var _recolte_proche = null
+var _forge: Node2D             # le chantier puis la forge de Kadir, à Sablerive
 
 var ile
 var joueur
@@ -143,6 +145,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 		habitants.append(h)
 	_poser_objets()
 	_poser_recoltes()
+	_poser_forge()
 	_lister_portes()
 	_reperes()
 	_poser_creatures()
@@ -385,6 +388,8 @@ func _ouvrir_sac(boutique: bool) -> void:
 	var p = PanneauSac.new()
 	combat = p
 	add_child(p)
+	if region == "sablerive":
+		p.nom_boutique = "Le souk de Saïna"
 	p.ouvrir(quetes, boutique)
 	await p.ferme
 	combat = null
@@ -908,6 +913,12 @@ func _fin_dialogue() -> void:
 		_rite()
 	if int(quetes.get("lien_choix", 0)) == 1:
 		_choisir_lien()
+	if int(quetes.get("atelier", 0)) > 0:
+		var quel := "forge" if int(quetes["atelier"]) == 1 else "alchimie"
+		quetes["atelier"] = 0
+		_ouvrir_atelier(quel)
+	if int(quetes.get("forge", 0)) == 2 and int(_avant_dialogue.get("forge", 0)) == 1:
+		_batir_forge()
 	if int(quetes.get("traversee", 0)) == 1:
 		_traversee()
 	elif int(quetes.get("voyage", 0)) == 1:
@@ -1255,3 +1266,92 @@ func _recolter(r) -> void:
 	if nouveau > 0:
 		hud.dire("Te voilà %s en %s !" % [Metiers.RANGS[nouveau], Metiers.METIERS[metier].to_lower()], "quete")
 		Style.jouer("quete", -4.0)
+
+
+# ------------------------------------------------------------------ Forge et ateliers
+
+## Le terrain de la forge, à Sablerive : un chantier de briques, puis la forge qui rougeoie.
+func _poser_forge() -> void:
+	if not ile.lieux.has("forge_site"):
+		return
+	if _forge != null:
+		_forge.queue_free()
+	var site: Vector2i = ile.lieux["forge_site"]
+	var batie := int(quetes.get("forge", 0)) >= 2
+	var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/decor/%s.png" % ("forge" if batie else "forge_ruine")))
+	var s := Sprite2D.new()
+	s.texture = ImageTexture.create_from_image(img)
+	s.centered = false
+	_forge = Node2D.new()
+	_forge.position = Vector2(site.x * ile.T + (4 * ile.T - img.get_width()) / 2, (site.y + 2) * ile.T - img.get_height() + 2)
+	_forge.add_child(s)
+	if batie:
+		var lueur := Sprite2D.new()
+		var g := GradientTexture2D.new()
+		g.fill = GradientTexture2D.FILL_RADIAL
+		g.fill_from = Vector2(0.5, 0.5)
+		g.fill_to = Vector2(0.5, 0.0)
+		g.gradient = Gradient.new()
+		g.gradient.set_color(0, Color(1.0, 0.6, 0.2, 0.55))
+		g.gradient.set_color(1, Color(1.0, 0.4, 0.1, 0.0))
+		g.width = 96
+		g.height = 64
+		lueur.texture = g
+		lueur.position = Vector2(36, 84)
+		lueur.material = CanvasItemMaterial.new()
+		lueur.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_forge.add_child(lueur)
+		var tw := create_tween().set_loops()
+		tw.tween_property(lueur, "modulate:a", 0.55, 0.35)
+		tw.tween_property(lueur, "modulate:a", 1.0, 0.45)
+		for h in habitants:
+			if h.donnees["id"] == "kadir":
+				h.maison = ile.lieu("forge", -2, 0)
+				h.position = h.maison
+	add_child(_forge)
+	move_child(_forge, entites.get_index())
+
+
+func _batir_forge() -> void:
+	joueur.bloque = true
+	var voile := CanvasLayer.new()
+	voile.layer = 8
+	var noir := ColorRect.new()
+	noir.color = Color(0, 0, 0, 0)
+	noir.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	voile.add_child(noir)
+	var t := Label.new()
+	t.text = "Trois jours de briques, de mortier et de sueur plus tard…"
+	t.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	t.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	t.add_theme_font_size_override("font_size", 24)
+	t.add_theme_color_override("font_color", Color("f0cf7f"))
+	t.modulate.a = 0.0
+	voile.add_child(t)
+	add_child(voile)
+	var tw := create_tween()
+	tw.tween_property(noir, "color:a", 1.0, 0.8)
+	tw.tween_property(t, "modulate:a", 1.0, 0.5)
+	await tw.finished
+	Style.jouer("coup", -6.0)
+	_poser_forge()
+	await get_tree().create_timer(1.6).timeout
+	var tw2 := create_tween()
+	tw2.tween_property(t, "modulate:a", 0.0, 0.4)
+	tw2.tween_property(noir, "color:a", 0.0, 0.8)
+	await tw2.finished
+	voile.queue_free()
+	hud.dire("La forge de Kadir est debout ! Va le voir : il te doit une leçon.", "quete")
+	Style.jouer("quete", -4.0)
+	sauver()
+
+
+func _ouvrir_atelier(quel: String) -> void:
+	var p = PanneauAtelier.new()
+	combat = p
+	add_child(p)
+	p.ouvrir(quetes, quel)
+	await p.ferme
+	combat = null
+	_repit = 0.5
+	sauver()

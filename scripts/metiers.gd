@@ -14,9 +14,30 @@ const RESSOURCES := [
 	["arcanium", "Éclat d'arcanium", "minage", "DENTS_ROUGES", "TERRE_ARIDE", Color("b48aff"), 4, 2, "roche"],
 	["obsidienne", "Obsidienne", "minage", "VOLCAN", "ROCHE_VOLC", Color("9a7aff"), 7, 1, ""],
 ]
-const METIERS := {"herbo": "Herboristerie", "minage": "Minage"}
-const OUTILS := {"herbo": "serpe d'herboriste", "minage": "pioche"}
-const MAITRES := {"herbo": "Nadia, à la palmeraie de Sablerive", "minage": "Dagna, aux Dents Rouges de Sablerive"}
+const METIERS := {"herbo": "Herboristerie", "minage": "Minage", "forge": "Forge", "alchimie": "Alchimie"}
+const OUTILS := {"herbo": "serpe d'herboriste", "minage": "pioche", "forge": "marteau", "alchimie": "alambic"}
+const MAITRES := {"herbo": "Nadia, à la palmeraie de Sablerive", "minage": "Dagna, aux Dents Rouges de Sablerive",
+	"forge": "Kadir, quand il aura sa forge", "alchimie": "Ilyas, quand il aura des fioles"}
+
+## Les recettes de chaque atelier : [produit (clé du sac), nom, quantité, ingrédients, rang requis, note]
+const RECETTES := {
+	"forge": [
+		["sac_fiole", "Fioles de verre", 3, {"sac_obsidienne": 1, "sac_sel": 1}, 1,
+			"Le verre noir du volcan, refondu avec le sel de la grève : il en sort clair."],
+		["sac_lingot_cuivre", "Lingot de cuivre", 1, {"sac_cuivre": 2}, 1, "Pour les boucles, les clous, les gardes."],
+		["sac_lingot_fer", "Lingot de fer", 1, {"sac_fer": 2}, 1, "Le fer des Dents Rouges : la base des lames et des armures."],
+		["sac_lingot_arcanium", "Lingot d'arcanium", 1, {"sac_arcanium": 1, "sac_lingot_fer": 1}, 2,
+			"De la magie figée prise dans le fer. Seul un compagnon sait la tenir au feu."],
+	],
+	"alchimie": [
+		["potions", "Potion de soin", 1, {"sac_fiole": 1, "sac_armoise": 1}, 1, "L'armoise des dunes, infusée et filtrée."],
+		["potions", "Onguent de trèfle", 2, {"sac_fiole": 1, "sac_trefle": 2}, 1, "Le trèfle des landes de La Hurlante : deux doses."],
+		["potions", "Élixir de palme", 2, {"sac_fiole": 1, "sac_palme": 1}, 1, "La palme d'aube, cueillie au lever du soleil : deux doses."],
+		["potions", "Remède des dunes", 3, {"sac_fiole": 1, "sac_racine": 1, "sac_sel": 1}, 2,
+			"Le remède d'Ilyas contre la fièvre des dunes. Trois doses ; rang compagnon."],
+	],
+}
+const ATELIERS := {"forge": "La forge de Kadir", "alchimie": "L'alambic d'Ilyas"}
 const RANGS := ["", "apprenti", "compagnon", "maître"]
 const SEUILS := [0, 0, 15, 40]   # récoltes pour atteindre chaque rang
 const REPOUSSE := 150.0

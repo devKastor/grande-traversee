@@ -35,5 +35,37 @@ Ilyas: Il ne me manque plus que des fioles. Le verrier est parti… L'alchimie, 
 => FIN
 
 ~ fini
-Ilyas: La fièvre des dunes recule, {nom}. Trois caravaniers guéris cette semaine !
+[si alchimie_rang >= 1] => distiller
+[si fioles == 1] => fioles_attente
+Ilyas: La fièvre des dunes recule, {nom}. Trois caravaniers guéris cette semaine ! Mais sans fioles, je n'irai pas plus loin.
+[si forge == 2] - Kadir a sa forge : on peut y souffler des fioles. => fioles
+- Au revoir. => FIN
+
+~ fioles
+set fioles = 1
+Ilyas: Une forge ? Des fioles ? Oh, oh ! Trois, rapporte-m'en trois, et je t'apprends l'alchimie. Promis, juré, distillé.
+=> FIN
+
+~ fioles_attente
+[si sac_fiole >= 3] => fioles_rendre
+Ilyas: Trois fioles de verre. Kadir sait les souffler : de l'obsidienne et du sel, dit-il. Je n'ai pas tout compris, mais j'ai confiance.
+=> FIN
+
+~ fioles_rendre
+set fioles = 2
+set sac_fiole += -3
+set alchimie_rang = 1
+set pieces += 20
+Ilyas: Elles sont parfaites ! Claires comme l'eau de Néfra. Approche : je te montre l'alambic.
+Ilyas: Une fiole, une plante, de la patience. L'armoise soigne ; la palme d'aube et le trèfle donnent deux doses ; et le remède des dunes, trois, mais il faut la main d'un compagnon.
+- Montre-moi. => ouvrir
+- Plus tard. => FIN
+
+~ distiller
+Ilyas: L'alambic chante. Tu viens distiller ?
+- Oui. => ouvrir
+- Pas maintenant. => FIN
+
+~ ouvrir
+set atelier = 2
 => FIN

@@ -33,5 +33,38 @@ Oumar: Dis à Kadir que sa forge renaîtra. Et reviens me voir : on ne bâtit pa
 => FIN
 
 ~ fini
+[si forge == 2] => forge_faite
+[si forge == 1] => forge_attente
 Oumar: Les briques sèchent. Le soleil travaille pour nous, {nom}.
+Oumar: Mais une forge, ce n'est pas que des briques. Il me faut quatre fers des Dents Rouges, pour la grille du foyer et le cerclage de la hotte.
+Oumar: Et du bois dur pour la charpente du soufflet : trois branches de lande, de La Hurlante. Le bois d'ici casse comme du biscuit.
+- Je m'en charge. => forge_accepte
+- Plus tard. => FIN
+
+~ forge_accepte
+set forge = 1
+Oumar: Pour le fer, Dagna t'apprendra à piocher. Pour le bois, Bastien te ramène sur La Hurlante quand tu veux.
+Oumar: Quand tout sera là, on montera la forge, Kadir et moi. Et toi avec, si tu ne crains pas la sueur.
+=> FIN
+
+~ forge_attente
+[si sac_fer >= 4] => forge_bois
+Oumar: Quatre fers des Dents Rouges et trois branches de lande. Le fer d'abord : Dagna pioche au pied des mesas.
+=> FIN
+
+~ forge_bois
+[si sac_branche >= 3] => forge_livrer
+Oumar: Le fer est bon. Il me manque le bois : trois branches de lande, sur La Hurlante. Bastien te ramène.
+=> FIN
+
+~ forge_livrer
+set forge = 2
+set sac_fer += -4
+set sac_branche += -3
+set pieces += 30
+Oumar: Tout est là. On s'y met tout de suite, Kadir et moi. Brique sur brique, et que le vent essaie un peu, pour voir !
+=> FIN
+
+~ forge_faite
+Oumar: Elle tire bien, hein ? Trois générations de maçons, et c'est ma plus belle cheminée.
 => FIN

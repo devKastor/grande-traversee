@@ -121,6 +121,8 @@ func _ambiosse() -> void:
 		["desert_jarres", vx + 15, vy - 2, 1, 1], ["desert_jarres", cote - 1, vy - 1, 1, 1],
 		["desert_jarres", vx - 2, vy + 2, 1, 1], ["desert_chameau", vx + 16, vy - 4, 2, 1],
 	]
+	# Le terrain de la forge de Kadir : un chantier, puis la forge (dessinés par le monde, selon la quête).
+	_occuper(vx + 7, vy + 10, 4, 2)
 	for p in poses:
 		_occuper(p[1], p[2], p[3], p[4])
 		batiments.append(["sprite", p[1], p[2], p[0], p[3], p[4]])
@@ -132,7 +134,8 @@ func _ambiosse() -> void:
 			arbres.append([Deco.ARBRE_ROND, c[0], c[1]])
 	batiments.append(["bateau", cote + 4, vy + 2, 0])
 	lieux = {"souk": Vector2i(vx - 8, vy + 6), "capitainerie": Vector2i(vx + 10, vy - 1),
-		"puits": Vector2i(vx - 8, vy + 10), "dents_rouges": Vector2i(int(W * 0.3) - 6, vy + 1), "palmeraie": Vector2i(int(W * 0.52), int(H * 0.62) - 6)}
+		"puits": Vector2i(vx - 8, vy + 10), "dents_rouges": Vector2i(int(W * 0.3) - 6, vy + 1),
+		"forge_site": Vector2i(vx + 7, vy + 10), "forge": Vector2i(vx + 9, vy + 12), "palmeraie": Vector2i(int(W * 0.52), int(H * 0.62) - 6)}
 	depart = Vector2((cote - 3) * T + 16, vy * T + 28)
 
 
