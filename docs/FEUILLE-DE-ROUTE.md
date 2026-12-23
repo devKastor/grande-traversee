@@ -56,6 +56,11 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 27. Donjon : les Ruines de Tal-Ashir (salles, étages, gardiens, boss, butin d'équipement).
 - [x] 28. Arène des Mirages : dresseurs, champion, règles imposées, Sceau des peuples, limite de niveau des créatures.
 - [x] 29. Vers la suite : passage vers les Dunes de Khar-Ashan (bloc 2) annoncé, carte du continent avec les blocs.
+- [ ] 30. Bloc 2 : la piste de Néfra s'ouvre (Hamid emmène les porteurs du Sceau des Marcheurs, voyage en caravane) ; carte des Dunes de Khar-Ashan et de l'oasis de Néfra.
+- [ ] 31. Néfra : habitants (Marcheurs, voyageurs des autres peuples), marché du sel, quêtes, intérieurs.
+- [ ] 32. Les tempêtes de sable (la vue se réduit, on cherche un abri) et la faune des grandes dunes (sans nouvelles images IA tant que le crédit est vide : recolorations ou dessin au code).
+- [ ] 33. Khamsin, le dragon des sables, aperçu de loin ; une quête sur les dragons parias (lore : ils n'obéissent plus à la matriarche).
+- [ ] 34. Le chameau de caravane : une monture pour les grandes distances (vitesse, quête pour l'obtenir).
 
 ## Journal
 - 2026-12-22 : feuille créée. État : île LPC, création de perso, 6 PNJ (IA locale), carte.
