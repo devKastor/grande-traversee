@@ -44,6 +44,14 @@ const EPREUVES := [
 	{"dresseur": "Hrolf", "gain": 190, "equipe": [["cornebise", 30], ["brumelaine", 31], ["scorgivre", 31]],
 		"regles": {"trois": true, "sans_potion": true,
 			"texte": "L'épreuve du Nordhal : trois créatures, ni potion ni remède. Le froid et le nombre, comme dans une vraie bataille."}},
+	# L'Épreuve de la Houle, à la Maison de la Houle : la dernière donne le Sceau de la Houle.
+	{"dresseur": "Gwenn", "f": true, "gain": 110, "equipe": [["goelame", 30], ["pincegreve", 31]],
+		"regles": {"maree": true, "texte": "L'épreuve de la marée : l'avantage change de camp tous les deux tours. Frappe quand la mer est avec toi."}},
+	{"dresseur": "Morgane", "f": true, "gain": 120, "equipe": [["meduselle", 31], ["embrunelle", 31], ["varechine", 32]],
+		"regles": {"trois": true, "interdit": "terre", "texte": "L'épreuve du large : trois créatures, et pas de terre. En mer, il n'y en a pas."}},
+	{"dresseur": "Nolwenn", "f": true, "gain": 200, "equipe": [["embrunelle", 32], ["pincegreve", 32], ["meduselle", 33]],
+		"regles": {"maree": true, "sans_potion": true,
+			"texte": "L'épreuve de la Houle : la marée, et ni potion ni remède. La mer ne fait pas de cadeau, elle reprend ce qu'elle donne."}},
 ]
 const TEINTES_FOULE := ["b03a2e", "2e5fa8", "d9a23a", "4f8a3a", "7a3a8a", "e0d2b0", "3a2a22", "c86a2a"]
 const PEAUX := ["f1c9a0", "d9a77a", "a8744a", "7a4a2a"]

@@ -42,6 +42,7 @@ func _dragons() -> void:
 	R.eveil_dragons = 6
 	verifier(R.creature(f, 20)["attaque"] == R.creature(g, 20)["attaque"], "un dragon à six sceaux a sa pleine force")
 	verifier(is_equal_approx(R.force_dragon(0), 0.7) and is_equal_approx(R.force_dragon(9), 1.0), "force des dragons de 70 % à 100 %")
+	verifier(R.maree(0, true) > 1.0 and R.maree(1, true) > 1.0 and R.maree(2, true) < 1.0 and R.maree(2, false) > 1.0 and R.maree(4, true) > 1.0, "la marée change de camp tous les deux tours")
 
 
 func _elements() -> void:

@@ -186,6 +186,13 @@ static func efficacite(element: String, cible: String) -> float:
 
 
 ## Dégâts d'une attaque ; alea entre 0,85 et 1 (passé en paramètre pour les tests).
+## La règle de la marée (Épreuve de la Houle) : l'avantage change de camp tous les deux tours.
+## Les deux premiers tours sont à l'aventurier (+25 % de dégâts), les deux suivants à l'adversaire.
+static func maree(tour: int, de_mon_cote: bool) -> float:
+	var a_moi := (tour / 2) % 2 == 0
+	return 1.25 if a_moi == de_mon_cote else 0.8
+
+
 static func degats(att: Dictionary, def: Dictionary, attaque: Array, alea := 1.0) -> int:
 	var puissance := float(attaque[2])
 	var force := float(att["attaque"]) * (1.5 if att["furie"] > 0 else 1.0)

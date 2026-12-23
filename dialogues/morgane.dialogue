@@ -1,4 +1,4 @@
-# Morgane, gardienne du phare : la Matriarche aperçue au large.
+# Morgane, gardienne du phare : la Matriarche aperçue au large, et la deuxième épreuve de la Houle.
 ~ debut
 [si vu_matriarche == 1] => apres
 Morgane: Chut. Regarde la mer, pas moi. Là-bas, vers l'est. Tu vois ?
@@ -15,6 +15,34 @@ Morgane: Tu es la première personne à qui je la montre qui ne s'enfuit pas en 
 => FIN
 
 ~ apres
+[si arene_17 == 1] => fini
 Morgane: Elle est encore là-bas. Elle regarde la côte, je crois. Ou elle regarde le rocher de Ressac.
+- Pourquoi regarde-t-elle Ressac ? => ressac
+- Je viens pour l'Épreuve de la Houle. => defier
+- Je te laisse guetter. => FIN
+
+~ ressac
 Morgane: Un dragon qui lui a dit non, à portée de vue. Je ne sais pas si elle attend qu'il revienne, ou qu'il tombe.
+=> apres
+
+~ defier
+[si arene_16 < 1] => trop_tot
+set epreuve_houle = 1
+Morgane: L'épreuve du large : trois créatures, et pas de terre. En mer, il n'y en a pas.
+- Au combat. => defi
+- Pas encore. => FIN
+
+~ trop_tot
+set epreuve_houle = 1
+Morgane: Gwenn d'abord, au quai. On ne monte pas au phare avant d'avoir appris la marée.
 => FIN
+
+~ defi
+set defi = 17
+Morgane: Regarde-moi, cette fois.
+=> FIN
+
+~ fini
+Morgane: Tu tiens le large. Va voir la Mère. Et regarde la mer en descendant : elle t'a vu, elle aussi.
+- Une revanche ? => defi
+- À plus tard. => FIN

@@ -95,6 +95,8 @@ const QUETES := [
 		"but": "Cueillir 4 lichens de givre dans les touffes d'herbe gelée de la toundra, au sud, pour Ylva.", "compte": "sac_lichen_givre", "sur": 4},
 	{"id": "epreuve_nord", "titre": "L'Épreuve du Nordhal", "qui": "Hrolf", "region": "nordhal", "cap": "feu",
 		"but": "Battre Halvard, puis Brynja, puis le jarl Hrolf à l'Épreuve du Nordhal, autour du grand feu.", "compte": "nords_gagnes", "sur": 3},
+	{"id": "epreuve_houle", "titre": "L'Épreuve de la Houle", "qui": "Nolwenn", "region": "septmers", "cap": "capitainerie",
+		"but": "Battre Gwenn, puis Morgane, puis Nolwenn, la Mère de la Houle, à l'Épreuve de la Houle.", "compte": "houles_gagnees", "sur": 3},
 	{"id": "mailles", "titre": "Les mailles d'Annaig", "qui": "Annaig", "region": "septmers", "cap": "greves",
 		"but": "Vaincre 3 Pincegrèves sur les grèves, au sud de Varech, pour que les filets d'Annaig tiennent.", "compte": "vaincu_pincegreve", "sur": 3},
 	{"id": "algues", "titre": "La cueillette des grèves", "qui": "Loïc", "region": "septmers", "cap": "greves",

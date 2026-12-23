@@ -1,8 +1,11 @@
-# Gwenn, capitaine du port de Varech : la mer fermée, le rêve des autres continents.
+# Gwenn, capitaine du port de Varech : la mer fermée, le rêve des autres continents, et la première épreuve de la Houle.
 ~ debut
+[si arene_16 == 1] => fini
 Gwenn: C'est ma cogue, la plus rapide de la côte. Enfin, elle l'était quand elle sortait.
 - Où irais-tu, si tu pouvais ? => loin
 - Qu'est-ce qui t'en empêche ? => recifs
+- Qu'est-ce que l'Épreuve de la Houle ? => quoi
+- Je te défie. => defier
 - Bon vent. => FIN
 
 ~ loin
@@ -14,3 +17,30 @@ Gwenn: Un jour, je t'y mènerai. Le jour où la mer voudra bien.
 Gwenn: Au-delà des récifs, la mer se lève sans vent. Les barques qui ont essayé sont revenues sans rames. Ou ne sont pas revenues.
 Gwenn: La Mère dit que c'est la Matriarche. Morgane, au phare, dit qu'elle l'a vue. Moi, je dis qu'il faut attendre. Et ça m'énerve.
 => debut
+
+~ quoi
+Gwenn: Trois marins de la Houle : moi, Morgane, puis la Mère. Qui bat la Mère porte le Sceau de la Houle. Les Gens de la Houle n'en donnent pas souvent.
+Gwenn: Chez nous, on se bat comme la mer : la marée tourne tous les deux tours. Frappe quand elle te porte, tiens bon quand elle se retire.
+=> debut
+
+~ defier
+set epreuve_houle = 1
+[si sceaux < 4] => trop_tot
+Gwenn: L'épreuve de la marée. Je ne fais pas de cadeau, même à quai.
+- Au combat. => defi
+- Pas encore. => FIN
+
+~ trop_tot
+Gwenn: Quatre sceaux, d'abord. La mer ne se dérange pas pour moins.
+=> FIN
+
+~ defi
+set defi = 16
+Gwenn: Larguez les amarres !
+=> FIN
+
+~ fini
+Gwenn: Tu as le pied marin, toi. Morgane, maintenant : elle t'attend au phare, et elle ne rit jamais.
+- Une revanche ? => defi
+- Où irais-tu, si tu pouvais ? => loin
+- À plus tard. => FIN

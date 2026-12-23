@@ -6,6 +6,7 @@ Ressac: (Il ne veut pas de toi ici. Pas encore.)
 => FIN
 
 ~ parle
+[si sceau_houle == 1] => salue
 [si vu_ressac == 1] => revoir
 Ressac: (Le dragon te regarde, longtemps. Ses yeux sont dorés, et très fatigués.)
 Ressac: Cinq peuples t'ont jugé. Le vent le dit. Alors je te parlerai, une fois.
@@ -27,4 +28,11 @@ set vu_ressac = 1
 
 ~ revoir
 Ressac: Tu reviens. Les humains reviennent toujours. C'est ce que j'aime le moins chez vous. Et le plus.
+=> FIN
+
+~ salue
+Ressac: (Le dragon se lève sur son rocher. Il déplie une aile, lentement, comme on salue.)
+Ressac: La Houle t'a donné son coquillage. Six peuples, maintenant. Même elle, au large, l'a entendu.
+Ressac: Je ne suis plus si las, quand tu passes. Je ne sais pas pourquoi. Va. Reviens.
+set vu_ressac = 1
 => FIN

@@ -516,6 +516,9 @@ func _choix_ennemi() -> Array:
 	return meilleur if randf() > 0.3 else ennemi["attaques"][randi() % ennemi["attaques"].size()]
 
 
+var _maree_tours := 0   # Épreuve de la Houle : les tours comptés pour la marée
+
+
 func _attaquer(att: Dictionary, def: Dictionary, attaque: Array, de_mon_cote: bool) -> void:
 	var vue_att = vue_actif if de_mon_cote else vue_ennemi
 	var vue_def = vue_ennemi if de_mon_cote else vue_actif
@@ -535,6 +538,8 @@ func _attaquer(att: Dictionary, def: Dictionary, attaque: Array, de_mon_cote: bo
 	tw.tween_property(vue_att, "position", depart, 0.18)
 	await tw.finished
 	var n := R.degats(att, def, attaque, randf_range(0.85, 1.0))
+	if epreuve.get("regles", {}).get("maree", false):
+		n = maxi(1, roundi(n * R.maree(_maree_tours, de_mon_cote)))
 	def["pv"] = maxi(0, def["pv"] - n)
 	Style.jouer("coup", -4.0)
 	_toucher(vue_def, n)
@@ -623,6 +628,10 @@ func _toucher(vue: Node2D, n: int) -> void:
 
 
 func _apres_tour() -> void:
+	if epreuve.get("regles", {}).get("maree", false):
+		_maree_tours += 1
+		if _maree_tours % 2 == 0:
+			await _dire("La marée tourne : l'avantage passe %s." % ("de ton côté" if R.maree(_maree_tours, true) > 1.0 else "à l'adversaire"))
 	for etat in ["furie", "bouclier", "garde"]:
 		if int(actif.get(etat, 0)) > 0:
 			actif[etat] -= 1

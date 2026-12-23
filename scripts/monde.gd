@@ -1568,7 +1568,7 @@ func _fin_epreuve(resultat: String, n: int, premier) -> void:
 		var gain: int = int(e["gain"]) if premiere else int(e["gain"]) / 4
 		quetes["pieces"] = int(quetes.get("pieces", 0)) + gain
 		if premiere:
-			var compte := "nords_gagnes" if n > 12 else "fils_gagnes" if n > 9 else ("enclumes_gagnees" if n > 6 else ("courses_gagnees" if n > 3 else "arenes_gagnees"))
+			var compte := "houles_gagnees" if n > 15 else "nords_gagnes" if n > 12 else "fils_gagnes" if n > 9 else ("enclumes_gagnees" if n > 6 else ("courses_gagnees" if n > 3 else "arenes_gagnees"))
 			quetes[compte] = int(quetes.get(compte, 0)) + 1
 		Style.jouer("quete", -2.0)
 		if n == 3 and premiere:
@@ -1615,6 +1615,17 @@ func _fin_epreuve(resultat: String, n: int, premier) -> void:
 				"Il te passe au cou un croc de Cornebise, lié d'un lacet de cuir :\nle Sceau du Nord."])
 			hud.dire("Sceau du Nord ! Niveau max. des créatures : %d. +%d pièces."
 				% [Regles.niveau_max(int(quetes["sceaux"])), gain], "quete")
+		elif n == 18 and premiere:
+			quetes["sceaux"] = int(quetes.get("sceaux", 0)) + 1
+			quetes["sceau_houle"] = 1
+			quetes["epreuve_houle"] = 2
+			await _cinematique_sceau(["Nolwenn se lève. Dans la Maison de la Houle, personne ne parle ; dehors, on entend la mer.",
+				"« Les Gens de la Houle te doivent une marée, %s. Nous payons toujours nos dettes. »" % donnees["nom"],
+				"Elle détache de son cou un coquillage nacré, percé d'un trou, et le pose dans ta main :\nle Sceau de la Houle."])
+			hud.dire("Sceau de la Houle ! Niveau max. des créatures : %d. +%d pièces."
+				% [Regles.niveau_max(int(quetes["sceaux"])), gain], "quete")
+		elif n > 15:
+			hud.dire("Les marins tapent du pied sur le plancher : %s s'incline. +%d pièces." % [e["dresseur"], gain], "piece")
 		elif n > 12:
 			hud.dire("Les Guerriers frappent leurs boucliers : %s s'incline. +%d pièces." % [e["dresseur"], gain], "piece")
 		elif n > 9:

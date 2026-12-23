@@ -1,9 +1,11 @@
-# Nolwenn, Mère de la Houle, dans la Maison de la Houle : le peuple de la mer et ce qu'il garde.
+# Nolwenn, Mère de la Houle, dans la Maison de la Houle : le peuple de la mer, ce qu'il garde, et la dernière épreuve.
 ~ debut
+[si sceau_houle == 1] => fini
 Nolwenn: Assieds-toi. Ici, on ne parle pas debout : la mer nous a appris la patience.
 - Qui êtes-vous, les Gens de la Houle ? => peuple
 - Pourquoi les bateaux restent-ils à quai ? => mer
 - Et le dragon des falaises ? => dragon
+- Je viens pour l'Épreuve de la Houle. => defier
 - Je repasserai. => FIN
 
 ~ peuple
@@ -21,3 +23,27 @@ Nolwenn: Nous attendons. Nous avons toujours su attendre.
 Nolwenn: Ressac. Un dragon qui a dit non à la Matriarche. Il est venu se poser là-haut, il y a trois hivers, et il n'est jamais reparti.
 Nolwenn: Il ne nous fait aucun mal. Il ne nous parle pas non plus. Les dragons ne s'approchent pas de ceux qui débutent.
 => debut
+
+~ defier
+[si arene_17 < 1] => trop_tot
+set epreuve_houle = 1
+Nolwenn: L'épreuve de la Houle : la marée, et ni potion ni remède. La mer ne fait pas de cadeau. Elle reprend ce qu'elle donne.
+- Au combat. => defi
+- Pas encore. => FIN
+
+~ trop_tot
+set epreuve_houle = 1
+Nolwenn: Gwenn au quai, puis Morgane au phare. Ensuite, reviens t'asseoir ici.
+=> FIN
+
+~ defi
+set defi = 18
+Nolwenn: Debout, alors. Pour une fois.
+=> FIN
+
+~ fini
+Nolwenn: Le coquillage te va bien. Six peuples, maintenant, n'est-ce pas ? Ansel t'attend à Azuréa, avec sa porte.
+Nolwenn: Quand la mer rouvrira, les Gens de la Houle se souviendront de toi. Gwenn surtout : elle te doit un voyage.
+- Une revanche ? => defi
+- Et le dragon des falaises ? => dragon
+- À plus tard. => FIN

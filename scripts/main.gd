@@ -238,7 +238,7 @@ func _ready() -> void:
 		if "--course" in args:
 			# Lance l'épreuve n de la Course des Vents, en plein air ; --gagner la donne gagnée.
 			m.equipe = [{"id": "venturne", "niveau": 18}, {"id": "brumeval", "niveau": 18}, {"id": "herbeline", "niveau": 17}, {"id": "sinuherbe", "niveau": 17}]
-			m.quetes["sceaux"] = 1 if int(args[args.find("--course") + 1]) <= 6 else (2 if int(args[args.find("--course") + 1]) <= 9 else (3 if int(args[args.find("--course") + 1]) <= 12 else 4))
+			m.quetes["sceaux"] = 1 if int(args[args.find("--course") + 1]) <= 6 else (2 if int(args[args.find("--course") + 1]) <= 9 else (3 if int(args[args.find("--course") + 1]) <= 12 else (4 if int(args[args.find("--course") + 1]) <= 15 else 5)))
 			m._former_equipe()
 			var n := int(args[args.find("--course") + 1])
 			m._epreuve(n)
@@ -253,7 +253,7 @@ func _ready() -> void:
 				print("SCEAUX=", m.quetes.get("sceaux"), " COURSES=", m.quetes.get("courses_gagnees"), " VENTS=", m.quetes.get("sceau_vents"),
 					" ENCLUMES=", m.quetes.get("enclumes_gagnees"), " ENCLUME=", m.quetes.get("sceau_enclume"),
 					" FILS=", m.quetes.get("fils_gagnes"), " FIL=", m.quetes.get("sceau_fil"),
-					" NORDS=", m.quetes.get("nords_gagnes"), " NORD=", m.quetes.get("sceau_nord"))
+					" NORDS=", m.quetes.get("nords_gagnes"), " NORD=", m.quetes.get("sceau_nord"), " HOULES=", m.quetes.get("houles_gagnees"), " HOULE=", m.quetes.get("sceau_houle"))
 		await _capturer(args[args.find("--capture-monde") + 1])
 		return
 	if "--capture-dialogue" in args:
