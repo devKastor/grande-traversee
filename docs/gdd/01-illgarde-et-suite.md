@@ -99,3 +99,25 @@ Sablerive, Néfra, Dents Rouges, Tal-Ashir, Arène des Mirages, Sceau des peuple
 racine-de-mirage, fleur de sel, palme d'aube, et les noms des habitants et des créatures du désert.
 Les noms du coffre (Khar-Ashan, Marcheurs du désert, Khamsin, Steppes d'Orvent, Sylve d'Elenwë, Monts
 Khazdur, Nordhal, Azuréa) ne changent pas.
+
+## 9. Après Azuréa : la suite des blocs (proposition)
+
+Les six blocs du tableau sont bâtis, avec quatre Sceaux des peuples : les Marcheurs (Sablerive), les
+Vents (Orvent), l'Enclume (Khazdur) et la Tour (Azuréa). Le Conclave des Gardiens est annoncé : Ansel,
+son héraut, attend à Azuréa ceux qui portent quatre sceaux, et la porte est marquée sur la carte du
+monde, scellée tant qu'il manque des peuples. Il en faut **six**.
+
+| Ordre | Bloc | Peuple | Ce qu'il apporte |
+|---|---|---|---|
+| 7 | **Le Nordhal**, au-delà du cairn, au nord des Monts | Guerriers du Nord | Le cinquième sceau (une épreuve de résistance au froid et au nombre), la chasse au grand gibier, un donjon dans la glace |
+| 8 | La côte des Sept Mers, à l'est d'Azuréa | un peuple de la mer (provisoire) | Le sixième sceau, les premiers dragons parias croisés de près, la Matriarche aperçue au large ; un port vers d'autres continents |
+| 9 | Le Conclave des Gardiens, au cœur de l'Illgarde | les Gardiens | La « Ligue » : une suite de combats contre les Gardiens, ouverte avec six sceaux ; la fin du premier acte |
+| 10 | Les marches de la Brèche | — | Les terres touchées par l'Envers : la vraie menace, des bêtes défaites, la marque de la Brèche en jeu |
+
+Le cratère d'Ovox reste hors de portée : sa barrière ne s'ouvre qu'aux plus puissants (plus de 95 % du
+bestiaire) et seulement en groupe nombreux ; il viendra avec le jeu en ligne, plus tard.
+
+Noms provisoires de ce bloc : la côte des Sept Mers (nom de lieu), le peuple de la mer, Ansel, et les
+noms des habitants et créatures d'Azuréa (Cassien, Mirelle, Néra, Pell, Lysandre, Aubin, Thibaut,
+Solène, Corisande ; Azurine, Pétalune, Lacrimel, Mantelac, Glyphelin, Filandre, Trame noire, Glyphe
+défait, le Tisserand défait ; les Voûtes du Fil).

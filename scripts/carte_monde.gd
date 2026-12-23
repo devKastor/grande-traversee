@@ -13,6 +13,8 @@ const BLOCS := [
 	["khazdur", "Monts Khazdur", "Nains, Guerriers du Nord", Vector2(282, 112)],
 	["azurea", "Azuréa", "Arcanistes", Vector2(470, 112)],
 ]
+## Le Conclave des Gardiens, là où se touchent les Steppes, les Dunes et Azuréa.
+const CONCLAVE := Vector2(372, 150)
 const OUVERTS := ["hurlante", "sablerive", "nefra", "orvent", "elenwe", "khazdur", "azurea"]
 const ECHELLE := 1.25
 
@@ -104,6 +106,24 @@ func preparer(region: String) -> void:
 			var tw := point.create_tween().set_loops()
 			tw.tween_property(point, "modulate:a", 0.35, 0.6)
 			tw.tween_property(point, "modulate:a", 1.0, 0.6)
+	# Le Conclave des Gardiens, au cœur de l'Illgarde : une porte scellée tant qu'il manque des peuples.
+	var conclave := CONCLAVE * ECHELLE
+	var cercle := Line2D.new()
+	cercle.width = 2.0
+	cercle.default_color = Color(0.45, 0.22, 0.5, 0.75)
+	for k in 25:
+		cercle.add_point(conclave + Vector2.from_angle(k * TAU / 24) * 14.0)
+	add_child(cercle)
+	var verrou := TextureRect.new()
+	verrou.texture = Style.icone("verrou")
+	verrou.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	verrou.size = Vector2(28, 28)
+	verrou.position = conclave - Vector2(14, 14)
+	add_child(verrou)
+	var nc := _texte("Conclave des Gardiens", 13, Color("4a1e52"))
+	nc.position = conclave + Vector2(-110, 14)
+	var sc := _texte("Scellé : les sceaux de six peuples", 11, Color(0.3, 0.12, 0.33, 0.8))
+	sc.position = conclave + Vector2(-110, 30)
 	var titre := _texte("Héréga — l'Illgarde et La Hurlante", 15, Color("3a2412"))
 	titre.position = Vector2(custom_minimum_size.x / 2 - 110, 16)
 

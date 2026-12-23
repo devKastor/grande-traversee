@@ -87,6 +87,8 @@ const QUETES := [
 		"but": "Descendre dans les Voûtes du Fil, sous la grande arche des ruines, et trouver ce qui défait le Fil.", "compte": "voutes_boss", "sur": 1},
 	{"id": "epreuve_fil", "titre": "L'Épreuve du Fil", "qui": "Corisande", "region": "azurea", "cap": "village",
 		"but": "Battre Thibaut, puis Solène, puis Corisande à l'Épreuve du Fil, sur la place d'Azuréa.", "compte": "fils_gagnes", "sur": 3},
+	{"id": "conclave", "titre": "Le Conclave des Gardiens", "qui": "Ansel", "region": "azurea",
+		"but": "Réunir les sceaux de six peuples pour que s'ouvre la porte du Conclave, au cœur de l'Illgarde.", "compte": "sceaux", "sur": 6},
 	{"id": "maitrise_alchimie", "titre": "L'épreuve de l'encre", "qui": "Mirelle", "region": "azurea",
 		"but": "Fabriquer 2 encres runiques de ta main (fleur d'azur, éclat du Fil, une fiole) et les montrer à Mirelle.", "compte": "sac_encre_runique", "sur": 2},
 	{"id": "chameau", "titre": "Un chameau pour la route", "qui": "Hamid", "region": "nefra",

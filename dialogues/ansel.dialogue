@@ -1,0 +1,33 @@
+# Ansel, héraut du Conclave des Gardiens : il présente le Conclave à qui porte quatre sceaux.
+~ debut
+[si sceaux >= 4] => message
+Ansel: Je porte un message. Pas pour tout le monde.
+- Pour qui, alors ? => qui
+- Tant pis. => FIN
+
+~ qui
+Ansel: Pour ceux que quatre peuples ont reconnus. Les Marcheurs, les Vents, l'Enclume, la Tour. Reviens quand tu porteras leurs quatre sceaux.
+=> FIN
+
+~ message
+[si conclave >= 1] => rappel
+Ansel: Quatre sceaux. Alors ce message est pour toi.
+Ansel: Il existe, au cœur de l'Illgarde, un lieu où les peuples se retrouvent quand le monde vacille : le Conclave des Gardiens.
+Ansel: Les Gardiens ne sont pas des rois. Ce sont ceux que les peuples ont jugés dignes, chacun à sa manière. Ils veillent sur l'Illgarde, depuis que la Brèche s'est ouverte.
+- Comment y entrer ? => entrer
+- Pourquoi moi ? => pourquoi
+
+~ pourquoi
+Ansel: Parce que tu voyages. Ceux qui restent chez eux ne voient qu'une part du monde. Le Conclave a besoin de ceux qui l'ont vu en entier.
+=> entrer
+
+~ entrer
+set conclave = 1
+Ansel: La porte du Conclave ne s'ouvre qu'aux sceaux de six peuples. Il t'en manque deux.
+Ansel: Les Guerriers du Nord, au-delà du cairn du Nordhal. Et d'autres, plus loin, que la carte ne montre pas encore.
+Ansel: Regarde ta carte du monde : la porte est marquée, au cœur de l'Illgarde. Elle restera scellée tant que tu n'auras pas les six.
+=> FIN
+
+~ rappel
+Ansel: Six sceaux. La porte, au cœur de l'Illgarde. Les Guerriers du Nord t'attendent au-delà du cairn du Nordhal.
+=> FIN

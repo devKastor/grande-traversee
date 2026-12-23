@@ -318,5 +318,37 @@
    "Un sceau ne rend pas fort. Il rend responsable.",
    "Après la Tour, il reste le Conclave. Mais ça, c'est une autre histoire."
   ]
+ },
+ {
+  "id": "ansel",
+  "nom": "Ansel",
+  "role": "héraut du Conclave des Gardiens",
+  "lieu": [
+   "tour",
+   7,
+   4
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "paladin",
+   "peau": "olive",
+   "coiffure": "ch_courte",
+   "cheveux": "black",
+   "yeux": "gray",
+   "barbe": "barbe_courte",
+   "tenue": "black",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Solennel, patient, il pèse chaque mot comme une pièce d'or.",
+  "raison": "Trouver ceux que le Conclave attend.",
+  "quotidien": "Il attend au pied de la Tour, un parchemin scellé à la ceinture.",
+  "salut": "Je porte un message. Pas pour tout le monde.",
+  "secours": [
+   "Le Conclave ne convoque personne. Il attend.",
+   "Quatre sceaux, c'est beaucoup. Six, c'est ce qu'il faut.",
+   "Je ne dirai pas où les Gardiens se réunissent. La carte le dit déjà."
+  ]
  }
 ]
