@@ -41,6 +41,7 @@ const REGIONS := {
 	"hurlante": ["res://scripts/ile.gd", "res://donnees/pnj.json"],
 	"sablerive": ["res://scripts/sablerive.gd", "res://donnees/pnj_sablerive.json"],
 	"nefra": ["res://scripts/nefra.gd", "res://donnees/pnj_nefra.json"],
+	"orvent": ["res://scripts/orvent.gd", "res://donnees/pnj_orvent.json"],
 }
 
 var region := "hurlante"
@@ -338,6 +339,11 @@ func _suivre_compagnes() -> void:
 func _voir_creatures() -> void:
 	for c in sauvages:
 		var dist: float = c.position.distance_to(joueur.position)
+		# Dans les hautes herbes d'Orvent, une bête ne se voit que de près : l'herbe frémit, c'est tout.
+		if ile.steppe and ile.zone_px(c.position) == Ile.Zone.HAUTES_HERBES:
+			c.modulate.a = clampf((150.0 - dist) / 90.0, 0.18, 1.0)
+			c.montrer_nom(dist < 70.0)
+			continue
 		c.montrer_nom(dist < 110.0)
 		if dist < 140.0 and not quetes.has("vu_" + c.fiche["id"]):
 			quetes["vu_" + c.fiche["id"]] = 1
@@ -364,6 +370,8 @@ func _fin_combat(resultat: String, c) -> void:
 		"victoire", "capture":
 			quetes["victoires_lien"] = int(quetes.get("victoires_lien", 0)) + 1
 			if resultat == "victoire":
+				var tues := "vaincu_" + str(c.fiche["id"])
+				quetes[tues] = int(quetes.get(tues, 0)) + 1
 				var gain: int = 2 + int(c.niveau) * 3
 				quetes["pieces"] = int(quetes.get("pieces", 0)) + gain
 				hud.dire("+%d pièces" % gain, "piece")
@@ -692,13 +700,20 @@ func _voyager(dest: String) -> void:
 	partie.erase("position")
 	# On arrive par où l'on voyage : au quai par la cogue, au camp des caravanes par la piste.
 	partie["arrivee"] = "caravane" if dest == "nefra" else ("relais" if region_avant == "nefra" else "quai")
+	if dest == "orvent":
+		partie["arrivee"] = "porte"
+	elif region_avant == "orvent":
+		partie["arrivee"] = "porte_orvent"
 	Sauvegarde.ecrire(partie)
 	var m = get_script().new()
 	get_parent().add_child(m)
 	m.preparer(partie["apparence"], partie)
 	const ACCUEIL := {"sablerive": "La cogue accoste. Bienvenue à Sablerive.", "hurlante": "La cogue accoste. Bienvenue à Ambiosse.",
-		"nefra": "Six jours de piste. Les palmes de Néfra se lèvent sur l'horizon."}
-	if dest == "sablerive" and region_avant == "nefra":
+		"nefra": "Six jours de piste. Les palmes de Néfra se lèvent sur l'horizon.",
+		"orvent": "La Porte d'Orvent. Derrière, l'herbe ondule jusqu'au bout du monde."}
+	if dest == "nefra" and region_avant == "orvent":
+		m.hud.dire("Elkan te ramène à la Porte. Le sable, de nouveau.", "lieu")
+	elif dest == "sablerive" and region_avant == "nefra":
 		m.hud.dire("La caravane de Hamid entre dans Sablerive, chargée de sel.", "lieu")
 	else:
 		m.hud.dire(ACCUEIL[dest], "lieu")
@@ -730,7 +745,7 @@ func _cinematique(etapes: Array, piste := "rite") -> void:
 ## La piste de chaque coin de l'île ; le large garde celle d'où l'on vient.
 func _piste_zone(z: int) -> String:
 	match z:
-		Ile.Zone.AMBIOSSE: return "village"
+		Ile.Zone.AMBIOSSE, Ile.Zone.ORVENT: return "village"
 		Ile.Zone.SABLERIVE, Ile.Zone.PALMERAIE, Ile.Zone.NEFRA: return "desert"
 		Ile.Zone.DUNES, Ile.Zone.DENTS_ROUGES, Ile.Zone.OUED, Ile.Zone.GRAND_ERG, Ile.Zone.ROCS_KHAMSIN: return "dunes"
 		Ile.Zone.SUD: return "jungle"
@@ -976,6 +991,9 @@ func _fin_dialogue() -> void:
 	elif int(quetes.get("caravane", 0)) == 1:
 		quetes["caravane"] = 0
 		_voyager("nefra" if region == "sablerive" else "sablerive")
+	elif int(quetes.get("passage", 0)) == 1:
+		quetes["passage"] = 0
+		_voyager("orvent" if region == "nefra" else "nefra")
 	elif int(quetes.get("voyage", 0)) == 1:
 		quetes["voyage"] = 0
 		_voyager("sablerive" if region == "hurlante" else "hurlante")
@@ -1016,6 +1034,8 @@ func _process(_delta: float) -> void:
 			_soigner_tous("Les Exilés soignent ton équipe.")
 		elif z == Ile.Zone.SABLERIVE or z == Ile.Zone.NEFRA:
 			_soigner_tous("Les Marcheurs du désert offrent l'eau et l'ombre à ton équipe.")
+		elif z == Ile.Zone.ORVENT:
+			_soigner_tous("Le clan des Vents partage son feu et son lait de jument avec ton équipe.")
 		var nom_zone: String = Ile.Zone.keys()[z]
 		if nom_zone in LIEUX_CARTE and not quetes.has("vu_" + nom_zone):
 			quetes["vu_" + nom_zone] = 1

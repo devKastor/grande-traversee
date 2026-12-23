@@ -13,7 +13,7 @@ const BLOCS := [
 	["khazdur", "Monts Khazdur", "Nains, Guerriers du Nord", Vector2(282, 112)],
 	["azurea", "Azuréa", "Arcanistes", Vector2(470, 112)],
 ]
-const OUVERTS := ["hurlante", "sablerive", "nefra"]
+const OUVERTS := ["hurlante", "sablerive", "nefra", "orvent"]
 const ECHELLE := 1.25
 
 
@@ -42,7 +42,7 @@ func preparer(region: String) -> void:
 		var t := k / 12.0
 		route.add_point((BLOCS[0][3].lerp(BLOCS[1][3], t) + Vector2(0, sin(t * PI) * 22)) * ECHELLE)
 	add_child(route)
-	# Le sentier de la Porte d'Orvent, de Néfra vers les Steppes : en pointillés, il n'est pas encore ouvert.
+	# Le sentier de la Porte d'Orvent, de Néfra vers les Steppes : en pointillés, un sentier d'herbe et non une route.
 	for k in 10:
 		var t0 := k / 10.0
 		var t1 := t0 + 0.06

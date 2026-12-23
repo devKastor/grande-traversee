@@ -1029,5 +1029,41 @@
   "region": "nefra",
   "donjon": true,
   "capturable": false
+ },
+ {
+  "id": "sans_trace",
+  "nom": "Sans-Trace",
+  "famille": "Esprits",
+  "element": "esprit",
+  "image": "sablovore_ia",
+  "cadre": [
+   62,
+   58
+  ],
+  "echelle": 1.1,
+  "teinte": [
+   0.62,
+   0.35,
+   0.55
+  ],
+  "lueur": "9a4cff",
+  "zone": "GRAND_ERG",
+  "sols": [
+   "SABLE"
+  ],
+  "niveaux": [
+   12,
+   14
+  ],
+  "nombre": 4,
+  "stats": {
+   "pv": 50,
+   "attaque": 15,
+   "defense": 11,
+   "vitesse": 12
+  },
+  "texte": "Une bête de la Brèche, échappée des hautes herbes d'Orvent. Elle marche sur le sable sans y laisser une seule empreinte.",
+  "region": "nefra",
+  "capturable": false
  }
 ]

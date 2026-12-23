@@ -13,10 +13,42 @@ Elkan: Ils m'ont trouvé dans l'herbe quand j'étais petit. J'ai appris à couri
 => debut
 
 ~ passer
+[si chasse == 2] => passage
+[si chasse == 1] => chasse_attente
 Elkan: Pas encore. Les clans ont levé la Grande Chasse : tant qu'elle dure, personne ne traverse.
 Elkan: Ils chassent ce que la Brèche a lâché dans les hautes herbes. Des bêtes qui ne laissent pas de traces.
-Elkan: Quand la chasse finira, je te ferai signe. Les centaures aiment ceux qui ont déjà marché longtemps.
+Elkan: Certaines ont passé la Porte. Elles rôdent dans l'erg, de ce côté-ci. Les clans ne viendront pas les chercher dans le sable.
+- Je vais les chasser pour eux. => chasse_oui
+- Je reviendrai. => debut
+
+~ chasse_oui
+set chasse = 1
+Elkan: Les Sans-Trace. Tu les reconnaîtras : le sable ne bouge pas sous leurs pas.
+Elkan: Trois suffiront. Les clans comptent les bêtes tombées ; ils sauront qu'un voyageur a chassé avec eux.
+=> FIN
+
+~ chasse_attente
+[si vaincu_sans_trace >= 3] => chasse_rendre
+Elkan: Les Sans-Trace rôdent dans l'erg, autour de Néfra. Cherche là où le sable ne garde aucune empreinte.
+=> FIN
+
+~ chasse_rendre
+set chasse = 2
+set pieces += 50
+Elkan: Trois ! Regarde les bannières : elles retombent. Le vent a tourné vers l'ouest.
+Elkan: Les clans ont fini la Grande Chasse, et ton nom court déjà dans l'herbe. Cinquante pièces, de la part des chasseurs.
+Elkan: La Porte est ouverte. Quand tu veux, je te fais passer.
 => debut
+
+~ passage
+Elkan: On passe ? Il y a trois jours d'herbe jusqu'au camp du clan des Vents.
+- Allons-y. => passage_oui
+- Pas tout de suite. => debut
+
+~ passage_oui
+set passage = 1
+Elkan: Garde le soleil dans le dos le matin. Et ne cours pas dans l'herbe haute : on ne sait jamais ce qui y dort.
+=> FIN
 
 ~ pierres
 Elkan: Les centaures. Deux pierres, un linteau, un galop gravé dessus. Ça veut dire : ici commence l'herbe.

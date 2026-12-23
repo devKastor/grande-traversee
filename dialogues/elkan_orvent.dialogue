@@ -1,0 +1,22 @@
+# Elkan, côté Steppes : il veille la Porte et ramène à Néfra qui le demande.
+~ debut
+Elkan: Les Steppes. Respire : ici, même le vent a de la place.
+- Où aller ? => ou
+- Les centaures ? => centaures
+- Ramène-moi à Néfra. => retour
+- Au revoir. => FIN
+
+~ ou
+Elkan: Le camp du clan des Vents, à l'ouest, après le gué. Suis la piste : la rivière n'est pas profonde là où les galets brillent.
+Elkan: Au nord-ouest, les collines du Vent. Au sud, l'herbe à perte de vue.
+=> debut
+
+~ centaures
+Elkan: Le clan des Vents m'a élevé. Ils ont fini la Grande Chasse, mais ils restent méfiants : la Brèche a lâché des choses dans l'herbe.
+Elkan: Parle-leur franchement. Un centaure pardonne une erreur, jamais un mensonge.
+=> debut
+
+~ retour
+set passage = 1
+Elkan: Trois jours de marche jusqu'à la Porte de Néfra. En route.
+=> FIN

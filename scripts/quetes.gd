@@ -47,6 +47,8 @@ const QUETES := [
 		"but": "Guetter l'ombre de Khamsin aux Rocs du Khamsin, puis la raconter à Nour.", "compte": "khamsin_vu", "sur": 1},
 	{"id": "ecailles", "titre": "Les écailles du paria", "qui": "Nour", "region": "nefra", "cap": "rocs",
 		"but": "Ramasser 4 écailles de Khamsin autour de son nid, aux Rocs du Khamsin.", "compte": "ecailles_ramassees", "sur": 4},
+	{"id": "chasse", "titre": "La fin de la Grande Chasse", "qui": "Elkan", "region": "nefra", "cap": "porte_orvent",
+		"but": "Vaincre 3 Sans-Trace, les bêtes de la Brèche qui rôdent dans le Grand Erg, puis revenir voir Elkan à la Porte d'Orvent.", "compte": "vaincu_sans_trace", "sur": 3},
 	{"id": "chameau", "titre": "Un chameau pour la route", "qui": "Hamid", "region": "nefra",
 		"but": "Rapporter à Hamid 3 palmes d'aube de la palmeraie de Sablerive (et 80 pièces pour Dune).", "compte": "sac_palme", "sur": 3},
 	{"id": "fer_nain", "titre": "Du fer pour Khazdur", "qui": "Orvald", "region": "nefra",

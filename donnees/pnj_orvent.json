@@ -1,0 +1,34 @@
+[
+ {
+  "id": "elkan_orvent",
+  "nom": "Elkan",
+  "role": "passeur des Steppes",
+  "lieu": [
+   "porte",
+   -5,
+   0
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "archer",
+   "peau": "olive",
+   "coiffure": "ch_longue",
+   "cheveux": "chestnut",
+   "yeux": "green",
+   "barbe": "barbe_courte",
+   "tenue": "forest",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Taiseux, il écoute le vent avant de répondre, comme les centaures qui l'ont élevé.",
+  "raison": "Faire passer les voyageurs dans les Steppes d'Orvent, quand les centaures le permettent.",
+  "quotidien": "Il veille la Porte et lit l'herbe qui ondule à l'ouest.",
+  "salut": "Les Steppes. Respire : ici, même le vent a de la place.",
+  "secours": [
+   "Le camp du clan des Vents est à l'ouest, après le gué.",
+   "L'herbe haute cache les bêtes : regarde où elle frémit.",
+   "Quand tu voudras revoir le sable, je te ramène à Néfra."
+  ]
+ }
+]
