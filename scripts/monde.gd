@@ -57,6 +57,7 @@ var gardiens: Array = []       # les gardiens de cette salle
 var _grille: Sprite2D = null
 var _tempete := 0.0              # secondes avant la prochaine tempête (positif) ou restantes (négatif)
 var _voile_tempete: CanvasLayer = null
+var _khamsin := 0.0             # secondes avant que l'ombre du dragon repasse
 var _arene_pnj: Array = []      # les fiches des dresseurs, qui vivent dans l'arène
 var _dresseurs: Array = []     # leurs personnages, quand on est dedans
 var recoltes: Array = []       # plantes et filons
@@ -1026,6 +1027,7 @@ func _process(_delta: float) -> void:
 			Style.jouer("quete", -4.0)
 	if region == "nefra":
 		_meteo(_delta, z)
+		_guetter_khamsin(_delta, z)
 	if not quetes.has("cote_sud_vue") and ile.sol_px(joueur.position) == Ile.Sol.SABLE_NOIR:
 		quetes["cote_sud_vue"] = 1
 		hud.dire("L'eau de la côte noire luit d'une lueur violette…", "lieu")
@@ -1316,6 +1318,59 @@ func _voile(oui: bool) -> void:
 	var cible := 0.62 if oui else 0.0
 	r.color.a = move_toward(r.color.a, cible, 0.01)
 	(_voile_tempete.get_child(1) as CPUParticles2D).emitting = r.color.a > 0.2
+
+
+# ------------------------------------------------------------------ Khamsin, le dragon des sables
+
+## Aux Rocs (et parfois dans l'erg), l'ombre immense de Khamsin passe sur le sable : on ne le voit
+## jamais en entier, seulement son ombre, très haut. Un paria qui n'obéit plus à la matriarche.
+func _guetter_khamsin(delta: float, z: int) -> void:
+	if z != Ile.Zone.ROCS_KHAMSIN and z != Ile.Zone.GRAND_ERG:
+		return
+	if _khamsin <= 0.0:
+		_khamsin = randf_range(18.0, 40.0) if z == Ile.Zone.ROCS_KHAMSIN else randf_range(90.0, 170.0)
+		return
+	_khamsin -= delta
+	if _khamsin <= 0.0 and combat == null and not dialogue.visible:
+		_ombre_khamsin()
+		_khamsin = randf_range(40.0, 80.0)
+
+
+func _ombre_khamsin() -> void:
+	var ombre := Polygon2D.new()
+	# Une silhouette de dragon vue d'en dessous : corps, longue queue, deux grandes ailes.
+	var pts := PackedVector2Array([Vector2(70, 0), Vector2(52, -5), Vector2(30, -7)])
+	# L'aile gauche : rejetée en arrière, le bord de fuite festonné comme une voile déchirée.
+	for p in [Vector2(20, -20), Vector2(4, -52), Vector2(-14, -78), Vector2(-22, -70), Vector2(-26, -56),
+			Vector2(-34, -58), Vector2(-36, -44), Vector2(-44, -44), Vector2(-40, -26), Vector2(-24, -9)]:
+		pts.append(p)
+	for p in [Vector2(-60, -4), Vector2(-96, 2), Vector2(-112, 10), Vector2(-96, 6), Vector2(-60, 5)]:
+		pts.append(p)
+	for p in [Vector2(-24, 9), Vector2(-40, 26), Vector2(-44, 44), Vector2(-36, 44), Vector2(-34, 58),
+			Vector2(-26, 56), Vector2(-22, 70), Vector2(-14, 78), Vector2(4, 52), Vector2(20, 20)]:
+		pts.append(p)
+	pts.append(Vector2(30, 7))
+	pts.append(Vector2(52, 5))
+	ombre.polygon = pts
+	ombre.color = Color(0.05, 0.03, 0.02, 0.0)
+	ombre.scale = Vector2(2.6, 2.6)
+	ombre.z_index = 50
+	var depart: Vector2 = joueur.position + Vector2(-700, randf_range(-140, 140))
+	ombre.position = depart
+	entites.add_child(ombre)
+	var tw := create_tween()
+	tw.tween_property(ombre, "color:a", 0.32, 0.6)
+	tw.parallel().tween_property(ombre, "position", depart + Vector2(1500, randf_range(-90, 90)), 4.2)
+	tw.parallel().tween_property(ombre, "scale", Vector2(3.1, 2.4), 2.1).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(ombre, "color:a", 0.0, 0.4)
+	tw.tween_callback(ombre.queue_free)
+	Style.jouer("lieu", -2.0)
+	if not quetes.has("khamsin_vu"):
+		quetes["khamsin_vu"] = 1
+		hud.dire("Une ombre immense glisse sur le sable, sans un nuage dans le ciel. Khamsin.", "dragon")
+	else:
+		hud.dire("L'ombre de Khamsin repasse, très haut.", "dragon")
+	sauver()
 
 
 # ------------------------------------------------------------------ L'Arène des Mirages

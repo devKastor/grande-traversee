@@ -33,6 +33,35 @@ Nour: On dit que Khamsin vient boire au lac, certaines nuits sans lune. Personne
 => FIN
 
 ~ fini
+[si parias == 2] => fini2
+[si parias == 1] => parias_attente
+Nour: Encore toi ! Du thé ? Je te raconte celle des sept mers, ou celle du chameau qui voulait voler ?
+- Les sept mers. => parias
+- Et Khamsin, tu l'as vu ? => khamsin
+- Le chameau. => chameau
+- Une autre fois. => FIN
+
+~ khamsin
+Nour: Vu ? Personne ne voit Khamsin. On voit son ombre. Moi, une fois, quand j'avais l'âge de Selim.
+Nour: Va aux Rocs du Khamsin, au nord-est, et guette. Si son ombre passe sur toi, reviens me dire ce que tu as senti.
+set parias = 1
+=> FIN
+
+~ parias_attente
+[si khamsin_vu >= 1] => parias_rendre
+Nour: Les Rocs, au nord-est. Guette le sable, pas le ciel : c'est l'ombre qui le trahit.
+=> FIN
+
+~ parias_rendre
+set parias = 2
+set pieces += 40
+Nour: Froid, n'est-ce pas ? Comme si le soleil avait oublié de briller une seconde.
+Nour: Écoute bien, c'est la fin de l'histoire. Un dragon paria a perdu sa matriarche, pas sa force. Elle dort en lui.
+Nour: Ceux qui marchent longtemps avec un paria, dit-on, la réveillent. Au début, un petit dragon ne vaut pas grand-chose. Avec le temps, et la route, il redevient ce qu'il était.
+Nour: Quarante pièces, pour l'histoire que tu m'as rapportée. Elle vaut plus, mais je suis vieille et avare.
+=> FIN
+
+~ fini2
 Nour: Encore toi ! Du thé ? Je te raconte celle des sept mers, ou celle du chameau qui voulait voler ?
 - Les sept mers. => parias
 - Le chameau. => chameau

@@ -184,6 +184,9 @@ func _ready() -> void:
 				await get_tree().process_frame
 			m.joueur.position = m.ile.lieu(args[args.find("--lieu") + 1], 0, 3 if not "--haut" in args else -1)
 			m._camera(true)
+			if "--khamsin" in args:
+				m._ombre_khamsin()
+				await get_tree().create_timer(2.0).timeout
 			if "--tempete" in args:
 				m._tempete = -40.0
 				for i in 90:

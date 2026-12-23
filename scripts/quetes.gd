@@ -41,6 +41,8 @@ const QUETES := [
 		"but": "Porter la gourde de Nour à Leïla, au bord du lac.", "compte": "gourde_livree", "sur": 1},
 	{"id": "rocs", "titre": "Les Rocs sur la carte", "qui": "Yasmina", "region": "nefra", "lieu": "rocs",
 		"but": "Aller jusqu'aux Rocs du Khamsin, au nord-est, pour que Yasmina les dessine.", "compte": "rocs_vus", "sur": 1},
+	{"id": "parias", "titre": "Les dragons parias", "qui": "Nour", "region": "nefra", "cap": "rocs",
+		"but": "Guetter l'ombre de Khamsin aux Rocs du Khamsin, puis la raconter à Nour.", "compte": "khamsin_vu", "sur": 1},
 	{"id": "fer_nain", "titre": "Du fer pour Khazdur", "qui": "Orvald", "region": "nefra",
 		"but": "Rapporter 2 lingots de fer (forgés chez Kadir, à Sablerive) à Orvald, au caravansérail.", "compte": "sac_lingot_fer", "sur": 2},
 ]
