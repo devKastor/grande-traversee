@@ -70,6 +70,15 @@ func preparer(region: String) -> void:
 		for t in [t0, t0 + 0.08]:
 			pointille.add_point((BLOCS[3][3].lerp(BLOCS[5][3], t) + Vector2(-30, -14).lerp(Vector2(-20, 20), t) + Vector2(sin(t * TAU * 1.5) * 8, 0)) * ECHELLE)
 		add_child(pointille)
+	# La route des crêtes, des Monts vers Azuréa : des pointillés bleus, une route du Fil.
+	for k in 8:
+		var t0 := k / 8.0
+		var pointille := Line2D.new()
+		pointille.width = 2.0
+		pointille.default_color = Color(0.22, 0.36, 0.62, 0.6)
+		for t in [t0, t0 + 0.07]:
+			pointille.add_point((BLOCS[5][3].lerp(BLOCS[6][3], t) + Vector2(50, 0).lerp(Vector2(-50, 0), t) + Vector2(0, sin(t * PI) * -12)) * ECHELLE)
+		add_child(pointille)
 	for b in BLOCS:
 		var ouvert: bool = b[0] in OUVERTS
 		var ici: bool = b[0] == region
@@ -81,7 +90,8 @@ func preparer(region: String) -> void:
 			sous = "Tu es ici"
 		elif not ouvert:
 			sous = {"nefra": "Bientôt, par la caravane", "orvent": "Bientôt, par la Porte d'Orvent",
-				"elenwe": "Bientôt, par l'arche des Sylvains", "khazdur": "Bientôt, par le col des collines"}.get(b[0], "Terres à venir")
+				"elenwe": "Bientôt, par l'arche des Sylvains", "khazdur": "Bientôt, par le col des collines",
+				"azurea": "Bientôt, par la borne des crêtes"}.get(b[0], "Terres à venir")
 		var detail := _texte(sous, 12, Color("a01818") if ici else (Color("4a3018") if ouvert else Color(0.3, 0.2, 0.12, 0.45)))
 		detail.position = centre + Vector2(-110, 4)
 		if ici:

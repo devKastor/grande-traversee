@@ -1,0 +1,46 @@
+# Oriane, messagère arcaniste, à la borne des crêtes : rallumer la borne pour rouvrir la route d'Azuréa.
+~ debut
+[si borne == 2] => fini
+[si borne == 1] => attente
+Oriane: Oh ! Ne bouge pas. Tu viens de traverser une ligne du Fil. Fascinant.
+- Le Fil ? => fil
+- Qui es-tu ? => qui
+- Au revoir. => FIN
+
+~ fil
+Oriane: La magie du monde. Elle court sous la terre en veines, comme le sang dans un bras. Les Nains la voient dans leurs mines.
+Oriane: À Azuréa, on l'étudie. On essaie, du moins. Elle ne se laisse pas toujours étudier.
+=> debut
+
+~ qui
+Oriane: Oriane, de la Tour d'Azur. On m'a envoyée voir pourquoi la borne des crêtes s'est éteinte.
+Oriane: C'est la veine de la mine : quand elle s'est fendue, la borne a perdu son souffle. Tu l'as refermée ? Alors il ne manque que de quoi la rallumer.
+- De quoi a-t-elle besoin ? => besoin
+- Bonne chance. => FIN
+
+~ besoin
+Oriane: De l'arcanium. De la magie figée dans la pierre. Trois éclats. On en pioche dans le désert, aux Dents Rouges, ou aux Rocs du Khamsin.
+- Je les rapporte. => oui
+- C'est loin. => FIN
+
+~ oui
+set borne = 1
+Oriane: Merveilleux. Je note : « Voyageur serviable. Pieds solides. » Ne le prends pas mal.
+=> FIN
+
+~ attente
+[si sac_arcanium >= 3] => rendre
+Oriane: Trois éclats d'arcanium. Les Dents Rouges, à Sablerive, ou les Rocs du Khamsin, près de Néfra.
+=> FIN
+
+~ rendre
+set borne = 2
+set sac_arcanium += -3
+set azurea_invite = 1
+set pieces += 70
+Oriane: Pose-les au pied. Là. Recule…
+Oriane: Elle respire ! Tu vois l'anneau ? La route des crêtes est ouverte : quand la Tour répondra, je t'emmène à Azuréa.
+=> FIN
+
+~ fini
+Oriane: La borne chante. J'ai écrit à la Tour. Ils répondent toujours, mais jamais vite.

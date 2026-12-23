@@ -120,6 +120,16 @@ func _ambiosse() -> void:
 		batiments.append(["sprite", m.x, m.y, "mine_est" if nom == "mine_est" else "khazdur_mine", 4, 2])
 		lieux[nom] = Vector2i(m.x + 2, m.y + 2)
 		_abords.append(Rect2i(m.x - 4, m.y - 3, 12, 9))
+	# La borne des crêtes, tout à l'est : un obélisque des Arcanistes, où commence la route d'Azuréa.
+	var borne := Vector2i(W - 9, int(H * 0.36))
+	for y in range(borne.y - 4, borne.y + 8):
+		for x in range(borne.x - 5, W - 2):
+			if dans(x, y):
+				_poser(x, y, Sol.TERRE_ARIDE, Zone.PENTES_KHAZDUR)
+	_occuper(borne.x, borne.y, 3, 2)
+	batiments.append(["sprite", borne.x, borne.y, "azurea_borne", 3, 2])
+	lieux["borne"] = Vector2i(borne.x + 1, borne.y + 2)
+	_abords.append(Rect2i(borne.x - 5, borne.y - 5, 12, 13))
 	# Le cairn du Nordhal, tout au nord : là s'arrête la route des Nains.
 	var cairn := Vector2i(vx - 22, 6)
 	_occuper(cairn.x, cairn.y, 2, 2)
@@ -135,7 +145,8 @@ func _chemins() -> void:
 	var traces := [[Vector2(vx, H - 7), Vector2(vx, vy + 12)],
 		[Vector2(vx - 20, vy), lieux["mine_ouest"] + Vector2i(0, 1)],
 		[Vector2(vx + 20, vy), lieux["mine_est"] + Vector2i(0, 1)],
-		[Vector2(vx - 18, vy - 4), Vector2(lieux["nordhal"]) + Vector2(0, 1)]]
+		[Vector2(vx - 18, vy - 4), Vector2(lieux["nordhal"]) + Vector2(0, 1)],
+		[Vector2(lieux["mine_est"]) + Vector2(3, 1), Vector2(lieux["borne"]) + Vector2(-1, 1)]]
 	for t in traces:
 		var a: Vector2 = t[0]
 		var b: Vector2 = Vector2(t[1])

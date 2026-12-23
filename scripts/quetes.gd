@@ -77,6 +77,8 @@ const QUETES := [
 		"but": "Battre Torvi, puis Ulrike, puis Haldora à l'Épreuve de l'Enclume, sur la place de Khazdur.", "compte": "enclumes_gagnees", "sur": 3},
 	{"id": "mine_est", "titre": "Ce qui gratte dans la mine", "qui": "Brann", "region": "khazdur", "cap": "mine_est",
 		"but": "Descendre dans la mine de l'est, fermée depuis qu'on y entend gratter, et trouver ce qui ronge ses étais.", "compte": "mine_est_boss", "sur": 1},
+	{"id": "borne", "titre": "La borne des crêtes", "qui": "Oriane", "region": "khazdur", "cap": "borne",
+		"but": "Rapporter 3 éclats d'arcanium (des Dents Rouges de Sablerive ou des Rocs du Khamsin) à Oriane, pour rallumer la borne des crêtes, à l'est des Monts.", "compte": "sac_arcanium", "sur": 3},
 	{"id": "chameau", "titre": "Un chameau pour la route", "qui": "Hamid", "region": "nefra",
 		"but": "Rapporter à Hamid 3 palmes d'aube de la palmeraie de Sablerive (et 80 pièces pour Dune).", "compte": "sac_palme", "sur": 3},
 	{"id": "fer_nain", "titre": "Du fer pour Khazdur", "qui": "Orvald", "region": "nefra",

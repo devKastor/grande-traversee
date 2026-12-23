@@ -318,5 +318,37 @@
    "Nous gardons ce qui doit rester fermé.",
    "Reviens quand le nord t'appellera. Il appelle rarement."
   ]
+ },
+ {
+  "id": "oriane",
+  "nom": "Oriane",
+  "role": "messagère arcaniste d'Azuréa",
+  "lieu": [
+   "borne",
+   -3,
+   1
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "mage",
+   "peau": "olive",
+   "coiffure": "ch_longue_raie",
+   "cheveux": "black",
+   "yeux": "blue",
+   "barbe": "",
+   "tenue": "navy",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Curieuse, précise, elle prend des notes sur tout.",
+  "raison": "Rallumer la borne des crêtes, pour que la route d'Azuréa rouvre.",
+  "quotidien": "Elle mesure la lueur de la borne avec un petit cristal.",
+  "salut": "Oh ! Ne bouge pas. Tu viens de traverser une ligne du Fil. Fascinant.",
+  "secours": [
+   "La borne s'est éteinte quand la veine de la mine s'est fendue.",
+   "Azuréa est à l'est, au bord du lac de mana.",
+   "L'arcanium, c'est de la magie figée dans la pierre. La borne en a faim."
+  ]
  }
 ]
