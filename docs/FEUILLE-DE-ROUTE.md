@@ -30,11 +30,11 @@ Outils : vérifier licence (MIT/Apache/Unlicense/CC0/CC-BY-SA) ; addons dans `ad
 - [x] 8g. GROS CHANTIER (1/2) — progression de l'aventurier : niveaux, expérience, attributs à répartir, fiche de l'aventurier, équilibrage et tests automatiques des règles de combat (`tests/test_regles.gd`).
 - [x] 8g2. GROS CHANTIER (2/2) — compétences de chaque classe débloquées par niveau (furie du barbare, bouclier du mage, chant du barde, garde du paladin, coup critique de l'assassin, tir précis de l'archer, soin du prêtre) et effets d'état en combat ; les ajouter aux tests.
 - [x] 8h. GROS CHANTIER (1/2) — bestiaire d'Héréga : créatures complexes et variées, inspirées de l'esprit de Pandora (faune étrange, bioluminescente, à plusieurs membres, liée à son biome) sans jamais copier une créature d'Avatar. Art libre au départ, art sur mesure ensuite.
-- [ ] 8h2. GROS CHANTIER (2/2) — art sur mesure des créatures (plusieurs membres, bioluminescence animée) et faune de l'Illgarde ; garder le bestiaire (touche B) à jour.
 - [ ] 9. Ranch : s'établir près d'Ambiosse (quête de Maëlle), créatures en trop envoyées au ranch.
 - [ ] 10. Évaluer LDtk + importateur pour dessiner Ambiosse à la main (installer LDtk seulement si sans risque ; sinon noter pour l'auteur).
 - [ ] 11. Performance : génération de l'île < 3 s (cache de la carte dans `user://`).
 - [ ] 12. Détails restants : police pixel lisible (CC0), curseur de souris médiéval, son de pas selon le sol.
+- [ ] 8h2. GROS CHANTIER (2/2) — art sur mesure des créatures (plusieurs membres, bioluminescence animée) et faune de l'Illgarde ; garder le bestiaire (touche B) à jour. (placée après la 12 : l'art sur mesure demande l'avis de l'auteur.)
 
 ## Journal
 - 2026-12-22 : feuille créée. État : île LPC, création de perso, 6 PNJ (IA locale), carte.
