@@ -14,7 +14,7 @@ Outils : vérifier licence (MIT/Apache/Unlicense/CC0/CC-BY-SA) ; addons dans `ad
 
 - [x] 1. Corriger les sapins (feuillage décollé du tronc) dans `scripts/ile.gd` `_objets`.
 - [x] 2. HUD : carte ronde ancrée au coin haut droit (suit la taille de la fenêtre), bouton menu d'options collé à la carte (Reprendre, Sauvegarder, Quitter) ; tous les éléments du HUD en ancres, pas en positions fixes.
-- [ ] 3. Sauvegarde `user://sauvegarde.json` : apparence, position, état des quêtes ; menu « Continuer / Nouvelle partie » au lancement.
+- [x] 3. Sauvegarde `user://sauvegarde.json` : apparence, position, état des quêtes ; menu « Continuer / Nouvelle partie » au lancement.
 - [ ] 4. Dialogue Manager (nathanhoad, MIT) : installer dans `addons/` (vérifier compat Godot 4.3, sinon version compatible), retirer l'IA des dialogues (garder `ollama.gd` hors service), écrire `dialogues/*.dialogue` des six Exilés avec choix ; Maëlle = tutoriel.
 - [ ] 5. Quêtes simples suivies par le jeu (journal touche J) : bois des landes (Bastien), mousses lumineuses (Ysolde), carte de l'île (Anouk : visiter nord, sud, ouest, volcan), poissons ternes (Corentin). Objets ramassables sur la carte.
 - [ ] 6. Relief du volcan : paliers de falaises LPC (`mountains.png`) en anneaux, rampe d'accès par le sentier ; falaises de l'Ouest en vrai relief.
@@ -28,3 +28,4 @@ Outils : vérifier licence (MIT/Apache/Unlicense/CC0/CC-BY-SA) ; addons dans `ad
 - 2026-12-22 : feuille créée. État : île LPC, création de perso, 6 PNJ (IA locale), carte.
 - 2026-12-22 : tâche 1 faite (grands arbres espacés sur 5 rangées : plus de feuillage sur le tronc d'un autre).
 - 2026-12-22 : tâche 2 faite (scripts/hud.gd : carte ronde centrée sur le joueur, boutons Menu et Plan collés, menu Échap, ancres ; vérifié en 1600×900).
+- 2026-12-22 : tâche 3 faite — sauvegarde JSON (écriture en deux temps), sauvegarde en quittant, écran Continuer / Nouvelle partie ; aller-retour testé.

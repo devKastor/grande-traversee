@@ -9,6 +9,7 @@ const Ile = preload("res://scripts/ile.gd")
 const Monde = preload("res://scripts/monde.gd")
 const Creation = preload("res://scripts/creation.gd")
 const Apparence = preload("res://scripts/apparence.gd")
+const Sauvegarde = preload("res://scripts/sauvegarde.gd")
 
 
 func _ready() -> void:
@@ -57,7 +58,50 @@ func _ready() -> void:
 			attente += 0.5
 		await _capturer(args[args.find("--capture-dialogue") + 1])
 		return
-	_ouvrir_creation()
+	if "--capture-titre" in args:
+		_accueil()
+		await _capturer(args[args.find("--capture-titre") + 1])
+		return
+	_accueil()
+
+
+func _accueil() -> void:
+	var partie := Sauvegarde.lire()
+	if partie.is_empty():
+		_ouvrir_creation()
+		return
+	var ecran := ColorRect.new()
+	ecran.color = Color("2a2018")
+	ecran.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(ecran)
+	var cc := CenterContainer.new()
+	cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ecran.add_child(cc)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 14)
+	cc.add_child(col)
+	var titre := Label.new()
+	titre.text = "Héréga : la Grande Traversée"
+	titre.add_theme_font_size_override("font_size", 40)
+	titre.add_theme_color_override("font_color", Color("e8c27a"))
+	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(titre)
+	var nom: String = partie["apparence"].get("nom", "")
+	for e in [["Continuer avec %s" % nom, func():
+				ecran.queue_free()
+				var m = Monde.new()
+				add_child(m)
+				m.preparer(partie["apparence"], partie)],
+			["Nouvelle partie", func():
+				ecran.queue_free()
+				_ouvrir_creation()]]:
+		var b := Button.new()
+		b.text = e[0]
+		b.custom_minimum_size = Vector2(360, 50)
+		b.add_theme_font_size_override("font_size", 20)
+		b.pressed.connect(e[1])
+		col.add_child(b)
+	(col.get_child(1) as Button).grab_focus.call_deferred()
 
 
 func _ouvrir_creation() -> void:

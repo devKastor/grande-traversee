@@ -7,6 +7,7 @@ const Pnj = preload("res://scripts/pnj.gd")
 const Dialogue = preload("res://scripts/dialogue.gd")
 const Apparence = preload("res://scripts/apparence.gd")
 const Hud = preload("res://scripts/hud.gd")
+const Sauvegarde = preload("res://scripts/sauvegarde.gd")
 const PORTEE := 44.0
 
 var ile
@@ -17,10 +18,12 @@ var hud
 var dialogue
 var zone_actuelle := -1
 var proche = null
+var quetes: Dictionary = {}
 
 
-func preparer(d: Dictionary) -> void:
+func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	donnees = d.duplicate()
+	quetes = partie.get("quetes", {})
 	for c in Apparence.CLASSES:
 		if c[0] == donnees["classe"]:
 			donnees["classe_nom"] = c[1]
@@ -43,6 +46,11 @@ func preparer(d: Dictionary) -> void:
 	joueur.ile = ile
 	joueur.donnees = donnees
 	joueur.position = ile.depart
+	if partie.has("position"):
+		var p: Array = partie["position"]
+		var pos := Vector2(float(p[0]), float(p[1]))
+		if ile.marchable_px(pos):
+			joueur.position = pos
 	entites.add_child(joueur)
 
 	var fiches = JSON.parse_string(FileAccess.get_file_as_string("res://donnees/pnj.json"))
@@ -72,11 +80,27 @@ func _hud() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.preparer(ile, "%s — %s" % [donnees["nom"], donnees.get("classe_nom", "")])
-	hud.quitter.connect(func(): get_tree().quit())
-	hud.sauvegarder.connect(func(): hud.dire("La sauvegarde arrive bientôt."))
+	hud.quitter.connect(func():
+		sauver()
+		get_tree().quit())
+	hud.sauvegarder.connect(func():
+		hud.dire("Partie sauvegardée." if sauver() else "La sauvegarde a échoué.")
+		hud.basculer_menu())
 	dialogue = Dialogue.new()
 	hud.add_child(dialogue)
 	dialogue.ferme.connect(_fin_dialogue)
+
+
+func sauver() -> bool:
+	var app := donnees.duplicate()
+	app.erase("classe_nom")
+	return Sauvegarde.ecrire({"apparence": app, "position": [joueur.position.x, joueur.position.y],
+		"quetes": quetes})
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and joueur != null:
+		sauver()
 
 
 func _unhandled_input(event: InputEvent) -> void:
