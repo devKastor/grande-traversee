@@ -11,7 +11,39 @@ set nefra_arrivee = 1
 ~ retour
 Hamid: La caravane repart pour Sablerive quand tu veux. Les chameaux, eux, préféreraient rester.
 - Retournons à Sablerive. => partir
+- Et un chameau à moi ? => chameau
 - Je reste encore. => FIN
+
+~ chameau
+[si chameau == 2] => chameau_fini
+[si chameau == 1] => chameau_attente
+Hamid: Tu vois la petite, là ? Dune. Trop jeune pour porter le sel, assez grande pour porter un voyageur.
+Hamid: Elle adore les palmes d'aube, celles de la palmeraie de Sablerive. Rapporte-m'en trois, et quatre-vingts pièces pour sa mère, et elle est à toi.
+set chameau = 1
+=> FIN
+
+~ chameau_attente
+[si sac_palme >= 3] => chameau_pieces
+Hamid: Trois palmes d'aube, de la palmeraie de Sablerive. Dune les sent déjà, regarde-la.
+=> FIN
+
+~ chameau_pieces
+[si pieces >= 80] => chameau_rendre
+Hamid: Les palmes, oui ! Mais il manque les quatre-vingts pièces pour sa mère. Elle compte, la mère.
+=> FIN
+
+~ chameau_rendre
+set chameau = 2
+set monture = 1
+set sac_palme += -3
+set pieces += -80
+Hamid: Dune, voilà ton voyageur. Voyageur, voilà Dune. Elle mord un peu, mais seulement ceux qu'elle aime.
+Hamid: Appuie sur {monture} pour monter ou descendre. Dans le désert, elle va presque deux fois plus vite que tes pieds.
+=> FIN
+
+~ chameau_fini
+Hamid: Dune va bien ? Elle te mord toujours ? Bon signe.
+=> FIN
 
 ~ partir
 Hamid: En route ! Six jours, et la mer au bout.

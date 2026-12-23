@@ -670,7 +670,7 @@ func lien() -> String:
 
 
 func _appliquer_lien() -> void:
-	joueur.bonus_vitesse = 1.2 if lien() == "Ailés" else 1.0
+	joueur.bonus_vitesse = _vitesse(false)
 	var t := "%s — %s" % [donnees["nom"], donnees.get("classe_nom", "")]
 	if lien() != "":
 		t += "  ·  lien : %s" % Liens.nom(lien())
@@ -911,6 +911,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif Touches.appui(event, "quete"):
 		if not hud.ouvert() and combat == null:
 			_changer_suivie()
+	elif Touches.appui(event, "monture"):
+		if combat == null and not hud.ouvert() and not dialogue.visible:
+			_basculer_monture()
 	elif Touches.appui(event, "aller"):
 		if not hud.ouvert() and combat == null:
 			_basculer_auto()
@@ -1127,6 +1130,9 @@ func _lister_portes() -> void:
 
 func _entrer(p: Dictionary) -> void:
 	_arreter_auto()
+	if joueur.monture != null:
+		joueur.monter(false)     # le chameau attend dehors
+		joueur.bonus_vitesse = _vitesse(false)
 	_porte_active = p
 	_retour = joueur.position
 	if p["genre"] == "donjon":
@@ -1284,7 +1290,7 @@ func _meteo(delta: float, z: int) -> void:
 			_tempete = randf_range(90.0, 160.0)
 			hud.dire("La tempête retombe. Le Grand Erg a changé de forme.", "lieu")
 	var dans_tempete: bool = _tempete < 0.0 and not abri
-	joueur.bonus_vitesse = (1.2 if lien() == "Ailés" else 1.0) * (0.6 if dans_tempete else 1.0)
+	joueur.bonus_vitesse = _vitesse(dans_tempete)
 	_voile(dans_tempete)
 
 
@@ -1318,6 +1324,29 @@ func _voile(oui: bool) -> void:
 	var cible := 0.62 if oui else 0.0
 	r.color.a = move_toward(r.color.a, cible, 0.01)
 	(_voile_tempete.get_child(1) as CPUParticles2D).emitting = r.color.a > 0.2
+
+
+# ------------------------------------------------------------------ Le chameau
+
+## Vitesse de marche : le lien des Ailés, le chameau, la tempête.
+func _vitesse(tempete: bool) -> float:
+	var v := 1.2 if lien() == "Ailés" else 1.0
+	if joueur.monture != null:
+		v *= 1.7
+	return v * (0.6 if tempete else 1.0)
+
+
+func _basculer_monture() -> void:
+	if int(quetes.get("monture", 0)) < 1:
+		hud.dire("Tu n'as pas encore de monture. Hamid, à Néfra, en a peut-être une pour toi.", "lieu")
+		return
+	if dedans != null or region == "hurlante":
+		hud.dire("Pas de chameau ici." if dedans == null else "On ne fait pas entrer un chameau dans une maison.", "lieu")
+		return
+	joueur.monter(joueur.monture == null)
+	joueur.bonus_vitesse = _vitesse(false)
+	Style.jouer("ouvrir" if joueur.monture != null else "fermer", -6.0)
+	hud.dire("Tu montes sur Dune." if joueur.monture != null else "Tu descends de Dune, qui s'agenouille en soupirant.", "lieu")
 
 
 # ------------------------------------------------------------------ Khamsin, le dragon des sables

@@ -184,6 +184,13 @@ func _ready() -> void:
 				await get_tree().process_frame
 			m.joueur.position = m.ile.lieu(args[args.find("--lieu") + 1], 0, 3 if not "--haut" in args else -1)
 			m._camera(true)
+			if "--monture" in args:
+				m.quetes["monture"] = 1
+				m._basculer_monture()
+				for i in 40:
+					m.joueur.position.x += 1.0
+					await get_tree().process_frame
+				print("MONTE=", m.joueur.monture != null, " VITESSE=", m.joueur.bonus_vitesse)
 			if "--khamsin" in args:
 				m._ombre_khamsin()
 				await get_tree().create_timer(2.0).timeout

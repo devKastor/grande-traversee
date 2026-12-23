@@ -22,6 +22,7 @@ const ACTIONS := [
 	["plan", "Plan de l'île", KEY_M],
 	["quete", "Changer de quête suivie", KEY_T],
 	["aller", "Marcher seul vers la quête", KEY_G],
+	["monture", "Monter sur ton chameau, ou en descendre", KEY_R],
 ]
 const FLECHES := {"haut": KEY_UP, "bas": KEY_DOWN, "gauche": KEY_LEFT, "droite": KEY_RIGHT}
 ## Touches qu'on ne peut pas prendre : elles ont déjà un rôle fixe.

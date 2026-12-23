@@ -16,6 +16,27 @@ var annule := false          # une touche de direction a interrompu la marche au
 var _coince := 0.0
 
 
+var monture: Sprite2D = null    # le chameau, quand l'aventurier est en selle
+var _bercement := 0.0
+
+
+## En selle : le chameau sous l'aventurier, qui monte d'un cran ; à pied : on le range.
+func monter(oui: bool) -> void:
+	if oui and monture == null:
+		monture = Sprite2D.new()
+		monture.texture = ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path("res://assets/decor/chameau.png")))
+		monture.position = Vector2(0, -26)
+		monture.scale = Vector2(1.5, 1.5)
+		monture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(monture)
+		move_child(monture, 0)
+		perso.position.y = -26
+	elif not oui and monture != null:
+		monture.queue_free()
+		monture = null
+		perso.position.y = 0
+
+
 func _ready() -> void:
 	perso = Personnage.new()
 	add_child(perso)
@@ -53,6 +74,12 @@ func _process(delta: float) -> void:
 			perso.direction = 3 if dir.x > 0.0 else 1
 		else:
 			perso.direction = 2 if dir.y > 0.0 else 0
+		if monture != null:
+			# Le chameau regarde où il va, et tangue à chaque pas.
+			if dir.x != 0.0:
+				monture.flip_h = dir.x < 0.0
+			_bercement += delta * 9.0
+			perso.position.y = -26 + sin(_bercement) * 1.5
 		var dep := dir.normalized() * VITESSE * bonus_vitesse * delta
 		var np := position + Vector2(dep.x, 0)
 		if _libre(np):

@@ -43,6 +43,8 @@ const QUETES := [
 		"but": "Aller jusqu'aux Rocs du Khamsin, au nord-est, pour que Yasmina les dessine.", "compte": "rocs_vus", "sur": 1},
 	{"id": "parias", "titre": "Les dragons parias", "qui": "Nour", "region": "nefra", "cap": "rocs",
 		"but": "Guetter l'ombre de Khamsin aux Rocs du Khamsin, puis la raconter à Nour.", "compte": "khamsin_vu", "sur": 1},
+	{"id": "chameau", "titre": "Un chameau pour la route", "qui": "Hamid", "region": "nefra",
+		"but": "Rapporter à Hamid 3 palmes d'aube de la palmeraie de Sablerive (et 80 pièces pour Dune).", "compte": "sac_palme", "sur": 3},
 	{"id": "fer_nain", "titre": "Du fer pour Khazdur", "qui": "Orvald", "region": "nefra",
 		"but": "Rapporter 2 lingots de fer (forgés chez Kadir, à Sablerive) à Orvald, au caravansérail.", "compte": "sac_lingot_fer", "sur": 2},
 ]
