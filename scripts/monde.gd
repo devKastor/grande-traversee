@@ -247,7 +247,7 @@ func _ouvrir_ranch() -> void:
 	var p = PanneauRanch.new()
 	combat = p
 	add_child(p)
-	p.ouvrir(equipe, ranch, fiches_creatures, str(donnees.get("nom", "")))
+	p.ouvrir(equipe, ranch, fiches_creatures, str(donnees.get("nom", "")), quetes)
 	await p.ferme
 	combat = null
 	_repit = 0.5
@@ -327,12 +327,9 @@ func _fin_combat(resultat: String, c) -> void:
 					equipe.append({"id": fiche["id"], "niveau": c.niveau, "xp": 0})
 					_former_equipe()
 					hud.dire("%s rejoint ton équipe." % fiche["nom"], "quete")
-				elif ranch_lieu != null:
-					ranch.append({"id": fiche["id"], "niveau": c.niveau, "xp": 0})
-					_installer_ranch()
-					hud.dire("Ton équipe est complète : %s part vivre à ton ranch." % fiche["nom"], "quete")
 				else:
-					hud.dire("Sans ranch, %s retourne à la nature. Maëlle peut t'aider à t'établir." % fiche["nom"], "quete")
+					# Ne devrait pas arriver : le combat refuse d'apprivoiser quand l'équipe est pleine.
+					hud.dire("Ton équipe est complète : %s retourne à la nature." % fiche["nom"], "quete")
 			# La nature reprend ses droits : une autre créature revient au gîte plus tard.
 			get_tree().create_timer(90.0).timeout.connect(_repeupler.bind(fiche, gite))
 		"fuite":

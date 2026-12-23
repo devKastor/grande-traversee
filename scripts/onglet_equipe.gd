@@ -67,7 +67,7 @@ func _maj(focus := true) -> void:
 			if e == _choix:
 				bouton_choisi = b
 	elif not ranch.is_empty() or equipe.size() >= EQUIPE_MAX:
-		_petit(_liste, "Sans ranch, une septième créature ne peut pas te suivre. Maëlle t'aidera à t'établir.")
+		_petit(_liste, "Six créatures au plus : équipe pleine, tu ne peux plus apprivoiser. Avec un ranch, tu pourras en laisser une au pré. Maëlle t'aidera à t'établir.")
 	_montrer()
 	if focus and bouton_choisi:
 		bouton_choisi.grab_focus.call_deferred()

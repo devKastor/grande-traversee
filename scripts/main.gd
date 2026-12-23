@@ -117,6 +117,9 @@ func _ready() -> void:
 		for i in 10:
 			await get_tree().process_frame
 		m.equipe = [{"id": "braisille", "niveau": 5}, {"id": "gueulombre", "niveau": 4}]
+		if "--pleine" in args:
+			for id in ["lucibee", "sinuane", "plumaube", "brumaile"]:
+				m.equipe.append({"id": id, "niveau": 3})
 		if "--defaite" in args:
 			m.equipe = []
 			m.aventurier_etat["pv"] = 1
@@ -221,6 +224,7 @@ func _ready() -> void:
 		for i in 60:
 			await get_tree().process_frame
 		if "--panneau" in args:
+			m.quetes.merge({"potions": 3, "sac_branche": 4, "depot_sac_mousse": 12}, true)
 			m._ouvrir_ranch()
 			await get_tree().create_timer(0.8).timeout
 		await _capturer(args[args.find("--capture-ranch") + 1])

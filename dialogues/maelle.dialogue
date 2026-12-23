@@ -64,7 +64,7 @@ Maëlle: Une plaie du monde, que la convoitise agrandit. Ne vole jamais, {nom}. 
 ~ ranch
 Maëlle: T'établir ? Voilà une parole d'Exilé. Ceux qui ont un foyer reviennent toujours.
 Maëlle: Il y a un vieux pré au sud-ouest du village. Personne ne l'a gardé depuis notre arrivée. Il est à toi.
-Maëlle: Les Exilés y ont planté une clôture, un abreuvoir et du foin. Quand ton équipe sera complète, les bêtes que tu apprivoiseras iront y vivre.
+Maëlle: Les Exilés y ont planté une clôture, un abreuvoir et du foin. Six bêtes au plus te suivent : quand ton équipe est complète, laisses-en une ici avant d'en apprivoiser une autre. Et le coffre près de la porte garde tout ce que ton sac ne peut plus porter.
 Maëlle: Elles sauront où le trouver : une créature sent toujours le chemin de chez elle.
 set ranch = 1
 - Merci, Maëlle. Je m'en occuperai bien. => FIN

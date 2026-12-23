@@ -27,10 +27,15 @@ Ysolde: Cinq touffes suffiront. Tu les reconnaîtras : elles brillent d'un vert 
 => FIN
 
 ~ attente
-[si mousses_ramassees >= 5] => livrer
+[si sac_mousse >= 5] => livrer
+[si mousses_ramassees >= 5] => au_coffre
 Ysolde: Les mousses lumineuses poussent dans la forêt du sud. Il m'en faut cinq.
 [si lien_etape == 0] - Parle-moi des liens forts. => lien
 - J'y retourne. => FIN
+
+~ au_coffre
+Ysolde: Tes mousses brillent encore, mais au fond du coffre de ton ranch. Il m'en faut cinq, ici, dans ton sac.
+=> FIN
 
 ~ livrer
 Ysolde: Oh, elles sont superbes. Merci, {nom}.

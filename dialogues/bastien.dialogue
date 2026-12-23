@@ -16,9 +16,14 @@ Bastien: Et méfie-toi des falaises. Le vent y pousse plus fort qu'un taureau.
 => FIN
 
 ~ attente
-[si bois_ramasse >= 3] => livrer
+[si sac_branche >= 3] => livrer
+[si bois_ramasse >= 3] => au_coffre
 Bastien: Alors, ce bois des landes ? Trois branches, pas une de moins.
 Bastien: Un sapin penché, {parler} pour couper. Ou ramasse celles que le vent a cassées : elles brillent dans l'herbe.
+=> FIN
+
+~ au_coffre
+Bastien: Tu les as coupées, je le vois à tes mains. Mais elles dorment dans le coffre de ton ranch : rapporte-m'en trois dans ton sac.
 => FIN
 
 ~ livrer

@@ -1,10 +1,12 @@
 extends CanvasLayer
 ## Le ranch (E devant la porte) : l'équipe à gauche, les bêtes du ranch à droite.
 ## Un clic fait passer une créature de l'un à l'autre. Les bêtes du ranch se reposent : elles sont soignées.
+## En bas, le coffre du ranch : le dépôt de l'aventurier, sans limite de place (quantités « depot_<objet> »).
 
 signal ferme
 
 const R = preload("res://scripts/regles_combat.gd")
+const Sac = preload("res://scripts/sac.gd")
 const EQUIPE_MAX := 6
 
 var equipe: Array
@@ -14,9 +16,12 @@ var _gauche: VBoxContainer
 var _droite: VBoxContainer
 var _note: Label
 var _titres: Array = []
+var etat: Dictionary = {}
+var _coffre: VBoxContainer
 
 
-func ouvrir(p_equipe: Array, p_ranch: Array, p_fiches: Dictionary, nom: String) -> void:
+func ouvrir(p_equipe: Array, p_ranch: Array, p_fiches: Dictionary, nom: String, p_etat: Dictionary = {}) -> void:
+	etat = p_etat
 	equipe = p_equipe
 	ranch = p_ranch
 	fiches = p_fiches
@@ -52,6 +57,16 @@ func ouvrir(p_equipe: Array, p_ranch: Array, p_fiches: Dictionary, nom: String) 
 	col.add_child(deux)
 	_gauche = _colonne(deux, "Ton équipe")
 	_droite = _colonne(deux, "Au ranch")
+	var sep := HSeparator.new()
+	col.add_child(sep)
+	var tc := Label.new()
+	tc.text = "Coffre du ranch"
+	tc.add_theme_font_size_override("font_size", 17)
+	tc.add_theme_color_override("font_color", Style.OR)
+	col.add_child(tc)
+	_coffre = VBoxContainer.new()
+	_coffre.add_theme_constant_override("separation", 4)
+	col.add_child(_coffre)
 	_note = Label.new()
 	_note.add_theme_font_size_override("font_size", 14)
 	_note.add_theme_color_override("font_color", Color("e8a05a"))
@@ -110,8 +125,76 @@ func _maj() -> void:
 		vide.text = "Le pré est vide pour l'instant."
 		vide.add_theme_color_override("font_color", Color("9a8a6c"))
 		_droite.add_child(vide)
+	_maj_coffre()
 	if premier:
 		premier.grab_focus.call_deferred()
+
+
+## Une ligne par sorte d'objet : ce qu'il y a dans le sac, dans le coffre, et deux gestes.
+func _maj_coffre() -> void:
+	for n in _coffre.get_children():
+		n.queue_free()
+	var rien := true
+	for o in Sac.OBJETS:
+		var q := int(etat.get(o[0], 0))
+		var d := int(etat.get("depot_" + o[0], 0))
+		if q == 0 and d == 0:
+			continue
+		rien = false
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 10)
+		_coffre.add_child(h)
+		var ic := TextureRect.new()
+		ic.texture = Style.icone(o[2])
+		ic.custom_minimum_size = Vector2(28, 28)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		h.add_child(ic)
+		var n := Label.new()
+		n.text = o[1]
+		n.custom_minimum_size = Vector2(190, 0)
+		h.add_child(n)
+		var c := Label.new()
+		c.text = "sac %d · coffre %d" % [q, d]
+		c.custom_minimum_size = Vector2(150, 0)
+		c.add_theme_color_override("font_color", Color("c9b48a"))
+		h.add_child(c)
+		var dep := Button.new()
+		dep.text = "Déposer"
+		dep.disabled = q == 0
+		dep.tooltip_text = "Tout mettre au coffre"
+		dep.pressed.connect(_deposer.bind(o[0]))
+		h.add_child(dep)
+		var rep := Button.new()
+		rep.text = "Reprendre"
+		rep.disabled = d == 0 or not Sac.peut_ajouter(etat, o[0])
+		rep.tooltip_text = "Reprendre autant que le sac en tient" if not rep.disabled else ("Ton sac est plein" if d > 0 else "")
+		rep.pressed.connect(_reprendre.bind(o[0]))
+		h.add_child(rep)
+	if rien:
+		var v := Label.new()
+		v.text = "Rien dans le sac ni dans le coffre pour l'instant. Ce que tu récoltes, tu peux le garder ici."
+		v.add_theme_font_size_override("font_size", 14)
+		v.add_theme_color_override("font_color", Color("9a8a6c"))
+		_coffre.add_child(v)
+
+
+func _deposer(cle: String) -> void:
+	etat["depot_" + cle] = int(etat.get("depot_" + cle, 0)) + int(etat.get(cle, 0))
+	etat[cle] = 0
+	Style.jouer("ramasser", -6.0)
+	_maj_coffre()
+
+
+func _reprendre(cle: String) -> void:
+	var n := 0
+	while int(etat.get("depot_" + cle, 0)) > 0 and Sac.peut_ajouter(etat, cle):
+		etat["depot_" + cle] = int(etat["depot_" + cle]) - 1
+		etat[cle] = int(etat.get(cle, 0)) + 1
+		n += 1
+	if n > 0:
+		Style.jouer("ramasser", -6.0)
+	_maj_coffre()
 
 
 func _carte(liste: VBoxContainer, e: Dictionary, _info: String) -> Button:

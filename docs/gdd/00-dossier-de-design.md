@@ -55,7 +55,7 @@ Ce qu'il donne :
 ## 6. Les créatures
 
 - **Pas de balle.** Les créatures capturées suivent l'aventurier, **6 au plus**.
-- Au-delà de 6, une nouvelle créature part **toute seule au ranch**, si le joueur en a un.
+- **Équipe pleine (6) : on ne peut plus apprivoiser** (décision du 2026-12-23). Il faut d'abord laisser une créature au ranch. Le ranch est aussi le **dépôt d'objets** de l'aventurier (coffre sans limite).
 - On capture en combattant, mais aussi en **apprivoisant** : on lui offre ce qu'elle aime, on l'observe. Le lore parle déjà d'un « code de régulation de la faune » d'Eldera, et Corvin a un lien psychique avec les oiseaux.
 - **Les bêtes défaites** : près des fissures de la Brèche, l'Envers « défait » les bêtes. En capturer une, c'est la **retisser** et la rendre à elle-même.
 - Chaque créature a un type, des forces et des faiblesses.

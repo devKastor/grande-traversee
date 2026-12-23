@@ -7,6 +7,7 @@ extends CanvasLayer
 signal fini(resultat: String)
 
 const R = preload("res://scripts/regles_combat.gd")
+const EQUIPE_MAX := 6
 const Creature = preload("res://scripts/creature.gd")
 const Personnage = preload("res://scripts/personnage.gd")
 const ICONES_ELEMENT := {"feu": "🔥", "air": "≈", "lumiere": "✦", "plante": "❦", "terre": "▲", "poison": "☠", "esprit": "◎", "neutre": "•", "soin": "✚"}
@@ -261,6 +262,8 @@ func _bouton(parent: Control, txt: String, f: Callable, actif_ := true, icone :=
 func _menu() -> void:
 	_vider()
 	texte.text = "Que fait [b]%s[/b] ?" % actif["nom"]
+	if monde.equipe.size() >= EQUIPE_MAX and not ennemi.get("aventurier", false):
+		texte.text += "\n[color=#9a8a6c][font_size=15]Équipe complète : laisse une créature au ranch pour en apprivoiser une autre.[/font_size][/color]"
 	for att in actif["attaques"]:
 		var a: Array = att
 		_bouton(actions, "%s %s" % [ICONES_ELEMENT.get(a[1], "•"), a[0]], func(): _tour({"type": "attaque", "attaque": a}))
@@ -273,7 +276,11 @@ func _menu() -> void:
 	_bouton(actions, "Changer", func(): _choisir_creature(false), not debout.is_empty() and not actif.get("aventurier", false))
 	var potions := int(monde.quetes.get("potions", 0))
 	_bouton(actions, "Potion (%d)" % potions, func(): _tour({"type": "potion"}), potions > 0 and actif["pv"] < actif["pv_max"], "potion")
-	_bouton(actions, "Apprivoiser", func(): _tour({"type": "capture"}), true, "mousse")
+	# Six créatures au plus : équipe pleine, on n'apprivoise plus (il faut en laisser une au ranch).
+	var place: bool = monde.equipe.size() < EQUIPE_MAX
+	var ap := _bouton(actions, "Apprivoiser", func(): _tour({"type": "capture"}), place, "mousse")
+	if not place:
+		ap.tooltip_text = "Ton équipe est complète (%d). Laisse d'abord une créature à ton ranch." % EQUIPE_MAX
 	_bouton(actions, "Fuir", func(): _tour({"type": "fuite"}))
 	(actions.get_child(0) as Button).grab_focus.call_deferred()
 
