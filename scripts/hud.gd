@@ -163,6 +163,21 @@ func preparer(p_ile, titre: String) -> void:
 		b.custom_minimum_size = Vector2(240, 42)
 		b.pressed.connect(e[1])
 		col.add_child(b)
+	var ligne := HBoxContainer.new()
+	ligne.add_theme_constant_override("separation", 8)
+	var nm := _etiquette(16)
+	nm.text = "Musique"
+	ligne.add_child(nm)
+	var curseur := HSlider.new()
+	curseur.min_value = 0.0
+	curseur.max_value = 1.0
+	curseur.step = 0.05
+	curseur.value = Style.volume_musique
+	curseur.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	curseur.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	curseur.value_changed.connect(Style.regler_musique)
+	ligne.add_child(curseur)
+	col.add_child(ligne)
 	menu.visible = false
 	add_child(_centre(menu))
 

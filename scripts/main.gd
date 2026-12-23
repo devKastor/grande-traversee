@@ -167,6 +167,7 @@ func _ready() -> void:
 
 
 func _accueil() -> void:
+	Style.musique("rite")
 	var partie := Sauvegarde.lire()
 	if partie.is_empty():
 		_ouvrir_creation()

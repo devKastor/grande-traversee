@@ -12,6 +12,14 @@ const PARCHEMIN := Color("f3e6c4")
 var _sons: Dictionary = {}
 var _lecteurs: Array = []
 var _icones: Dictionary = {}
+## Musique : deux lecteurs qui se relaient pour un fondu enchaîné d'une piste à l'autre.
+const PISTES := ["village", "aventure", "jungle", "volcan", "combat", "rite"]
+const OPTIONS := "user://options.cfg"
+var volume_musique := 0.7
+var _musiques: Dictionary = {}
+var _pistes: Array = []
+var _piste_actuelle := ""
+var _fondu: Tween
 
 
 func _ready() -> void:
@@ -24,6 +32,21 @@ func _ready() -> void:
 		p.volume_db = -8.0
 		add_child(p)
 		_lecteurs.append(p)
+	for n in PISTES:
+		var chemin := ProjectSettings.globalize_path("res://assets/musique/%s.mp3" % n)
+		if FileAccess.file_exists(chemin):
+			var m := AudioStreamMP3.new()
+			m.data = FileAccess.get_file_as_bytes(chemin)
+			m.loop = true
+			_musiques[n] = m
+	for i in 2:
+		var p := AudioStreamPlayer.new()
+		p.volume_db = -80.0
+		add_child(p)
+		_pistes.append(p)
+	var cfg := ConfigFile.new()
+	if cfg.load(OPTIONS) == OK:
+		volume_musique = clampf(float(cfg.get_value("son", "musique", volume_musique)), 0.0, 1.0)
 	# Le thème posé à la racine ne passe pas les CanvasLayer : on le fond dans le thème par défaut.
 	ThemeDB.get_default_theme().merge_with(theme())
 	get_tree().node_added.connect(_nouveau)
@@ -38,6 +61,48 @@ func jouer(nom: String, volume_db := -8.0) -> void:
 			p.volume_db = volume_db
 			p.play()
 			return
+
+
+## Passe à une autre piste en fondu (1,5 s). La même piste demandée deux fois ne repart pas du début.
+func musique(nom: String) -> void:
+	if nom == _piste_actuelle or not _musiques.has(nom):
+		return
+	_piste_actuelle = nom
+	var ancien: AudioStreamPlayer = _pistes[0]
+	var neuf: AudioStreamPlayer = _pistes[1]
+	_pistes.reverse()
+	neuf.stream = _musiques[nom]
+	neuf.volume_db = -80.0
+	neuf.play()
+	# Un fondu encore en cours arrêterait sinon le lecteur qu'on vient de reprendre.
+	if _fondu and _fondu.is_valid():
+		_fondu.kill()
+	_fondu = create_tween().set_parallel()
+	_fondu.tween_property(neuf, "volume_db", _db(), 1.5)
+	_fondu.tween_property(ancien, "volume_db", -80.0, 1.5)
+	_fondu.chain().tween_callback(ancien.stop)
+
+
+func _exit_tree() -> void:
+	if _fondu and _fondu.is_valid():
+		_fondu.kill()
+	for p in _pistes:
+		p.stop()
+		p.stream = null
+	_musiques.clear()
+
+
+func regler_musique(v: float) -> void:
+	volume_musique = clampf(v, 0.0, 1.0)
+	(_pistes[0] as AudioStreamPlayer).volume_db = _db()
+	var cfg := ConfigFile.new()
+	cfg.load(OPTIONS)
+	cfg.set_value("son", "musique", volume_musique)
+	cfg.save(OPTIONS)
+
+
+func _db() -> float:
+	return -80.0 if volume_musique <= 0.01 else linear_to_db(volume_musique) - 12.0
 
 
 func icone(nom: String) -> Texture2D:

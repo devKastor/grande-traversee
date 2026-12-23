@@ -226,6 +226,7 @@ func _voir_creatures() -> void:
 
 func _rencontre(c) -> void:
 	combat = Combat.new()
+	Style.musique("combat")
 	hud.visible = false
 	add_child(combat)
 	combat.fini.connect(_fin_combat.bind(c))
@@ -236,6 +237,7 @@ func _fin_combat(resultat: String, c) -> void:
 	combat = null
 	hud.visible = true
 	_repit = 2.5
+	Style.musique(_piste_zone(zone_actuelle))
 	match resultat:
 		"victoire", "capture":
 			quetes["victoires_lien"] = int(quetes.get("victoires_lien", 0)) + 1
@@ -316,7 +318,7 @@ func _appliquer_lien() -> void:
 
 func _traversee() -> void:
 	quetes["traversee"] = 2
-	await _cinematique(ScenesOvox.traversee(donnees, ImageTexture.create_from_image(ile._bateau())))
+	await _cinematique(ScenesOvox.traversee(donnees, ImageTexture.create_from_image(ile._bateau())), "aventure")
 	joueur.position = ile.lieu("quai", -1, 1)
 	_trace.clear()
 	hud.dire("Tu as vu la côte de l'Illgarde. La route sera bientôt prête.", "lieu")
@@ -332,7 +334,8 @@ func _rite() -> void:
 
 
 ## Une cinématique par-dessus le monde ; l'aventurier reste immobile pendant ce temps.
-func _cinematique(etapes: Array) -> void:
+func _cinematique(etapes: Array, piste := "rite") -> void:
+	Style.musique(piste)
 	var c = Cinematique.new()
 	combat = c
 	hud.visible = false
@@ -341,6 +344,17 @@ func _cinematique(etapes: Array) -> void:
 	await c.fini
 	combat = null
 	hud.visible = true
+	Style.musique(_piste_zone(ile.zone_px(joueur.position)))
+
+
+## La piste de chaque coin de l'île ; le large garde celle d'où l'on vient.
+func _piste_zone(z: int) -> String:
+	match z:
+		Ile.Zone.AMBIOSSE: return "village"
+		Ile.Zone.SUD: return "jungle"
+		Ile.Zone.VOLCAN: return "volcan"
+		Ile.Zone.MER: return ""
+	return "aventure"
 
 
 ## Défaite contre la nature : après le rite, Ovox vient relever l'aventurier ; avant, les Exilés le ramènent.
@@ -475,6 +489,7 @@ func _process(_delta: float) -> void:
 	if z != zone_actuelle:
 		zone_actuelle = z
 		hud.lieu(Ile.NOMS_ZONES[z])
+		Style.musique(_piste_zone(z))
 		if z != Ile.Zone.MER:
 			Style.jouer("lieu", -14.0)
 		if z == Ile.Zone.AMBIOSSE:

@@ -144,3 +144,15 @@ Licences des artistes ci-dessous (CC-BY-SA 3.0, GPL 3.0, OGA-BY, CC0…).
 
 - Icône des Dragons (`assets/icones/dragon.png`) : même pack 7Soul1, CC0.
 - Icônes du sac, de la pièce et du verrou (`assets/icones/sac.png`, `piece.png`, `verrou.png`) : même pack 7Soul1, CC0.
+
+## Musique / Music (CC0)
+
+Toutes les pistes viennent d'OpenGameArt.org, sous licence CC0. Merci à leurs auteurs.
+All tracks come from OpenGameArt.org under CC0. Thanks to their authors.
+
+- `assets/musique/village.mp3` — « Town Theme RPG », cynicmusic (https://opengameart.org/content/town-theme-rpg)
+- `assets/musique/combat.mp3` — « Battle Theme A », cynicmusic (https://opengameart.org/content/battle-theme-a)
+- `assets/musique/rite.mp3` — « Magic Space », CodeManu (https://opengameart.org/content/magic-space)
+- `assets/musique/jungle.mp3` — « Forest Ambience », TinyWorlds (https://opengameart.org/content/forest-ambience)
+- `assets/musique/aventure.mp3` — « Happy Adventure (loop) », TinyWorlds (https://opengameart.org/content/happy-adventure-loop)
+- `assets/musique/volcan.mp3` — « Ancient Mysteries », sperrylion (https://opengameart.org/content/ancient-mysteries)
