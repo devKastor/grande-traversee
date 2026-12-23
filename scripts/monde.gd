@@ -314,6 +314,15 @@ func _appliquer_lien() -> void:
 	hud.qui.text = t
 
 
+func _traversee() -> void:
+	quetes["traversee"] = 2
+	await _cinematique(ScenesOvox.traversee(donnees, ImageTexture.create_from_image(ile._bateau())))
+	joueur.position = ile.lieu("quai", -1, 1)
+	_trace.clear()
+	hud.dire("Tu as vu la côte de l'Illgarde. La route sera bientôt prête.", "lieu")
+	sauver()
+
+
 func _rite() -> void:
 	quetes["rite"] = 3
 	await _cinematique(ScenesOvox.rite(donnees))
@@ -442,6 +451,8 @@ func _fin_dialogue() -> void:
 		_rite()
 	if int(quetes.get("lien_choix", 0)) == 1:
 		_choisir_lien()
+	if int(quetes.get("traversee", 0)) == 1:
+		_traversee()
 	if int(quetes.get("boutique", 0)) == 1:
 		quetes["boutique"] = 0
 		_ouvrir_sac(true)

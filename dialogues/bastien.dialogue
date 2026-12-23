@@ -29,5 +29,16 @@ Bastien: Avec ça, la cogue tiendra la mer. Quand tu seras prêt, l'Illgarde t'a
 => FIN
 
 ~ fini
-Bastien: La coque est saine grâce à toi, {nom}. Il reste à calfater, mais elle tiendra.
+Bastien: La coque est saine grâce à toi, {nom}. Elle tiendra la mer.
+- Embarquons pour l'Illgarde. => embarquer
+- Pas encore. => FIN
+
+~ embarquer
+[si rite != 3] => pas_de_rite
+Bastien: Alors c'est le grand jour. Monte, je largue les amarres.
+set traversee = 1
+=> FIN
+
+~ pas_de_rite
+Bastien: Sans le rite de passage ? Jamais. Frère Aldric ne me le pardonnerait pas, et la mer non plus.
 => FIN

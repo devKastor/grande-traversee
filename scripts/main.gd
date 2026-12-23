@@ -130,6 +130,8 @@ func _ready() -> void:
 		for i in 10:
 			await get_tree().process_frame
 		var etapes: Array = m.ScenesOvox.rite(m.donnees) if not "--releve" in args else m.ScenesOvox.releve(m.donnees, 1)
+		if "--traversee" in args:
+			etapes = m.ScenesOvox.traversee(m.donnees, ImageTexture.create_from_image(m.ile._bateau()))
 		m._cinematique(etapes)
 		var n := int(args[args.find("--capture-rite") + 2]) if args.size() > args.find("--capture-rite") + 2 and args[args.find("--capture-rite") + 2].is_valid_int() else 8
 		for i in n:

@@ -72,3 +72,22 @@ static func releve(aventurier: Dictionary, phrase: int) -> Array:
 		{"part": "ovox"},
 		{"pause": 0.6},
 	]
+
+
+## La première traversée : la cogue quitte Ambiosse pour l'Illgarde (encore à bâtir).
+static func traversee(aventurier: Dictionary, cogue: Texture2D) -> Array:
+	return [
+		{"fond": ["7fb2d9", "1d4e89"]},
+		{"vagues": true},
+		{"image": "cogue", "texture": cogue, "x": 0.25, "y": 0.6, "echelle": 3.0, "berce": true},
+		{"jour": 1.0},
+		{"qui": "Bastien", "dit": "Larguez les amarres ! Tiens-toi au bastingage, %s, la houle forcit au large." % aventurier["nom"]},
+		{"bouge": "cogue", "x": 0.75, "duree": 9.0, "attendre": false},
+		{"dit": "La Hurlante rapetisse derrière vous. Le volcan fume encore, comme pour vous saluer."},
+		{"dit": "Trois jours de mer. Des dauphins de lumière suivent la coque la nuit, puis disparaissent."},
+		{"fond": ["c9a46a", "2a5a8a"]},
+		{"cote": true},
+		{"qui": "Bastien", "dit": "Terre ! Là-bas, la côte de l'Illgarde. La grande terre, celle que nous avons fuie."},
+		{"dit": "Le voyage vers l'Illgarde n'est pas encore tracé. Bastien vire de bord : il te ramènera quand la route sera prête."},
+		{"noir": 1.0},
+	]

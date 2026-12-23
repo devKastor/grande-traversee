@@ -141,6 +141,50 @@ func _derouler() -> void:
 				h.show_behind_parent = true
 				p.add_child(h)
 			_acteurs[d["acteur"]] = p
+		elif d.has("image"):
+			var sp := Sprite2D.new()
+			sp.texture = d["texture"]
+			var taille := get_viewport().get_visible_rect().size
+			sp.position = Vector2(taille.x * float(d.get("x", 0.5)), taille.y * float(d.get("y", 0.6)))
+			sp.scale = Vector2.ONE * float(d.get("echelle", 3.0))
+			sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			_scene.add_child(sp)
+			_acteurs[d["image"]] = sp
+			if d.get("berce", false):
+				# La coque tangue sur la houle.
+				var y0 := sp.position.y
+				get_tree().process_frame.connect(func():
+					if is_instance_valid(sp):
+						sp.rotation = sin(_t * 1.3) * 0.02
+						sp.position.y = y0 + sin(_t * 1.7) * 5.0)
+		elif d.has("cote"):
+			# La côte au loin : une ligne de collines sombres qui se lève à l'horizon.
+			var terre := Polygon2D.new()
+			var taille := get_viewport().get_visible_rect().size
+			var pts := PackedVector2Array([Vector2(taille.x * 0.45, taille.y * 0.55)])
+			for k in 12:
+				var x := taille.x * (0.45 + k * 0.05)
+				pts.append(Vector2(x, taille.y * (0.47 - 0.05 * sin(k * 1.3) - 0.03 * sin(k * 2.9))))
+			pts.append(Vector2(taille.x, taille.y * 0.55))
+			terre.polygon = pts
+			terre.color = Color(0.18, 0.26, 0.22, 0.0)
+			_scene.add_child(terre)
+			_scene.move_child(terre, 1)
+			await create_tween().tween_property(terre, "color:a", 0.85, 1.5).finished
+		elif d.has("vagues"):
+			# Houle : des lignes d'écume qui ondulent sous la coque.
+			var mer := Node2D.new()
+			var taille := get_viewport().get_visible_rect().size
+			mer.draw.connect(func():
+				for k in 9:
+					var y := taille.y * (0.55 + k * 0.05)
+					var pts := PackedVector2Array()
+					for x in range(0, int(taille.x) + 40, 40):
+						pts.append(Vector2(x, y + sin(x * 0.02 + _t * (1.2 + k * 0.1) + k) * (4.0 + k)))
+					mer.draw_polyline(pts, Color(0.8, 0.9, 1.0, 0.12 + k * 0.02), 2.0))
+			_scene.add_child(mer)
+			_scene.move_child(mer, 0)
+			get_tree().process_frame.connect(mer.queue_redraw)
 		elif d.has("apparait"):
 			var p = _acteurs[d["apparait"]]
 			p.modulate = Color(3, 3, 3, 0)
@@ -153,9 +197,14 @@ func _derouler() -> void:
 		elif d.has("bouge"):
 			var p = _acteurs[d["bouge"]]
 			var taille := get_viewport().get_visible_rect().size
-			p.marche = true
-			await create_tween().tween_property(p, "position:x", taille.x * float(d["x"]), float(d.get("duree", 1.0))).finished
-			p.marche = false
+			var marcheur: bool = "marche" in p
+			if marcheur:
+				p.marche = true
+			var tw := create_tween().tween_property(p, "position:x", taille.x * float(d["x"]), float(d.get("duree", 1.0)))
+			if d.get("attendre", true):
+				await tw.finished
+			if marcheur:
+				p.marche = false
 		elif d.has("dit"):
 			await _dire(d.get("qui", ""), d["dit"])
 		elif d.has("etoiles"):
