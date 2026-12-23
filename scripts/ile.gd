@@ -580,6 +580,34 @@ func carte_mini() -> Image:
 	return img
 
 
+## Le pré du ranch : un rectangle libre (herbe, sans arbre) près d'Ambiosse, cherché en spirale
+## à partir du sud-ouest du village. Le même à chaque partie : la carte est la même.
+func terrain_ranch(l := 9, h := 7) -> Rect2i:
+	var centre := Vector2i(vx - 10, vy + 13)
+	for r in 22:
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) != r:
+					continue
+				var o := centre + Vector2i(dx, dy)
+				if _pre_libre(o.x, o.y, l, h):
+					return Rect2i(o.x, o.y, l, h)
+	return Rect2i(vx - 10, vy + 13, l, h)
+
+
+func _pre_libre(x0: int, y0: int, l: int, h: int) -> bool:
+	# Une case de marge tout autour pour que la porte reste accessible, et cinq sous le pré :
+	# la cime d’un arbre déborde de plusieurs cases au-dessus de son tronc et cacherait la porte.
+	for y in range(y0 - 1, y0 + h + 5):
+		for x in range(x0 - 1, x0 + l + 1):
+			if not dans(x, y):
+				return false
+			var i := idx(x, y)
+			if deco[i] != Deco.RIEN or pied[i] != 0 or not (sol[i] in [Sol.PRAIRIE, Sol.HERBE_SECHE, Sol.LANDE]):
+				return false
+	return true
+
+
 ## Position (en pixels) d'un habitant : lieu de base + décalage en tuiles.
 func lieu(nom: String, dx: int, dy: int) -> Vector2:
 	var base := Vector2i(vx, vy)

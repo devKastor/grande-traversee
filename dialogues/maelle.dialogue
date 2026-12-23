@@ -41,6 +41,8 @@ Maëlle: Ysolde soigne dans la maison du sud, Frère Aldric garde la chapelle, e
 ~ retour
 Maëlle: Te revoilà, {nom}. Comment se passe ton séjour ?
 - Je voudrais acheter quelque chose à la Halle. => boutique
+[si ranch == 0] - Je voudrais m'établir ici. => ranch
+[si ranch == 1] - Comment va mon ranch ? => ranch_ok
 - Rappelle-moi les commandes. => bouger_court
 - Qui a besoin d'aide ? => qui
 - Parle-moi de la Brèche. => breche_court
@@ -57,4 +59,17 @@ Maëlle: WASD ou flèches pour marcher, E pour parler, M pour le plan, Échap po
 
 ~ breche_court
 Maëlle: Une plaie du monde, que la convoitise agrandit. Ne vole jamais, {nom}. Ça se paie cher.
+=> FIN
+
+~ ranch
+Maëlle: T'établir ? Voilà une parole d'Exilé. Ceux qui ont un foyer reviennent toujours.
+Maëlle: Il y a un vieux pré au sud-ouest du village. Personne ne l'a gardé depuis notre arrivée. Il est à toi.
+Maëlle: Les Exilés y ont planté une clôture, un abreuvoir et du foin. Quand ton équipe sera complète, les bêtes que tu apprivoiseras iront y vivre.
+Maëlle: Elles sauront où le trouver : une créature sent toujours le chemin de chez elle.
+set ranch = 1
+- Merci, Maëlle. Je m'en occuperai bien. => FIN
+
+~ ranch_ok
+Maëlle: Je passe devant chaque matin. Tes bêtes ont l'air bien. Approche-toi de la porte et appuie sur E pour t'en occuper.
+Maëlle: Chez elles, elles se reposent et reprennent des forces. Et elles gardent ton pré mieux que n'importe quel chien.
 => FIN

@@ -21,6 +21,8 @@ const Sac = preload("res://scripts/sac.gd")
 const PanneauSac = preload("res://scripts/panneau_sac.gd")
 const PanneauAventurier = preload("res://scripts/panneau_aventurier.gd")
 const PanneauBestiaire = preload("res://scripts/panneau_bestiaire.gd")
+const PanneauRanch = preload("res://scripts/panneau_ranch.gd")
+const Ranch = preload("res://scripts/ranch.gd")
 const SAC_DE := {"bois_ramasse": "sac_branche", "mousses_ramassees": "sac_mousse"}
 const EQUIPE_MAX := 6
 const LIEUX_CARTE := ["NORD", "SUD", "OUEST", "VOLCAN"]
@@ -49,12 +51,17 @@ var _seve := 0.0
 var _sac_plein_dit := 0.0
 var _trace: Array = []        # positions passées de l'aventurier, pour la file des compagnes
 var _avant_dialogue: Dictionary = {}
+var ranch: Array = []          # créatures au ranch : {id, niveau, xp}
+var ranch_lieu = null          # le pré clos, une fois l'aventurier établi
+var _ranch_betes: Array = []
+var _pres_du_ranch := false
 
 
 func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	donnees = d.duplicate()
 	quetes = partie.get("quetes", {})
 	equipe = partie.get("equipe", [])
+	ranch = partie.get("ranch", [])
 	aventurier_etat = partie.get("aventurier", aventurier_etat)
 	for c in Apparence.CLASSES:
 		if c[0] == donnees["classe"]:
@@ -184,6 +191,48 @@ func _poser_creatures() -> void:
 			entites.add_child(c)
 			sauvages.append(c)
 	_former_equipe()
+	_installer_ranch()
+
+
+## Le ranch, si l'aventurier s'est établi (Maëlle) : le pré clos et ses bêtes qui paissent.
+func _installer_ranch() -> void:
+	if int(quetes.get("ranch", 0)) < 1:
+		return
+	if ranch_lieu == null:
+		ranch_lieu = Ranch.new()
+		add_child(ranch_lieu)
+		ranch_lieu.batir(ile, ile.terrain_ranch(), entites, str(donnees.get("nom", "")))
+	for b in _ranch_betes:
+		b.queue_free()
+	_ranch_betes.clear()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for e in ranch:
+		if not fiches_creatures.has(e["id"]):
+			continue
+		var c = Creature.new()
+		c.fiche = fiches_creatures[e["id"]]
+		c.ile = ile
+		c.niveau = int(e["niveau"])
+		c.position = ranch_lieu.centre_px() + Vector2(rng.randf_range(-60, 60), rng.randf_range(-30, 30))
+		if not ile.marchable_px(c.position):
+			c.position = ranch_lieu.centre_px()
+		c.gite = ranch_lieu.centre_px()
+		entites.add_child(c)
+		_ranch_betes.append(c)
+
+
+func _ouvrir_ranch() -> void:
+	var p = PanneauRanch.new()
+	combat = p
+	add_child(p)
+	p.ouvrir(equipe, ranch, fiches_creatures, str(donnees.get("nom", "")))
+	await p.ferme
+	combat = null
+	_repit = 0.5
+	_former_equipe()
+	_installer_ranch()
+	sauver()
 
 
 ## (Re)crée les compagnes qui suivent l'aventurier, dans l'ordre de l'équipe.
@@ -257,8 +306,12 @@ func _fin_combat(resultat: String, c) -> void:
 					equipe.append({"id": fiche["id"], "niveau": c.niveau, "xp": 0})
 					_former_equipe()
 					hud.dire("%s rejoint ton équipe." % fiche["nom"], "quete")
+				elif ranch_lieu != null:
+					ranch.append({"id": fiche["id"], "niveau": c.niveau, "xp": 0})
+					_installer_ranch()
+					hud.dire("Ton équipe est complète : %s part vivre à ton ranch." % fiche["nom"], "quete")
 				else:
-					hud.dire("Ton équipe est complète : %s attendra au ranch (bientôt)." % fiche["nom"], "quete")
+					hud.dire("Sans ranch, %s retourne à la nature. Maëlle peut t'aider à t'établir." % fiche["nom"], "quete")
 			# La nature reprend ses droits : une autre créature revient au gîte plus tard.
 			get_tree().create_timer(90.0).timeout.connect(_repeupler.bind(fiche, gite))
 		"fuite":
@@ -434,7 +487,7 @@ func sauver() -> bool:
 	var app := donnees.duplicate()
 	app.erase("classe_nom")
 	return Sauvegarde.ecrire({"apparence": app, "position": [joueur.position.x, joueur.position.y],
-		"quetes": quetes, "equipe": equipe, "aventurier": aventurier_etat})
+		"quetes": quetes, "equipe": equipe, "aventurier": aventurier_etat, "ranch": ranch})
 
 
 func _notification(what: int) -> void:
@@ -471,6 +524,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_E:
 			if proche != null and not hud.ouvert():
 				parler(proche)
+			elif _pres_du_ranch and not hud.ouvert() and combat == null:
+				_ouvrir_ranch()
 
 
 func parler(h) -> void:
@@ -490,6 +545,11 @@ func _fin_dialogue() -> void:
 		if apres != avant:
 			hud.dire(("Nouvelle quête : %s  (J : journal)" if apres == 1 else "Quête accomplie : %s") % q["titre"], "quete")
 			Style.jouer("quete", -4.0)
+	if int(quetes.get("ranch", 0)) == 1 and ranch_lieu == null:
+		_installer_ranch()
+		hud.dire("Ton ranch est prêt, au sud-ouest du village. Tes créatures en trop y vivront.", "quete")
+		Style.jouer("quete", -4.0)
+		sauver()
 	if int(quetes.get("rite", 0)) == 2:
 		_rite()
 	if int(quetes.get("lien_choix", 0)) == 1:
@@ -561,5 +621,6 @@ func _process(_delta: float) -> void:
 		if dist < meilleur:
 			meilleur = dist
 			proche = h
+	_pres_du_ranch = ranch_lieu != null and proche == null and joueur.position.distance_to(ranch_lieu.porte_px()) < 48.0
 	if not dialogue.visible:
-		hud.indice.text = ("E : parler à %s" % proche.donnees["nom"]) if proche else ""
+		hud.indice.text = ("E : parler à %s" % proche.donnees["nom"]) if proche else ("E : t'occuper de ton ranch" if _pres_du_ranch else "")

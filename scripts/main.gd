@@ -193,6 +193,24 @@ func _ready() -> void:
 		await get_tree().create_timer(1.0).timeout
 		await _capturer(args[args.find("--capture-bestiaire") + 1])
 		return
+	if "--capture-ranch" in args:
+		var m = _lancer_monde(Apparence.defaut())
+		for i in 10:
+			await get_tree().process_frame
+		m._repit = 9999.0
+		m.quetes["ranch"] = 1
+		m.equipe = [{"id": "braisille", "niveau": 5}, {"id": "lucibee", "niveau": 4}]
+		m.ranch = [{"id": "vitrogarde", "niveau": 7}, {"id": "plumaube", "niveau": 4}, {"id": "sinuane", "niveau": 3}, {"id": "brumaile", "niveau": 4}]
+		m._former_equipe()
+		m._installer_ranch()
+		m.joueur.position = m.ranch_lieu.porte_px() + Vector2(0, 10)
+		for i in 60:
+			await get_tree().process_frame
+		if "--panneau" in args:
+			m._ouvrir_ranch()
+			await get_tree().create_timer(0.8).timeout
+		await _capturer(args[args.find("--capture-ranch") + 1])
+		return
 	if "--capture-titre" in args:
 		_accueil()
 		await _capturer(args[args.find("--capture-titre") + 1])

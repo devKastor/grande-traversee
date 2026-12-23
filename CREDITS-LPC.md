@@ -144,6 +144,7 @@ Licences des artistes ci-dessous (CC-BY-SA 3.0, GPL 3.0, OGA-BY, CC0…).
 - Golem (Vitrogarde) : William.Thompsonj, « [LPC] Golem », CC-BY 3.0 — https://opengameart.org/content/lpc-golem . Remis au format du jeu, recoloré.
 - Oiseaux (Plumaube, Brumaile) : bluecarrot16, « [LPC] Birds », CC-BY-SA 3.0 — https://opengameart.org/content/lpc-birds . Remis au format du jeu, recolorés.
 - Petit ver (Sabluisant) : « [LPC] Monsters » réunis par bluecarrot16, CC-BY-SA 3.0 — https://opengameart.org/content/lpc-monsters . Remis au format du jeu, recoloré.
+- Clôture, abreuvoir et foin du ranch : « [LPC] Farm » de bluecarrot16, Wolthera van Hövell tot Westerflier (TheraHedwig) et Ivan Voirol, CC-BY 4.0 — https://opengameart.org/content/lpc-farm
 
 - Icône des Dragons (`assets/icones/dragon.png`) : même pack 7Soul1, CC0.
 - Icônes du sac, de la pièce et du verrou (`assets/icones/sac.png`, `piece.png`, `verrou.png`) : même pack 7Soul1, CC0.
