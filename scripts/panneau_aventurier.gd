@@ -1,5 +1,5 @@
 extends CanvasLayer
-## La fiche de l'aventurier (touche C), en deux onglets :
+## La fiche de l'aventurier (touche C), en trois onglets (le troisième : « Équipement ») :
 ## « Aventurier » (portrait, niveau, expérience, statistiques, attributs à répartir, attaques de la classe)
 ## et « Équipe » (ordre de combat, détail des créatures, échange avec le ranch). Tab passe d'un onglet à l'autre.
 
@@ -8,6 +8,8 @@ signal ferme
 const R = preload("res://scripts/regles_combat.gd")
 const Personnage = preload("res://scripts/personnage.gd")
 const OngletEquipe = preload("res://scripts/onglet_equipe.gd")
+const OngletEquipement = preload("res://scripts/onglet_equipement.gd")
+const Equipement = preload("res://scripts/equipement.gd")
 const ELEMENTS := {"feu": "Feu", "air": "Air", "lumiere": "Lumière", "plante": "Plante", "terre": "Terre",
 	"poison": "Poison", "esprit": "Esprit", "neutre": "Neutre"}
 
@@ -47,9 +49,9 @@ func ouvrir(p_donnees: Dictionary, p_etat: Dictionary, equipe: Array = [], ranch
 	barre.add_theme_constant_override("separation", 6)
 	cadre.add_child(barre)
 	var groupe := ButtonGroup.new()
-	for i in 2:
+	for i in 3:
 		var o := Button.new()
-		o.text = ["Aventurier", "Équipe (%d)" % equipe.size()][i]
+		o.text = ["Aventurier", "Équipe (%d)" % equipe.size(), "Équipement"][i]
 		o.toggle_mode = true
 		o.button_group = groupe
 		o.focus_mode = Control.FOCUS_NONE
@@ -65,7 +67,10 @@ func ouvrir(p_donnees: Dictionary, p_etat: Dictionary, equipe: Array = [], ranch
 	var page_equipe = OngletEquipe.new()
 	cadre.add_child(page_equipe)
 	page_equipe.preparer(equipe, ranch, fiches, a_ranch)
-	_pages = [col, page_equipe]
+	var page_equipement = OngletEquipement.new()
+	cadre.add_child(page_equipement)
+	page_equipement.preparer(etat)
+	_pages = [col, page_equipe, page_equipement]
 
 	# En-tête : portrait en pied dans un médaillon, nom, classe, niveau et expérience.
 	var tete := HBoxContainer.new()
@@ -156,8 +161,8 @@ func _onglet(i: int, son := true) -> void:
 	_onglets[i].set_pressed_no_signal(true)
 	if son:
 		Style.jouer("avance", -10.0)
-	if i == 1:
-		_pages[1]._maj()
+	if i >= 1:
+		_pages[i]._maj()
 	else:
 		_maj()
 
@@ -165,7 +170,7 @@ func _onglet(i: int, son := true) -> void:
 func _maj() -> void:
 	var niv := int(etat.get("niveau", 1))
 	var a := R.aventurier(str(donnees.get("nom", "")), str(donnees.get("classe", "mage")), niv,
-		int(etat.get("pv", -1)), etat.get("attributs", {}))
+		int(etat.get("pv", -1)), etat.get("attributs", {}), Equipement.bonus(etat))
 	_niveau.text = "Niveau %d" % niv
 	_xp.max_value = R.seuil(niv)
 	_xp.value = int(etat.get("xp", 0))
@@ -292,7 +297,11 @@ func _ligne(ou: VBoxContainer, gauche: String, droite: String) -> HBoxContainer:
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_pressed() and not event.is_echo() and event.physical_keycode == KEY_TAB:
 		get_viewport().set_input_as_handled()
-		_onglet(1 if _pages[0].visible else 0)
+		var actuel := 0
+		for k in _pages.size():
+			if _pages[k].visible:
+				actuel = k
+		_onglet((actuel + 1) % _pages.size())
 		return
 	if event is InputEventKey and event.is_pressed() and not event.is_echo() \
 			and (event.physical_keycode == KEY_ESCAPE or event.physical_keycode == Touches.touche("aventurier")):

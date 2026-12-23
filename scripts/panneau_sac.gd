@@ -9,6 +9,9 @@ const PRIX_POTION := 10
 var etat: Dictionary
 var boutique := false
 var nom_boutique := "La Halle des Exilés"
+var aventurier: Dictionary = {}
+var ventes: Array = []          # l'équipement à vendre : [pièce, prix]
+const Equipement = preload("res://scripts/equipement.gd")
 var _grille: GridContainer
 var _pieces: Label
 var _achats: VBoxContainer
@@ -121,6 +124,17 @@ func _maj() -> void:
 					etat["sac_places"] = Sac.places(etat) + 1)
 		else:
 			_achat("Ton sac est aussi grand qu'il peut l'être", "sac", false, func(): pass)
+		var a_deja: Array = aventurier.get("equipements", []) + aventurier.get("porte", {}).values()
+		for v in ventes:
+			var id: String = v[0]
+			var prix_eq: int = v[1]
+			if id in a_deja:
+				_achat("%s — déjà dans ton paquetage" % Equipement.PIECES[id][0], Equipement.icone(id), false, func(): pass)
+				continue
+			_achat("%s (%s) — %d pièces" % [Equipement.PIECES[id][0], Equipement.texte_bonus(id), prix_eq], Equipement.icone(id),
+				pieces >= prix_eq, func():
+					etat["pieces"] = pieces - prix_eq
+					Equipement.ajouter(aventurier, id))
 
 
 func _achat(txt: String, icone: String, possible: bool, f: Callable) -> void:

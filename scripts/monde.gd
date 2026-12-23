@@ -349,6 +349,7 @@ func _fin_combat(resultat: String, c) -> void:
 				var gain: int = 2 + int(c.niveau) * 3
 				quetes["pieces"] = int(quetes.get("pieces", 0)) + gain
 				hud.dire("+%d pièces" % gain, "piece")
+				_butin_nature()
 			sauvages.erase(c)
 			var fiche: Dictionary = c.fiche
 			var gite: Vector2 = c.gite
@@ -388,6 +389,8 @@ func _ouvrir_sac(boutique: bool) -> void:
 	var p = PanneauSac.new()
 	combat = p
 	add_child(p)
+	p.aventurier = aventurier_etat
+	p.ventes = preload("res://scripts/equipement.gd").SOUK if region == "sablerive" else [["dague", 25]]
 	if region == "sablerive":
 		p.nom_boutique = "Le souk de Saïna"
 	p.ouvrir(quetes, boutique)
@@ -1350,8 +1353,28 @@ func _ouvrir_atelier(quel: String) -> void:
 	var p = PanneauAtelier.new()
 	combat = p
 	add_child(p)
+	p.aventurier = aventurier_etat
 	p.ouvrir(quetes, quel)
 	await p.ferme
 	combat = null
 	_repit = 0.5
 	sauver()
+
+
+## Le butin de la nature : rarement, une créature vaincue gardait près de son gîte une pièce
+## perdue par un voyageur (jamais deux fois la même).
+func _butin_nature() -> void:
+	var E := preload("res://scripts/equipement.gd")
+	if randf() > E.CHANCE_NATURE:
+		return
+	var deja: Array = aventurier_etat.get("equipements", []) + aventurier_etat.get("porte", {}).values()
+	var possibles: Array = []
+	for id in E.NATURE.get(region, []):
+		if not id in deja:
+			possibles.append(id)
+	if possibles.is_empty():
+		return
+	var id: String = possibles[randi() % possibles.size()]
+	E.ajouter(aventurier_etat, id)
+	hud.dire("Près du gîte, à demi enfoui : %s ! (C : Équipement)" % E.PIECES[id][0], E.icone(id))
+	Style.jouer("quete", -6.0)

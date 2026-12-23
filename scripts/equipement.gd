@@ -1,0 +1,107 @@
+extends RefCounted
+## L'équipement de l'aventurier : six emplacements, des pièces qui ajoutent des statistiques.
+## L'état vit dans monde.aventurier_etat : « equipements » (les pièces possédées, non portées)
+## et « porte » (emplacement -> pièce portée).
+
+const EMPLACEMENTS := [["arme", "Arme"], ["tete", "Tête"], ["torse", "Torse"], ["mains", "Mains"],
+	["pieds", "Pieds"], ["bijou", "Bijou"]]
+const NOMS_STATS := {"attaque": "Attaque", "defense": "Défense", "vitesse": "Vitesse", "pv_max": "PV"}
+
+## id -> [nom, emplacement, bonus, provenance, texte]
+const PIECES := {
+	"dague": ["Dague des Exilés", "arme", {"attaque": 2}, "Halle d'Ambiosse",
+		"Une lame courte, forgée sur le continent avant l'exil. Les Exilés en offrent une aux voyageurs."],
+	"epee_fer": ["Épée de fer rouge", "arme", {"attaque": 5}, "forge",
+		"Le fer des Dents Rouges garde une teinte de rouille sous le poli. Elle ne s'émousse pas."],
+	"lame_arcanium": ["Lame d'arcanium", "arme", {"attaque": 9, "vitesse": 2}, "forge",
+		"Des veines violettes courent dans l'acier. Elle vibre quand une créature défaite approche."],
+	"cimeterre": ["Cimeterre ensablé", "arme", {"attaque": 7, "vitesse": 1}, "Ruines de Tal-Ashir",
+		"Une arme des gardes de Tal-Ashir, restée des siècles sous le sable. Le fil est intact."],
+	"turban": ["Chapeau des sables", "tete", {"defense": 1, "vitesse": 1}, "souk",
+		"Large et pointu, il garde la tête à l'ombre. Les caravaniers jurent qu'il porte chance."],
+	"casque_cuivre": ["Casque de cuivre", "tete", {"defense": 2, "pv_max": 4}, "forge",
+		"Il chauffe au soleil, mais il arrête les coups."],
+	"masque": ["Heaume du Gardien", "tete", {"defense": 4, "pv_max": 6}, "Ruines de Tal-Ashir",
+		"Le heaume d'un gardien de pierre. Il est plus léger qu'il n'en a l'air."],
+	"tunique": ["Tunique de lin", "torse", {"defense": 1, "pv_max": 4}, "souk",
+		"Fraîche le jour, chaude la nuit. Tissée par les Marcheurs."],
+	"cuirasse_fer": ["Cuirasse cloutée", "torse", {"defense": 3, "pv_max": 6}, "forge",
+		"Du cuir épais et des clous de cuivre. Souple, solide."],
+	"plastron": ["Plastron des Dents Rouges", "torse", {"defense": 6, "pv_max": 10, "vitesse": -1}, "forge",
+		"Trois lingots de fer rouge martelés en écailles. Lourd, mais rien ne passe."],
+	"gantelets": ["Gants de caravanier", "mains", {"attaque": 1, "defense": 1}, "souk",
+		"Ils tiennent les rênes, les cordes et les épées."],
+	"gants_cuir": ["Gantelets de fer", "mains", {"attaque": 2, "defense": 2}, "forge",
+		"Des plaques de fer sur le dos de la main : un poing qui frappe comme un marteau."],
+	"sandales": ["Sandales de corde", "pieds", {"vitesse": 2}, "souk", "Légères. Le sable ne s'y accroche pas."],
+	"bottes": ["Bottes du Gardien", "pieds", {"vitesse": 2, "defense": 2}, "Ruines de Tal-Ashir",
+		"Elles ont marché mille ans dans la même salle. Elles ont envie de voir du pays."],
+	"amulette": ["Amulette solaire", "bijou", {"pv_max": 8, "defense": 1}, "souk",
+		"Un soleil de cuivre, symbole de Numara. Les Adorateurs disent qu'il réchauffe le cœur des blessés."],
+	"anneau": ["Anneau ensablé", "bijou", {"attaque": 2, "vitesse": 2}, "Ruines de Tal-Ashir",
+		"Un anneau d'argent terni, gravé d'un mot que plus personne ne sait lire."],
+	"medaille": ["Médaille des Mirages", "bijou", {"attaque": 3, "defense": 3}, "Arène des Mirages",
+		"La médaille de ceux qui ont vaincu l'Arène des Mirages."],
+}
+
+## Le butin de la nature, par région : ce qu'un voyageur a pu perdre (chance par victoire).
+const CHANCE_NATURE := 0.06
+const NATURE := {"hurlante": ["dague", "sandales"], "sablerive": ["gantelets", "turban", "tunique"]}
+## Ce que vend le souk de Saïna : [pièce, prix]
+const SOUK := [["sandales", 30], ["tunique", 35], ["turban", 45], ["gantelets", 40], ["amulette", 120]]
+## Ce que forge Kadir : [pièce, ingrédients, rang requis]
+const FORGE := [
+	["epee_fer", {"sac_lingot_fer": 2, "sac_lingot_cuivre": 1}, 1],
+	["casque_cuivre", {"sac_lingot_cuivre": 2}, 1],
+	["cuirasse_fer", {"sac_lingot_cuivre": 1, "sac_lingot_fer": 1}, 1],
+	["gants_cuir", {"sac_lingot_fer": 1, "sac_lingot_cuivre": 1}, 1],
+	["plastron", {"sac_lingot_fer": 3}, 2],
+	["lame_arcanium", {"sac_lingot_arcanium": 2, "sac_lingot_fer": 1}, 2],
+]
+
+
+static func icone(id: String) -> String:
+	return "equipement/" + id
+
+
+## La somme des bonus des pièces portées.
+static func bonus(aventurier: Dictionary) -> Dictionary:
+	var b := {}
+	for emp in aventurier.get("porte", {}):
+		var id: String = aventurier["porte"][emp]
+		if PIECES.has(id):
+			for s in PIECES[id][2]:
+				b[s] = int(b.get(s, 0)) + int(PIECES[id][2][s])
+	return b
+
+
+static func texte_bonus(id: String) -> String:
+	var l: Array = []
+	for s in PIECES[id][2]:
+		var v := int(PIECES[id][2][s])
+		l.append("%s%d %s" % ["+" if v > 0 else "", v, NOMS_STATS[s]])
+	return ", ".join(l)
+
+
+static func ajouter(aventurier: Dictionary, id: String) -> void:
+	if not aventurier.has("equipements"):
+		aventurier["equipements"] = []
+	aventurier["equipements"].append(id)
+
+
+static func porter(aventurier: Dictionary, id: String) -> void:
+	var emp: String = PIECES[id][1]
+	if not aventurier.has("porte"):
+		aventurier["porte"] = {}
+	var avant = aventurier["porte"].get(emp)
+	aventurier["equipements"].erase(id)
+	if avant != null:
+		aventurier["equipements"].append(avant)
+	aventurier["porte"][emp] = id
+
+
+static func retirer(aventurier: Dictionary, emp: String) -> void:
+	var id = aventurier.get("porte", {}).get(emp)
+	if id != null:
+		aventurier["porte"].erase(emp)
+		ajouter(aventurier, id)

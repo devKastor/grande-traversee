@@ -171,3 +171,4 @@ All tracks come from OpenGameArt.org under CC0. Thanks to their authors.
 - `assets/tuiles/interieur/*.png` — murs, planchers et meubles des intérieurs (inside, kitchen, cabinets, chests, country, victoria, buckets) : Liberated Pixel Cup Base Assets (https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles), CC-BY-SA 3.0 / GPL 3.0.
 - `assets/icones/{sel,armoise,trefle,cuivre,fer,arcanium,obsidienne,fiole,lingot_cuivre,lingot_fer,lingot_arcanium}.png` — « 496 pixel art icons for medieval/fantasy RPG », Henrique Lazarini (7Soul1), CC0 (https://opengameart.org/content/496-pixel-art-icons-for-medievalfantasy-rpg)
 - `assets/decor/forge.png`, `assets/decor/forge_ruine.png` — dessinés par le code du projet (outil Python), GPL-3.0 comme le code.
+- `assets/icones/equipement/*.png` — « 496 pixel art icons for medieval/fantasy RPG », Henrique Lazarini (7Soul1), CC0 (https://opengameart.org/content/496-pixel-art-icons-for-medievalfantasy-rpg)

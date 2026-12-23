@@ -140,7 +140,7 @@ static func creature(fiche: Dictionary, niveau: int, pv := -1) -> Dictionary:
 	return c
 
 
-static func aventurier(nom: String, classe: String, niveau: int, pv := -1, attributs := {}) -> Dictionary:
+static func aventurier(nom: String, classe: String, niveau: int, pv := -1, attributs := {}, bonus := {}) -> Dictionary:
 	var s: Dictionary = CLASSES.get(classe, CLASSES["mage"])
 	var c := {
 		"nom": nom, "id": "aventurier", "classe": classe, "niveau": niveau, "element": "neutre",
@@ -150,6 +150,8 @@ static func aventurier(nom: String, classe: String, niveau: int, pv := -1, attri
 	}
 	for a in ATTRIBUTS:
 		c[a[3]] += int(attributs.get(a[0], 0)) * int(a[4])
+	for stat in bonus:    # l'équipement porté
+		c[stat] = maxi(1, int(c[stat]) + int(bonus[stat]))
 	c["pv"] = c["pv_max"] if pv < 0 else mini(pv, c["pv_max"])
 	return c
 

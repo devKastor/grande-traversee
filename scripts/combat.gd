@@ -39,7 +39,8 @@ func commencer(p_monde, sauvage) -> void:
 		c["entree"] = e
 		equipe.append(c)
 	var a: Dictionary = monde.aventurier_etat
-	heros = R.aventurier(monde.donnees["nom"], monde.donnees["classe"], int(a["niveau"]), int(a.get("pv", -1)), a.get("attributs", {}))
+	heros = R.aventurier(monde.donnees["nom"], monde.donnees["classe"], int(a["niveau"]), int(a.get("pv", -1)), a.get("attributs", {}),
+		preload("res://scripts/equipement.gd").bonus(a))
 	ennemi = R.creature(sauvage.fiche, sauvage.niveau)
 	# Lien fort : avantages de combat de l'équipe.
 	for c in equipe:

@@ -254,6 +254,9 @@ func _ready() -> void:
 		for i in 10:
 			await get_tree().process_frame
 		m.quetes.merge({"potions": 3, "sac_branche": 7, "sac_mousse": 2, "pieces": 52})
+		if "--souk" in args:
+			m.region = "sablerive"
+			m.quetes["pieces"] = 140
 		m._ouvrir_sac("--boutique" in args)
 		await get_tree().create_timer(1.0).timeout
 		await _capturer(args[args.find("--capture-sac") + 1])
@@ -263,7 +266,11 @@ func _ready() -> void:
 		for i in 10:
 			await get_tree().process_frame
 		m.aventurier_etat.merge({"niveau": 4, "xp": 61, "points": 3, "attributs": {"force": 2, "endurance": 1}, "pv": 40}, true)
-		if "--onglet-equipe" in args:
+		if "--onglet-equipement" in args:
+			m.aventurier_etat["porte"] = {"arme": "epee_fer", "torse": "tunique", "bijou": "amulette"}
+			m.aventurier_etat["equipements"] = ["casque_cuivre", "sandales", "dague", "plastron"]
+			m._ouvrir_fiche(2)
+		elif "--onglet-equipe" in args:
 			m.equipe.assign([{"id": "braisille", "niveau": 5, "xp": 40, "pv": 12}, {"id": "lucibee", "niveau": 4, "xp": 10},
 				{"id": "vitrogarde", "niveau": 6, "xp": 90, "pv": 5}, {"id": "plumaube", "niveau": 3, "xp": 0}])
 			m.ranch.assign([{"id": "sablovore", "niveau": 7, "xp": 20}, {"id": "brumaile", "niveau": 2, "xp": 5}])

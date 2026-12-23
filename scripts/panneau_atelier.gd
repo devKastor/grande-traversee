@@ -6,9 +6,11 @@ signal ferme
 
 const Sac = preload("res://scripts/sac.gd")
 const Metiers = preload("res://scripts/metiers.gd")
+const Equipement = preload("res://scripts/equipement.gd")
 
 var etat: Dictionary
 var metier := "forge"
+var aventurier: Dictionary = {}   # pour l'équipement forgé
 var _liste: VBoxContainer
 var _rang: Label
 var _message: Label
@@ -26,7 +28,7 @@ func ouvrir(p_etat: Dictionary, p_metier: String) -> void:
 	cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(cc)
 	var p := PanelContainer.new()
-	p.custom_minimum_size = Vector2(700, 0)
+	p.custom_minimum_size = Vector2(760, 0)
 	cc.add_child(p)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
@@ -66,7 +68,19 @@ func _nom(cle: String) -> String:
 	return cle
 
 
+## Les recettes de l'atelier ; à la forge, suivies des pièces d'équipement (produit « eq_<pièce> »).
+func _recettes() -> Array:
+	var l: Array = Metiers.RECETTES[metier].duplicate()
+	if metier == "forge":
+		for f in Equipement.FORGE:
+			var p: Array = Equipement.PIECES[f[0]]
+			l.append(["eq_" + f[0], p[0], 1, f[1], f[2], "%s (%s)" % [p[4], Equipement.texte_bonus(f[0])]])
+	return l
+
+
 func _icone(cle: String) -> String:
+	if cle.begins_with("eq_"):
+		return Equipement.icone(cle.substr(3))
 	for o in Sac.OBJETS:
 		if o[0] == cle:
 			return o[2]
@@ -82,7 +96,7 @@ func _maj() -> void:
 	for c in _liste.get_children():
 		c.queue_free()
 	var k := 0
-	for r in Metiers.RECETTES[metier]:
+	for r in _recettes():
 		var ligne := HBoxContainer.new()
 		ligne.add_theme_constant_override("separation", 10)
 		var produit := TextureRect.new()
@@ -142,6 +156,8 @@ func _maj() -> void:
 
 ## Vrai si tout le produit tient dans le sac (les ingrédients libèrent leur place d'abord).
 func _place(r: Array) -> bool:
+	if str(r[0]).begins_with("eq_"):
+		return true   # l'équipement va au paquetage, pas dans le sac
 	var essai := etat.duplicate()
 	for cle in r[3]:
 		essai[cle] = int(essai.get(cle, 0)) - int(r[3][cle])
@@ -155,7 +171,10 @@ func _place(r: Array) -> bool:
 func _fabriquer(r: Array) -> void:
 	for cle in r[3]:
 		etat[cle] = int(etat.get(cle, 0)) - int(r[3][cle])
-	etat[r[0]] = int(etat.get(r[0], 0)) + int(r[2])
+	if str(r[0]).begins_with("eq_"):
+		Equipement.ajouter(aventurier, str(r[0]).substr(3))
+	else:
+		etat[r[0]] = int(etat.get(r[0], 0)) + int(r[2])
 	Style.jouer("coup" if metier == "forge" else "ramasser", -4.0)
 	_message.text = "%s ×%d : c'est fait." % [r[1], r[2]]
 	var nouveau := Metiers.pratiquer(etat, metier)
