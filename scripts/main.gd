@@ -211,6 +211,19 @@ func _ready() -> void:
 			await get_tree().create_timer(0.8).timeout
 		await _capturer(args[args.find("--capture-ranch") + 1])
 		return
+	if "--capture-suivi" in args:
+		var m = _lancer_monde(Apparence.defaut())
+		for i in 10:
+			await get_tree().process_frame
+		m._repit = 9999.0
+		m.quetes.merge({"tuto_fait": 1, "bois": 1, "mousses": 1, "carte": 1}, true)
+		if "--auto" in args:
+			m._basculer_auto()
+			await get_tree().create_timer(6.0).timeout
+			print("AUTO actif=", m.auto_marche, " chemin=", m.joueur.chemin.size(), " pos=", m.joueur.position)
+		await get_tree().create_timer(0.5).timeout
+		await _capturer(args[args.find("--capture-suivi") + 1])
+		return
 	if "--capture-titre" in args:
 		_accueil()
 		await _capturer(args[args.find("--capture-titre") + 1])

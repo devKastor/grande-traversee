@@ -10,6 +10,10 @@ var donnees: Dictionary
 var perso
 var bloque := false
 var _foulee := 30.0         # distance depuis le dernier pas entendu
+## Marche automatique vers une quête : la suite des points à atteindre, en pixels.
+var chemin := PackedVector2Array()
+var annule := false          # une touche de direction a interrompu la marche automatique
+var _coince := 0.0
 
 
 func _ready() -> void:
@@ -31,6 +35,17 @@ func _process(delta: float) -> void:
 		dir.x -= 1
 	if Input.is_physical_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
 		dir.x += 1
+	if dir != Vector2.ZERO and not chemin.is_empty():
+		chemin.clear()
+		annule = true
+	if dir == Vector2.ZERO and not chemin.is_empty():
+		var vers := chemin[0] - position
+		if vers.length() < 6.0:
+			chemin.remove_at(0)
+			_coince = 0.0
+		else:
+			dir = vers.normalized()
+	var avant := position
 	perso.marche = dir != Vector2.ZERO
 	if perso.marche:
 		if absf(dir.x) > absf(dir.y):
@@ -50,6 +65,12 @@ func _process(delta: float) -> void:
 			Style.pas(_genre_sol())
 	else:
 		_foulee = 30.0
+	# Coincé contre un coin pendant la marche automatique : on saute au point suivant.
+	if not chemin.is_empty() and position.distance_to(avant) < 0.2:
+		_coince += delta
+		if _coince > 0.4:
+			_coince = 0.0
+			chemin.remove_at(0)
 
 
 ## Le bruit du pas selon le sol sous les pieds.

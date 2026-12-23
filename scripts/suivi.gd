@@ -1,0 +1,94 @@
+extends PanelContainer
+## Suivi de quête, sous la carte ronde : la quête suivie, son objectif, une flèche vers le but
+## (ou vers la personne à qui la rendre), la distance, et un bouton pour y aller seul.
+
+signal aller_demande
+
+const DIRECTIONS := ["à l'est", "au sud-est", "au sud", "au sud-ouest", "à l'ouest", "au nord-ouest", "au nord", "au nord-est"]
+
+var titre: Label
+var but: Label
+var fleche: TextureRect
+var distance: Label
+var bouton: Button
+var aide: Label
+
+
+func _ready() -> void:
+	var s := Style.boite(Color(0.09, 0.06, 0.04, 0.82), Color("7a5a32"), 2, 6)
+	s.set_content_margin_all(10)
+	add_theme_stylebox_override("panel", s)
+	custom_minimum_size = Vector2(250, 0)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	add_child(col)
+	var entete := HBoxContainer.new()
+	col.add_child(entete)
+	var ic := TextureRect.new()
+	ic.texture = Style.icone("quete")
+	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ic.custom_minimum_size = Vector2(18, 18)
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	entete.add_child(ic)
+	titre = Label.new()
+	titre.add_theme_font_size_override("font_size", 15)
+	titre.add_theme_color_override("font_color", Style.OR_VIF)
+	titre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	entete.add_child(titre)
+	but = Label.new()
+	but.add_theme_font_size_override("font_size", 13)
+	but.add_theme_color_override("font_color", Style.PARCHEMIN)
+	but.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	but.custom_minimum_size = Vector2(230, 0)
+	col.add_child(but)
+	var ligne := HBoxContainer.new()
+	ligne.add_theme_constant_override("separation", 6)
+	col.add_child(ligne)
+	var porte_fleche := Control.new()
+	porte_fleche.custom_minimum_size = Vector2(24, 24)
+	ligne.add_child(porte_fleche)
+	fleche = TextureRect.new()
+	fleche.texture = Style.icone("fleche_droite")
+	fleche.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fleche.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	fleche.size = Vector2(22, 22)
+	fleche.position = Vector2(1, 1)
+	fleche.pivot_offset = Vector2(11, 11)
+	porte_fleche.add_child(fleche)
+	distance = Label.new()
+	distance.add_theme_font_size_override("font_size", 13)
+	distance.add_theme_color_override("font_color", Color("c9b48a"))
+	distance.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ligne.add_child(distance)
+	bouton = Button.new()
+	bouton.text = "Y aller (G)"
+	bouton.add_theme_font_size_override("font_size", 13)
+	bouton.focus_mode = Control.FOCUS_NONE
+	bouton.pressed.connect(func(): aller_demande.emit())
+	ligne.add_child(bouton)
+	aide = Label.new()
+	aide.text = "T : changer de quête"
+	aide.add_theme_font_size_override("font_size", 11)
+	aide.add_theme_color_override("font_color", Color("9a8a6c"))
+	col.add_child(aide)
+
+
+## d : cible moins position de l'aventurier, en pixels ; auto : la marche automatique est en cours.
+func montrer(p_titre: String, p_but: String, d: Vector2, auto: bool, plusieurs: bool) -> void:
+	visible = true
+	titre.text = p_titre
+	but.text = p_but
+	var pas := int(d.length() / 32.0)
+	fleche.rotation = d.angle()
+	fleche.visible = pas > 1
+	if pas <= 1:
+		distance.text = "Tu y es."
+	else:
+		var secteur := int(round(d.angle() / (PI / 4.0))) % 8
+		if secteur < 0:
+			secteur += 8
+		distance.text = "%d pas, %s" % [pas, DIRECTIONS[secteur]]
+	bouton.text = "Arrêter (G)" if auto else "Y aller (G)"
+	bouton.disabled = pas <= 1 and not auto
+	aide.visible = plusieurs

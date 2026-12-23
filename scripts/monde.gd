@@ -23,6 +23,7 @@ const PanneauAventurier = preload("res://scripts/panneau_aventurier.gd")
 const PanneauBestiaire = preload("res://scripts/panneau_bestiaire.gd")
 const PanneauRanch = preload("res://scripts/panneau_ranch.gd")
 const Ranch = preload("res://scripts/ranch.gd")
+const Suivi = preload("res://scripts/suivi.gd")
 const SAC_DE := {"bois_ramasse": "sac_branche", "mousses_ramassees": "sac_mousse"}
 const EQUIPE_MAX := 6
 const LIEUX_CARTE := ["NORD", "SUD", "OUEST", "VOLCAN"]
@@ -55,6 +56,13 @@ var ranch: Array = []          # créatures au ranch : {id, niveau, xp}
 var ranch_lieu = null          # le pré clos, une fois l'aventurier établi
 var _ranch_betes: Array = []
 var _pres_du_ranch := false
+var suivi                      # le suivi de quête, sous la carte ronde
+var auto_marche := false
+var _astar: AStarGrid2D
+var _cible_auto := Vector2.INF
+var _essais_auto := 0
+var _sable_noir: Array = []    # cases de la côte noire, pour la quête de Corentin
+var _coins: Dictionary = {}    # un point de chaque coin de l'île à voir, pour celle d'Anouk
 
 
 func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
@@ -104,6 +112,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 		entites.add_child(h)
 		habitants.append(h)
 	_poser_objets()
+	_reperes()
 	_poser_creatures()
 
 	var cam := Camera2D.new()
@@ -131,6 +140,14 @@ func _hud() -> void:
 	hud.sauvegarder.connect(func():
 		hud.dire("Partie sauvegardée." if sauver() else "La sauvegarde a échoué.", "sauver")
 		hud.basculer_menu())
+	suivi = Suivi.new()
+	hud.add_child(suivi)
+	suivi.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	suivi.offset_left = -264
+	suivi.offset_right = -14
+	suivi.offset_top = 14 + 196 + 52
+	suivi.aller_demande.connect(_basculer_auto)
+	suivi.visible = false
 	dialogue = Dialogue.new()
 	hud.add_child(dialogue)
 	dialogue.ferme.connect(_fin_dialogue)
@@ -380,6 +397,189 @@ func _choisir_lien() -> void:
 	sauver()
 
 
+# ------------------------------------------------------------------ Suivi des quêtes
+
+## Les quêtes à suivre, dans l'ordre : le fil du voyage (accueil, rite, lien, traversée), puis les quêtes
+## des Exilés en cours. Chacune dit son objectif et où aller : le but, ou la personne à qui la rendre.
+func _a_suivre() -> Array:
+	var l: Array = []
+	if not quetes.has("tuto_fait"):
+		l.append({"id": "accueil", "titre": "Bienvenue à Ambiosse", "but": "Parle à Maëlle, la doyenne des Exilés.", "qui": "Maëlle"})
+	if int(quetes.get("rite", 0)) == 1:
+		l.append({"id": "rite", "titre": "Le rite de passage", "but": "Frère Aldric t'attend à la chapelle.", "qui": "Frère Aldric"})
+	if int(quetes.get("lien_etape", 0)) == 1:
+		l.append({"id": "lien", "titre": "Le lien fort", "but": "Observe des créatures de l'île, puis retourne voir Ysolde.", "qui": "Ysolde"})
+	if int(quetes.get("bois", 0)) == 2 and int(quetes.get("rite", 0)) == 3 and int(quetes.get("traversee", 0)) == 0:
+		l.append({"id": "traversee", "titre": "La traversée", "but": "La cogue est prête : parle à Bastien, sur le quai.", "qui": "Bastien"})
+	for q in Quetes.QUETES:
+		if int(quetes.get(q["id"], 0)) != 1:
+			continue
+		var n := mini(int(quetes.get(q["compte"], 0)), q["sur"])
+		if n >= q["sur"]:
+			l.append({"id": q["id"], "titre": q["titre"], "but": "C'est fait : retourne voir %s." % q["qui"], "qui": q["qui"]})
+		else:
+			l.append({"id": q["id"], "titre": q["titre"], "but": "%s (%d/%d)" % [q["but"], n, q["sur"]], "qui": ""})
+	return l
+
+
+## Où aller pour une quête suivie : la personne à qui parler, ou l'objectif le plus proche.
+func _cible(q: Dictionary) -> Vector2:
+	if q["qui"] != "":
+		for h in habitants:
+			if h.donnees["nom"] == q["qui"]:
+				return h.position + Vector2(0, 30)
+		return Vector2.INF
+	var meilleur := Vector2.INF
+	match q["id"]:
+		"bois", "mousses":
+			var compteur := "bois_ramasse" if q["id"] == "bois" else "mousses_ramassees"
+			for o in objets:
+				if is_instance_valid(o) and o.compteur == compteur and joueur.position.distance_to(o.position) < joueur.position.distance_to(meilleur):
+					meilleur = o.position
+		"poissons":
+			for p in _sable_noir:
+				if joueur.position.distance_to(p) < joueur.position.distance_to(meilleur):
+					meilleur = p
+		"carte":
+			for z in _coins:
+				if not quetes.has("vu_" + z) and joueur.position.distance_to(_coins[z]) < joueur.position.distance_to(meilleur):
+					meilleur = _coins[z]
+	return meilleur
+
+
+func _quete_suivie() -> Dictionary:
+	var l := _a_suivre()
+	if l.is_empty():
+		return {}
+	for q in l:
+		if q["id"] == quetes.get("suivie", ""):
+			return q
+	return l[0]
+
+
+func _changer_suivie() -> void:
+	var l := _a_suivre()
+	if l.size() < 2:
+		return
+	var k := 0
+	for i in l.size():
+		if l[i]["id"] == _quete_suivie().get("id", ""):
+			k = i
+	quetes["suivie"] = l[(k + 1) % l.size()]["id"]
+	_arreter_auto()
+	Style.jouer("avance", -10.0)
+
+
+func _maj_suivi() -> void:
+	var q := _quete_suivie()
+	var c := _cible(q) if not q.is_empty() else Vector2.INF
+	if q.is_empty() or c == Vector2.INF or combat != null:
+		suivi.visible = false
+		return
+	suivi.montrer(q["titre"], q["but"], c - joueur.position, auto_marche, _a_suivre().size() > 1)
+
+
+## Repères des quêtes de lieu, calculés une fois : la côte noire, et le cœur de chaque coin de l'île.
+func _reperes() -> void:
+	var sommes := {}
+	for i in ile.W * ile.H:
+		var p: Vector2 = Vector2(i % ile.W, i / ile.W) * ile.T + Vector2(16, 22)
+		if ile.sol[i] == Ile.Sol.SABLE_NOIR and joueur._libre(p):
+			_sable_noir.append(p)
+		var nom: String = Ile.Zone.keys()[ile.zone[i]]
+		if nom in LIEUX_CARTE and joueur._libre(p):
+			if not sommes.has(nom):
+				sommes[nom] = [Vector2.ZERO, 0, []]
+			sommes[nom][0] += p
+			sommes[nom][1] += 1
+			sommes[nom][2].append(p)
+	# Pour chaque coin, la case libre la plus proche de son centre.
+	for nom in sommes:
+		var centre: Vector2 = sommes[nom][0] / float(sommes[nom][1])
+		var proche := Vector2.INF
+		for p in sommes[nom][2]:
+			if p.distance_to(centre) < proche.distance_to(centre):
+				proche = p
+		_coins[nom] = proche
+
+
+# ------------------------------------------------------------------ Marche automatique
+
+func _basculer_auto() -> void:
+	if auto_marche:
+		_arreter_auto()
+		hud.dire("Tu reprends la route à ta guise.", "lieu")
+	else:
+		_essais_auto = 0
+		_partir_auto()
+
+
+func _arreter_auto() -> void:
+	auto_marche = false
+	joueur.chemin.clear()
+	_cible_auto = Vector2.INF
+
+
+func _partir_auto() -> void:
+	var c := _cible(_quete_suivie())
+	if c == Vector2.INF:
+		return
+	if _astar == null:
+		_astar = AStarGrid2D.new()
+		_astar.region = Rect2i(0, 0, ile.W, ile.H)
+		_astar.cell_size = Vector2(ile.T, ile.T)
+		_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+		_astar.update()
+	# La grille suit le monde tel qu'il est (le ranch ajoute une clôture, par exemple).
+	for y in ile.H:
+		for x in ile.W:
+			_astar.set_point_solid(Vector2i(x, y), not joueur._libre(Vector2(x, y) * ile.T + Vector2(16, 22)))
+			# Un voyageur préfère les sentiers et les pavés aux herbes hautes.
+			var sol_case: int = ile.sol[ile.idx(x, y)]
+			_astar.set_point_weight_scale(Vector2i(x, y), 1.0 if sol_case in [Ile.Sol.CHEMIN, Ile.Sol.PAVE, Ile.Sol.PONTON] else 1.8)
+	var de := Vector2i(joueur.position / float(ile.T))
+	var vers := Vector2i(c / float(ile.T))
+	_astar.set_point_solid(de, false)
+	var ids := _astar.get_id_path(de, vers, true)
+	if ids.size() < 2:
+		hud.dire("Je ne trouve pas de chemin jusque-là.", "lieu")
+		_arreter_auto()
+		return
+	var points := PackedVector2Array()
+	for id in ids.slice(1):
+		points.append(Vector2(id) * ile.T + Vector2(16, 22))
+	joueur.chemin = points
+	joueur.annule = false
+	auto_marche = true
+	_cible_auto = c
+
+
+## À chaque image : suit la marche automatique, la relance si le but bouge, l'arrête à l'arrivée.
+func _suivre_auto() -> void:
+	if not auto_marche:
+		return
+	if joueur.annule:
+		_arreter_auto()
+		return
+	var q := _quete_suivie()
+	var c := _cible(q) if not q.is_empty() else Vector2.INF
+	if c == Vector2.INF:
+		_arreter_auto()
+		return
+	var arrive: bool = joueur.position.distance_to(c) < 30.0
+	if arrive and q["qui"] != "":
+		_arreter_auto()
+		hud.dire("Te voilà près de %s." % q["qui"], "quete")
+		return
+	if joueur.chemin.is_empty() or c.distance_to(_cible_auto) > 48.0:
+		# Le but a bougé (personne qui se promène, objet ramassé) ou le chemin est fini : on recalcule.
+		_essais_auto += 1
+		if _essais_auto > 40:
+			_arreter_auto()
+			return
+		_partir_auto()
+
+
 func lien() -> String:
 	return str(quetes.get("lien", ""))
 
@@ -515,6 +715,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_I:
 			if not hud.ouvert():
 				_ouvrir_sac(false)
+		KEY_T:
+			if not hud.ouvert() and combat == null:
+				_changer_suivie()
+		KEY_G:
+			if not hud.ouvert() and combat == null:
+				_basculer_auto()
 		KEY_C:
 			if not hud.ouvert() and combat == null:
 				_ouvrir_fiche()
@@ -613,6 +819,8 @@ func _process(_delta: float) -> void:
 				_rencontre(c)
 				break
 	hud.suivre(joueur.position)
+	_suivre_auto()
+	_maj_suivi()
 	proche = null
 	var meilleur := PORTEE
 	for h in habitants:
