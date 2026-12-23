@@ -653,7 +653,9 @@ func _cinematique(etapes: Array, piste := "rite") -> void:
 ## La piste de chaque coin de l'île ; le large garde celle d'où l'on vient.
 func _piste_zone(z: int) -> String:
 	match z:
-		Ile.Zone.AMBIOSSE, Ile.Zone.SABLERIVE: return "village"
+		Ile.Zone.AMBIOSSE: return "village"
+		Ile.Zone.SABLERIVE, Ile.Zone.PALMERAIE: return "desert"
+		Ile.Zone.DUNES, Ile.Zone.DENTS_ROUGES, Ile.Zone.OUED: return "dunes"
 		Ile.Zone.SUD: return "jungle"
 		Ile.Zone.VOLCAN: return "volcan"
 		Ile.Zone.MER: return ""

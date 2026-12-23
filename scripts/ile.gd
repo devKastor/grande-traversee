@@ -68,6 +68,12 @@ var arbres: Array = []     # [type, x tuile, y tuile]
 const CACHE := "user://carte_cache"
 ## Chaque région garde son propre cache : changer de région ne fait pas tout régénérer.
 var region := "hurlante"
+## Teinte de certains sols propre à la région (remplace celle de COUCHES).
+var teintes := {}
+## Décor du désert : palmiers au lieu des arbres ronds, buissons épineux.
+var desert := false
+## Lieux nommés de la région (nom -> case), en plus de ceux d'Ambiosse.
+var lieux := {}
 
 
 func generer(graine: int) -> void:
@@ -108,7 +114,7 @@ func _lire_cache(cle: String) -> bool:
 		images.append([img, d["morceaux"][k]])
 	sol = d["sol"]; deco = d["deco"]; zone = d["zone"]; niveau = d["niveau"]; rampe = d["rampe"]; pied = d["pied"]
 	depart = d["depart"]; batiments = d["batiments"]; arbres = d["arbres"]
-	vx = d["vx"]; vy = d["vy"]; cote = d["cote"]
+	vx = d["vx"]; vy = d["vy"]; cote = d["cote"]; lieux = d.get("lieux", {})
 	morceaux = images
 	return true
 
@@ -138,7 +144,7 @@ func _ecrire_cache(cle: String) -> void:
 	if f == null:
 		return
 	f.store_var({"sol": sol, "deco": deco, "zone": zone, "niveau": niveau, "rampe": rampe, "pied": pied,
-		"depart": depart, "batiments": batiments, "arbres": arbres, "vx": vx, "vy": vy, "cote": cote,
+		"depart": depart, "batiments": batiments, "arbres": arbres, "vx": vx, "vy": vy, "cote": cote, "lieux": lieux,
 		"morceaux": positions})
 	f.close()
 
@@ -556,6 +562,12 @@ func _tuile(nom: String) -> Image:
 	return tuiles[nom]
 
 
+static func _miroir(src: Image) -> Image:
+	var img: Image = src.duplicate()
+	img.flip_x()
+	return img
+
+
 static func _teinter(src: Image, t: Array) -> Image:
 	var img: Image = src.duplicate()
 	if t.is_empty():
@@ -603,7 +615,7 @@ func _rendre() -> void:
 	# Chaque couche, en grille duale : la tuile (x, y) couvre les centres des cases (x, y) à (x+1, y+1).
 	for k in COUCHES.size():
 		var niveau := k + 1
-		var tex := _teinter(_tuile(COUCHES[k][1]), COUCHES[k][2])
+		var tex := _teinter(_tuile(COUCHES[k][1]), teintes.get(COUCHES[k][0], COUCHES[k][2]))
 		for y in range(-1, H):
 			for x in range(-1, W):
 				var m := 0
@@ -697,6 +709,8 @@ func _pre_libre(x0: int, y0: int, l: int, h: int) -> bool:
 ## Position (en pixels) d'un habitant : lieu de base + décalage en tuiles.
 func lieu(nom: String, dx: int, dy: int) -> Vector2:
 	var base := Vector2i(vx, vy)
+	if lieux.has(nom):
+		base = lieux[nom]
 	match nom:
 		"halle": base = Vector2i(vx + 3, vy + 3)
 		"quai": base = Vector2i(cote, vy)
@@ -738,6 +752,7 @@ func _objets(image: Image) -> void:
 		match b[0]:
 			"maison": bas += 4
 			"halle": bas += 5
+			"sprite": bas += int(b[5]) - 1
 		liste.append([b[0], b[1], bas, b])
 	liste.sort_custom(func(a, b): return a[2] < b[2])
 	var haut := _tuile("treetop")
@@ -751,6 +766,11 @@ func _objets(image: Image) -> void:
 			var px := x * T - T
 			var py := y * T
 			match e[3]:
+				Deco.ARBRE_ROND when desert:
+					var p := _tuile("desert_palmier")
+					if (x * 7 + y) % 2 == 1:
+						p = _miroir(p)
+					image.blend_rect(p, Rect2i(Vector2i.ZERO, p.get_size()), Vector2i(x * T + 16 - p.get_width() / 2, y * T + 30 - p.get_height()))
 				Deco.ARBRE_ROND:
 					var v := (x + y) % 2
 					image.blend_rect(tronc, Rect2i(v * 3 * T, 0, 3 * T, 3 * T), Vector2i(px, py - 2 * T))
@@ -762,6 +782,9 @@ func _objets(image: Image) -> void:
 				Deco.ROCHER:
 					var v := (x + y) % 2
 					image.blend_rect(roc, Rect2i(v * T, 0, T, T), Vector2i(x * T, y * T))
+				Deco.BUISSON_SEC when desert:
+					var p := _tuile("desert_buisson")
+					image.blend_rect(p, Rect2i(Vector2i.ZERO, p.get_size()), Vector2i(x * T + 16 - p.get_width() / 2, y * T + 30 - p.get_height()))
 				Deco.BUISSON_SEC:
 					image.blend_rect(mont, Rect2i(0, 8 * T, T, T), Vector2i(x * T, y * T))
 		else:
@@ -780,6 +803,12 @@ func _batiment(image: Image, b: Array) -> void:
 			image.blend_rect(_tuile("barrel"), Rect2i(0, 0, T, 2 * T), Vector2i(x, y - T))
 		"panneau":
 			image.blend_rect(_tuile("signs"), Rect2i(0, 0, T, T), Vector2i(x, y))
+		"sprite":
+			# [« sprite », x, y, image, largeur, hauteur occupée] : posé au bas de son emprise, centré.
+			var p := _tuile(str(b[3]))
+			var w: int = int(b[4]) * T
+			image.blend_rect(p, Rect2i(Vector2i.ZERO, p.get_size()),
+				Vector2i(x + (w - p.get_width()) / 2, y + int(b[5]) * T - p.get_height() + 2))
 		"bateau":
 			var bat := _bateau()
 			image.blend_rect(bat, Rect2i(0, 0, bat.get_width(), bat.get_height()), Vector2i(x, y))

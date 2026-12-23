@@ -13,7 +13,7 @@ var _sons: Dictionary = {}
 var _lecteurs: Array = []
 var _icones: Dictionary = {}
 ## Musique : deux lecteurs qui se relaient pour un fondu enchaîné d'une piste à l'autre.
-const PISTES := ["village", "aventure", "jungle", "volcan", "combat", "rite"]
+const PISTES := ["village", "aventure", "jungle", "volcan", "combat", "rite", "desert", "dunes"]
 const OPTIONS := "user://options.cfg"
 var volume_musique := 0.7
 var _musiques: Dictionary = {}
@@ -44,6 +44,10 @@ func _ready() -> void:
 			m.data = FileAccess.get_file_as_bytes(chemin)
 			m.loop = true
 			_musiques[n] = m
+		elif FileAccess.file_exists(chemin.replace(".mp3", ".ogg")):
+			var o := AudioStreamOggVorbis.load_from_file(chemin.replace(".mp3", ".ogg"))
+			o.loop = true
+			_musiques[n] = o
 	for i in 2:
 		var p := AudioStreamPlayer.new()
 		p.volume_db = -80.0

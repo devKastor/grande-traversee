@@ -6,6 +6,10 @@ extends "res://scripts/ile.gd"
 
 func _init() -> void:
 	region = "sablerive"
+	desert = true
+	# Les Dents Rouges sont rouges ; la terre battue du souk est ocre.
+	teintes = {Sol.ROCHE: [-0.035, 1.5, 0.9], Sol.TERRE_ARIDE: [-0.005, 0.9, 1.12],
+		Sol.HERBE_SECHE: [-0.19, 0.5, 1.22]}
 
 
 func _generer(graine: int) -> void:
@@ -67,6 +71,69 @@ func _terrain(graine: int) -> void:
 			var i := idx(x, y)
 			sol[i] = s
 			zone[i] = z
+
+
+## Le port : la capitainerie près du quai, une rangée de maisons de terre crue au nord de la rue,
+## le souk au sud (étals, puits, tentes de caravane), des palmiers le long des rues.
+func _ambiosse() -> void:
+	vy = int(H * 0.5)
+	cote = W - 1
+	for x in range(W - 1, 0, -1):
+		if not _est_eau(x, vy):
+			cote = x
+			break
+	vx = cote - 20
+	# Le sol du village : du sable tassé, jusqu'au bord de l'eau.
+	for y in range(vy - 10, vy + 15):
+		for x in range(vx - 19, cote + 1):
+			var bord := absi(y - vy) > 12 and _est_eau(x, y)
+			if dans(x, y) and not bord:
+				_poser(x, y, Sol.SABLE)
+	# Le souk : une place de terre battue.
+	for y in range(vy + 3, vy + 14):
+		for x in range(vx - 17, vx + 2):
+			_poser(x, y, Sol.TERRE_ARIDE)
+	# La rue du port (est-ouest) et la rue du souk (nord-sud).
+	for x in range(vx - 19, cote + 1):
+		_poser(x, vy, Sol.CHEMIN)
+		_poser(x, vy + 1, Sol.CHEMIN)
+	for y in range(vy - 9, vy + 14):
+		_poser(vx + 3, y, Sol.CHEMIN)
+		_poser(vx + 4, y, Sol.CHEMIN)
+	# Le quai, sur l'eau.
+	for x in range(cote + 1, cote + 9):
+		for y in [vy, vy + 1]:
+			if dans(x, y):
+				var i := idx(x, y)
+				sol[i] = Sol.PONTON
+				zone[i] = Zone.AMBIOSSE
+	# [image, x, y, largeur, hauteur occupée] ; les maisons gardent leur rangée pour lieu("maison", n).
+	var poses := [
+		["desert_maison", vx - 16, vy - 6, 5, 5], ["desert_maison2", vx - 10, vy - 6, 6, 5],
+		["desert_maison", vx - 3, vy - 6, 5, 5], ["desert_maison2", vx + 6, vy + 3, 6, 5],
+		["desert_maison", vx + 13, vy + 3, 5, 5],
+		["desert_capitainerie", vx + 7, vy - 7, 7, 6],
+		["desert_etal", vx - 16, vy + 3, 3, 2], ["desert_etal2", vx - 12, vy + 3, 3, 2],
+		["desert_etal", vx - 8, vy + 3, 3, 2], ["desert_etal2", vx - 4, vy + 3, 3, 2],
+		["desert_puits", vx - 9, vy + 8, 2, 1],
+		["desert_tente", vx - 17, vy + 11, 4, 2], ["desert_tente", vx - 4, vy + 11, 4, 2],
+		["desert_chameau", vx - 12, vy + 12, 2, 1],
+		["desert_jarres", vx + 15, vy - 2, 1, 1], ["desert_jarres", cote - 1, vy - 1, 1, 1],
+		["desert_jarres", vx - 2, vy + 2, 1, 1], ["desert_chameau", vx + 16, vy - 4, 2, 1],
+	]
+	for p in poses:
+		_occuper(p[1], p[2], p[3], p[4])
+		batiments.append(["sprite", p[1], p[2], p[0], p[3], p[4]])
+	# Des palmiers le long des rues : un tronc qui bloque, la cime peinte au-dessus.
+	for c in [[vx - 19, vy - 2], [vx - 19, vy + 3], [vx + 2, vy - 8], [vx + 5, vy + 9],
+			[vx + 2, vy + 12], [vx - 18, vy + 8], [vx + 12, vy + 10], [cote - 3, vy + 4]]:
+		if dans(c[0], c[1]):
+			deco[idx(c[0], c[1])] = Deco.TRONC
+			arbres.append([Deco.ARBRE_ROND, c[0], c[1]])
+	batiments.append(["bateau", cote + 4, vy + 2, 0])
+	lieux = {"souk": Vector2i(vx - 8, vy + 6), "capitainerie": Vector2i(vx + 10, vy - 1),
+		"puits": Vector2i(vx - 8, vy + 10), "palmeraie": Vector2i(int(W * 0.52), int(H * 0.62) - 6)}
+	depart = Vector2((cote - 3) * T + 16, vy * T + 28)
 
 
 ## La route des caravanes part du port vers l'ouest ; une piste monte aux dunes, une autre

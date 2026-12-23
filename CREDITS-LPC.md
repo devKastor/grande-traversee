@@ -165,3 +165,6 @@ All tracks come from OpenGameArt.org under CC0. Thanks to their authors.
 - Curseur (épée, épée dorée) : icônes de 7Soul1, CC0 (voir plus haut).
 - Pas sur sol dur : « Footsteps », GboxMikeFozzy, CC0 — https://opengameart.org/content/footsteps-0
 - Pas sur sol doux : « Footsteps Leather, Cloth, Armor », HaelDB, CC0 — https://opengameart.org/content/footsteps-leather-cloth-armor
+- `assets/musique/desert.ogg` — « Desert Theme » (caravan), yd, CC0 (https://opengameart.org/content/desert-theme)
+- `assets/musique/dunes.mp3` — « Desert Mystic », polygondan, CC0 (https://opengameart.org/content/desertmystic-dynastic-egyptian-theme-cc0)
+- `assets/tuiles/desert_*.png` — décor du désert (maisons de terre crue, capitainerie, palmier, tente, étals, puits, jarres, buisson, dromadaire) : images générées par Gemini pour ce projet, passées en pixel art par `outils/gemini_image.py`.
