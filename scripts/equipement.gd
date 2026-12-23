@@ -27,6 +27,8 @@ const PIECES := {
 		"Fraîche le jour, chaude la nuit. Tissée par les Marcheurs."],
 	"cuirasse_fer": ["Cuirasse cloutée", "torse", {"defense": 3, "pv_max": 6}, "forge",
 		"Du cuir épais et des clous de cuivre. Souple, solide."],
+	"ecailles_paria": ["Cotte d'écailles du paria", "torse", {"defense": 5, "pv_max": 8, "vitesse": 1}, "forge",
+		"Les écailles que Khamsin a laissées dans son nid, cousues sur du fer. Légère, et froide comme son ombre."],
 	"plastron": ["Plastron des Dents Rouges", "torse", {"defense": 6, "pv_max": 10, "vitesse": -1}, "forge",
 		"Trois lingots de fer rouge martelés en écailles. Lourd, mais rien ne passe."],
 	"gantelets": ["Gants de caravanier", "mains", {"attaque": 1, "defense": 1}, "souk",
@@ -59,6 +61,7 @@ const FORGE := [
 	["gants_cuir", {"sac_lingot_fer": 1, "sac_lingot_cuivre": 1}, 1],
 	["plastron", {"sac_lingot_fer": 3}, 2],
 	["lame_arcanium", {"sac_lingot_arcanium": 2, "sac_lingot_fer": 1}, 2],
+	["ecailles_paria", {"sac_ecaille": 4, "sac_lingot_fer": 1}, 2],
 ]
 
 

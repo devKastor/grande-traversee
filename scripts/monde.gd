@@ -32,7 +32,7 @@ const Metiers = preload("res://scripts/metiers.gd")
 const Recolte = preload("res://scripts/recolte.gd")
 const PanneauAtelier = preload("res://scripts/panneau_atelier.gd")
 const SAC_DE := {"bois_ramasse": "sac_branche", "mousses_ramassees": "sac_mousse", "palmes_ramassees": "sac_palme",
-	"racines_ramassees": "sac_racine", "argile_ramassee": "sac_argile", "sel_ramasse": "sac_sel"}
+	"racines_ramassees": "sac_racine", "argile_ramassee": "sac_argile", "sel_ramasse": "sac_sel", "ecailles_ramassees": "sac_ecaille"}
 const EQUIPE_MAX := 6
 const LIEUX_CARTE := ["NORD", "SUD", "OUEST", "VOLCAN"]
 const PORTEE := 44.0

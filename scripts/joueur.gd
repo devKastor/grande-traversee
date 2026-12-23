@@ -17,24 +17,45 @@ var _coince := 0.0
 
 
 var monture: Sprite2D = null    # le chameau, quand l'aventurier est en selle
+var _selle: Sprite2D = null      # le devant de la selle, par-dessus les jambes du cavalier
+var _pas_dune := 0.0
 var _bercement := 0.0
 
 
 ## En selle : le chameau sous l'aventurier, qui monte d'un cran ; à pied : on le range.
 func monter(oui: bool) -> void:
 	if oui and monture == null:
-		monture = Sprite2D.new()
-		monture.texture = ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path("res://assets/decor/chameau.png")))
-		monture.position = Vector2(0, -26)
-		monture.scale = Vector2(1.5, 1.5)
-		monture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		monture = _feuille_dune("chameau_marche")
 		add_child(monture)
 		move_child(monture, 0)
+		_selle = _feuille_dune("chameau_selle")
+		add_child(_selle)
 		perso.position.y = -26
+		_poser_dune()
 	elif not oui and monture != null:
 		monture.queue_free()
+		_selle.queue_free()
 		monture = null
+		_selle = null
 		perso.position.y = 0
+
+
+func _feuille_dune(nom: String) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path("res://assets/decor/%s.png" % nom)))
+	s.hframes = 4
+	s.vframes = 4
+	s.position = Vector2(0, -30)
+	s.scale = Vector2(1.5, 1.5)
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	return s
+
+
+## Le chameau regarde où regarde le cavalier ; quatre pas par foulée.
+func _poser_dune() -> void:
+	var f: int = int(perso.direction) * 4 + (int(_pas_dune) % 4 if perso.marche else 0)
+	monture.frame = f
+	_selle.frame = f
 
 
 func _ready() -> void:
@@ -75,9 +96,8 @@ func _process(delta: float) -> void:
 		else:
 			perso.direction = 2 if dir.y > 0.0 else 0
 		if monture != null:
-			# Le chameau regarde où il va, et tangue à chaque pas.
-			if dir.x != 0.0:
-				monture.flip_h = dir.x < 0.0
+			# Le chameau tangue à chaque pas.
+			_pas_dune += delta * 6.0
 			_bercement += delta * 9.0
 			perso.position.y = -26 + sin(_bercement) * 1.5
 		var dep := dir.normalized() * VITESSE * bonus_vitesse * delta
@@ -93,6 +113,8 @@ func _process(delta: float) -> void:
 			Style.pas(_genre_sol())
 	else:
 		_foulee = 30.0
+	if monture != null:
+		_poser_dune()
 	# Coincé contre un coin pendant la marche automatique : on saute au point suivant.
 	if not chemin.is_empty() and position.distance_to(avant) < 0.2:
 		_coince += delta

@@ -45,6 +45,8 @@ const QUETES := [
 		"but": "Aller jusqu'aux Rocs du Khamsin, au nord-est, pour que Yasmina les dessine.", "compte": "rocs_vus", "sur": 1},
 	{"id": "parias", "titre": "Les dragons parias", "qui": "Nour", "region": "nefra", "cap": "rocs",
 		"but": "Guetter l'ombre de Khamsin aux Rocs du Khamsin, puis la raconter à Nour.", "compte": "khamsin_vu", "sur": 1},
+	{"id": "ecailles", "titre": "Les écailles du paria", "qui": "Nour", "region": "nefra", "cap": "rocs",
+		"but": "Ramasser 4 écailles de Khamsin autour de son nid, aux Rocs du Khamsin.", "compte": "ecailles_ramassees", "sur": 4},
 	{"id": "chameau", "titre": "Un chameau pour la route", "qui": "Hamid", "region": "nefra",
 		"but": "Rapporter à Hamid 3 palmes d'aube de la palmeraie de Sablerive (et 80 pièces pour Dune).", "compte": "sac_palme", "sur": 3},
 	{"id": "fer_nain", "titre": "Du fer pour Khazdur", "qui": "Orvald", "region": "nefra",
@@ -59,6 +61,7 @@ const OBJETS := [
 	["racines_ramassees", "Racine-de-mirage", "DUNES", "SABLE", 8, Color("ffd24a"), "racine"],
 	["argile_ramassee", "Argile de l'oued", "OUED", "TERRE_ARIDE", 12, Color("e0806a"), "argile"],
 	["sel_ramasse", "Cristal de sel", "GRAND_ERG", "TERRE_ARIDE", 10, Color("f4f4ff"), "sel"],
+	["ecailles_ramassees", "Écaille de Khamsin", "ROCS_KHAMSIN", "TERRE_ARIDE", 8, Color("6ad0d8"), "ecaille"],
 ]
 
 

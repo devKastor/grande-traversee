@@ -191,6 +191,9 @@ func _ready() -> void:
 				for i in 40:
 					m.joueur.position.x += 1.0
 					await get_tree().process_frame
+				if "--dir" in args:
+					m.joueur.perso.direction = int(args[args.find("--dir") + 1])
+					m.joueur._poser_dune()
 				print("MONTE=", m.joueur.monture != null, " VITESSE=", m.joueur.bonus_vitesse)
 			if "--khamsin" in args:
 				m._ombre_khamsin()

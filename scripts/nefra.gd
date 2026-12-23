@@ -100,6 +100,7 @@ func _ambiosse() -> void:
 			arbres.append([Deco.ARBRE_ROND, c[0], c[1]])
 	lieux = {"caravane": Vector2i(vx, vy + 31), "marche": Vector2i(vx, vy + 18), "caravanserail": Vector2i(vx, vy - 15), "capitainerie": Vector2i(vx, vy - 15),
 		"lac": Vector2i(vx + 12, vy + 1), "citernes": Vector2i(vx + 20, vy + 3), "rocs": Vector2i(int(W * 0.8), int(H * 0.25))}
+	_nid_khamsin()
 	depart = Vector2(vx * T + 16, (vy + 31) * T + 28)
 
 
@@ -111,3 +112,46 @@ func _chemins() -> void:
 	for x in range(vx + 13, int(W * 0.8)):
 		if not _sentier(x, vy - int((x - vx - 13) * 0.55) + int(sin(x * 0.2) * 2.0)):
 			break
+
+
+## Aux Rocs du Khamsin : le nid abandonné du dragon paria, sur le plateau, et des griffures tout autour
+## (on marche dessus). On cherche les places sur la terre dure, jamais sur la falaise.
+func _nid_khamsin() -> void:
+	var rx := int(W * 0.8)
+	var ry := int(H * 0.25)
+	var nid := _plateau(rx, ry, 4, 3, [])
+	if nid.x < 0:
+		return
+	_occuper(nid.x, nid.y + 1, 4, 2)
+	batiments.append(["sprite", nid.x, nid.y + 1, "rocs_nid", 4, 2])
+	lieux["nid"] = Vector2i(nid.x + 2, nid.y + 3)
+	var pris: Array = [nid]
+	for k in 3:
+		var g := _plateau(rx + [-6, 7, 0][k], ry + [-2, -3, 5][k], 3, 2, pris)
+		if g.x >= 0:
+			pris.append(g)
+			batiments.append(["sprite", g.x, g.y, "rocs_griffures", 3, 2])
+
+
+## La place libre de w × h cases de terre dure des Rocs la plus proche de (cx, cy), loin des places déjà prises.
+func _plateau(cx: int, cy: int, w: int, h: int, pris: Array) -> Vector2i:
+	for r in range(0, 14):
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) != r:
+					continue
+				var x := cx + dx
+				var y := cy + dy
+				var ok := true
+				for p in pris:
+					if absi(p.x - x) < 6 and absi(p.y - y) < 5:
+						ok = false
+				for yy in range(y - 1, y + h + 1):
+					for xx in range(x - 1, x + w + 1):
+						if not ok:
+							break
+						if not dans(xx, yy) or zone[idx(xx, yy)] != Zone.ROCS_KHAMSIN or sol[idx(xx, yy)] != Sol.TERRE_ARIDE or deco[idx(xx, yy)] != Deco.RIEN:
+							ok = false
+				if ok:
+					return Vector2i(x, y)
+	return Vector2i(-1, -1)

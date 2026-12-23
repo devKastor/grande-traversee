@@ -62,6 +62,39 @@ Nour: Quarante pièces, pour l'histoire que tu m'as rapportée. Elle vaut plus, 
 => FIN
 
 ~ fini2
+[si ecailles == 2] => fini3
+[si ecailles == 1] => ecailles_attente
+Nour: Encore toi ! Du thé ? Je te raconte celle des sept mers, ou celle du chameau qui voulait voler ?
+- Les sept mers. => parias
+- Et le nid de Khamsin ? => nid
+- Le chameau. => chameau
+- Une autre fois. => FIN
+
+~ nid
+Nour: Il en a un, oui, dans les Rocs. Vide depuis longtemps : un paria ne couve plus.
+Nour: Mais il y revient, parfois, et il y perd des écailles. Les Marcheurs n'osent pas les ramasser. Ils disent que ça porte malheur.
+Nour: Moi je dis que ça porte chance à qui les rend utiles. Kadir, le forgeron de Sablerive, saurait les coudre sur du fer.
+- J'irai les chercher. => nid_oui
+- Je laisse ça aux Marcheurs. => FIN
+
+~ nid_oui
+set ecailles = 1
+Nour: Quatre suffiront. Elles brillent comme l'eau du lac ; cherche-les sur la terre dure, autour du nid.
+=> FIN
+
+~ ecailles_attente
+[si ecailles_ramassees >= 4] => ecailles_rendre
+Nour: Les écailles, autour du nid, dans les Rocs. Elles brillent comme l'eau du lac.
+=> FIN
+
+~ ecailles_rendre
+set ecailles = 2
+set pieces += 30
+Nour: Froides, hein ? Même au soleil. Garde-les : Kadir en fera une cotte, si tu lui apportes aussi un lingot de fer.
+Nour: Trente pièces, parce que tu n'as pas eu peur du malheur.
+=> FIN
+
+~ fini3
 Nour: Encore toi ! Du thé ? Je te raconte celle des sept mers, ou celle du chameau qui voulait voler ?
 - Les sept mers. => parias
 - Le chameau. => chameau
