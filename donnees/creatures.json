@@ -641,5 +641,146 @@
   },
   "texte": "Un tourbillon de poussière qui porte un masque de pierre. Personne ne sait qui l'a sculpté.",
   "region": "sablerive"
+ },
+ {
+  "id": "garde_gres",
+  "nom": "Garde de grès",
+  "famille": "Esprits",
+  "element": "terre",
+  "image": "vitrogarde_ia",
+  "cadre": [
+   62,
+   68
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.31,
+   0.4,
+   1.0
+  ],
+  "lueur": "b07cff",
+  "niveaux": [
+   6,
+   8
+  ],
+  "stats": {
+   "pv": 44,
+   "attaque": 12,
+   "defense": 15,
+   "vitesse": 5
+  },
+  "texte": "Une statue de la garde de Tal-Ashir, remise debout par la fissure. Elle ne sait plus qui elle garde, ni pourquoi.",
+  "zone": "TAL_ASHIR",
+  "sols": [],
+  "nombre": 0,
+  "region": "sablerive",
+  "donjon": true,
+  "capturable": false
+ },
+ {
+  "id": "scarabee_defait",
+  "nom": "Scarabée défait",
+  "famille": "Insectes",
+  "element": "poison",
+  "image": "scorbrase_ia",
+  "cadre": [
+   52,
+   50
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.72,
+   0.8,
+   0.75
+  ],
+  "lueur": "c070ff",
+  "niveaux": [
+   6,
+   8
+  ],
+  "stats": {
+   "pv": 32,
+   "attaque": 14,
+   "defense": 9,
+   "vitesse": 13
+  },
+  "texte": "Un scarabée des sables que la Brèche a vidé de lui-même. Ses élytres luisent d'un violet qui n'est pas le sien.",
+  "zone": "TAL_ASHIR",
+  "sols": [],
+  "nombre": 0,
+  "region": "sablerive",
+  "donjon": true,
+  "capturable": false
+ },
+ {
+  "id": "ombre_citerne",
+  "nom": "Ombre des citernes",
+  "famille": "Esprits",
+  "element": "esprit",
+  "image": "sirocombre_ia",
+  "cadre": [
+   40,
+   58
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.83,
+   0.8,
+   0.6
+  ],
+  "lueur": "9a4cff",
+  "niveaux": [
+   7,
+   8
+  ],
+  "stats": {
+   "pv": 36,
+   "attaque": 15,
+   "defense": 8,
+   "vitesse": 12
+  },
+  "texte": "Ce qui reste de l'eau des citernes quand la fissure l'a bue : une ombre froide qui cherche encore à couler.",
+  "zone": "TAL_ASHIR",
+  "sols": [],
+  "nombre": 0,
+  "region": "sablerive",
+  "donjon": true,
+  "capturable": false
+ },
+ {
+  "id": "gardien_ensable",
+  "nom": "Gardien ensablé",
+  "famille": "Esprits",
+  "element": "terre",
+  "image": "vitrogarde_ia",
+  "cadre": [
+   62,
+   68
+  ],
+  "echelle": 1.35,
+  "teinte": [
+   0.3,
+   0.55,
+   0.8
+  ],
+  "lueur": "9a4cff",
+  "niveaux": [
+   11,
+   11
+  ],
+  "stats": {
+   "pv": 80,
+   "attaque": 16,
+   "defense": 16,
+   "vitesse": 7
+  },
+  "texte": "Le dernier gardien de la porte de Tal-Ashir. La fissure s'est ouverte sous ses pieds ; il s'est couvert de sable pour ne pas l'entendre. Il l'entend quand même.",
+  "boss": true,
+  "zone": "TAL_ASHIR",
+  "sols": [],
+  "nombre": 0,
+  "region": "sablerive",
+  "donjon": true,
+  "capturable": false
  }
 ]

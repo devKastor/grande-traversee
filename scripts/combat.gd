@@ -102,6 +102,17 @@ func _vue_carte() -> Texture2D:
 	var img := Image.create(480, 270, false, Image.FORMAT_RGBA8)
 	var coin := Vector2i(p) - Vector2i(240, 135)
 	img.fill(Color("1b2a1b"))
+	if monde.dedans != null:
+		# Dans une maison ou une salle de donjon : le fond, c'est la pièce elle-même.
+		img.fill(Color("0d0a08"))
+		var piece: Image = monde.dedans.image
+		var o := Vector2i(monde.dedans.origine)
+		coin.y = clampi(coin.y, o.y, maxi(o.y, o.y + piece.get_height() - 270))
+		coin.x = o.x + (piece.get_width() - 480) / 2
+		var r := Rect2i(o, piece.get_size()).intersection(Rect2i(coin, Vector2i(480, 270)))
+		if r.size.x > 0 and r.size.y > 0:
+			img.blit_rect(piece, Rect2i(r.position - o, r.size), r.position - coin)
+		return ImageTexture.create_from_image(img)
 	for m in monde.morceaux:
 		var im: Image = m[0].get_image()
 		var o: Vector2i = Vector2i(m[1])
@@ -299,8 +310,11 @@ func _menu() -> void:
 	_bouton(actions, "Potion (%d)" % potions, func(): _tour({"type": "potion"}), potions > 0 and actif["pv"] < actif["pv_max"], "potion")
 	# Six créatures au plus : équipe pleine, on n'apprivoise plus (il faut en laisser une au ranch).
 	var place: bool = monde.equipe.size() < EQUIPE_MAX
-	var ap := _bouton(actions, "Apprivoiser", func(): _tour({"type": "capture"}), place, "mousse")
-	if not place:
+	var libre: bool = ennemi.get("fiche", {}).get("capturable", true)
+	var ap := _bouton(actions, "Apprivoiser", func(): _tour({"type": "capture"}), place and libre, "mousse")
+	if not libre:
+		ap.tooltip_text = "Un gardien défait par la Brèche ne se laisse pas apprivoiser : il ne sait plus suivre personne."
+	elif not place:
 		ap.tooltip_text = "Ton équipe est complète (%d). Laisse d'abord une créature à ton ranch." % EQUIPE_MAX
 	_bouton(actions, "Fuir", func(): _tour({"type": "fuite"}))
 	(actions.get_child(0) as Button).grab_focus.call_deferred()

@@ -133,9 +133,19 @@ func _ambiosse() -> void:
 			deco[idx(c[0], c[1])] = Deco.TRONC
 			arbres.append([Deco.ARBRE_ROND, c[0], c[1]])
 	batiments.append(["bateau", cote + 4, vy + 2, 0])
+	# Les Ruines de Tal-Ashir : une arche à demi ensablée, au bout de la piste des dunes.
+	var ry := int(H * 0.2)
+	var rx := vx - 30 + int(sin(ry * 0.13) * 4.0) + 3
+	for y in range(ry - 4, ry + 3):
+		for x in range(rx - 1, rx + 7):
+			if dans(x, y) and not _est_eau(x, y):
+				_poser(x, y, Sol.SABLE, Zone.DUNES)
+				deco[idx(x, y)] = Deco.RIEN
+	_occuper(rx, ry - 3, 5, 3)
+	batiments.append(["sprite", rx, ry - 3, "tal_ashir", 5, 3])
 	lieux = {"souk": Vector2i(vx - 8, vy + 6), "capitainerie": Vector2i(vx + 10, vy - 1),
 		"puits": Vector2i(vx - 8, vy + 10), "dents_rouges": Vector2i(int(W * 0.3) - 6, vy + 1),
-		"forge_site": Vector2i(vx + 7, vy + 10), "forge": Vector2i(vx + 9, vy + 12), "palmeraie": Vector2i(int(W * 0.52), int(H * 0.62) - 6)}
+		"forge_site": Vector2i(vx + 7, vy + 10), "tal_ashir": Vector2i(rx + 2, ry - 3), "forge": Vector2i(vx + 9, vy + 12), "palmeraie": Vector2i(int(W * 0.52), int(H * 0.62) - 6)}
 	depart = Vector2((cote - 3) * T + 16, vy * T + 28)
 
 

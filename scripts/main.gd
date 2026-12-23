@@ -122,13 +122,43 @@ func _ready() -> void:
 				for i in 5:
 					await get_tree().process_frame
 				print("DEHORS=", m.dedans == null, " PIECES=", m.quetes.get("pieces"), " POS_OK=", m.ile.marchable_px(m.joueur.position))
+		if "--donjon" in args:
+			# Entre dans les Ruines de Tal-Ashir, salle n ; --vaincre fait tomber ses gardiens.
+			for i in 10:
+				await get_tree().process_frame
+			m.equipe = [{"id": "braisille", "niveau": 9}]
+			m._former_equipe()
+			var porte: Dictionary = m._portes.filter(func(p): return p["genre"] == "donjon")[0]
+			m._entrer(porte)
+			m._entrer_salle(int(args[args.find("--donjon") + 1]))
+			for i in 30:
+				await get_tree().process_frame
+			print("SALLE=", m._salle, " GARDIENS=", m.gardiens.size(), " INDICE=", m.hud.indice.text)
+			if "--vaincre" in args:
+				for g in m.gardiens.duplicate():
+					m._fin_combat("victoire", g)
+				await get_tree().create_timer(1.5).timeout
+				print("APRES=", m.gardiens.size(), " BOSS=", m.quetes.get("tal_ashir_boss"), " EQ=", m.aventurier_etat.get("equipements"))
+				if m.dedans.coffre.x >= 0:
+					m._fouiller()
+				if m.dedans.haut.x >= 0:
+					m.joueur.position = m.dedans.seuil_haut()
+					for i in 5:
+						await get_tree().process_frame
+					print("SUIVANTE=", m._salle)
+			if "--combattre" in args:
+				m._repit = 0.0
+				m._rencontre(m.gardiens[0])
+				await get_tree().create_timer(3.5).timeout
 		if "--lieu" in args:
 			# Place l'aventurier à un lieu nommé de la région (souk, palmeraie, dents_rouges…).
 			for i in 10:
 				await get_tree().process_frame
 			m.joueur.position = m.ile.lieu(args[args.find("--lieu") + 1], 0, 3)
+			m._camera(true)
 			for i in 30:
 				await get_tree().process_frame
+			print("LIEU=", m.ile.lieux.get(args[args.find("--lieu") + 1]), " POS=", m.joueur.position / 32.0, " H=", m.ile.H)
 		if "--rampe" in args:
 			# Place l'aventurier au pied de la rampe du volcan.
 			for i in m.ile.W * m.ile.H:
@@ -206,6 +236,9 @@ func _ready() -> void:
 			m.equipe.assign([{"id": "braisille", "niveau": 8}])
 			m._former_equipe()
 			cible.niveau = 9
+		if "--gardien" in args:
+			cible.fiche = m.fiches_creatures["gardien_ensable"]
+			cible.niveau = 11
 		m.joueur.position = cible.position
 		m._rencontre(cible)
 		await get_tree().create_timer(3.5).timeout

@@ -31,6 +31,8 @@ const QUETES := [
 		"but": "Souffler 3 fioles à la forge (obsidienne du volcan et fleur de sel).", "compte": "sac_fiole", "sur": 3},
 	{"id": "filons", "titre": "Premiers filons", "qui": "Dagna", "region": "sablerive", "noeud": "minage",
 		"but": "Piocher 3 filons (fer au pied des Dents Rouges, cuivre dans l'oued).", "compte": "filons_pioches", "sur": 3},
+	{"id": "ruines", "titre": "Les Ruines de Tal-Ashir", "qui": "Dagna", "region": "sablerive", "cap": "tal_ashir",
+		"but": "Descendre à Tal-Ashir, au bout de la piste des dunes, et faire taire le Gardien ensablé.", "compte": "tal_ashir_boss", "sur": 1},
 ]
 
 ## Objets à ramasser : [compteur, nom affiché, zone, sol, nombre posé, couleur de la lueur, icône]

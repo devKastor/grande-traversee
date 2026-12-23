@@ -1,0 +1,197 @@
+extends "res://scripts/interieur.gd"
+## Les Ruines de Tal-Ashir : une cité de grès engloutie par le sable. Chaque salle est une pièce
+## fermée (même interface que l'intérieur d'une maison) : des gardiens « défaits » par une petite
+## fissure de la Brèche barrent le passage ; une fois tombés, la grille du fond se lève.
+## Deux étages de deux salles, puis le cœur, où dort le Gardien ensablé.
+
+## [créature, niveau, case x, case y]
+const SALLES := [
+	{"nom": "Tal-Ashir — la rue engloutie", "etage": 1,
+		"texte": "Le sable a tout pris, sauf les colonnes. Une statue tourne la tête vers toi.",
+		"gardiens": [["garde_gres", 6, 7, 5]], "coffre": null,
+		"colonnes": [[2, 4], [11, 4], [2, 8], [11, 8]], "rochers": [[4, 7], [9, 6]]},
+	{"nom": "Tal-Ashir — le marché des scribes", "etage": 1,
+		"texte": "Des tablettes brisées jonchent les étals. Quelque chose gratte sous le sable.",
+		"gardiens": [["scarabee_defait", 6, 4, 5], ["garde_gres", 7, 10, 5]], "coffre": [12, 8],
+		"colonnes": [[2, 4], [7, 8]], "rochers": [[1, 7], [10, 8], [5, 8]]},
+	{"nom": "Tal-Ashir — les citernes", "etage": 2,
+		"texte": "Tu descends. L'air est frais, l'eau a disparu depuis longtemps. Une lueur violette danse au fond.",
+		"gardiens": [["scarabee_defait", 7, 3, 6], ["ombre_citerne", 7, 10, 6]], "coffre": null,
+		"colonnes": [[4, 4], [9, 4], [4, 8], [9, 8]], "rochers": [[1, 5], [12, 5]]},
+	{"nom": "Tal-Ashir — la salle des gardes", "etage": 2,
+		"texte": "Des lances rouillées, un banc renversé. Les gardes de pierre n'ont jamais quitté leur poste.",
+		"gardiens": [["garde_gres", 8, 4, 5], ["ombre_citerne", 8, 9, 5], ["scarabee_defait", 8, 7, 7]],
+		"coffre": [1, 8], "colonnes": [[3, 4], [10, 4]], "rochers": [[12, 7], [6, 8]]},
+	{"nom": "Tal-Ashir — le cœur de la fissure", "etage": 2,
+		"texte": "Au milieu de la salle, le sol est fendu. Une lumière violette en suinte, lente, comme une respiration.",
+		"gardiens": [["gardien_ensable", 11, 7, 4]], "coffre": null, "boss": true,
+		"colonnes": [[2, 4], [11, 4], [2, 8], [11, 8]], "rochers": []},
+]
+## Ce que chaque coffre garde, la première fois.
+const TRESORS := {1: "cimeterre", 3: "bottes"}
+
+var n := 0
+var haut := Vector2i(-1, -1)        # la première des deux cases de la porte du fond (-1 : cul-de-sac)
+var torches: Array = []             # points des flambeaux, pour leur lueur
+var fissure := Vector2.ZERO         # centre de la fissure (salle du cœur)
+
+
+static func nombre() -> int:
+	return SALLES.size()
+
+
+func construire_salle(num: int, p_origine: Vector2) -> void:
+	n = num
+	origine = p_origine
+	var def: Dictionary = SALLES[num]
+	lw = 14
+	lh = 10
+	bloque.resize(lw * lh)
+	bloque.fill(0)
+	for x in lw:
+		for y in 3:
+			bloque[y * lw + x] = 1
+	porte = Vector2i(lw / 2, lh - 1)
+	haut = Vector2i(lw / 2 - 1, 2) if num < SALLES.size() - 1 else Vector2i(-1, -1)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 700 + num
+	image = Image.create(lw * T, lh * T + 24, false, Image.FORMAT_RGBA8)
+	image.fill(Color("0d0a08"))
+	var sol := _gres(_planche("castlefloors"), 1.0)
+	var mur := _gres(_planche("dungeon"), 0.95 if def["etage"] == 1 else 0.72)
+	# Le dallage : des pavés de grès, une allée de dalles gravées au milieu.
+	for y in range(3, lh):
+		for x in lw:
+			var src := Rect2i(224 if (x * 7 + y * 3) % 5 else 160, 160, T, T)
+			if x == lw / 2 or x == lw / 2 - 1:
+				src = Rect2i(64, 64, T, T)
+			image.blit_rect(sol, src, Vector2i(x * T, y * T))
+	# Le mur du fond : trois rangées de briques ; plus sombre au second étage.
+	for x in lw:
+		var sx := 0 if x == 0 else (64 if x == lw - 1 else 32)
+		image.blend_rect(mur, Rect2i(sx, 0, T, 96), Vector2i(x * T, 0))
+	# Le sable entré par les brèches : des congères claires, au hasard mais toujours les mêmes.
+	for k in 7:
+		var c := Vector2(rng.randf_range(0, lw * T), rng.randf_range(3 * T + 8, lh * T - 4))
+		_congere(c, rng.randf_range(18, 40), rng.randf_range(8, 16))
+	# La porte du fond : une arche de grès, noire dedans.
+	if haut.x >= 0:
+		var px := haut.x * T
+		image.fill_rect(Rect2i(px + 6, 22, 52, 74), Color("08060a"))
+		for k in 8:
+			var a := Color("d9b47a").darkened(0.08 * (k % 2))
+			image.fill_rect(Rect2i(px + 2, 20 + k * 9, 5, 8), a)
+			image.fill_rect(Rect2i(px + 57, 20 + k * 9, 5, 8), a)
+		image.fill_rect(Rect2i(px, 12, 64, 10), Color("c9a064"))
+		image.fill_rect(Rect2i(px + 26, 8, 12, 16), Color("e6c48a"))     # la clé de voûte
+		image.fill_rect(Rect2i(px + 6, 92, 52, 4), Color("3a2a18"))
+	# Les flambeaux, de part et d'autre.
+	for tx in ([2, lw - 3] if def["etage"] == 1 else [3, lw - 4]):
+		var p := Vector2i(tx * T + 12, 40)
+		image.fill_rect(Rect2i(p.x + 2, p.y + 10, 4, 14), Color("4a3220"))
+		image.fill_rect(Rect2i(p.x - 2, p.y + 8, 12, 4), Color("2e2016"))
+		image.fill_rect(Rect2i(p.x, p.y, 8, 9), Color("ff9a2a"))
+		image.fill_rect(Rect2i(p.x + 2, p.y - 4, 4, 8), Color("ffd27a"))
+		torches.append(origine + Vector2(p.x + 4, p.y + 2))
+	# Les colonnes (une case au sol, le fût monte devant le mur ou dans la salle) et les éboulis.
+	var colonne := _gres(_planche("castlewalls"), 1.05)
+	for c in def["colonnes"]:
+		if c[1] <= 4:
+			image.blend_rect(colonne, Rect2i(0, 16, T, 144), Vector2i(c[0] * T, (c[1] + 1) * T - 144))
+		else:
+			# Au milieu de la salle, les colonnes sont brisées : le fût s'arrête net, en dents.
+			var bas := Vector2i(c[0] * T, (c[1] + 1) * T)
+			var fut := colonne.get_region(Rect2i(0, 104, T, 56))
+			for k in 8:
+				fut.fill_rect(Rect2i(k * 4, 0, 4, rng.randi_range(0, 7)), Color(0, 0, 0, 0))
+			image.blend_rect(fut, Rect2i(0, 0, T, 56), bas - Vector2i(0, 56))
+			image.fill_rect(Rect2i(bas.x + 26, bas.y - 6, 9, 5), Color("c9a064"))
+			image.fill_rect(Rect2i(bas.x - 4, bas.y - 4, 6, 4), Color("b8935a"))
+		_bloquer(c[0], c[1])
+	var roc := _gres(_planche("rock"), 0.9)
+	for c in def["rochers"]:
+		image.blend_rect(roc, Rect2i((c[0] % 2) * T, 0, T, T), Vector2i(c[0] * T, c[1] * T))
+		_bloquer(c[0], c[1])
+	if def["coffre"] != null:
+		coffre = Vector2i(def["coffre"][0], def["coffre"][1])
+		image.blend_rect(_planche("chests"), Rect2i(0, 0, T, T), Vector2i(coffre.x * T, coffre.y * T))
+		_bloquer(coffre.x, coffre.y)
+	if def.get("boss", false):
+		fissure = origine + Vector2(lw / 2 * T, 6 * T + 16)
+		_fendre(Vector2(lw / 2 * T, 6 * T + 16), rng)
+	# Le seuil : une marche de grès qui remonte vers la lumière.
+	image.fill_rect(Rect2i(porte.x * T - 4, lh * T, T + 8, 24), Color("3a2a1c"))
+	image.fill_rect(Rect2i(porte.x * T, lh * T, T, 24), Color("e2c58e"))
+
+
+## La grille de fer qui ferme l'arche tant que les gardiens tiennent.
+func grille() -> Image:
+	var g := Image.create(52, 74, false, Image.FORMAT_RGBA8)
+	for x in range(2, 52, 8):
+		g.fill_rect(Rect2i(x, 0, 3, 74), Color("4b4f57"))
+		g.fill_rect(Rect2i(x, 0, 1, 74), Color("7d838d"))
+	for y in [10, 38, 64]:
+		g.fill_rect(Rect2i(0, y, 52, 4), Color("3b3e45"))
+	return g
+
+
+## Le point devant l'arche du fond, où l'on passe à la salle suivante.
+func seuil_haut() -> Vector2:
+	return origine + Vector2((haut.x + 1) * T, 3 * T + 10)
+
+
+func grille_px() -> Vector2:
+	return origine + Vector2(haut.x * T + 6, 22)
+
+
+func _bloquer(x: int, y: int) -> void:
+	if x >= 0 and y >= 0 and x < lw and y < lh:
+		bloque[y * lw + x] = 1
+
+
+## Les planches LPC, ramenées au grès doré de la cité (les gris deviennent ocre).
+func _gres(src: Image, clarte: float) -> Image:
+	var img: Image = src.duplicate()
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a == 0.0:
+				continue
+			img.set_pixel(x, y, Color.from_hsv(0.085, clampf(c.s * 0.4 + 0.28, 0.0, 0.62), clampf(c.v * clarte * 1.15, 0.0, 1.0), c.a))
+	return img
+
+
+func _congere(c: Vector2, rx: float, ry: float) -> void:
+	for y in range(int(c.y - ry), int(c.y + ry)):
+		for x in range(int(c.x - rx), int(c.x + rx)):
+			if x < 0 or y < 3 * T or x >= lw * T or y >= lh * T:
+				continue
+			var d := pow((x - c.x) / rx, 2) + pow((y - c.y) / ry, 2)
+			if d < 1.0:
+				var fond := image.get_pixel(x, y)
+				var sable := Color("e8cf98") if d < 0.5 else Color("d8bb80")
+				image.set_pixel(x, y, fond.lerp(sable, 0.75 * (1.0 - d * 0.6)))
+
+
+## La fissure de la Brèche : une fente sombre, ourlée de violet.
+func _fendre(c: Vector2, rng: RandomNumberGenerator) -> void:
+	var points: Array = [c + Vector2(-90, -6)]
+	while points[-1].x < c.x + 90:
+		var q: Vector2 = points[-1] + Vector2(rng.randf_range(6, 12), rng.randf_range(-5, 5))
+		q.y = clampf(q.y, c.y - 16, c.y + 16)
+		points.append(q)
+	# Deux passes : le halo violet d'abord, la fente noire par-dessus (sinon le halo la recouvre).
+	for passe in 2:
+		for i in points.size() - 1:
+			var p: Vector2 = points[i]
+			var q: Vector2 = points[i + 1]
+			var pas := int(p.distance_to(q))
+			for k in pas:
+				var m := p.lerp(q, float(k) / pas)
+				var e := maxi(0, 2 - int(absf(m.x - c.x) / 36.0))
+				if passe == 0:
+					image.fill_rect(Rect2i(int(m.x) - 1, int(m.y) - e - 2, 3, e * 2 + 5), Color("8a4ad8"))
+				else:
+					image.fill_rect(Rect2i(int(m.x), int(m.y) - e, 1, e * 2 + 1), Color("12061c"))
+					if e > 0:
+						image.set_pixel(int(m.x), int(m.y), Color("d8a8ff"))

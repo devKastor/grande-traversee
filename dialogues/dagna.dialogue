@@ -47,6 +47,7 @@ Dagna: Les éclats d'arcanium, ceux qui brillent violet, c'est pour plus tard : 
 ~ mine_fini
 Dagna: Encore toi ! Tu as de la poussière rouge jusqu'aux oreilles, {nom}.
 - Parle-moi de l'arcanium. => arcanium
+- Ces ruines, dans les dunes ? => ruines
 - Parle-moi des Monts Khazdur. => khazdur
 - Bon courage. => FIN
 
@@ -57,4 +58,36 @@ Dagna: Les forgerons s'en servent pour les lames qui ne s'émoussent pas. Les al
 
 ~ khazdur
 Dagna: Des montagnes grises, des mines profondes, et des forges qui ne s'éteignent jamais. Le froid y mord, mais le fer y est honnête.
+=> FIN
+
+~ ruines
+[si ruines == 2] => ruines_fini
+[si ruines == 1] => ruines_attente
+Dagna: Tal-Ashir. Une cité de grès, plus vieille que les caravanes. Le sable l'a avalée en une nuit, disent les Marcheurs.
+Dagna: Ma pioche a sonné creux sous les dunes, au bout de la piste du nord. Il y a une arche. Et dedans, ça bouge.
+Dagna: Des statues qui marchent, des scarabées qui luisent violet. Ça, c'est la Brèche. Une petite fissure, peut-être, mais la Brèche quand même.
+- J'irai voir. => ruines_oui
+- Sans moi. => FIN
+
+~ ruines_oui
+set ruines = 1
+Dagna: Prends des potions, et une équipe qui tient debout. On ne peut pas apprivoiser ce que la Brèche a défait : il faudra les vaincre.
+Dagna: Au fond, il y a un gardien plus grand que les autres. Fais-le taire, et reviens me dire ce que tu as vu.
+=> FIN
+
+~ ruines_attente
+[si tal_ashir_boss >= 1] => ruines_rendre
+Dagna: L'arche, au bout de la piste des dunes. Les grilles se lèvent quand les gardiens tombent.
+=> FIN
+
+~ ruines_rendre
+set ruines = 2
+set pieces += 40
+Dagna: Tu en reviens ! Et tu as du sable violet dans les cheveux.
+Dagna: Une fissure qui se tait quand on fait tomber son gardien… Elle se rouvrira. Elles se rouvrent toujours.
+Dagna: Quarante pièces, de la part des mineurs. Le Conclave voudra entendre ça, un jour.
+=> FIN
+
+~ ruines_fini
+Dagna: Les gardiens de Tal-Ashir se relèvent, à ce qu'on dit. Si tu veux du butin, l'arche t'attend toujours.
 => FIN

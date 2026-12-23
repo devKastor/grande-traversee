@@ -25,6 +25,8 @@ const PanneauRanch = preload("res://scripts/panneau_ranch.gd")
 const Ranch = preload("res://scripts/ranch.gd")
 const Suivi = preload("res://scripts/suivi.gd")
 const Interieur = preload("res://scripts/interieur.gd")
+const Donjon = preload("res://scripts/donjon.gd")
+const Equipement = preload("res://scripts/equipement.gd")
 const Metiers = preload("res://scripts/metiers.gd")
 const Recolte = preload("res://scripts/recolte.gd")
 const PanneauAtelier = preload("res://scripts/panneau_atelier.gd")
@@ -48,6 +50,9 @@ var _retour := Vector2.ZERO    # où ressortir
 var _portes: Array = []        # {n, genre, px, qui, nom}
 var _porte_proche: Dictionary = {}
 var _pres_coffre := false
+var _salle := -1               # la salle du donjon où l'on se trouve (-1 : pas dans un donjon)
+var gardiens: Array = []       # les gardiens de cette salle
+var _grille: Sprite2D = null
 var recoltes: Array = []       # plantes et filons
 var _recolte_proche = null
 var _forge: Node2D             # le chantier puis la forge de Kadir, à Sablerive
@@ -222,6 +227,8 @@ func _poser_creatures() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
 	for f in fiches_creatures.values():
+		if f.get("donjon", false):
+			continue    # les gardiens des donjons n'errent pas dans la nature
 		var z: int = Ile.Zone[f["zone"]]
 		var sols: Array = []
 		for s in f["sols"]:
@@ -353,7 +360,13 @@ func _fin_combat(resultat: String, c) -> void:
 			sauvages.erase(c)
 			var fiche: Dictionary = c.fiche
 			var gite: Vector2 = c.gite
+			var garde: bool = gardiens.has(c)
+			gardiens.erase(c)
 			c.queue_free()
+			if garde:
+				_gardien_tombe(fiche)
+				sauver()
+				return
 			if resultat == "capture":
 				quetes["pris_creature_" + fiche["id"]] = 1
 				if equipe.size() < EQUIPE_MAX:
@@ -485,6 +498,8 @@ func _cible(q: Dictionary) -> Vector2:
 				if r.def[2] == q["def"]["noeud"] and r.pret() and Metiers.rang(quetes, r.def[2]) >= int(r.def[7]) \
 						and joueur.position.distance_to(r.position) < joueur.position.distance_to(meilleur):
 					meilleur = r.position
+		_ when q.has("def") and q["def"].has("cap"):
+			return ile.lieu(q["def"]["cap"], 0, 3)    # un lieu où aller, sans que s'y rendre suffise
 		_ when q.has("def") and q["def"].has("lieu"):
 			return ile.lieu(q["def"]["lieu"], 0, 0)
 		_ when q.has("def") and q["def"]["id"] not in ["poissons", "carte"]:
@@ -703,6 +718,8 @@ func _piste_zone(z: int) -> String:
 
 ## Défaite contre la nature : après le rite, Ovox vient relever l'aventurier ; avant, les Exilés le ramènent.
 func _releve_par_ovox() -> void:
+	if dedans != null:
+		_sortir()
 	joueur.position = ile.depart
 	_trace.clear()
 	_soigner_tous("")
@@ -737,7 +754,13 @@ func _indice() -> String:
 		return _indice_recolte(_recolte_proche)
 	if dedans != null:
 		if _pres_coffre:
-			return Touches.texte("{parler} : ouvrir le coffre du voyageur")
+			return Touches.texte("{parler} : ouvrir le coffre" + ("" if _salle >= 0 else " du voyageur"))
+		if _salle >= 0:
+			if not gardiens.is_empty():
+				return "Les gardiens barrent le passage. Le seuil, en bas : pour remonter"
+			if dedans.haut.x >= 0:
+				return "La grille est levée : l'arche du fond mène plus loin"
+			return "Le seuil, en bas : pour remonter à l'air libre"
 		return "Le seuil, en bas : pour sortir"
 	if not _porte_proche.is_empty():
 		return Touches.texte("{parler} : entrer — %s") % _porte_proche["nom"]
@@ -1030,7 +1053,7 @@ func _process(_delta: float) -> void:
 
 ## Les portes qui s'ouvrent : chaque maison, la Halle d'Ambiosse, la capitainerie de Sablerive.
 func _lister_portes() -> void:
-	const DESERT := {"desert_maison": "maison", "desert_maison2": "maison2", "desert_capitainerie": "halle"}
+	const DESERT := {"desert_maison": "maison", "desert_maison2": "maison2", "desert_capitainerie": "halle", "tal_ashir": "donjon"}
 	for i in ile.batiments.size():
 		var b: Array = ile.batiments[i]
 		var genre := ""
@@ -1051,6 +1074,9 @@ func _lister_portes() -> void:
 				case = Vector2i(b[1] + int(b[4]) / 2, b[2] + int(b[5]))
 				if genre == "halle":
 					lieu = "capitainerie"
+				elif genre == "donjon":
+					_portes.append({"n": i, "genre": genre, "px": Vector2(case) * ile.T + Vector2(16, 14), "qui": null, "nom": "les Ruines de Tal-Ashir"})
+					continue
 			_:
 				continue
 		var qui = null
@@ -1070,6 +1096,9 @@ func _entrer(p: Dictionary) -> void:
 	_arreter_auto()
 	_porte_active = p
 	_retour = joueur.position
+	if p["genre"] == "donjon":
+		_entrer_salle(0)
+		return
 	dedans = Interieur.new()
 	dedans.construire(p["genre"], Vector2(-8000, -8000), ile.desert)
 	_piece = Node2D.new()
@@ -1107,6 +1136,11 @@ func _entrer(p: Dictionary) -> void:
 
 
 func _sortir() -> void:
+	for g in gardiens:
+		g.queue_free()
+	gardiens.clear()
+	_grille = null
+	_salle = -1
 	if _hote != null:
 		habitants.erase(_hote)
 		_hote.queue_free()
@@ -1128,16 +1162,31 @@ func _sortir() -> void:
 func _camera(dehors: bool) -> void:
 	for c in joueur.get_children():
 		if c is Camera2D:
-			c.limit_left = 0 if dehors else -100000
-			c.limit_top = 0 if dehors else -100000
-			c.limit_right = Ile.W * Ile.T if dehors else 100000
-			c.limit_bottom = Ile.H * Ile.T if dehors else 100000
+			if dehors:
+				c.limit_left = 0
+				c.limit_top = 0
+				c.limit_right = Ile.W * Ile.T
+				c.limit_bottom = Ile.H * Ile.T
+			else:
+				# Dedans, la pièce reste cadrée : centrée si elle tient à l'écran, sinon bornée à ses murs.
+				var vue: Vector2 = get_viewport_rect().size / c.zoom
+				var piece := Rect2(dedans.origine - Vector2(0, 8), Vector2(dedans.lw * Ile.T, dedans.lh * Ile.T + 40))
+				var marge := (vue - piece.size).max(Vector2.ZERO) / 2.0
+				c.limit_left = int(piece.position.x - marge.x)
+				c.limit_top = int(piece.position.y - marge.y)
+				c.limit_right = int(piece.end.x + marge.x)
+				c.limit_bottom = int(piece.end.y + marge.y)
 			c.reset_smoothing()
 
 
 func _vivre_dedans() -> void:
 	if (joueur.position - dedans.origine).y > dedans.lh * ile.T + 2:
 		_sortir()
+		if _salle < 0 and _porte_active.get("genre", "") == "donjon":
+			hud.dire("Tu remontes à l'air libre. Le vent du désert efface déjà tes traces.", "lieu")
+		return
+	if _salle >= 0:
+		_vivre_salle()
 		return
 	proche = null
 	var meilleur := PORTEE
@@ -1157,6 +1206,9 @@ func _vivre_dedans() -> void:
 ## Le coffre du voyageur : chez les Exilés comme chez les Marcheurs, chaque maison garde
 ## un présent pour qui passe. Une fois par maison.
 func _fouiller() -> void:
+	if _salle >= 0:
+		_fouiller_ruines()
+		return
 	var n: int = _porte_active["n"]
 	quetes["coffre_%s_%d" % [region, n]] = 1
 	var pieces := 6 + (n * 7 + region.length()) % 11
@@ -1167,6 +1219,165 @@ func _fouiller() -> void:
 		texte += " et une potion"
 	var peuple := "Marcheurs" if region == "sablerive" else "Exilés"
 	hud.dire("Le coffre du voyageur : %s. Les %s y laissent toujours un présent pour qui passe." % [texte, peuple], "piece")
+	Style.jouer("ramasser", -4.0)
+	sauver()
+
+
+# ------------------------------------------------------------------ Les Ruines de Tal-Ashir
+
+## Une salle du donjon : la pièce, ses flambeaux, sa grille et ses gardiens. On entre par le bas.
+func _entrer_salle(num: int) -> void:
+	for g in gardiens:
+		g.queue_free()
+	gardiens.clear()
+	if _piece != null and is_instance_valid(_piece):
+		_piece.queue_free()
+	_salle = num
+	dedans = Donjon.new()
+	dedans.construire_salle(num, Vector2(-8000, -8000))
+	var def: Dictionary = Donjon.SALLES[num]
+	_piece = Node2D.new()
+	var fond := ColorRect.new()
+	fond.color = Color("070504")
+	fond.size = Vector2(3000, 3000)
+	fond.position = dedans.origine - Vector2(1300, 1300)
+	_piece.add_child(fond)
+	var s := Sprite2D.new()
+	s.texture = ImageTexture.create_from_image(dedans.image)
+	s.centered = false
+	s.position = dedans.origine
+	_piece.add_child(s)
+	# Les flambeaux respirent ; la fissure du cœur pulse, violette.
+	var lueurs: Array = []
+	for t in dedans.torches:
+		lueurs.append([t, Color(1.0, 0.6, 0.25, 0.35), 2.2])
+	if dedans.fissure != Vector2.ZERO:
+		lueurs.append([dedans.fissure, Color(0.65, 0.3, 1.0, 0.45), 6.0])
+	for l in lueurs:
+		var halo := Sprite2D.new()
+		halo.texture = _halo()
+		halo.position = l[0]
+		halo.scale = Vector2.ONE * float(l[2])
+		halo.modulate = l[1]
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		halo.material = mat
+		_piece.add_child(halo)
+		var tw := halo.create_tween().set_loops()
+		tw.tween_property(halo, "modulate:a", float(l[1].a) * 0.55, randf_range(0.5, 0.9))
+		tw.tween_property(halo, "modulate:a", float(l[1].a), randf_range(0.5, 0.9))
+	_grille = null
+	if dedans.haut.x >= 0:
+		_grille = Sprite2D.new()
+		_grille.texture = ImageTexture.create_from_image(dedans.grille())
+		_grille.centered = false
+		_grille.position = dedans.grille_px()
+		_piece.add_child(_grille)
+	add_child(_piece)
+	move_child(_piece, entites.get_index())
+	joueur.ile = dedans
+	joueur.position = dedans.case_px(Vector2i(dedans.porte.x, dedans.lh - 1))
+	for c in compagnes:
+		c.ile = dedans
+		c.position = joueur.position + Vector2(0, 20)
+	_trace.clear()
+	for g in def["gardiens"]:
+		var c = Creature.new()
+		c.fiche = fiches_creatures[g[0]]
+		c.ile = dedans
+		c.niveau = int(g[1])
+		c.position = dedans.case_px(Vector2i(g[2], g[3]))
+		c.gite = c.position
+		entites.add_child(c)
+		gardiens.append(c)
+	_camera(false)
+	_repit = 1.5
+	hud.lieu(def["nom"])
+	hud.dire(def["texte"], "lieu")
+	Style.musique("dunes")
+	Style.jouer("ouvrir", -6.0)
+
+
+var _halo_tex: ImageTexture
+func _halo() -> ImageTexture:
+	if _halo_tex == null:
+		var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+		for y in 32:
+			for x in 32:
+				var d := Vector2(x - 15.5, y - 15.5).length() / 16.0
+				img.set_pixel(x, y, Color(1, 1, 1, clampf(1.0 - d, 0.0, 1.0) ** 2))
+		_halo_tex = ImageTexture.create_from_image(img)
+	return _halo_tex
+
+
+func _vivre_salle() -> void:
+	_suivre_compagnes()
+	proche = null
+	for g in gardiens:
+		var dist: float = g.position.distance_to(joueur.position)
+		g.montrer_nom(dist < 120.0)
+		if not quetes.has("vu_" + g.fiche["id"]):
+			quetes["vu_" + g.fiche["id"]] = 1
+			quetes["especes_vues"] = int(quetes.get("especes_vues", 0)) + 1
+			hud.dire("Nouvelle créature : %s" % g.fiche["nom"], "journal")
+		if _repit <= 0.0 and dist < 22.0 and not dialogue.visible and not hud.ouvert():
+			_rencontre(g)
+			return
+	if gardiens.is_empty() and dedans.haut.x >= 0 and joueur.position.distance_to(dedans.seuil_haut()) < 22.0:
+		_entrer_salle(_salle + 1)
+		return
+	_pres_coffre = dedans.coffre.x >= 0 and not quetes.has("tal_ashir_coffre_%d" % _salle) \
+		and joueur.position.distance_to(dedans.case_px(dedans.coffre)) < 48.0
+	if not dialogue.visible:
+		hud.indice.text = "" if hud.ouvert() else _indice()
+
+
+## Un gardien tombe : il retourne au sable. Le dernier lève la grille ; le Gardien ensablé
+## laisse le trésor du cœur.
+func _gardien_tombe(fiche: Dictionary) -> void:
+	hud.dire("%s retourne au sable." % fiche["nom"], "lieu")
+	if not gardiens.is_empty():
+		return
+	if fiche.get("boss", false):
+		_boss_vaincu()
+	elif _grille != null:
+		var tw := create_tween()
+		tw.tween_property(_grille, "position:y", _grille.position.y - 70.0, 1.2).set_trans(Tween.TRANS_SINE)
+		tw.parallel().tween_property(_grille, "modulate:a", 0.0, 1.2)
+		Style.jouer("ouvrir", -2.0)
+		hud.dire("Un grincement de fer : la grille du fond se lève.", "lieu")
+
+
+func _boss_vaincu() -> void:
+	var fois := int(quetes.get("tal_ashir_boss", 0))
+	quetes["tal_ashir_boss"] = fois + 1
+	var pieces := 60 if fois == 0 else 30
+	quetes["pieces"] = int(quetes.get("pieces", 0)) + pieces
+	var butin := ""
+	if fois == 0:
+		butin = "masque"
+	elif randf() < 0.35:
+		butin = ["cimeterre", "anneau", "bottes", "turban", "gants_cuir"][randi() % 5]
+	if butin != "":
+		Equipement.ajouter(aventurier_etat, butin)
+	Style.jouer("quete", -2.0)
+	var texte := "Le Gardien s'effondre, la fissure se tait. +%d pièces" % pieces
+	if butin != "":
+		texte += ", %s (C : Équipement)" % Equipement.PIECES[butin][0]
+	hud.dire(texte, "piece")
+
+
+## Les coffres des ruines : un trésor la première fois, puis plus rien (on les a vidés).
+func _fouiller_ruines() -> void:
+	quetes["tal_ashir_coffre_%d" % _salle] = 1
+	var id: String = Donjon.TRESORS.get(_salle, "")
+	var pieces := 20 + _salle * 5
+	quetes["pieces"] = int(quetes.get("pieces", 0)) + pieces
+	var texte := "%d pièces anciennes" % pieces
+	if id != "":
+		Equipement.ajouter(aventurier_etat, id)
+		texte += " et %s" % Equipement.PIECES[id][0]
+	hud.dire("Le coffre d'un scribe de Tal-Ashir : %s." % texte, "piece")
 	Style.jouer("ramasser", -4.0)
 	sauver()
 
