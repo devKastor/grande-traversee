@@ -9,6 +9,7 @@ var ile
 var donnees: Dictionary
 var perso
 var bloque := false
+var _foulee := 30.0         # distance depuis le dernier pas entendu
 
 
 func _ready() -> void:
@@ -43,6 +44,20 @@ func _process(delta: float) -> void:
 		np = position + Vector2(0, dep.y)
 		if _libre(np):
 			position = np
+		_foulee += dep.length()
+		if _foulee > 38.0:
+			_foulee = 0.0
+			Style.pas(_genre_sol())
+	else:
+		_foulee = 30.0
+
+
+## Le bruit du pas selon le sol sous les pieds.
+func _genre_sol() -> String:
+	var s: int = ile.sol_px(position)
+	if s in [ile.Sol.PAVE, ile.Sol.ROCHE, ile.Sol.ROCHE_VOLC, ile.Sol.PONTON]:
+		return "dur"
+	return "doux"
 
 
 func _libre(p: Vector2) -> bool:

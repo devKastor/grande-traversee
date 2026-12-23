@@ -160,3 +160,10 @@ All tracks come from OpenGameArt.org under CC0. Thanks to their authors.
 - `assets/musique/jungle.mp3` — « Forest Ambience », TinyWorlds (https://opengameart.org/content/forest-ambience)
 - `assets/musique/aventure.mp3` — « Happy Adventure (loop) », TinyWorlds (https://opengameart.org/content/happy-adventure-loop)
 - `assets/musique/volcan.mp3` — « Ancient Mysteries », sperrylion (https://opengameart.org/content/ancient-mysteries)
+
+## Police, curseur et pas / Font, cursor and footsteps
+
+- Police des titres : « Pixelify Sans », The Pixelify Sans Project Authors, SIL Open Font License 1.1 (`assets/polices/OFL.txt`) — https://github.com/eifetx/Pixelify-Sans
+- Curseur (épée, épée dorée) : icônes de 7Soul1, CC0 (voir plus haut).
+- Pas sur sol dur : « Footsteps », GboxMikeFozzy, CC0 — https://opengameart.org/content/footsteps-0
+- Pas sur sol doux : « Footsteps Leather, Cloth, Armor », HaelDB, CC0 — https://opengameart.org/content/footsteps-leather-cloth-armor

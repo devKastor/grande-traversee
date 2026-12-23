@@ -20,6 +20,11 @@ var _musiques: Dictionary = {}
 var _pistes: Array = []
 var _piste_actuelle := ""
 var _fondu: Tween
+## Pas de l'aventurier : sol dur (pavé, roche, ponton) ou doux (herbe, sable, jungle).
+var _pas := {"dur": [], "doux": []}
+var _lecteur_pas: AudioStreamPlayer
+var police_titre: Font
+const TAILLE_TITRE := 20
 
 
 func _ready() -> void:
@@ -47,6 +52,25 @@ func _ready() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(OPTIONS) == OK:
 		volume_musique = clampf(float(cfg.get_value("son", "musique", volume_musique)), 0.0, 1.0)
+	for genre in _pas:
+		for n in range(1, 7):
+			var sp = AudioStreamOggVorbis.load_from_file(ProjectSettings.globalize_path("res://assets/sons/pas/%s%d.ogg" % [genre, n]))
+			if sp:
+				_pas[genre].append(sp)
+	_lecteur_pas = AudioStreamPlayer.new()
+	add_child(_lecteur_pas)
+	# Police pixel (Pixelify Sans, OFL) pour les titres et les noms ; le texte courant garde
+	# la police par défaut, plus lisible en petit (en pixel, un 5 ressemble à un S).
+	var police := FontFile.new()
+	if police.load_dynamic_font(ProjectSettings.globalize_path("res://assets/polices/PixelifySans.ttf")) == OK:
+		police_titre = police
+	# Curseur : une épée ; dorée au-dessus de ce qui se clique.
+	var epee := icone("curseur")
+	if epee:
+		Input.set_custom_mouse_cursor(epee, Input.CURSOR_ARROW, Vector2(3, 3))
+	var doree := icone("curseur_main")
+	if doree:
+		Input.set_custom_mouse_cursor(doree, Input.CURSOR_POINTING_HAND, Vector2(3, 3))
 	# Le thème posé à la racine ne passe pas les CanvasLayer : on le fond dans le thème par défaut.
 	ThemeDB.get_default_theme().merge_with(theme())
 	get_tree().node_added.connect(_nouveau)
@@ -90,6 +114,9 @@ func _exit_tree() -> void:
 		p.stop()
 		p.stream = null
 	_musiques.clear()
+	Input.set_custom_mouse_cursor(null, Input.CURSOR_ARROW)
+	Input.set_custom_mouse_cursor(null, Input.CURSOR_POINTING_HAND)
+	_icones.clear()
 
 
 func regler_musique(v: float) -> void:
@@ -105,6 +132,17 @@ func _db() -> float:
 	return -80.0 if volume_musique <= 0.01 else linear_to_db(volume_musique) - 12.0
 
 
+## Un pas : variante au hasard et hauteur qui varie un peu, pour ne pas sonner comme une machine.
+func pas(genre: String) -> void:
+	var liste: Array = _pas.get(genre, [])
+	if liste.is_empty():
+		return
+	_lecteur_pas.stream = liste[randi() % liste.size()]
+	_lecteur_pas.pitch_scale = randf_range(0.9, 1.1) * (1.15 if genre == "dur" else 1.0)
+	_lecteur_pas.volume_db = -20.0 if genre == "dur" else -16.0
+	_lecteur_pas.play()
+
+
 func icone(nom: String) -> Texture2D:
 	if not _icones.has(nom):
 		var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/icones/%s.png" % nom))
@@ -113,10 +151,18 @@ func icone(nom: String) -> Texture2D:
 
 
 func _nouveau(n: Node) -> void:
+	if n is Label and police_titre:
+		_titrer.call_deferred(n)
 	if n is BaseButton:
 		n.mouse_entered.connect(func(): if not n.disabled: jouer("survol", -16.0))
 		n.focus_entered.connect(func(): if not n.is_hovered(): jouer("survol", -18.0))
 		n.pressed.connect(func(): jouer("clic", -6.0))
+
+
+## Une étiquette de 20 px ou plus est un titre ou un nom : elle prend la police pixel.
+func _titrer(l: Label) -> void:
+	if is_instance_valid(l) and l.get_theme_font_size("font_size") >= TAILLE_TITRE:
+		l.add_theme_font_override("font", police_titre)
 
 
 static func boite(fond: Color, bord: Color, largeur := 2, rayon := 5) -> StyleBoxFlat:
