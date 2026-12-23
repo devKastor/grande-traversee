@@ -1839,5 +1839,109 @@
   },
   "texte": "Un ver qui mange la glace des lacs et laisse derrière lui des tunnels bleus. Il ne sort que par grand froid.",
   "region": "khazdur"
+ },
+ {
+  "id": "ronge_etai",
+  "nom": "Ronge-étai",
+  "famille": "Insectes",
+  "element": "poison",
+  "image": "scorbrase_ia",
+  "cadre": [
+   52,
+   50
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.75,
+   0.5,
+   0.75
+  ],
+  "lueur": "9a4cff",
+  "zone": "MINE_EST",
+  "sols": [],
+  "niveaux": [
+   23,
+   25
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 50,
+   "attaque": 19,
+   "defense": 14,
+   "vitesse": 15
+  },
+  "texte": "Une bête de la Brèche qui mange le bois mort. Elle a rongé les étais un à un, et la mine a commencé à gémir.",
+  "region": "khazdur",
+  "donjon": true
+ },
+ {
+  "id": "bulle_fil",
+  "nom": "Bulle de Fil",
+  "famille": "Gelées",
+  "element": "lumiere",
+  "image": "mirajelle_ia",
+  "cadre": [
+   59,
+   44
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   -0.08,
+   2.5,
+   1.1
+  ],
+  "lueur": "8ad0ff",
+  "zone": "MINE_EST",
+  "sols": [],
+  "niveaux": [
+   23,
+   25
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 58,
+   "attaque": 16,
+   "defense": 17,
+   "vitesse": 10
+  },
+  "texte": "Une goutte de magie échappée de la veine fendue. Elle flotte, aveugle, et éclate sur ce qui la touche.",
+  "region": "khazdur",
+  "donjon": true
+ },
+ {
+  "id": "fendu",
+  "nom": "Le Fendu",
+  "famille": "Esprits",
+  "element": "terre",
+  "image": "vitrogarde_ia",
+  "cadre": [
+   62,
+   68
+  ],
+  "echelle": 1.4,
+  "teinte": [
+   0.0,
+   0.35,
+   0.9
+  ],
+  "lueur": "9a4cff",
+  "zone": "MINE_EST",
+  "sols": [],
+  "niveaux": [
+   26,
+   26
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 140,
+   "attaque": 21,
+   "defense": 22,
+   "vitesse": 8
+  },
+  "texte": "Un gardien que les Nains avaient taillé pour veiller la veine du Fil. La Brèche l'a fendu en deux ; une moitié veille encore, l'autre a soif.",
+  "region": "khazdur",
+  "donjon": true,
+  "boss": true,
+  "capturable": false
  }
 ]

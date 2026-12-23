@@ -1148,7 +1148,7 @@ func _process(_delta: float) -> void:
 func _lister_portes() -> void:
 	const DESERT := {"desert_maison": "maison", "desert_maison2": "maison2", "desert_capitainerie": "halle",
 		"elenwe_maison": "maison", "elenwe_maison2": "maison2", "elenwe_grand_arbre": "halle",
-		"khazdur_maison": "maison", "khazdur_maison2": "maison2", "khazdur_hall": "halle", "tal_ashir": "donjon", "citernes": "donjon", "racines": "donjon", "desert_arene": "arene"}
+		"khazdur_maison": "maison", "khazdur_maison2": "maison2", "khazdur_hall": "halle", "tal_ashir": "donjon", "citernes": "donjon", "racines": "donjon", "mine_est": "donjon", "desert_arene": "arene"}
 	for i in ile.batiments.size():
 		var b: Array = ile.batiments[i]
 		var genre := ""

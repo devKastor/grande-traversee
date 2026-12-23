@@ -128,7 +128,7 @@ func _ready() -> void:
 				await get_tree().process_frame
 			m.equipe = [{"id": "braisille", "niveau": 9}]
 			m._former_equipe()
-			var quel := "citernes" if "--citernes" in args else ("racines" if "--racines" in args else "tal_ashir")
+			var quel := "citernes" if "--citernes" in args else ("racines" if "--racines" in args else ("mine_est" if "--mine" in args else "tal_ashir"))
 			var porte: Dictionary = m._portes.filter(func(p): return p["genre"] == "donjon" and p.get("donjon", "") == quel)[0]
 			m._entrer(porte)
 			m._entrer_salle(int(args[args.find("--donjon") + 1]))

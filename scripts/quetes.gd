@@ -75,6 +75,8 @@ const QUETES := [
 		"but": "Forger 2 lingots d'argent-de-roche (à la forge de Kadir, ou chez Hilde) et les porter à Hilde, la forgeronne de Khazdur.", "compte": "sac_lingot_argent", "sur": 2},
 	{"id": "epreuve_enclume", "titre": "L'Épreuve de l'Enclume", "qui": "Haldora", "region": "khazdur", "cap": "village",
 		"but": "Battre Torvi, puis Ulrike, puis Haldora à l'Épreuve de l'Enclume, sur la place de Khazdur.", "compte": "enclumes_gagnees", "sur": 3},
+	{"id": "mine_est", "titre": "Ce qui gratte dans la mine", "qui": "Brann", "region": "khazdur", "cap": "mine_est",
+		"but": "Descendre dans la mine de l'est, fermée depuis qu'on y entend gratter, et trouver ce qui ronge ses étais.", "compte": "mine_est_boss", "sur": 1},
 	{"id": "chameau", "titre": "Un chameau pour la route", "qui": "Hamid", "region": "nefra",
 		"but": "Rapporter à Hamid 3 palmes d'aube de la palmeraie de Sablerive (et 80 pièces pour Dune).", "compte": "sac_palme", "sur": 3},
 	{"id": "fer_nain", "titre": "Du fer pour Khazdur", "qui": "Orvald", "region": "nefra",

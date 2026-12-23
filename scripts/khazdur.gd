@@ -116,7 +116,8 @@ func _ambiosse() -> void:
 				if dans(x, y):
 					_poser(x, y, Sol.TERRE_ARIDE, Zone.PENTES_KHAZDUR)
 		_occuper(m.x, m.y, 4, 2)
-		batiments.append(["sprite", m.x, m.y, "khazdur_mine", 4, 2])
+		# La mine de l'est est un donjon : son sprite porte son nom.
+		batiments.append(["sprite", m.x, m.y, "mine_est" if nom == "mine_est" else "khazdur_mine", 4, 2])
 		lieux[nom] = Vector2i(m.x + 2, m.y + 2)
 		_abords.append(Rect2i(m.x - 4, m.y - 3, 12, 9))
 	# Le cairn du Nordhal, tout au nord : là s'arrête la route des Nains.

@@ -1,5 +1,6 @@
 # Brann, maître mineur de Khazdur : l'argent des pentes, puis l'épreuve du givre et le rang maître.
 ~ debut
+[si mine_est == 1] => mine_attente
 [si minage_rang == 0] => profane
 [si maitrise_mine == 2] => maitre
 [si maitrise_mine == 1] => epreuve_attente
@@ -8,6 +9,7 @@
 Brann: Tu tiens ta pioche comme une louche. On va arranger ça.
 - Qu'y a-t-il dans ces montagnes ? => roches
 - Apprends-moi à miner comme ici. => filon
+- Pourquoi la mine de l'est est-elle fermée ? => mine
 - Au revoir. => FIN
 
 ~ profane
@@ -80,3 +82,33 @@ Brann: Garde du givre pour Hilde. Un maître forgeron en fait un heaume qui rest
 
 ~ maitre
 Brann: Maître. La roche te parle, maintenant. Ça se voit à ta façon de la regarder.
+[si mine_est == 0] => mine
+
+~ mine
+[si mine_est == 2] => mine_fini
+Brann: La mine de l'est… On l'a fermée l'hiver dernier. Les étais gémissaient, et quelque chose grattait derrière.
+Brann: Au fond court une veine du Fil, la magie du monde, dans la roche. Mon grand-père l'a fait garder par un géant de pierre.
+Brann: Si la Brèche l'a trouvée, il faut que quelqu'un descende. Moi, je suis trop vieux pour les galeries basses.
+- J'y descends. => mine_oui
+- Pas maintenant. => FIN
+
+~ mine_oui
+set mine_est = 1
+set potions += 2
+Brann: Prends ces deux fioles. Et écoute les étais : quand ils gémissent, recule.
+=> FIN
+
+~ mine_attente
+[si mine_est_boss >= 1] => mine_rendre
+Brann: La mine de l'est, sur les pentes, à l'est de la cité. Écoute les étais.
+=> FIN
+
+~ mine_rendre
+set mine_est = 2
+set pieces += 100
+Brann: Le gardien de mon grand-père… fendu en deux. Et toi, debout.
+Brann: La veine s'est refermée, tu dis ? Alors on rouvre la mine. Cent pièces, et ton nom sur la première poutre neuve.
+=> FIN
+
+~ mine_fini
+Brann: La mine de l'est sonne de nouveau. Des pioches, pas des griffes. Ton nom est sur la première poutre.

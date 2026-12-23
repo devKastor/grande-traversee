@@ -71,6 +71,27 @@ const RACINES := [
 		"colonnes": [[2, 4], [11, 4], [2, 8], [11, 8]], "rochers": []},
 ]
 const TRESORS_RACINES := {1: "gants_ecorce", 2: "tunique_fougere"}
+
+## La mine de l'est, sous les pentes de Khazdur : fermée depuis qu'on y entend gratter.
+const MINE := [
+	{"nom": "Mine de l'est — la galerie d'entrée", "etage": 1,
+		"texte": "Des rails rouillés, des étais rongés. Au loin, quelque chose gratte, puis se tait quand tu t'arrêtes.",
+		"gardiens": [["ronge_etai", 23, 7, 5]], "coffre": null,
+		"colonnes": [[2, 4], [11, 4], [3, 8], [10, 8]], "rochers": [[5, 7], [9, 6]]},
+	{"nom": "Mine de l'est — le puits aux wagonnets", "etage": 1,
+		"texte": "Les wagonnets sont renversés, leur minerai répandu. Il luit violet par endroits.",
+		"gardiens": [["ronge_etai", 23, 4, 5], ["bulle_fil", 24, 10, 6]], "coffre": [12, 8],
+		"colonnes": [[3, 4], [10, 4]], "rochers": [[1, 7], [7, 8]]},
+	{"nom": "Mine de l'est — la veine du Fil", "etage": 2,
+		"texte": "Une veine de lumière bleue court dans la paroi : le Fil, qui porte la magie du monde. Elle est fendue de violet.",
+		"gardiens": [["bulle_fil", 24, 3, 6], ["ronge_etai", 24, 10, 6], ["bulle_fil", 25, 7, 4]], "coffre": [1, 8],
+		"colonnes": [[4, 4], [9, 4]], "rochers": [[12, 6]]},
+	{"nom": "Mine de l'est — le cœur du filon", "etage": 2,
+		"texte": "Au fond, la roche s'est levée. Un géant de pierre et de Fil, fendu en deux, garde la fissure de son corps.",
+		"gardiens": [["fendu", 26, 7, 4]], "coffre": null, "boss": true,
+		"colonnes": [[2, 4], [11, 4], [2, 8], [11, 8]], "rochers": []},
+]
+const TRESORS_MINE := {1: "torche_galeries", 2: "bottes_ferrees"}
 ## Ce que chaque donjon dit de lui-même : son nom, le premier butin du cœur, les coffres, la chute.
 const RECITS := {
 	"tal_ashir": {"nom": "les Ruines de Tal-Ashir", "butin": "masque", "coffre": "Le coffre d'un scribe de Tal-Ashir : %s.",
@@ -82,15 +103,19 @@ const RECITS := {
 	"racines": {"nom": "les Racines de l'Aïeul", "butin": "baton_aieul", "coffre": "Une cache de Sylvain, entre deux racines : %s.",
 		"boss": "La ronce se fane, la sève redescend. L'Aïeul soupire. +%d pièces", "tombe": "%s retourne à la terre.",
 		"sortie": "Tu remontes entre les racines. Là-haut, les feuilles de l'Aïeul bruissent."},
+	"mine_est": {"nom": "la mine de l'est", "butin": "marteau_fil", "coffre": "Une caisse de mineur, oubliée : %s.",
+		"boss": "Le Fendu s'effondre en éboulis ; la veine du Fil se referme, bleue. +%d pièces", "tombe": "%s se tait dans la roche.",
+		"sortie": "Tu remontes au jour. Le vent des pentes sent la neige ; derrière toi, plus rien ne gratte."},
 }
 ## Teinte de la pierre de chaque donjon (le grès doré de Tal-Ashir, la pierre bleue des citernes).
-const PIERRE := {"tal_ashir": [0.085, 0.4, 0.28], "citernes": [0.57, 0.22, 0.12], "racines": [0.075, 0.62, 0.22, 0.62]}   # [teinte, saturation, ajout, clarté]
+const PIERRE := {"tal_ashir": [0.085, 0.4, 0.28], "citernes": [0.57, 0.22, 0.12], "racines": [0.075, 0.62, 0.22, 0.62], "mine_est": [0.6, 0.12, 0.04, 0.7]}   # [teinte, saturation, ajout, clarté]
 
 
 static func salles(id: String) -> Array:
 	match id:
 		"citernes": return CITERNES
 		"racines": return RACINES
+		"mine_est": return MINE
 	return SALLES
 
 
@@ -98,6 +123,7 @@ static func tresors(id: String) -> Dictionary:
 	match id:
 		"citernes": return TRESORS_CITERNES
 		"racines": return TRESORS_RACINES
+		"mine_est": return TRESORS_MINE
 	return TRESORS
 
 var n := 0
@@ -148,6 +174,8 @@ func construire_salle(num: int, p_origine: Vector2, p_donjon := "tal_ashir") -> 
 		_congere(c, rng.randf_range(18, 40), rng.randf_range(8, 16))
 	if donjon == "racines":
 		_racines(rng)
+	elif donjon == "mine_est":
+		_galerie(rng)
 	# La porte du fond : une arche de grès, noire dedans.
 	if haut.x >= 0:
 		var px := haut.x * T
@@ -245,6 +273,13 @@ func _congere(c: Vector2, rx: float, ry: float) -> void:
 			var d := pow((x - c.x) / rx, 2) + pow((y - c.y) / ry, 2)
 			if d < 1.0:
 				var fond := image.get_pixel(x, y)
+				if donjon == "mine_est":
+					# Du minerai répandu : du gravier sombre, et des éclats qui luisent.
+					var gravier := Color("3a363c") if d < 0.6 else Color("4a4650")
+					image.set_pixel(x, y, fond.lerp(gravier, 0.75 * (1.0 - d * 0.5)))
+					if (x * 13 + y * 7) % 47 == 0:
+						image.set_pixel(x, y, Color("8a6ae0") if (x + y) % 3 else Color("8ad0ff"))
+					continue
 				if donjon == "racines":
 					# La mousse des galeries, plus claire au cœur.
 					var mousse := Color("4e6e34") if d < 0.5 else Color("3a5428")
@@ -283,6 +318,29 @@ func _racines(rng: RandomNumberGenerator) -> void:
 			if noire and pas % 9 == 0:
 				image.fill_rect(Rect2i(int(p.x) - 1, int(p.y) + r - 1, 2, 3), Color("8a4ad8"))
 			e = maxf(2.0, e - 0.03)
+
+
+## La mine : des étais de bois contre le mur du fond, une voie de rails au milieu de la salle,
+## et la veine du Fil, bleue, qui court dans la paroi (fendue de violet à l'étage du bas).
+func _galerie(rng: RandomNumberGenerator) -> void:
+	for x in range(1, lw, 3):
+		var px := x * T + 12
+		image.fill_rect(Rect2i(px, 14, 8, 84), Color("2a1a10"))
+		image.fill_rect(Rect2i(px + 1, 14, 6, 84), Color("7a5232"))
+		image.fill_rect(Rect2i(px + 1, 14, 2, 84), Color("9a7048"))
+	image.fill_rect(Rect2i(0, 10, lw * T, 8), Color("2a1a10"))
+	image.fill_rect(Rect2i(0, 11, lw * T, 6), Color("6e4a2c"))
+	var y := rng.randf_range(40, 70)
+	for x in lw * T:
+		y = clampf(y + rng.randf_range(-1.2, 1.2), 30.0, 80.0)
+		image.fill_rect(Rect2i(x, int(y), 1, 3), Color("4ab0ff"))
+		image.set_pixel(x, int(y) + 1, Color("c8f0ff"))
+		if n >= 2 and x % 23 < 5:
+			image.fill_rect(Rect2i(x, int(y) - 1, 1, 5), Color("8a4ad8"))
+	for rx in [lw / 2 * T - 22, lw / 2 * T + 54]:
+		image.fill_rect(Rect2i(rx, 3 * T, 4, (lh - 3) * T), Color("6a6a74"))
+	for ry in range(3 * T + 6, lh * T, 12):
+		image.fill_rect(Rect2i(lw / 2 * T - 26, ry, 86, 4), Color("4a3020"))
 
 
 ## La fissure de la Brèche : une fente sombre, ourlée de violet.

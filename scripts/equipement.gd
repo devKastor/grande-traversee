@@ -56,6 +56,12 @@ const PIECES := {
 		"Une hache naine à double tranchant, l'argent-de-roche sur le fil. Elle ne s'émousse pas sur la pierre."],
 	"heaume_givre": ["Heaume de givre", "tete", {"defense": 5, "pv_max": 8}, "forge",
 		"La pierre de givre fondue dans l'argent : un heaume qui reste froid même au feu. Œuvre de maître."],
+	"marteau_fil": ["Marteau du Fil", "arme", {"attaque": 10, "pv_max": 4, "vitesse": -1}, "mine de l'est",
+		"Un marteau de mineur pris dans la veine refermée. Sa tête garde une lueur violette qui ne s'éteint pas."],
+	"bottes_ferrees": ["Bottes ferrées", "pieds", {"defense": 3, "vitesse": 1}, "mine de l'est",
+		"Des bottes de mineur à semelle de fer. On ne glisse ni sur la glace ni sur le gravier."],
+	"torche_galeries": ["Torche des galeries", "bijou", {"pv_max": 6, "vitesse": 2}, "mine de l'est",
+		"Une torche de mineur qui brûle sans fumée. Les Nains disent qu'elle éclaire aussi le courage."],
 	"medaille": ["Médaille des Mirages", "bijou", {"attaque": 3, "defense": 3}, "Arène des Mirages",
 		"La médaille de ceux qui ont vaincu l'Arène des Mirages."],
 }
