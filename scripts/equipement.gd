@@ -46,6 +46,12 @@ const PIECES := {
 		"Un anneau d'argent terni, gravé d'un mot que plus personne ne sait lire."],
 	"perle_source": ["Perle de la source", "bijou", {"pv_max": 10, "defense": 2}, "Citernes englouties",
 		"Une perle d'eau qui ne sèche jamais. Elle bat doucement, comme un cœur."],
+	"baton_aieul": ["Bâton de l'Aïeul", "arme", {"attaque": 8, "pv_max": 6}, "Racines de l'Aïeul",
+		"Un rameau de l'Aïeul, tombé quand la ronce s'est fanée. Il pousse encore un peu, la nuit."],
+	"tunique_fougere": ["Tunique de fougère", "torse", {"defense": 4, "pv_max": 8, "vitesse": 1}, "Racines de l'Aïeul",
+		"Tressée de fougère d'argent par une main de Sylvain. Elle ne fait aucun bruit dans le sous-bois."],
+	"gants_ecorce": ["Gants d'écorce", "mains", {"attaque": 2, "defense": 3}, "Racines de l'Aïeul",
+		"De l'écorce assouplie à la sève. Ils tiennent la serpe comme l'épée."],
 	"medaille": ["Médaille des Mirages", "bijou", {"attaque": 3, "defense": 3}, "Arène des Mirages",
 		"La médaille de ceux qui ont vaincu l'Arène des Mirages."],
 }

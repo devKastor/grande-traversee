@@ -50,16 +50,55 @@ const CITERNES := [
 		"colonnes": [[2, 4], [11, 4], [2, 8], [11, 8]], "rochers": []},
 ]
 const TRESORS_CITERNES := {1: "anneau", 2: "casque_cuivre"}
+
+## Les Racines de l'Aïeul, sous le plus vieil arbre de la Sylve : la Brèche y a touché la sève.
+const RACINES := [
+	{"nom": "Racines de l'Aïeul — la descente", "etage": 1,
+		"texte": "Tu descends entre deux racines grosses comme des maisons. La terre sent la sève, et le fer.",
+		"gardiens": [["rongeracine", 19, 7, 5]], "coffre": null,
+		"colonnes": [[2, 4], [11, 4], [3, 8], [10, 8]], "rochers": [[5, 7]]},
+	{"nom": "Racines de l'Aïeul — les galeries rongées", "etage": 1,
+		"texte": "Des galeries partout, rondes et lisses. Quelque chose les a creusées en mangeant le bois vivant.",
+		"gardiens": [["seve_noire", 19, 4, 5], ["rongeracine", 20, 10, 6]], "coffre": [12, 8],
+		"colonnes": [[3, 4], [10, 4]], "rochers": [[1, 7], [7, 8]]},
+	{"nom": "Racines de l'Aïeul — la sève qui remonte", "etage": 2,
+		"texte": "La sève coule le long des racines, mais vers le haut. Elle est noire, et elle luit violet.",
+		"gardiens": [["seve_noire", 20, 3, 6], ["rongeracine", 20, 10, 6], ["seve_noire", 21, 7, 4]], "coffre": [1, 8],
+		"colonnes": [[4, 4], [9, 4]], "rochers": [[12, 6]]},
+	{"nom": "Racines de l'Aïeul — la plus vieille racine", "etage": 2,
+		"texte": "Au fond, la plus vieille racine s'est fendue. Une ronce violette en sort, et elle respire.",
+		"gardiens": [["coeur_ronce", 22, 7, 4]], "coffre": null, "boss": true,
+		"colonnes": [[2, 4], [11, 4], [2, 8], [11, 8]], "rochers": []},
+]
+const TRESORS_RACINES := {1: "gants_ecorce", 2: "tunique_fougere"}
+## Ce que chaque donjon dit de lui-même : son nom, le premier butin du cœur, les coffres, la chute.
+const RECITS := {
+	"tal_ashir": {"nom": "les Ruines de Tal-Ashir", "butin": "masque", "coffre": "Le coffre d'un scribe de Tal-Ashir : %s.",
+		"boss": "Le Gardien s'effondre, la fissure se tait. +%d pièces", "tombe": "%s retourne au sable.",
+		"sortie": "Tu remontes à l'air libre. Le vent du désert efface déjà tes traces."},
+	"citernes": {"nom": "les Citernes englouties", "butin": "perle_source", "coffre": "Le coffre d'un fontainier de Néfra : %s.",
+		"boss": "La Gardienne s'apaise, l'eau s'éclaircit. +%d pièces", "tombe": "%s retourne au sable.",
+		"sortie": "Tu remontes au bord du lac. L'eau, ici, est claire et tiède."},
+	"racines": {"nom": "les Racines de l'Aïeul", "butin": "baton_aieul", "coffre": "Une cache de Sylvain, entre deux racines : %s.",
+		"boss": "La ronce se fane, la sève redescend. L'Aïeul soupire. +%d pièces", "tombe": "%s retourne à la terre.",
+		"sortie": "Tu remontes entre les racines. Là-haut, les feuilles de l'Aïeul bruissent."},
+}
 ## Teinte de la pierre de chaque donjon (le grès doré de Tal-Ashir, la pierre bleue des citernes).
-const PIERRE := {"tal_ashir": [0.085, 0.4, 0.28], "citernes": [0.57, 0.22, 0.12]}
+const PIERRE := {"tal_ashir": [0.085, 0.4, 0.28], "citernes": [0.57, 0.22, 0.12], "racines": [0.075, 0.62, 0.22, 0.62]}   # [teinte, saturation, ajout, clarté]
 
 
 static func salles(id: String) -> Array:
-	return CITERNES if id == "citernes" else SALLES
+	match id:
+		"citernes": return CITERNES
+		"racines": return RACINES
+	return SALLES
 
 
 static func tresors(id: String) -> Dictionary:
-	return TRESORS_CITERNES if id == "citernes" else TRESORS
+	match id:
+		"citernes": return TRESORS_CITERNES
+		"racines": return TRESORS_RACINES
+	return TRESORS
 
 var n := 0
 var donjon := "tal_ashir"
@@ -107,6 +146,8 @@ func construire_salle(num: int, p_origine: Vector2, p_donjon := "tal_ashir") -> 
 	for k in 7:
 		var c := Vector2(rng.randf_range(0, lw * T), rng.randf_range(3 * T + 8, lh * T - 4))
 		_congere(c, rng.randf_range(18, 40), rng.randf_range(8, 16))
+	if donjon == "racines":
+		_racines(rng)
 	# La porte du fond : une arche de grès, noire dedans.
 	if haut.x >= 0:
 		var px := haut.x * T
@@ -191,7 +232,8 @@ func _gres(src: Image, clarte: float) -> Image:
 			if c.a == 0.0:
 				continue
 			var t: Array = PIERRE.get(donjon, PIERRE["tal_ashir"])
-			img.set_pixel(x, y, Color.from_hsv(t[0], clampf(c.s * t[1] + t[2], 0.0, 0.62), clampf(c.v * clarte * 1.15, 0.0, 1.0), c.a))
+			var v := c.v * clarte * 1.15 * (float(t[3]) if t.size() > 3 else 1.0)
+			img.set_pixel(x, y, Color.from_hsv(t[0], clampf(c.s * t[1] + t[2], 0.0, 0.62), clampf(v, 0.0, 1.0), c.a))
 	return img
 
 
@@ -203,6 +245,11 @@ func _congere(c: Vector2, rx: float, ry: float) -> void:
 			var d := pow((x - c.x) / rx, 2) + pow((y - c.y) / ry, 2)
 			if d < 1.0:
 				var fond := image.get_pixel(x, y)
+				if donjon == "racines":
+					# La mousse des galeries, plus claire au cœur.
+					var mousse := Color("4e6e34") if d < 0.5 else Color("3a5428")
+					image.set_pixel(x, y, fond.lerp(mousse, 0.7 * (1.0 - d * 0.5)))
+					continue
 				if donjon == "citernes":
 					# Des flaques d'eau dormante, un reflet clair sur le bord haut.
 					var eau := Color("2a4a66") if d < 0.7 else Color("3c6280")
@@ -212,6 +259,30 @@ func _congere(c: Vector2, rx: float, ry: float) -> void:
 					continue
 				var sable := Color("e8cf98") if d < 0.5 else Color("d8bb80")
 				image.set_pixel(x, y, fond.lerp(sable, 0.75 * (1.0 - d * 0.6)))
+
+
+## Les racines de l'Aïeul : de grosses racines qui descendent du mur et rampent sur le sol,
+## l'écorce claire sur le dessus, l'ombre dessous ; quelques-unes suintent la sève noire.
+func _racines(rng: RandomNumberGenerator) -> void:
+	for k in 6:
+		var p := Vector2(rng.randf_range(0, lw * T), rng.randf_range(10, 60))
+		var dir := Vector2(rng.randf_range(-0.6, 0.6), 1.0).normalized()
+		var e := rng.randf_range(4.0, 7.0)
+		var noire := k % 3 == 0
+		for pas in 140:
+			p += dir * 2.0
+			dir = dir.rotated(rng.randf_range(-0.12, 0.12))
+			if p.y > 3 * T + 10:
+				dir = dir.lerp(Vector2(signf(dir.x + 0.01), 0.25).normalized(), 0.05)
+			if p.x < 0 or p.x >= lw * T or p.y >= lh * T - 6:
+				break
+			var r := int(e)
+			image.fill_rect(Rect2i(int(p.x) - r, int(p.y) - r, r * 2, r * 2), Color("2e1e12"))
+			image.fill_rect(Rect2i(int(p.x) - r + 1, int(p.y) - r, r * 2 - 2, r), Color("6e4e30"))
+			image.fill_rect(Rect2i(int(p.x) - r + 2, int(p.y) - r, r - 1, 1), Color("9a7448"))
+			if noire and pas % 9 == 0:
+				image.fill_rect(Rect2i(int(p.x) - 1, int(p.y) + r - 1, 2, 3), Color("8a4ad8"))
+			e = maxf(2.0, e - 0.03)
 
 
 ## La fissure de la Brèche : une fente sombre, ourlée de violet.

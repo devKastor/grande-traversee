@@ -1313,5 +1313,319 @@
   },
   "texte": "La brume du matin sur la rivière d'Orvent, qui a décidé un jour de suivre les centaures. Elle se lève avec le soleil.",
   "region": "orvent"
+ },
+ {
+  "id": "lucivelle",
+  "nom": "Lucivelle",
+  "famille": "Insectes",
+  "element": "lumiere",
+  "image": "lucibee_ia",
+  "cadre": [
+   50,
+   40
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.47,
+   0.9,
+   1.15
+  ],
+  "lueur": "e8ff9a",
+  "zone": "CLAIRIERES",
+  "sols": [
+   "PRAIRIE"
+  ],
+  "niveaux": [
+   17,
+   19
+  ],
+  "nombre": 4,
+  "stats": {
+   "pv": 40,
+   "attaque": 13,
+   "defense": 10,
+   "vitesse": 17
+  },
+  "texte": "Elle boit la lumière qui tombe dans les clairières et la rend la nuit, en nuées. Les Sylvains disent qu'elle allume les lanternes.",
+  "region": "elenwe"
+ },
+ {
+  "id": "mousserelle",
+  "nom": "Mousserelle",
+  "famille": "Gelées",
+  "element": "plante",
+  "image": "braisille_ia",
+  "cadre": [
+   57,
+   40
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.27,
+   0.7,
+   0.85
+  ],
+  "lueur": "9aff9a",
+  "zone": "SYLVE_PROFONDE",
+  "sols": [
+   "LANDE"
+  ],
+  "niveaux": [
+   17,
+   19
+  ],
+  "nombre": 4,
+  "stats": {
+   "pv": 52,
+   "attaque": 11,
+   "defense": 15,
+   "vitesse": 8
+  },
+  "texte": "Une motte de mousse qui a appris à ramper. Elle dort au bord des ruisseaux, et on marche dessus sans le savoir.",
+  "region": "elenwe"
+ },
+ {
+  "id": "ronceline",
+  "nom": "Ronceline",
+  "famille": "Flores",
+  "element": "plante",
+  "image": "gueulombre_ia",
+  "cadre": [
+   68,
+   66
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.3,
+   0.55,
+   1.15
+  ],
+  "lueur": "fff2a0",
+  "zone": "SYLVE_PROFONDE",
+  "sols": [
+   "JUNGLE"
+  ],
+  "niveaux": [
+   18,
+   20
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 46,
+   "attaque": 16,
+   "defense": 12,
+   "vitesse": 9
+  },
+  "texte": "Une fleur pâle aux racines qui marchent. Elle s'ouvre pour les voyageurs polis, et se referme sur les autres.",
+  "region": "elenwe"
+ },
+ {
+  "id": "gouttelune",
+  "nom": "Gouttelune",
+  "famille": "Esprits",
+  "element": "esprit",
+  "image": "veilbrume_ia",
+  "cadre": [
+   40,
+   50
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   -0.15,
+   0.5,
+   1.2
+  ],
+  "lueur": "a0fff0",
+  "zone": "SYLVE_PROFONDE",
+  "sols": [
+   "LANDE"
+  ],
+  "niveaux": [
+   18,
+   20
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 42,
+   "attaque": 15,
+   "defense": 11,
+   "vitesse": 14
+  },
+  "texte": "Une goutte de ruisseau qui flotte, la nuit, au-dessus de l'eau. Elle a la couleur de la lune qui s'y reflète.",
+  "region": "elenwe"
+ },
+ {
+  "id": "ramure",
+  "nom": "Ramure",
+  "famille": "Ailés",
+  "element": "air",
+  "image": "plumaube_ia",
+  "cadre": [
+   49,
+   44
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.53,
+   0.6,
+   0.95
+  ],
+  "lueur": "ffd8a0",
+  "zone": "CLAIRIERES",
+  "sols": [
+   "PRAIRIE"
+  ],
+  "niveaux": [
+   18,
+   20
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 44,
+   "attaque": 15,
+   "defense": 11,
+   "vitesse": 16
+  },
+  "texte": "Un oiseau couleur d'écorce, qu'on prend pour une branche jusqu'à ce qu'il s'envole. Il niche dans le Grand Arbre.",
+  "region": "elenwe"
+ },
+ {
+  "id": "ecorcier",
+  "nom": "Écorcier",
+  "famille": "Flores",
+  "element": "terre",
+  "image": "vitrogarde_ia",
+  "cadre": [
+   62,
+   68
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.33,
+   0.45,
+   1.3
+  ],
+  "lueur": "c8ff9a",
+  "zone": "SYLVE_PROFONDE",
+  "sols": [
+   "JUNGLE"
+  ],
+  "niveaux": [
+   20,
+   22
+  ],
+  "nombre": 2,
+  "stats": {
+   "pv": 62,
+   "attaque": 16,
+   "defense": 19,
+   "vitesse": 6
+  },
+  "texte": "Un tronc mort qui s'est relevé pour garder les jeunes pousses. Il a la patience des arbres, et leur poids.",
+  "region": "elenwe"
+ },
+ {
+  "id": "rongeracine",
+  "nom": "Rongeracine",
+  "famille": "Vers",
+  "element": "poison",
+  "image": "sinuane_ia",
+  "cadre": [
+   38,
+   42
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.7,
+   0.8,
+   0.8
+  ],
+  "lueur": "9a4cff",
+  "zone": "RACINES",
+  "sols": [],
+  "niveaux": [
+   19,
+   21
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 46,
+   "attaque": 17,
+   "defense": 12,
+   "vitesse": 13
+  },
+  "texte": "Un ver que la Brèche a fait grossir dans la sève. Il ronge les racines de l'Aïeul, galerie après galerie.",
+  "region": "elenwe",
+  "donjon": true
+ },
+ {
+  "id": "seve_noire",
+  "nom": "Sève noire",
+  "famille": "Gelées",
+  "element": "poison",
+  "image": "braisille_ia",
+  "cadre": [
+   57,
+   40
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.77,
+   0.6,
+   0.6
+  ],
+  "lueur": "9a4cff",
+  "zone": "RACINES",
+  "sols": [],
+  "niveaux": [
+   19,
+   21
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 56,
+   "attaque": 15,
+   "defense": 16,
+   "vitesse": 8
+  },
+  "texte": "De la sève qui a bu l'Envers. Elle coule vers le haut, ce qui n'est pas normal pour de la sève.",
+  "region": "elenwe",
+  "donjon": true
+ },
+ {
+  "id": "coeur_ronce",
+  "nom": "Cœur-de-ronce",
+  "famille": "Flores",
+  "element": "poison",
+  "image": "gueulombre_ia",
+  "cadre": [
+   68,
+   66
+  ],
+  "echelle": 1.6,
+  "teinte": [
+   -0.05,
+   1.1,
+   0.7
+  ],
+  "lueur": "9a4cff",
+  "zone": "RACINES",
+  "sols": [],
+  "niveaux": [
+   22,
+   22
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 120,
+   "attaque": 19,
+   "defense": 18,
+   "vitesse": 9
+  },
+  "texte": "Une ronce née dans la plus vieille racine, là où la Brèche a touché la sève. Elle croit qu'elle est l'Aïeul. Elle ne l'est pas.",
+  "region": "elenwe",
+  "donjon": true,
+  "boss": true,
+  "capturable": false
  }
 ]

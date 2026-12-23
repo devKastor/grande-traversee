@@ -1,5 +1,7 @@
 # Saule, veilleur de l'Aïeul : le plus vieil arbre de la Sylve, et ce qui ronge ses racines.
 ~ debut
+[si aieul == 2] => fini
+[si aieul == 1] => attente
 Saule: Ne marche pas sur les racines. Elles ont mal.
 - Qu'est-ce qu'il a, cet arbre ? => mal
 - Qui es-tu ? => qui
@@ -14,4 +16,28 @@ Saule: Il était là avant le Grand Arbre. Avant les Sylvains. Il nous a vus arr
 Saule: Sa sève a un goût de fer. Ses feuilles noircissent par le bord.
 Saule: Ça vient d'en dessous. Des racines creuses, où personne ne descend plus.
 Saule: La Brèche a soif de tout ce qui vit longtemps. Je crois qu'elle a trouvé l'Aïeul.
+- J'y descends. => oui
+- Pas maintenant. => FIN
+
+~ oui
+set aieul = 1
+Saule: Alors prends ça : de la sève claire, d'avant. Si tu te blesses en bas, bois-la.
+set potions += 2
+Saule: La fente est entre les deux grosses racines. Ne coupe rien. Tout ce qui est en bas est encore l'Aïeul.
 => FIN
+
+~ attente
+[si racines_boss >= 1] => rendre
+Saule: Il gratte encore, en dessous. La fente est entre les deux grosses racines.
+=> FIN
+
+~ rendre
+set aieul = 2
+set pieces += 80
+Saule: … La sève a redescendu. Elle a de nouveau le goût du miel.
+Saule: Tu as fait ce que trois générations de veilleurs n'ont pas osé. Prends ces pièces ; mon père les gardait pour ce jour-là.
+Saule: Mais la fente reste. La ronce n'était qu'une bouche. Ce qui avait soif, en dessous, a toujours soif.
+=> FIN
+
+~ fini
+Saule: L'Aïeul dort mieux. Moi aussi. Mais j'écoute toujours, la nuit.

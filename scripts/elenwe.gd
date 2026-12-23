@@ -6,6 +6,7 @@ extends "res://scripts/ile.gd"
 
 
 var _abords := Rect2i()   # les abords de l'arche, laissés libres d'arbres
+var _aieul := Rect2i()    # la clairière de l'Aïeul, au nord
 
 
 func _init() -> void:
@@ -99,8 +100,18 @@ func _ambiosse() -> void:
 	_abords = Rect2i(ax - 6, vy - 5, 16, 16)
 	_occuper(ax, vy - 1, 4, 3)
 	batiments.append(["sprite", ax, vy - 1, "elenwe_arche", 4, 3])
+	# L'Aïeul, au nord : le plus vieil arbre de la Sylve ; une fente entre ses racines descend sous terre.
+	_aieul = Rect2i(vx - 14, 6, 17, 15)
+	var centre := Vector2(vx - 6, 14)
+	for y in range(_aieul.position.y, _aieul.end.y):
+		for x in range(_aieul.position.x, _aieul.end.x):
+			var dd := Vector2((x - centre.x) / 8.0, (y - centre.y) / 7.0).length() + sin(x * 0.9 + y * 0.4) * 0.07 + cos(y * 1.1) * 0.06
+			if dans(x, y) and not _est_eau(x, y) and dd < 1.0:
+				_poser(x, y, Sol.LANDE, Zone.SYLVE_PROFONDE)
+	_occuper(vx - 9, 11, 6, 4)
+	batiments.append(["sprite", vx - 9, 11, "racines", 6, 4])
 	lieux = {"arche": Vector2i(ax + 2, vy + 1), "village": Vector2i(vx, vy + 2), "grand_arbre": Vector2i(vx, vy - 8),
-		"vieil_arbre": Vector2i(vx - 6, 12), "clairiere": Vector2i(int(W * 0.2), int(H * 0.7)), "capitainerie": Vector2i(vx, vy - 8)}
+		"vieil_arbre": Vector2i(vx - 6, 15), "clairiere": Vector2i(int(W * 0.2), int(H * 0.7)), "capitainerie": Vector2i(vx, vy - 8)}
 
 
 func _chemins() -> void:
@@ -113,7 +124,9 @@ func _chemins() -> void:
 					_poser(x, y, Sol.SABLE, Zone.SYLVE_PROFONDE)
 	for x in range(vx + 18, W - 8):
 		_sentier(x, vy + 2 + int(sin(x * 0.09) * 1.5))
-	for y in range(13, vy - 15):
+	for y in range(15, 19):
+		_sentier(vx - 7, y)       # le seuil de l'Aïeul, droit devant la fente
+	for y in range(18, vy - 15):
 		_sentier(vx - 6 + int(sin(y * 0.15) * 2.0), y)
 	for k in 46:
 		var p := Vector2(vx - 18, vy + 4).lerp(Vector2(W * 0.2, H * 0.7), k / 45.0)
@@ -126,7 +139,8 @@ func _decor() -> void:
 	for y in range(5, H):
 		for x in range(1, W - 1):
 			var i := idx(x, y)
-			if deco[i] != Deco.RIEN or zone[i] == Zone.AMBIOSSE or _pres_paroi(x, y) or _abords.has_point(Vector2i(x, y)):
+			if deco[i] != Deco.RIEN or zone[i] == Zone.AMBIOSSE or _pres_paroi(x, y) or _abords.has_point(Vector2i(x, y)) \
+					or _aieul.has_point(Vector2i(x, y)):
 				continue
 			var r := rng.randf()
 			var dd: int = Deco.RIEN
