@@ -198,9 +198,10 @@ func _ambiosse() -> void:
 			break
 	vx = cote - 15
 	# Terrain du village : on comble les anses entre les maisons.
-	for y in range(vy - 10, vy + 12):
+	# Les rangées du bord sont comblées aussi : sinon une anse de mer remontait jusqu'au bout de la rue.
+	for y in range(vy - 12, vy + 14):
 		for x in range(vx - 14, cote + 1):
-			var bord := absi(y - vy) > 9 and _est_eau(x, y)
+			var bord := absi(y - vy) > 11 and _est_eau(x, y)
 			if dans(x, y) and not bord:
 				_poser(x, y, Sol.PRAIRIE)
 	# Rue principale vers le quai, rue transversale

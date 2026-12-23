@@ -207,6 +207,7 @@ func _etiquette(taille: int) -> Label:
 func basculer_menu() -> void:
 	menu.visible = not menu.visible
 	Style.jouer("ouvrir" if menu.visible else "fermer")
+	_apparaitre(menu)
 	if menu.visible:
 		(menu.get_child(0).get_child(1) as Button).grab_focus()
 
@@ -215,11 +216,13 @@ func basculer_journal(texte: String) -> void:
 	journal.visible = not journal.visible
 	journal_texte.text = texte
 	Style.jouer("ouvrir" if journal.visible else "fermer")
+	_apparaitre(journal)
 
 
 func basculer_plan() -> void:
 	plan.visible = not plan.visible
 	Style.jouer("ouvrir" if plan.visible else "fermer")
+	_apparaitre(plan)
 
 
 func suivre(pos_px: Vector2) -> void:
@@ -244,6 +247,18 @@ func dire(texte: String, icone := "") -> void:
 	var tw := create_tween()
 	tw.tween_interval(2.4)
 	tw.tween_property(message_boite, "modulate:a", 0.0, 0.8)
+
+
+## Petite apparition d'un panneau : il grossit légèrement en se dévoilant.
+func _apparaitre(p: Control) -> void:
+	if not p.visible:
+		return
+	p.pivot_offset = p.size / 2
+	p.scale = Vector2(0.94, 0.94)
+	p.modulate.a = 0.0
+	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(p, "scale", Vector2.ONE, 0.16)
+	tw.tween_property(p, "modulate:a", 1.0, 0.1)
 
 
 func ouvert() -> bool:

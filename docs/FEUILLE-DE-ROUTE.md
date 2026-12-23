@@ -18,13 +18,14 @@ Outils : vérifier licence (MIT/Apache/Unlicense/CC0/CC-BY-SA) ; addons dans `ad
 - [x] 4. Dialogue Manager (nathanhoad, MIT) : installer dans `addons/` (vérifier compat Godot 4.3, sinon version compatible), retirer l'IA des dialogues (garder `ollama.gd` hors service), écrire `dialogues/*.dialogue` des six Exilés avec choix ; Maëlle = tutoriel.
 - [x] 5. Quêtes simples suivies par le jeu (journal touche J) : bois des landes (Bastien), mousses lumineuses (Ysolde), carte de l'île (Anouk : visiter nord, sud, ouest, volcan), poissons ternes (Corentin). Objets ramassables sur la carte.
 - [x] 5b. Soin de l'interface (demande de l'auteur : « les petits détails font beaucoup de différence ») : thème commun (boutons bois et or avec survol, appui et focus, panneaux, police), vraies icônes (Kenney, CC0) dans le HUD, le journal et les messages, petits sons d'interface, objets ramassables dessinés en pixel art.
-- [ ] 5c. Détails à poursuivre : portrait de l'habitant dans le dialogue (tête LPC), police pixel lisible, petite animation d'ouverture des panneaux, curseur de souris médiéval, son de pas selon le sol, flaque bizarre du village.
+- [x] 5c. Portrait de l'habitant dans le dialogue, apparition animée des panneaux, flaque du village.
 - [ ] 6. Relief du volcan : paliers de falaises LPC (`mountains.png`) en anneaux, rampe d'accès par le sentier ; falaises de l'Ouest en vrai relief.
 - [ ] 7. Créatures : 6-8 créatures de La Hurlante (art LPC/OpenGameArt libre, crédits), apparitions selon le biome, elles suivent le joueur (6 max).
 - [ ] 8. Combat au tour par tour 1 contre 1 (scène isolée) : types, vitesse, changement de créature, aventurier en duel final ; capture/apprivoisement ; défaite → Ovox relève.
 - [ ] 9. Ranch : s'établir près d'Ambiosse (quête de Maëlle), créatures en trop envoyées au ranch.
 - [ ] 10. Évaluer LDtk + importateur pour dessiner Ambiosse à la main (installer LDtk seulement si sans risque ; sinon noter pour l'auteur).
 - [ ] 11. Performance : génération de l'île < 3 s (cache de la carte dans `user://`).
+- [ ] 12. Détails restants : police pixel lisible (CC0), curseur de souris médiéval, son de pas selon le sol.
 
 ## Journal
 - 2026-12-22 : feuille créée. État : île LPC, création de perso, 6 PNJ (IA locale), carte.
@@ -34,3 +35,4 @@ Outils : vérifier licence (MIT/Apache/Unlicense/CC0/CC-BY-SA) ; addons dans `ad
 - 2026-12-22 : tâche 4 faite — Dialogue Manager v4 exige Godot 4.6 (v3.3 pour 4.3 est vieille et dépend de l'importateur) : lecteur maison `dialogue_lecteur.gd` à la syntaxe de Dialogue Manager, six dialogues dans `dialogues/`, choix au clavier et à la souris, état des quêtes dans la sauvegarde. IA hors service. Les dialogues attendent déjà les compteurs de la tâche 5 : `bois_ramasse` (3), `mousses_ramassees` (5), `cote_sud_vue`, `lieux_vus` (4). À voir : une flaque d'eau et de roche bizarre à gauche du chemin, dans le village.
 - 2026-12-22 : tâche 5 faite — journal sur J (`quetes.gd`), 7 branches dans les landes et 9 mousses dans la jungle, ramassées en marchant dessus et gardées dans la sauvegarde, lieux vus pour Anouk, côte noire pour Corentin, avis « Nouvelle quête » et « Quête accomplie ». Testé : ramassage (2 → 3) et capture du journal.
 - 2026-12-22 : tâche 5b faite — `style.gd` (autoload) : thème bois et or fondu dans le thème par défaut (un thème à la racine ne passe pas les CanvasLayer), sons Kenney au survol, au clic, à l'ouverture des panneaux, aux quêtes et au ramassage ; icônes 7Soul1 (CC0) : boutons menu/journal/plan sous la carte avec leur touche, messages illustrés, objets au sol qui luisent, menu d'options ; création dans deux cadres, fond en lueur, flèches dorées, rôle de chaque classe sous l'aperçu.
+- 2026-12-22 : tâche 5c faite — portrait de l'habitant (tête LPC dans un médaillon doré, SubViewport ×4), apparition des panneaux (léger grossissement), anse de mer comblée au bout de la rue d'Ambiosse. Police, curseur et pas reportés en tâche 12.
