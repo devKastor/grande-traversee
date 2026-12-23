@@ -60,6 +60,8 @@ Ce qu'il donne :
 - **Les bêtes défaites** : près des fissures de la Brèche, l'Envers « défait » les bêtes. En capturer une, c'est la **retisser** et la rendre à elle-même.
 - Chaque créature a un type, des forces et des faiblesses.
 - But : un **bestiaire** à remplir (voir Ovox, section 11).
+- **L'équipe** se gère dans la fiche (touche C, onglet « Équipe ») : l'ordre de combat (la première entre en premier), le détail de chaque créature et l'échange avec le ranch, de partout, puisque les créatures savent où il est.
+- **Les attaques** : **quatre au plus** par créature. Elle en apprend en grandissant (prototype : une attaque avancée de son élément au niveau 12). À venir : choisir laquelle oublier quand elle en connaît déjà quatre, des **parchemins** trouvés ou achetés, et des **maîtres** qui enseignent des attaques rares, souvent liés au lien fort.
 
 À préciser : n'afficher qu'une ou deux créatures en ville, et les 6 en nature, pour que l'écran reste lisible quand il y a du monde.
 

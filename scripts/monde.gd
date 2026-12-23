@@ -365,14 +365,16 @@ func _ouvrir_sac(boutique: bool) -> void:
 	_repit = 0.5
 
 
-func _ouvrir_fiche() -> void:
+func _ouvrir_fiche(onglet := 0) -> void:
 	var p = PanneauAventurier.new()
 	combat = p
 	add_child(p)
-	p.ouvrir(donnees, aventurier_etat)
+	p.ouvrir(donnees, aventurier_etat, equipe, ranch, fiches_creatures, ranch_lieu != null, onglet)
 	await p.ferme
 	combat = null
 	_repit = 0.5
+	_former_equipe()
+	_installer_ranch()
 	sauver()
 
 

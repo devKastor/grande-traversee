@@ -1,11 +1,13 @@
 extends CanvasLayer
-## La fiche de l'aventurier (touche C) : portrait, niveau, expérience, statistiques,
-## attributs à répartir et attaques de la classe.
+## La fiche de l'aventurier (touche C), en deux onglets :
+## « Aventurier » (portrait, niveau, expérience, statistiques, attributs à répartir, attaques de la classe)
+## et « Équipe » (ordre de combat, détail des créatures, échange avec le ranch). Tab passe d'un onglet à l'autre.
 
 signal ferme
 
 const R = preload("res://scripts/regles_combat.gd")
 const Personnage = preload("res://scripts/personnage.gd")
+const OngletEquipe = preload("res://scripts/onglet_equipe.gd")
 const ELEMENTS := {"feu": "Feu", "air": "Air", "lumiere": "Lumière", "plante": "Plante", "terre": "Terre",
 	"poison": "Poison", "esprit": "Esprit", "neutre": "Neutre"}
 
@@ -17,9 +19,12 @@ var _points: Label
 var _niveau: Label
 var _xp: ProgressBar
 var _xp_texte: Label
+var _pages: Array = []
+var _onglets: Array = []
 
 
-func ouvrir(p_donnees: Dictionary, p_etat: Dictionary) -> void:
+func ouvrir(p_donnees: Dictionary, p_etat: Dictionary, equipe: Array = [], ranch: Array = [],
+		fiches: Dictionary = {}, a_ranch := false, onglet := 0) -> void:
 	donnees = p_donnees
 	etat = p_etat
 	layer = 6
@@ -32,9 +37,33 @@ func ouvrir(p_donnees: Dictionary, p_etat: Dictionary) -> void:
 	add_child(cc)
 	var p := PanelContainer.new()
 	cc.add_child(p)
+	var cadre := VBoxContainer.new()
+	cadre.add_theme_constant_override("separation", 12)
+	cadre.custom_minimum_size = Vector2(740, 0)    # même largeur pour les deux onglets : le panneau ne saute pas
+	p.add_child(cadre)
+	var barre := HBoxContainer.new()
+	barre.add_theme_constant_override("separation", 6)
+	cadre.add_child(barre)
+	var groupe := ButtonGroup.new()
+	for i in 2:
+		var o := Button.new()
+		o.text = ["Aventurier", "Équipe (%d)" % equipe.size()][i]
+		o.toggle_mode = true
+		o.button_group = groupe
+		o.focus_mode = Control.FOCUS_NONE
+		o.custom_minimum_size = Vector2(150, 36)
+		o.pressed.connect(_onglet.bind(i))
+		barre.add_child(o)
+		_onglets.append(o)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 12)
-	p.add_child(col)
+	col.custom_minimum_size = Vector2(0, 420)
+	col.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	cadre.add_child(col)
+	var page_equipe = OngletEquipe.new()
+	cadre.add_child(page_equipe)
+	page_equipe.preparer(equipe, ranch, fiches, a_ranch)
+	_pages = [col, page_equipe]
 
 	# En-tête : portrait en pied dans un médaillon, nom, classe, niveau et expérience.
 	var tete := HBoxContainer.new()
@@ -107,15 +136,28 @@ func ouvrir(p_donnees: Dictionary, p_etat: Dictionary) -> void:
 	droite.add_child(_attributs)
 
 	var aide := Label.new()
-	aide.text = "C ou Échap : fermer"
+	aide.text = "Tab : changer d'onglet   ·   C ou Échap : fermer"
 	aide.add_theme_font_size_override("font_size", 13)
 	aide.add_theme_color_override("font_color", Color("9a8a6c"))
-	col.add_child(aide)
+	cadre.add_child(aide)
 	Style.jouer("ouvrir")
 	p.pivot_offset = p.size / 2.0
 	p.modulate.a = 0.0
 	create_tween().tween_property(p, "modulate:a", 1.0, 0.15)
 	_maj()
+	_onglet(onglet, false)
+
+
+func _onglet(i: int, son := true) -> void:
+	for k in _pages.size():
+		_pages[k].visible = k == i
+	_onglets[i].set_pressed_no_signal(true)
+	if son:
+		Style.jouer("avance", -10.0)
+	if i == 1:
+		_pages[1]._maj()
+	else:
+		_maj()
 
 
 func _maj() -> void:
@@ -187,7 +229,7 @@ func _maj() -> void:
 		ligne.add_child(effet)
 		if premier == null and not b.disabled:
 			premier = b
-	if premier:
+	if premier and _pages[0].visible:
 		premier.grab_focus.call_deferred()
 
 
@@ -227,6 +269,10 @@ func _ligne(ou: VBoxContainer, gauche: String, droite: String) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.is_pressed() and not event.is_echo() and event.physical_keycode == KEY_TAB:
+		get_viewport().set_input_as_handled()
+		_onglet(1 if _pages[0].visible else 0)
+		return
 	if event is InputEventKey and event.is_pressed() and not event.is_echo() \
 			and event.physical_keycode in [KEY_ESCAPE, KEY_C]:
 		get_viewport().set_input_as_handled()

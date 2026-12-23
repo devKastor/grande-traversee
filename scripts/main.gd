@@ -177,7 +177,15 @@ func _ready() -> void:
 		for i in 10:
 			await get_tree().process_frame
 		m.aventurier_etat.merge({"niveau": 4, "xp": 61, "points": 3, "attributs": {"force": 2, "endurance": 1}, "pv": 40}, true)
-		m._ouvrir_fiche()
+		if "--onglet-equipe" in args:
+			m.equipe.assign([{"id": "braisille", "niveau": 5, "xp": 40, "pv": 12}, {"id": "lucibee", "niveau": 4, "xp": 10},
+				{"id": "vitrogarde", "niveau": 6, "xp": 90, "pv": 5}, {"id": "plumaube", "niveau": 3, "xp": 0}])
+			m.ranch.assign([{"id": "sablovore", "niveau": 7, "xp": 20}, {"id": "brumaile", "niveau": 2, "xp": 5}])
+			m.quetes["ranch"] = 1
+			m._installer_ranch()
+			m._ouvrir_fiche(1)
+		else:
+			m._ouvrir_fiche()
 		await get_tree().create_timer(1.0).timeout
 		await _capturer(args[args.find("--capture-fiche") + 1])
 		return

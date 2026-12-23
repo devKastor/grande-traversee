@@ -78,9 +78,9 @@ func ouvrir(p_fiches: Dictionary, p_etat: Dictionary) -> void:
 		b.tooltip_text = f["nom"] if vue else "Espèce inconnue"
 		b.focus_entered.connect(_montrer.bind(f))
 		b.mouse_entered.connect(_montrer.bind(f))
-		var visage := _visage(f, vue)
-		visage.position = (b.custom_minimum_size - visage.size) / 2.0
-		b.add_child(visage)
+		var face := visage(f, vue)
+		face.position = (b.custom_minimum_size - face.size) / 2.0
+		b.add_child(face)
 		if prise:
 			var marque := TextureRect.new()
 			marque.texture = Style.icone("quete")
@@ -108,7 +108,8 @@ func _prise(f: Dictionary) -> bool:
 
 
 ## Le visage de face, recoloré comme dans le monde ; une silhouette sombre si l'espèce n'a jamais été vue.
-func _visage(f: Dictionary, vue: bool) -> TextureRect:
+## Aussi utilisé par l'onglet Équipe de la fiche de l'aventurier.
+static func visage(f: Dictionary, vue: bool) -> TextureRect:
 	var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/creatures/%s.png" % f["image"]))
 	var c: Array = f["cadre"]
 	var a := AtlasTexture.new()

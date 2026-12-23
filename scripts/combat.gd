@@ -552,6 +552,8 @@ func _terminer() -> void:
 				entree["xp"] = int(entree["xp"]) - R.seuil(int(entree["niveau"]))
 				entree["niveau"] = int(entree["niveau"]) + 1
 				monte.append("%s passe au niveau %d !" % [c["nom"], entree["niveau"]])
+				if c != heros and int(entree["niveau"]) == R.NIVEAU_AVANCEE and R.AVANCEES.has(c["element"]):
+					monte.append("%s apprend [b]%s[/b] !" % [c["nom"], R.AVANCEES[c["element"]][0]])
 				if c == heros:
 					entree["points"] = int(entree.get("points", 0)) + R.POINTS_PAR_NIVEAU
 					monte.append("%d points d'attribut à répartir : touche C." % R.POINTS_PAR_NIVEAU)

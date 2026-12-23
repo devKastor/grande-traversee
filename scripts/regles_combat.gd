@@ -25,6 +25,34 @@ const ATTAQUES := {
 }
 const COUP := ["Coup", "neutre", 35]
 
+## Attaques apprises en grandissant : [niveau, attaque]. Une créature en connaît 4 au plus.
+## À venir : choisir laquelle oublier, et des parchemins ou des maîtres pour en apprendre d'autres.
+const MAX_ATTAQUES := 4
+const NIVEAU_AVANCEE := 12
+const AVANCEES := {
+	"feu": ["Souffle ardent", "feu", 55],
+	"air": ["Bourrasque", "air", 55],
+	"lumiere": ["Rayon d'aube", "lumiere", 55],
+	"plante": ["Fouet épineux", "plante", 55],
+	"terre": ["Séisme", "terre", 55],
+	"poison": ["Brume toxique", "poison", 55],
+	"esprit": ["Murmure hanté", "esprit", 55],
+}
+
+
+## Les attaques qu'une créature connaît à ce niveau, et la prochaine qu'elle apprendra ([niveau, attaque] ou []).
+static func attaques_apprises(element: String, niveau: int) -> Array:
+	var l: Array = [COUP, ATTAQUES[element]]
+	if niveau >= NIVEAU_AVANCEE and AVANCEES.has(element):
+		l.append(AVANCEES[element])
+	return l.slice(0, MAX_ATTAQUES)
+
+
+static func prochaine_attaque(element: String, niveau: int) -> Array:
+	if niveau < NIVEAU_AVANCEE and AVANCEES.has(element):
+		return [NIVEAU_AVANCEE, AVANCEES[element]]
+	return []
+
 ## L'aventurier selon sa classe : statistiques de base et deux attaques.
 const CLASSES := {
 	"mage": {"pv": 34, "attaque": 11, "defense": 5, "vitesse": 7, "attaques": [["Trait de feu", "feu", 50], ["Coup de bâton", "neutre", 30]]},
@@ -75,7 +103,7 @@ static func creature(fiche: Dictionary, niveau: int, pv := -1) -> Dictionary:
 		"nom": fiche["nom"], "id": fiche["id"], "fiche": fiche, "niveau": niveau, "element": fiche["element"],
 		"pv_max": int(s["pv"]) + niveau * 4,
 		"attaque": int(s["attaque"]) + niveau, "defense": int(s["defense"]) + niveau, "vitesse": int(s["vitesse"]) + niveau,
-		"attaques": [COUP, ATTAQUES[fiche["element"]]], "aventurier": false, "furie": 0,
+		"attaques": attaques_apprises(fiche["element"], niveau), "aventurier": false, "furie": 0,
 	}
 	c["pv"] = c["pv_max"] if pv < 0 else mini(pv, c["pv_max"])
 	return c

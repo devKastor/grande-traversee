@@ -19,6 +19,7 @@ func _init() -> void:
 	_experience()
 	_equilibre()
 	_competences()
+	_attaques()
 	print("TESTS : %s" % ("tous réussis" if echecs == 0 else "%d échec(s)" % echecs))
 	quit(1 if echecs > 0 else 0)
 
@@ -122,6 +123,15 @@ func _equilibre() -> void:
 			print("équilibre %s niv %d : %d créature(s) de suite" % [classe, n, gagnes])
 			verifier(gagnes >= 1, "%s niv %d bat au moins une créature de son niveau" % [classe, n])
 			verifier(gagnes <= 2, "%s niv %d ne bat pas trois créatures de suite" % [classe, n])
+
+
+func _attaques() -> void:
+	var avant := R.attaques_apprises("feu", R.NIVEAU_AVANCEE - 1)
+	var apres := R.attaques_apprises("feu", R.NIVEAU_AVANCEE)
+	verifier(apres.size() == avant.size() + 1, "une attaque de plus au niveau %d" % R.NIVEAU_AVANCEE)
+	verifier(apres.size() <= R.MAX_ATTAQUES, "jamais plus de %d attaques" % R.MAX_ATTAQUES)
+	verifier(not R.prochaine_attaque("feu", 1).is_empty(), "la prochaine attaque est annoncée")
+	verifier(R.prochaine_attaque("feu", R.NIVEAU_AVANCEE).is_empty(), "rien à annoncer une fois apprise")
 
 
 func _competences() -> void:
