@@ -73,6 +73,8 @@ const QUETES := [
 		"but": "Piocher 3 pierres de givre, au pied des rochers des neiges, au nord, et les montrer à Brann sans en fendre une.", "compte": "sac_pierre_givre", "sur": 3},
 	{"id": "enclume", "titre": "Le feu de Hilde", "qui": "Hilde", "region": "khazdur",
 		"but": "Forger 2 lingots d'argent-de-roche (à la forge de Kadir, ou chez Hilde) et les porter à Hilde, la forgeronne de Khazdur.", "compte": "sac_lingot_argent", "sur": 2},
+	{"id": "epreuve_enclume", "titre": "L'Épreuve de l'Enclume", "qui": "Haldora", "region": "khazdur", "cap": "village",
+		"but": "Battre Torvi, puis Ulrike, puis Haldora à l'Épreuve de l'Enclume, sur la place de Khazdur.", "compte": "enclumes_gagnees", "sur": 3},
 	{"id": "chameau", "titre": "Un chameau pour la route", "qui": "Hamid", "region": "nefra",
 		"but": "Rapporter à Hamid 3 palmes d'aube de la palmeraie de Sablerive (et 80 pièces pour Dune).", "compte": "sac_palme", "sur": 3},
 	{"id": "fer_nain", "titre": "Du fer pour Khazdur", "qui": "Orvald", "region": "nefra",

@@ -1627,5 +1627,217 @@
   "donjon": true,
   "boss": true,
   "capturable": false
+ },
+ {
+  "id": "givrelin",
+  "nom": "Givrelin",
+  "famille": "Esprits",
+  "element": "air",
+  "image": "hurlevent_ia",
+  "cadre": [
+   47,
+   54
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.0,
+   0.35,
+   1.15
+  ],
+  "lueur": "e0f6ff",
+  "zone": "NEIGES_KHAZDUR",
+  "sols": [
+   "SABLE"
+  ],
+  "niveaux": [
+   21,
+   23
+  ],
+  "nombre": 4,
+  "stats": {
+   "pv": 46,
+   "attaque": 16,
+   "defense": 12,
+   "vitesse": 18
+  },
+  "texte": "Le vent des neiges qui a pris forme pour jouer. Il souffle dans le cou des voyageurs, puis il rit.",
+  "region": "khazdur"
+ },
+ {
+  "id": "roccaille",
+  "nom": "Roccaille",
+  "famille": "Reptiles",
+  "element": "terre",
+  "image": "sablovore_ia",
+  "cadre": [
+   62,
+   58
+  ],
+  "echelle": 1.1,
+  "teinte": [
+   0.0,
+   0.15,
+   0.85
+  ],
+  "lueur": "d8d0c8",
+  "zone": "PENTES_KHAZDUR",
+  "sols": [
+   "TERRE_ARIDE"
+  ],
+  "niveaux": [
+   20,
+   22
+  ],
+  "nombre": 4,
+  "stats": {
+   "pv": 60,
+   "attaque": 15,
+   "defense": 20,
+   "vitesse": 7
+  },
+  "texte": "Roulée en boule, on la prend pour un caillou des pentes. Les Nains disent qu'elle sent les filons.",
+  "region": "khazdur"
+ },
+ {
+  "id": "congere",
+  "nom": "Congère",
+  "famille": "Gelées",
+  "element": "terre",
+  "image": "dunerale_ia",
+  "cadre": [
+   61,
+   54
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.5,
+   0.15,
+   1.35
+  ],
+  "lueur": "ffffff",
+  "zone": "NEIGES_KHAZDUR",
+  "sols": [
+   "SABLE"
+  ],
+  "niveaux": [
+   21,
+   23
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 64,
+   "attaque": 14,
+   "defense": 18,
+   "vitesse": 8
+  },
+  "texte": "Un tas de neige qui se déplace quand on ne regarde pas. Au printemps, elle maigrit, et elle boude.",
+  "region": "khazdur"
+ },
+ {
+  "id": "picassier",
+  "nom": "Picassier",
+  "famille": "Ailés",
+  "element": "air",
+  "image": "palmisseau_ia",
+  "cadre": [
+   48,
+   42
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.25,
+   0.25,
+   0.95
+  ],
+  "lueur": "c8d8e8",
+  "zone": "PENTES_KHAZDUR",
+  "sols": [
+   "LANDE",
+   "TERRE_ARIDE"
+  ],
+  "niveaux": [
+   20,
+   22
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 44,
+   "attaque": 17,
+   "defense": 11,
+   "vitesse": 17
+  },
+  "texte": "Un oiseau au bec de fer qui creuse son nid dans la roche. Son toc-toc s'entend d'une vallée à l'autre.",
+  "region": "khazdur"
+ },
+ {
+  "id": "grottaile",
+  "nom": "Grottaile",
+  "famille": "Ailés",
+  "element": "esprit",
+  "image": "cendraile_ia",
+  "cadre": [
+   48,
+   42
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.0,
+   0.3,
+   0.8
+  ],
+  "lueur": "b8a8ff",
+  "zone": "CONTREFORTS",
+  "sols": [
+   "LANDE",
+   "HERBE_SECHE"
+  ],
+  "niveaux": [
+   20,
+   22
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 46,
+   "attaque": 17,
+   "defense": 12,
+   "vitesse": 16
+  },
+  "texte": "Elle dort le jour dans les mines abandonnées et sort au crépuscule. Les mineurs la saluent : elle porte chance.",
+  "region": "khazdur"
+ },
+ {
+  "id": "glacivore",
+  "nom": "Glacivore",
+  "famille": "Vers",
+  "element": "terre",
+  "image": "sinuane_ia",
+  "cadre": [
+   38,
+   42
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.47,
+   0.4,
+   1.25
+  ],
+  "lueur": "a0f0ff",
+  "zone": "NEIGES_KHAZDUR",
+  "sols": [
+   "SABLE"
+  ],
+  "niveaux": [
+   22,
+   24
+  ],
+  "nombre": 2,
+  "stats": {
+   "pv": 58,
+   "attaque": 18,
+   "defense": 15,
+   "vitesse": 10
+  },
+  "texte": "Un ver qui mange la glace des lacs et laisse derrière lui des tunnels bleus. Il ne sort que par grand froid.",
+  "region": "khazdur"
  }
 ]

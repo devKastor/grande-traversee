@@ -190,5 +190,133 @@
    "Le cairn du Nordhal, j'y suis allée une fois. Il faisait si froid que mes tresses ont gelé.",
    "Les gardiens de pierre du Hall, ils bougent la nuit. C'est vrai !"
   ]
+ },
+ {
+  "id": "torvi",
+  "nom": "Torvi",
+  "role": "champion de l'Enclume",
+  "lieu": [
+   "village",
+   -5,
+   -2
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barbare",
+   "peau": "light",
+   "coiffure": "ch_rase",
+   "cheveux": "ginger",
+   "yeux": "blue",
+   "barbe": "barbe_courte",
+   "tenue": "maroon",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Fanfaron, généreux, il rit de ses propres défaites.",
+  "raison": "Être le premier à battre un voyageur venu d'en bas.",
+  "quotidien": "Il soulève des enclumes pour se chauffer.",
+  "salut": "Un voyageur ! Enfin quelqu'un à battre.",
+  "secours": [
+   "Le marteau ne se pose pas pour boire.",
+   "Ulrike est plus forte que moi. Ne lui répète pas.",
+   "Haldora n'a jamais perdu. Jamais."
+  ]
+ },
+ {
+  "id": "ulrike",
+  "nom": "Ulrike",
+  "role": "championne du soufflet",
+  "lieu": [
+   "village",
+   5,
+   -2
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "archer",
+   "peau": "light",
+   "coiffure": "ch_tresse",
+   "cheveux": "blonde",
+   "yeux": "gray",
+   "barbe": "",
+   "tenue": "navy",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Calme, précise, elle compte ses souffles.",
+  "raison": "Que la forge de Khazdur garde son rang.",
+  "quotidien": "Elle tire le soufflet de la grande forge.",
+  "salut": "Torvi t'a parlé de moi ? Il exagère. Un peu.",
+  "secours": [
+   "Trois souffles, et le feu prend.",
+   "On ne bat pas Haldora. On survit à Haldora.",
+   "La pierre de givre, au feu, chante une note très haute."
+  ]
+ },
+ {
+  "id": "haldora",
+  "nom": "Haldora",
+  "role": "maîtresse de l'Enclume",
+  "lieu": [
+   "village",
+   0,
+   -4
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "paladin",
+   "peau": "bronze",
+   "coiffure": "ch_chignon",
+   "cheveux": "white",
+   "yeux": "brown",
+   "barbe": "",
+   "tenue": "black",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Lente, immense de calme, sa voix porte jusqu'au Hall.",
+  "raison": "Que nul ne porte le Sceau de l'Enclume sans l'avoir mérité.",
+  "quotidien": "Elle regarde la place depuis les marches.",
+  "salut": "La montagne t'a laissé monter. Voyons si elle te laissera rester.",
+  "secours": [
+   "Le Sceau de l'Enclume se forge, il ne se donne pas.",
+   "Rien qui s'envole, dans mon épreuve. La pierre ne craint pas le vent.",
+   "Les Guerriers du Nord ? Ils respectent l'Enclume. Pas plus."
+  ]
+ },
+ {
+  "id": "eskil",
+  "nom": "Eskil",
+  "role": "guerrier du Nord",
+  "lieu": [
+   "nordhal",
+   2,
+   1
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barbare",
+   "peau": "light",
+   "coiffure": "ch_longue",
+   "cheveux": "white",
+   "yeux": "blue",
+   "barbe": "barbe_hiver",
+   "tenue": "navy",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Silencieux, immobile comme le cairn, il ne sourit jamais.",
+  "raison": "Que personne ne passe le cairn sans y être invité.",
+  "quotidien": "Il regarde le sud, et il attend.",
+  "salut": "Arrête-toi. Ici finit la route des Nains.",
+  "secours": [
+   "Au-delà du cairn, c'est le Nordhal.",
+   "Nous gardons ce qui doit rester fermé.",
+   "Reviens quand le nord t'appellera. Il appelle rarement."
+  ]
  }
 ]

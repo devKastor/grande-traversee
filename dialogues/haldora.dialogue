@@ -1,0 +1,34 @@
+# Haldora, maîtresse de l'Enclume : la dernière épreuve, et le troisième sceau.
+~ debut
+[si sceau_enclume == 1] => fini
+Haldora: La montagne t'a laissé monter. Voyons si elle te laissera rester.
+- Je te défie. => defier
+- Parle-moi du Sceau. => sceau
+- Au revoir. => FIN
+
+~ sceau
+Haldora: Un anneau d'argent-de-roche, frappé sur l'enclume du Hall le jour où on le gagne. Pas avant.
+Haldora: Il dit aux créatures qu'elles peuvent grandir encore. Et il dit aux Guerriers du Nord que tu as été jugé.
+=> debut
+
+~ defier
+[si arene_8 < 1] => trop_tot
+set epreuve_enclume = 1
+Haldora: L'épreuve de l'Enclume : trois créatures, et rien qui s'envole. La pierre ne craint pas le vent : pas d'attaque d'air.
+- Au combat. => defi
+- Pas encore. => FIN
+
+~ trop_tot
+Haldora: Torvi, puis Ulrike. Puis moi. C'est l'ordre de la montagne.
+set epreuve_enclume = 1
+=> FIN
+
+~ defi
+set defi = 9
+Haldora: Montre-moi.
+=> FIN
+
+~ fini
+Haldora: L'anneau te va. La montagne te connaît, maintenant.
+- Une revanche ? => defi
+- À plus tard. => FIN

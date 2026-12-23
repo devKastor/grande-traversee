@@ -1,0 +1,26 @@
+# Ulrike, deuxième championne de l'Épreuve de l'Enclume : l'épreuve du soufflet.
+~ debut
+[si arene_8 == 1] => fini
+Ulrike: Torvi t'a parlé de moi ? Il exagère. Un peu.
+- Je te défie. => defier
+- Au revoir. => FIN
+
+~ defier
+[si arene_7 < 1] => trop_tot
+Ulrike: L'épreuve du soufflet : trois créatures, comme les trois souffles du feu. Pas une de plus.
+- Au combat. => defi
+- Pas encore. => FIN
+
+~ trop_tot
+Ulrike: Torvi d'abord. On ne saute pas une marche de l'Enclume.
+=> FIN
+
+~ defi
+set defi = 8
+Ulrike: Respire. Un, deux, trois.
+=> FIN
+
+~ fini
+Ulrike: Bien soufflé. Haldora t'attend sur les marches. Ne la fais pas attendre.
+- Une revanche ? => defi
+- À plus tard. => FIN

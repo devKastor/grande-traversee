@@ -20,6 +20,14 @@ const EPREUVES := [
 	{"dresseur": "Aëla", "f": true, "gain": 120, "equipe": [["venturne", 17], ["brumeval", 18], ["pierrebise", 18]],
 		"regles": {"trois": true, "interdit": "terre",
 			"texte": "L'épreuve des Vents : trois créatures, et rien qui pèse. Pas d'attaque de terre."}},
+	# L'Épreuve de l'Enclume, sur la place de Khazdur : la dernière donne le Sceau de l'Enclume.
+	{"dresseur": "Torvi", "gain": 80, "equipe": [["roccaille", 20], ["picassier", 21]],
+		"regles": {"sans_potion": true, "texte": "L'épreuve du marteau : on ne pose pas le marteau pour boire. Ni potion ni remède."}},
+	{"dresseur": "Ulrike", "f": true, "gain": 90, "equipe": [["congere", 21], ["grottaile", 21], ["roccaille", 22]],
+		"regles": {"trois": true, "texte": "L'épreuve du soufflet : trois créatures, comme les trois souffles du feu."}},
+	{"dresseur": "Haldora", "f": true, "gain": 150, "equipe": [["glacivore", 22], ["roccaille", 23], ["givrelin", 23]],
+		"regles": {"trois": true, "interdit": "air",
+			"texte": "L'épreuve de l'Enclume : trois créatures, et rien qui s'envole. La pierre ne craint pas le vent : pas d'attaque d'air."}},
 ]
 const TEINTES_FOULE := ["b03a2e", "2e5fa8", "d9a23a", "4f8a3a", "7a3a8a", "e0d2b0", "3a2a22", "c86a2a"]
 const PEAUX := ["f1c9a0", "d9a77a", "a8744a", "7a4a2a"]

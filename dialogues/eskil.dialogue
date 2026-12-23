@@ -1,0 +1,20 @@
+# Eskil, guerrier du Nord, au cairn : la route des Nains s'arrête ici ; le Nordhal, plus haut.
+~ debut
+[si sceau_enclume == 1] => juge
+Eskil: Arrête-toi. Ici finit la route des Nains.
+- Qu'y a-t-il au-delà ? => nordhal
+- Qui es-tu ? => qui
+- Je redescends. => FIN
+
+~ qui
+Eskil: Eskil, du Nordhal. Nous sommes les Guerriers du Nord. Nous gardons.
+=> debut
+
+~ nordhal
+Eskil: Des neiges qui ne fondent jamais. Nos halls de glace. Et ce que nous gardons.
+Eskil: Ce n'est pas pour toi. Pas encore. Reviens quand l'Enclume t'aura jugé.
+=> FIN
+
+~ juge
+Eskil: L'anneau de l'Enclume. Haldora t'a jugé.
+Eskil: Le nord ne t'appelle pas encore. Mais il a entendu ton nom. Quand il appellera, je serai là.

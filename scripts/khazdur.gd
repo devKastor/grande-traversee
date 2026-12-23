@@ -14,7 +14,9 @@ func _init() -> void:
 	pierre = true
 	# La neige (le sable, blanchi), la roche grise des pentes, l'herbe rase et pâle des contreforts.
 	teintes = {Sol.SABLE: [0.0, 0.06, 1.55], Sol.TERRE_ARIDE: [0.0, 0.22, 0.95], Sol.LANDE: [0.06, 0.55, 0.9],
-		Sol.HERBE_SECHE: [-0.1, 0.45, 1.05], Sol.PAVE: [0.0, 0.3, 1.2]}
+		Sol.HERBE_SECHE: [-0.1, 0.45, 1.05], Sol.PAVE: [0.0, 0.3, 1.2],
+		Sol.CHEMIN: [0.0, 0.3, 1.12]}   # des routes de gravier gris, pas de terre brune
+	couleurs_carte = {Sol.SABLE: Color("eef2f8"), Sol.TERRE_ARIDE: Color("9a948c"), Sol.CHEMIN: Color("c8c0b4"), Sol.EAU: Color("8fc8e8")}
 
 
 func _generer(graine: int) -> void:

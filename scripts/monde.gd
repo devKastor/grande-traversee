@@ -1531,7 +1531,7 @@ func _fin_epreuve(resultat: String, n: int, premier) -> void:
 		var gain: int = int(e["gain"]) if premiere else int(e["gain"]) / 4
 		quetes["pieces"] = int(quetes.get("pieces", 0)) + gain
 		if premiere:
-			var compte := "courses_gagnees" if n > 3 else "arenes_gagnees"
+			var compte := "enclumes_gagnees" if n > 6 else ("courses_gagnees" if n > 3 else "arenes_gagnees")
 			quetes[compte] = int(quetes.get(compte, 0)) + 1
 		Style.jouer("quete", -2.0)
 		if n == 3 and premiere:
@@ -1551,10 +1551,23 @@ func _fin_epreuve(resultat: String, n: int, premier) -> void:
 				"Elle noue à ton poignet une tresse de crins des sept robes :\nle Sceau des Vents."])
 			hud.dire("Sceau des Vents ! Niveau max. des créatures : %d. +%d pièces."
 				% [Regles.niveau_max(int(quetes["sceaux"])), gain], "quete")
+		elif n == 9 and premiere:
+			quetes["sceaux"] = int(quetes.get("sceaux", 0)) + 1
+			quetes["sceau_enclume"] = 1
+			quetes["epreuve_enclume"] = 2
+			await _cinematique_sceau(["Haldora pose son marteau sur l'enclume, et toute la place se tait.",
+				"« La montagne te connaît, maintenant, %s. »" % donnees["nom"],
+				"Elle frappe un anneau d'argent-de-roche, encore chaud, et le referme sur ton doigt :\nle Sceau de l'Enclume."])
+			hud.dire("Sceau de l'Enclume ! Niveau max. des créatures : %d. +%d pièces."
+				% [Regles.niveau_max(int(quetes["sceaux"])), gain], "quete")
+		elif n > 6:
+			hud.dire("Les Nains frappent leurs chopes sur les tables : %s s'incline. +%d pièces." % [e["dresseur"], gain], "piece")
 		elif n > 3:
 			hud.dire("Le clan martèle le sol : %s s'incline. +%d pièces." % [e["dresseur"], gain], "piece")
 		else:
 			hud.dire("La foule se lève : %s est vaincu%s. +%d pièces." % [e["dresseur"], "e" if e.get("f", false) or e["dresseur"] == "Samira" else "", gain], "piece")
+	elif n > 6:
+		hud.dire("Hilde relève tes créatures près du brasero. %s t'attend quand tu voudras." % e["dresseur"], "potion")
 	elif n > 3:
 		hud.dire("Ysmé relève tes créatures avec de l'eau du gué. %s t'attend quand tu voudras." % e["dresseur"], "potion")
 	else:

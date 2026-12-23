@@ -1,0 +1,33 @@
+# Torvi, premier champion de l'Épreuve de l'Enclume : l'épreuve du marteau.
+~ debut
+[si arene_7 == 1] => fini
+Torvi: Un voyageur ! Enfin quelqu'un à battre.
+- Qu'est-ce que l'Épreuve de l'Enclume ? => quoi
+- Je te défie. => defier
+- Au revoir. => FIN
+
+~ quoi
+Torvi: Trois champions, sur la place. Moi, puis Ulrike, puis Haldora. Celui qui bat Haldora porte le Sceau de l'Enclume.
+Torvi: Personne d'en bas ne l'a jamais porté. Les Marcheurs et les centaures ont leurs sceaux : la montagne veut voir les deux.
+=> debut
+
+~ defier
+set epreuve_enclume = 1
+[si sceaux < 2] => trop_tot
+Torvi: Ha ! L'épreuve du marteau : on ne pose pas le marteau pour boire. Ni potion ni remède.
+- Au combat. => defi
+- Pas encore. => FIN
+
+~ trop_tot
+Torvi: Deux sceaux, d'abord. Celui des Marcheurs et celui des Vents. La montagne ne se bat pas contre les débutants.
+=> FIN
+
+~ defi
+set defi = 7
+Torvi: Frappe fort, et frappe juste !
+=> FIN
+
+~ fini
+Torvi: Tu m'as battu, et je ris encore. Va voir Ulrike. Elle ne rira pas.
+- Une revanche ? => defi
+- À plus tard. => FIN
