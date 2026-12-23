@@ -540,6 +540,9 @@ func _decor() -> void:
 					if r < 0.06: dd = Deco.ROCHER
 			if dd == Deco.RIEN:
 				continue
+			# Au désert, les buissons épineux sont gros : moins nombreux, pour que l'herbe sèche respire.
+			if desert and dd == Deco.BUISSON_SEC and rng.randf() < 0.6:
+				continue
 			var grand := dd == Deco.ARBRE_ROND or dd == Deco.SAPIN
 			# Un grand arbre fait 5 tuiles de haut : pas d'autre arbre dans sa colonne,
 			# sinon un feuillage recouvre le tronc d'un autre et semble flotter.

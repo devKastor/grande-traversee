@@ -13,6 +13,8 @@ const ELEMENTS := {"feu": "Feu", "air": "Air", "lumiere": "Lumière", "plante": 
 
 var donnees: Dictionary
 var etat: Dictionary
+var metiers_etat: Dictionary = {}   # l'état des quêtes, où vivent les rangs des métiers
+const Metiers = preload("res://scripts/metiers.gd")
 var _stats: VBoxContainer
 var _attributs: VBoxContainer
 var _points: Label
@@ -197,6 +199,19 @@ func _maj() -> void:
 		t.add_theme_font_size_override("font_size", 13)
 		t.add_theme_color_override("font_color", Color("9a8a6c") if debloquee else Color("6a5c48"))
 		_stats.add_child(t)
+	_titre(_stats, "Métiers")
+	for m in Metiers.METIERS:
+		var r := Metiers.rang(metiers_etat, m)
+		var xp := int(metiers_etat.get(m + "_xp", 0))
+		var droite := "à apprendre"
+		if r >= 3:
+			droite = "maître"
+		elif r >= 1:
+			droite = "%s · %d/%d" % [Metiers.RANGS[r], xp, Metiers.SEUILS[r + 1]]
+		var l := _ligne(_stats, Metiers.METIERS[m], droite)
+		l.tooltip_text = Metiers.texte(metiers_etat, m)
+		if r == 0:
+			l.modulate = Color(1, 1, 1, 0.5)
 
 	var points := int(etat.get("points", 0))
 	_points.text = ("%d point%s à répartir" % [points, "s" if points > 1 else ""]) if points > 0 else "Aucun point à répartir"

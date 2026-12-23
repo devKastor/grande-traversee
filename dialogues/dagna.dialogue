@@ -17,9 +17,43 @@ Dagna: Quand le forgeron aura sa forge, il voudra du fer. Ce jour-là, je t'appr
 => FIN
 
 ~ fini
+[si filons == 2] => mine_fini
+[si filons == 1] => filons_attente
 Dagna: La roche chante aujourd'hui, {nom}. Écoute : tac, tac, tac.
+- Apprends-moi à piocher. => apprendre
 - Parle-moi des Monts Khazdur. => khazdur
 - Bon courage. => FIN
+
+~ apprendre
+Dagna: Ha ! J'attendais que tu le demandes. Tiens, ma deuxième pioche. Le manche est usé à la bonne forme.
+set minage_rang = 1
+set filons = 1
+Dagna: Cherche les rochers où le minerai brille dans la fente, et appuie sur {parler}. Trois coups, pas plus : la roche se fâche.
+Dagna: Le fer est ici, au pied des mesas. Le cuivre, dans l'oued. Pioche trois filons et reviens.
+=> FIN
+
+~ filons_attente
+[si filons_pioches >= 3] => filons_rendre
+Dagna: Trois filons ! Le fer au pied des mesas, le cuivre dans l'oued.
+=> FIN
+
+~ filons_rendre
+set filons = 2
+set pieces += 20
+Dagna: Tu tiens la pioche comme une vraie mineuse de Khazdur. Presque.
+Dagna: Les éclats d'arcanium, ceux qui brillent violet, c'est pour plus tard : il faut être compagnon pour les détacher sans les briser.
+=> FIN
+
+~ mine_fini
+Dagna: Encore toi ! Tu as de la poussière rouge jusqu'aux oreilles, {nom}.
+- Parle-moi de l'arcanium. => arcanium
+- Parle-moi des Monts Khazdur. => khazdur
+- Bon courage. => FIN
+
+~ arcanium
+Dagna: Des éclats de magie figée. On dit qu'ils viennent du Berceau, le grand cratère, et que la roche les a gardés comme une huître garde sa perle.
+Dagna: Les forgerons s'en servent pour les lames qui ne s'émoussent pas. Les alchimistes, pour des choses que je préfère ne pas savoir.
+=> FIN
 
 ~ khazdur
 Dagna: Des montagnes grises, des mines profondes, et des forges qui ne s'éteignent jamais. Le froid y mord, mais le fer y est honnête.

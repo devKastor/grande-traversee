@@ -23,6 +23,10 @@ const QUETES := [
 		"but": "Rapporter 6 mottes d'argile de l'oued à sec, au sud.", "compte": "argile_ramassee", "sur": 6},
 	{"id": "racines", "titre": "Les racines-de-mirage", "qui": "Ilyas", "region": "sablerive",
 		"but": "Trouver 3 racines-de-mirage sous le sable des dunes, au nord.", "compte": "racines_ramassees", "sur": 3},
+	{"id": "cueillette", "titre": "Premières cueillettes", "qui": "Nadia", "region": "sablerive", "noeud": "herbo",
+		"but": "Cueillir 5 plantes avec la serpe (fleur de sel sur la grève, armoise dans les dunes).", "compte": "plantes_cueillies", "sur": 5},
+	{"id": "filons", "titre": "Premiers filons", "qui": "Dagna", "region": "sablerive", "noeud": "minage",
+		"but": "Piocher 3 filons (fer au pied des Dents Rouges, cuivre dans l'oued).", "compte": "filons_pioches", "sur": 3},
 ]
 
 ## Objets à ramasser : [compteur, nom affiché, zone, sol, nombre posé, couleur de la lueur, icône]

@@ -25,6 +25,8 @@ const PanneauRanch = preload("res://scripts/panneau_ranch.gd")
 const Ranch = preload("res://scripts/ranch.gd")
 const Suivi = preload("res://scripts/suivi.gd")
 const Interieur = preload("res://scripts/interieur.gd")
+const Metiers = preload("res://scripts/metiers.gd")
+const Recolte = preload("res://scripts/recolte.gd")
 const SAC_DE := {"bois_ramasse": "sac_branche", "mousses_ramassees": "sac_mousse", "palmes_ramassees": "sac_palme",
 	"racines_ramassees": "sac_racine", "argile_ramassee": "sac_argile"}
 const EQUIPE_MAX := 6
@@ -45,6 +47,8 @@ var _retour := Vector2.ZERO    # où ressortir
 var _portes: Array = []        # {n, genre, px, qui, nom}
 var _porte_proche: Dictionary = {}
 var _pres_coffre := false
+var recoltes: Array = []       # plantes et filons
+var _recolte_proche = null
 
 var ile
 var joueur
@@ -138,6 +142,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 		entites.add_child(h)
 		habitants.append(h)
 	_poser_objets()
+	_poser_recoltes()
 	_lister_portes()
 	_reperes()
 	_poser_creatures()
@@ -390,6 +395,7 @@ func _ouvrir_fiche(onglet := 0) -> void:
 	var p = PanneauAventurier.new()
 	combat = p
 	add_child(p)
+	p.metiers_etat = quetes
 	p.ouvrir(donnees, aventurier_etat, equipe, ranch, fiches_creatures, ranch_lieu != null, onglet)
 	await p.ferme
 	combat = null
@@ -466,6 +472,11 @@ func _cible(q: Dictionary) -> Vector2:
 					meilleur = o.position
 		_ when q.has("def") and q["def"].get("region", region) != region:
 			return Vector2.INF
+		_ when q.has("def") and q["def"].has("noeud"):
+			for r in recoltes:
+				if r.def[2] == q["def"]["noeud"] and r.pret() and Metiers.rang(quetes, r.def[2]) >= int(r.def[7]) \
+						and joueur.position.distance_to(r.position) < joueur.position.distance_to(meilleur):
+					meilleur = r.position
 		_ when q.has("def") and q["def"].has("lieu"):
 			return ile.lieu(q["def"]["lieu"], 0, 0)
 		_ when q.has("def") and q["def"]["id"] not in ["poissons", "carte"]:
@@ -714,6 +725,8 @@ func _indice() -> String:
 		return Touches.texte("{parler} : parler à %s") % proche.donnees["nom"]
 	if _pres_du_ranch:
 		return Touches.texte("{parler} : t'occuper de ton ranch")
+	if _recolte_proche != null:
+		return _indice_recolte(_recolte_proche)
 	if dedans != null:
 		if _pres_coffre:
 			return Touches.texte("{parler} : ouvrir le coffre du voyageur")
@@ -859,6 +872,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			parler(proche)
 		elif _pres_du_ranch and not hud.ouvert() and combat == null:
 			_ouvrir_ranch()
+		elif _recolte_proche != null and not hud.ouvert() and combat == null and _coupe <= 0.0:
+			_recolter(_recolte_proche)
 		elif dedans != null and _pres_coffre and not hud.ouvert():
 			_fouiller()
 		elif dedans == null and not _porte_proche.is_empty() and not hud.ouvert() and combat == null:
@@ -980,8 +995,16 @@ func _process(_delta: float) -> void:
 			proche = h
 	_pres_du_ranch = ranch_lieu != null and proche == null and joueur.position.distance_to(ranch_lieu.porte_px()) < 48.0
 	_arbre_proche = _chercher_arbre() if proche == null and not _pres_du_ranch else Vector2i(-1, -1)
+	_recolte_proche = null
+	if proche == null and not _pres_du_ranch and _arbre_proche.x < 0:
+		var d_min := 36.0
+		for r in recoltes:
+			var d: float = r.position.distance_to(joueur.position)
+			if d < d_min:
+				d_min = d
+				_recolte_proche = r
 	_porte_proche = {}
-	if proche == null and not _pres_du_ranch:
+	if proche == null and not _pres_du_ranch and _recolte_proche == null:
 		for p in _portes:
 			if joueur.position.distance_to(p["px"]) < 30.0:
 				_porte_proche = p
@@ -1132,3 +1155,103 @@ func _fouiller() -> void:
 	hud.dire("Le coffre du voyageur : %s. Les %s y laissent toujours un présent pour qui passe." % [texte, peuple], "piece")
 	Style.jouer("ramasser", -4.0)
 	sauver()
+
+
+# ------------------------------------------------------------------ Métiers de récolte
+
+## Plantes et filons de la région, posés là où leur terrain le permet (toujours les mêmes cases).
+func _poser_recoltes() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 23
+	for def in Metiers.RESSOURCES:
+		if not Ile.Zone.has(def[3]):
+			continue
+		var z: int = Ile.Zone[def[3]]
+		var sol_voulu: int = Ile.Sol[def[4]]
+		var cases: Array = []
+		for y in range(1, ile.H - 1):
+			for x in range(1, ile.W - 1):
+				var i: int = ile.idx(x, y)
+				if ile.zone[i] != z or ile.sol[i] != sol_voulu or ile.deco[i] != Ile.Deco.RIEN or ile.pied[i] != 0:
+					continue
+				if def[8] != "" and not _voisin(x, y, def[8]):
+					continue
+				cases.append(Vector2i(x, y))
+		var poses: Array = []
+		var essais := 0
+		while poses.size() < int(def[6]) and essais < 400 and not cases.is_empty():
+			essais += 1
+			var c: Vector2i = cases[rng.randi_range(0, cases.size() - 1)]
+			var loin := true
+			for p in poses:
+				if (p - c).length() < 5.0:
+					loin = false
+			if not loin:
+				continue
+			poses.append(c)
+			var r = Recolte.new()
+			r.def = def
+			r.position = Vector2(c) * ile.T + Vector2(16, 26)
+			entites.add_child(r)
+			recoltes.append(r)
+
+
+func _voisin(x: int, y: int, quoi: String) -> bool:
+	# Le pied d'une falaise est infranchissable : on cherche la roche jusqu'à deux cases.
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+			Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]:
+		if not ile.dans(x + d.x, y + d.y):
+			continue
+		var s: int = ile.sol[ile.idx(x + d.x, y + d.y)]
+		if quoi == "eau" and (s == Ile.Sol.EAU or s == Ile.Sol.EAU_PROFONDE):
+			return true
+		if quoi == "roche" and s == Ile.Sol.ROCHE:
+			return true
+	return false
+
+
+func _indice_recolte(r) -> String:
+	var metier: String = r.def[2]
+	var geste := "cueillir" if metier == "herbo" else "piocher"
+	if not r.pret():
+		return "%s : déjà récolté ici. Ça repousse." % r.def[1]
+	var rg := Metiers.rang(quetes, metier)
+	if rg == 0:
+		return "%s : il te faut une %s. %s te l'apprendra." % [r.def[1], Metiers.OUTILS[metier], Metiers.MAITRES[metier].split(",")[0]]
+	if rg < int(r.def[7]):
+		return "%s : seul un %s du %s sait l'extraire." % [r.def[1], Metiers.RANGS[int(r.def[7])], Metiers.METIERS[metier].to_lower()]
+	return Touches.texte("{parler} : %s — %s") % [geste, r.def[1]]
+
+
+func _recolter(r) -> void:
+	var metier: String = r.def[2]
+	if not r.pret() or Metiers.rang(quetes, metier) < int(r.def[7]):
+		Style.jouer("rate", -8.0)
+		return
+	var cle: String = "sac_" + r.def[0]
+	if not Sac.peut_ajouter(quetes, cle):
+		hud.dire("Ton sac est plein. Dépose tes récoltes au coffre de ton ranch.", "sac")
+		Style.jouer("rate", -8.0)
+		return
+	_coupe = 0.8
+	var vers: Vector2 = r.position - joueur.position
+	joueur.perso.direction = (3 if vers.x > 0 else 1) if absf(vers.x) > absf(vers.y) else (2 if vers.y > 0 else 0)
+	for k in (3 if metier == "minage" else 1):
+		var tw := create_tween()
+		tw.tween_property(joueur.perso, "position", vers.normalized() * 4.0, 0.08)
+		tw.tween_property(joueur.perso, "position", Vector2.ZERO, 0.12)
+		Style.jouer("coup" if metier == "minage" else "ramasser", -9.0)
+		await tw.finished
+	r.pret_a = Time.get_ticks_msec() / 1000.0 + Metiers.REPOUSSE
+	var n := 0
+	for k in Metiers.quantite(quetes, metier, randf()):
+		if Sac.peut_ajouter(quetes, cle):
+			quetes[cle] = int(quetes.get(cle, 0)) + 1
+			n += 1
+	var compte := "plantes_cueillies" if metier == "herbo" else "filons_pioches"
+	quetes[compte] = int(quetes.get(compte, 0)) + 1
+	hud.dire("%s × %d" % [r.def[1], n], r.def[0])
+	var nouveau := Metiers.pratiquer(quetes, metier)
+	if nouveau > 0:
+		hud.dire("Te voilà %s en %s !" % [Metiers.RANGS[nouveau], Metiers.METIERS[metier].to_lower()], "quete")
+		Style.jouer("quete", -4.0)

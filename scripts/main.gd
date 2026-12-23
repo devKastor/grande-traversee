@@ -71,6 +71,22 @@ func _ready() -> void:
 				await get_tree().process_frame
 			for i in 30:
 				await get_tree().process_frame
+		if "--recolte" in args:
+			# Devant le premier filon ou la première plante du métier donné, appris, puis une récolte.
+			for i in 10:
+				await get_tree().process_frame
+			var metier: String = args[args.find("--recolte") + 1]
+			m.quetes[metier + "_rang"] = 1
+			for r in m.recoltes:
+				if r.def[2] == metier and int(r.def[7]) == 1 and ("--ressource" not in args or r.def[0] == args[args.find("--ressource") + 1]):
+					m.joueur.position = r.position + Vector2(-26, 4)
+					break
+			for i in 10:
+				await get_tree().process_frame
+			print("RECOLTES=", m.recoltes.size(), " INDICE=", m.hud.indice.text)
+			m._recolter(m._recolte_proche)
+			await get_tree().create_timer(1.2).timeout
+			print("SAC=", m.quetes.filter(func(k): return k.begins_with("sac_")) if false else m.quetes, " XP=", m.quetes.get(metier + "_xp"))
 		if "--interieur" in args:
 			# Entre dans la maison n (rang dans la liste des portes) et avance de deux pas.
 			for i in 10:

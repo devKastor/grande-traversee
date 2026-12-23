@@ -45,5 +45,37 @@ Nadia: Quand tu voudras apprendre l'herboristerie pour de bon, reviens me voir. 
 => FIN
 
 ~ fini
+[si cueillette == 2] => herbo_fini
+[si cueillette == 1] => cueillette_attente
 Nadia: La palmeraie te salue, {nom}. Elle se souvient de ceux qui la respectent.
+- Apprends-moi l'herboristerie. => apprendre
+- Au revoir. => FIN
+
+~ apprendre
+Nadia: Tu as la main douce, je te l'ai dit. Tiens : ma vieille serpe d'herboriste. Elle coupe net, sans arracher la racine.
+set herbo_rang = 1
+set cueillette = 1
+Nadia: Approche-toi d'une plante et appuie sur {parler}. Coupe la tige, jamais la souche : elle repoussera.
+Nadia: Commence par cinq cueillettes. La fleur de sel pousse sur la grève, au bord de l'eau ; l'armoise, dans les dunes.
+=> FIN
+
+~ cueillette_attente
+[si plantes_cueillies >= 5] => cueillette_rendre
+Nadia: Cinq cueillettes, sans te presser. Fleur de sel sur la grève, armoise dans les dunes.
+=> FIN
+
+~ cueillette_rendre
+set cueillette = 2
+set pieces += 20
+Nadia: Cinq, et pas une souche abîmée. Te voilà apprentie herboriste, et pour de bon.
+Nadia: Continue : à force de cueillir, tu deviendras compagnon, puis maître. Et le jour où Ilyas aura ses fioles, tes plantes feront des remèdes.
+=> FIN
+
+~ herbo_fini
+Nadia: Tu sens la sauge et le sel, {nom}. C'est bon signe.
+- Comment devenir maître ? => maitre
+- Au revoir. => FIN
+
+~ maitre
+Nadia: En cueillant. Beaucoup. Un maître ne choisit pas la plus belle plante : il choisit celle qui peut se passer d'une tige.
 => FIN
