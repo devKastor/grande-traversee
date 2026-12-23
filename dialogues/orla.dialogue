@@ -1,0 +1,22 @@
+# Orla, sœur d'Orvald : des nouvelles de son frère, parti au désert chercher du fer.
+~ debut
+[si orla_merci == 1] => apres
+[si fer_nain == 2] => nouvelles
+Orla: Tu viens d'en bas ? Tu n'aurais pas croisé un nain qui se plaint de la chaleur ?
+- Orvald, au caravansérail de Néfra. => frere
+- Non, désolé. => FIN
+
+~ frere
+Orla: C'est lui ! Toujours vivant, alors. Il a trouvé son fer ?
+Orla: Dis-lui que la soupe l'attend. Et qu'il prenne une vraie cape, pas une de ces toiles du désert.
+=> FIN
+
+~ nouvelles
+Orla: Orvald m'a écrit ! Un voyageur lui a apporté ses lingots, il dit. C'était toi ?
+Orla: Tiens, c'est peu, mais c'est de bon cœur : une potion de chez nous. Elle sent la résine et la neige.
+set potions += 1
+set orla_merci = 1
+=> FIN
+
+~ apres
+Orla: Il rentre avant les neiges, il dit. Je lui garde la soupe au chaud.

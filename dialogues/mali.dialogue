@@ -1,0 +1,15 @@
+# Mali, enfant de Khazdur : les boules de neige, la mine fermée, les gardiens de pierre.
+~ debut
+Mali: T'as vu ? Le brasero a fait pschhh !
+- Tu ne devrais pas faire ça. => sage
+- Qu'y a-t-il dans les mines ? => mines
+- Au revoir. => FIN
+
+~ sage
+Mali: Hilde dit pareil. Mais le brasero, il ne s'éteint jamais. C'est magique.
+=> debut
+
+~ mines
+Mali: La mine de l'ouest, c'est là que Brann travaille. Celle de l'est, elle est fermée.
+Mali: Il y a des bruits, dedans. Brann dit que c'est le vent. Mais le vent, il ne gratte pas.
+=> FIN

@@ -30,5 +30,165 @@
    "Les mines, à l'ouest et à l'est. On n'y descend pas sans lanterne.",
    "Le cairn du Nordhal, tout au nord, dans les neiges. Au-delà, ce sont les Guerriers du Nord."
   ]
+ },
+ {
+  "id": "brann",
+  "nom": "Brann",
+  "role": "maître mineur",
+  "lieu": [
+   "maison",
+   1,
+   0
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barbare",
+   "peau": "light",
+   "coiffure": "ch_rase",
+   "cheveux": "dark_brown",
+   "yeux": "brown",
+   "barbe": "barbe_pleine",
+   "tenue": "brown",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Lent, sûr, il parle de la roche comme d'une vieille amie.",
+  "raison": "Que les filons de Khazdur durent encore mille hivers.",
+  "quotidien": "Il trie ses éclats sur le pas de sa porte.",
+  "salut": "Tu tiens ta pioche comme une louche. On va arranger ça.",
+  "secours": [
+   "L'argent-de-roche dort au pied des éperons.",
+   "La pierre de givre, dans les neiges. Elle se fend si on frappe trop fort.",
+   "La roche te dit où frapper. Il faut écouter."
+  ]
+ },
+ {
+  "id": "hilde",
+  "nom": "Hilde",
+  "role": "forgeronne de Khazdur",
+  "lieu": [
+   "maison",
+   2,
+   0
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "paladin",
+   "peau": "bronze",
+   "coiffure": "ch_chignon",
+   "cheveux": "black",
+   "yeux": "brown",
+   "barbe": "",
+   "tenue": "maroon",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Vive, brusque, et d'une patience infinie devant l'enclume.",
+  "raison": "Que sa forge ne s'éteigne jamais, comme celle de sa mère.",
+  "quotidien": "Elle bat le fer du matin au soir.",
+  "salut": "Ne reste pas dans la fumée. Viens par ici, où on y voit.",
+  "secours": [
+   "Un lingot mal chauffé casse au premier coup.",
+   "L'argent-de-roche chante sous le marteau. Écoute-le.",
+   "Kadir, de Sablerive ? Bonne main. Pour un homme du désert."
+  ]
+ },
+ {
+  "id": "dorn",
+  "nom": "Dorn",
+  "role": "gardien du Grand Hall",
+  "lieu": [
+   "capitainerie",
+   0,
+   0
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "paladin",
+   "peau": "light",
+   "coiffure": "ch_courte",
+   "cheveux": "gray",
+   "yeux": "gray",
+   "barbe": "barbe_hiver",
+   "tenue": "navy",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Solennel, il se souvient de tous les noms gravés au Hall.",
+  "raison": "Garder le Hall, et les noms de ceux qui y dorment.",
+  "quotidien": "Il ravive les runes des colonnes.",
+  "salut": "Le Hall t'accueille, voyageur. Ôte ta cape : ici, la pierre est chaude.",
+  "secours": [
+   "Mille hivers que le Hall est taillé.",
+   "Le Nordhal ? Les Guerriers du Nord ne descendent jamais. Ils gardent quelque chose, là-haut.",
+   "Nos morts dorment sous le Hall, dans la pierre."
+  ]
+ },
+ {
+  "id": "orla",
+  "nom": "Orla",
+  "role": "sœur d'Orvald",
+  "lieu": [
+   "maison",
+   4,
+   0
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "archer",
+   "peau": "light",
+   "coiffure": "ch_tresse",
+   "cheveux": "chestnut",
+   "yeux": "gray",
+   "barbe": "",
+   "tenue": "green",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Rieuse et inquiète à la fois, elle attend des nouvelles de son frère.",
+  "raison": "Que son frère revienne du désert avant les grandes neiges.",
+  "quotidien": "Elle ravaude des capes près de la fenêtre.",
+  "salut": "Tu viens d'en bas ? Tu n'aurais pas croisé un nain qui se plaint de la chaleur ?",
+  "secours": [
+   "Orvald est parti au désert chercher du fer. Du fer ! Comme si on en manquait.",
+   "Il m'écrit qu'il a trop chaud. À chaque lettre.",
+   "Dis-lui que la soupe l'attend."
+  ]
+ },
+ {
+  "id": "mali",
+  "nom": "Mali",
+  "role": "enfant de Khazdur",
+  "lieu": [
+   "village",
+   -3,
+   3
+  ],
+  "rayon": 3,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "barde",
+   "peau": "light",
+   "coiffure": "ch_queue_haute",
+   "cheveux": "ginger",
+   "yeux": "blue",
+   "barbe": "",
+   "tenue": "red",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Elle court partout et grimpe sur tout.",
+  "raison": "Descendre un jour dans la mine, comme les grands.",
+  "quotidien": "Elle lance des boules de neige sur les braseros.",
+  "salut": "T'as vu ? Le brasero a fait pschhh !",
+  "secours": [
+   "Brann dit que la mine de l'est est fermée. Il y a des bruits.",
+   "Le cairn du Nordhal, j'y suis allée une fois. Il faisait si froid que mes tresses ont gelé.",
+   "Les gardiens de pierre du Hall, ils bougent la nuit. C'est vrai !"
+  ]
  }
 ]

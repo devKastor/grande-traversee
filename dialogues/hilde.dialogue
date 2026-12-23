@@ -1,0 +1,46 @@
+# Hilde, forgeronne de Khazdur : deux lingots d'argent-de-roche, puis sa forge est ouverte au voyageur.
+~ debut
+[si enclume == 2] => forge
+[si enclume == 1] => attente
+Hilde: Ne reste pas dans la fumée. Viens par ici, où on y voit.
+- Que forges-tu ? => quoi
+- Je peux t'aider ? => aider
+- Au revoir. => FIN
+
+~ quoi
+Hilde: Des haches, surtout. En argent-de-roche : elles ne s'émoussent pas sur la pierre, et la pierre, ici, il y en a.
+Hilde: Et pour les maîtres, des heaumes de givre. Ma mère en a forgé trois dans sa vie. Moi, deux.
+=> debut
+
+~ aider
+Hilde: Mes réserves sont vides : Brann garde tout son argent pour ses élèves. Apporte-moi deux lingots d'argent-de-roche.
+Hilde: Tu sais forger ? Deux éclats donnent un lingot. Kadir, en bas, sait faire, et il paraît qu'il t'apprend.
+- Je les apporte. => oui
+- Une autre fois. => FIN
+
+~ oui
+set enclume = 1
+Hilde: Bien. Et ne les laisse pas refroidir dans la neige : l'argent n'aime pas les chocs.
+=> FIN
+
+~ attente
+[si sac_lingot_argent >= 2] => rendre
+Hilde: Deux lingots d'argent-de-roche. Les éclats se piochent au pied des éperons, sur les pentes.
+=> FIN
+
+~ rendre
+set enclume = 2
+set sac_lingot_argent += -2
+set pieces += 60
+Hilde: Ils chantent ! Écoute… Bon argent, bien coulé.
+Hilde: Soixante pièces. Et ma forge est la tienne, quand tu veux : on ne refuse pas l'enclume à qui sait faire un lingot.
+=> FIN
+
+~ forge
+Hilde: Le feu est chaud. Tu forges ?
+- Au travail. => ouvrir
+- Pas maintenant. => FIN
+
+~ ouvrir
+set atelier = 1
+=> FIN

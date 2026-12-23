@@ -171,7 +171,7 @@ func _competences() -> void:
 
 
 ## L'herboristerie plafonne au rang compagnon : le rang maître vient de l'épreuve de Talwë.
-## Les autres métiers montent jusqu'à maître par la seule pratique.
+## Le minage aussi (épreuve de Brann). Les autres métiers montent jusqu'à maître par la seule pratique.
 func _metiers() -> void:
 	var M = preload("res://scripts/metiers.gd")
 	var e := {"herbo_rang": 1, "alchimie_rang": 1}
@@ -180,6 +180,10 @@ func _metiers() -> void:
 		M.pratiquer(e, "alchimie")
 	verifier(M.rang(e, "herbo") == 2, "herboristerie plafonnée à compagnon sans l'épreuve")
 	verifier(M.rang(e, "alchimie") == 3, "alchimie maître par la pratique")
+	var e2 := {"minage_rang": 1}
+	for i in 60:
+		M.pratiquer(e2, "minage")
+	verifier(M.rang(e2, "minage") == 2, "minage plafonné à compagnon sans l'épreuve de Brann")
 	verifier(M.texte(e, "herbo").contains("Talwë"), "le texte du métier nomme la maîtresse")
 	for r in M.RESSOURCES:
 		verifier(FileAccess.file_exists("res://assets/icones/%s.png" % r[0]), "icône de la ressource " + r[0])

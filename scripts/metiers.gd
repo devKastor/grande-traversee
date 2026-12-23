@@ -21,13 +21,16 @@ const RESSOURCES := [
 	["fougere_argent", "Fougère d'argent", "herbo", "SYLVE_PROFONDE", "JUNGLE", Color("d8f0e8"), 14, 1, ""],
 	["lunaire", "Lunaire", "herbo", "CLAIRIERES", "PRAIRIE", Color("e8ecff"), 10, 1, ""],
 	["veilleuse", "Veilleuse", "herbo", "SYLVE_PROFONDE", "LANDE", Color("8ad8ff"), 7, 2, "eau"],
+	["argent_roche", "Argent-de-roche", "minage", "PENTES_KHAZDUR", "TERRE_ARIDE", Color("e8eef8"), 12, 1, "roche"],
+	["fer", "Minerai de fer", "minage", "PENTES_KHAZDUR", "TERRE_ARIDE", Color("ff6a4a"), 8, 1, "roche"],
+	["pierre_givre", "Pierre de givre", "minage", "NEIGES_KHAZDUR", "SABLE", Color("a0f0ff"), 8, 2, "roche"],
 ]
 const METIERS := {"herbo": "Herboristerie", "minage": "Minage", "forge": "Forge", "alchimie": "Alchimie"}
 const OUTILS := {"herbo": "serpe d'herboriste", "minage": "pioche", "forge": "marteau", "alchimie": "alambic"}
 const MAITRES := {"herbo": "Nadia, à la palmeraie de Sablerive", "minage": "Dagna, aux Dents Rouges de Sablerive",
 	"forge": "Kadir, quand il aura sa forge", "alchimie": "Ilyas, quand il aura des fioles"}
 ## Les métiers dont le rang maître ne vient pas de la pratique seule : il faut l'épreuve d'un maître.
-const MAITRISE := {"herbo": "Talwë, à Elenwë"}
+const MAITRISE := {"herbo": "Talwë, à Elenwë", "minage": "Brann, à Khazdur"}
 
 ## Les recettes de chaque atelier : [produit (clé du sac), nom, quantité, ingrédients, rang requis, note]
 const RECETTES := {
@@ -38,6 +41,8 @@ const RECETTES := {
 		["sac_lingot_fer", "Lingot de fer", 1, {"sac_fer": 2}, 1, "Le fer des Dents Rouges : la base des lames et des armures."],
 		["sac_lingot_arcanium", "Lingot d'arcanium", 1, {"sac_arcanium": 1, "sac_lingot_fer": 1}, 2,
 			"De la magie figée prise dans le fer. Seul un compagnon sait la tenir au feu."],
+		["sac_lingot_argent", "Lingot d'argent-de-roche", 1, {"sac_argent_roche": 2}, 1,
+			"L'argent des pentes de Khazdur : il ne rouille pas, il ne ternit pas, il chante sous le marteau."],
 	],
 	"alchimie": [
 		["potions", "Potion de soin", 1, {"sac_fiole": 1, "sac_armoise": 1}, 1, "L'armoise des dunes, infusée et filtrée."],

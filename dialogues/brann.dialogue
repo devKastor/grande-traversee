@@ -1,0 +1,82 @@
+# Brann, maître mineur de Khazdur : l'argent des pentes, puis l'épreuve du givre et le rang maître.
+~ debut
+[si minage_rang == 0] => profane
+[si maitrise_mine == 2] => maitre
+[si maitrise_mine == 1] => epreuve_attente
+[si filon == 1] => filon_attente
+[si filon == 2] => apres_filon
+Brann: Tu tiens ta pioche comme une louche. On va arranger ça.
+- Qu'y a-t-il dans ces montagnes ? => roches
+- Apprends-moi à miner comme ici. => filon
+- Au revoir. => FIN
+
+~ profane
+Brann: Pas de pioche ? Alors pas de mine. Une main nue sur la roche, c'est une main cassée.
+Brann: Dagna, aux Dents Rouges, en bas dans le désert, apprend aux débutants. Elle est bonne. Pour une naine du sud.
+=> FIN
+
+~ roches
+Brann: L'argent-de-roche, au pied des éperons, sur les pentes. Il ne rouille jamais. Hilde en fait des haches.
+Brann: Le fer, aussi, un peu partout. Et dans les neiges, la pierre de givre : froide comme la nuit, et qui se fend si on frappe en colère.
+=> debut
+
+~ filon
+Brann: Rapporte-moi quatre éclats d'argent-de-roche. Frappe au pied de la paroi, pas au milieu : la roche se tient par le bas.
+- J'y vais. => filon_oui
+- Plus tard. => FIN
+
+~ filon_oui
+set filon = 1
+Brann: Et écoute. La roche sonne creux là où le filon passe. Tout le reste, c'est de la sueur pour rien.
+=> FIN
+
+~ filon_attente
+[si sac_argent_roche >= 4] => filon_rendre
+Brann: Quatre éclats d'argent-de-roche. Au pied des éperons, sur les pentes. Écoute où ça sonne creux.
+=> FIN
+
+~ filon_rendre
+set filon = 2
+set sac_argent_roche += -4
+set pieces += 40
+Brann: Propres. Pas un éclat écrasé. Tu as écouté.
+Brann: Quarante pièces. Et un conseil : deux éclats font un lingot, chez Hilde ou chez ton forgeron du désert.
+=> FIN
+
+~ apres_filon
+[si minage_rang < 2] => trop_tot
+[si minage_xp >= 40] => epreuve
+Brann: Compagnon, oui. Mais quarante coups de pioche bien placés, et je te mettrai à l'épreuve. Pas avant.
+=> FIN
+
+~ trop_tot
+Brann: Encore apprenti. Mine. Mine encore. Le bras apprend avant la tête.
+=> FIN
+
+~ epreuve
+Brann: Ton bras a assez frappé. L'épreuve des maîtres : trois pierres de givre, dans les neiges.
+Brann: Elles se fendent si tu frappes en colère. Une pierre fendue, et tu recommences.
+- J'accepte l'épreuve. => epreuve_oui
+- Pas encore. => FIN
+
+~ epreuve_oui
+set maitrise_mine = 1
+Brann: Les neiges, au nord, au pied des rochers. Respire avant chaque coup.
+=> FIN
+
+~ epreuve_attente
+[si sac_pierre_givre >= 3] => epreuve_rendre
+Brann: Trois pierres de givre, au pied des rochers des neiges. Respire avant chaque coup.
+=> FIN
+
+~ epreuve_rendre
+set maitrise_mine = 2
+set minage_rang = 3
+set sac_pierre_givre += -3
+Brann: … Pas une fêlure. Pas une seule.
+Brann: C'est dit, devant la montagne : tu es maître mineur. Chaque filon te donnera double, désormais.
+Brann: Garde du givre pour Hilde. Un maître forgeron en fait un heaume qui reste froid même au feu.
+=> FIN
+
+~ maitre
+Brann: Maître. La roche te parle, maintenant. Ça se voit à ta façon de la regarder.

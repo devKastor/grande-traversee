@@ -1,0 +1,16 @@
+# Dorn, gardien du Grand Hall : les noms gravés, les morts dans la pierre, et le Nordhal.
+~ debut
+Dorn: Le Hall t'accueille, voyageur. Ôte ta cape : ici, la pierre est chaude.
+- Parle-moi du Hall. => hall
+- Qu'y a-t-il au Nordhal ? => nordhal
+- Au revoir. => FIN
+
+~ hall
+Dorn: Mille hivers que le Hall est taillé. Chaque colonne porte les noms d'une lignée.
+Dorn: Quand un nain meurt, on grave son nom, et on le couche dans la pierre, sous nos pieds. Ici, personne n'est jamais seul.
+=> debut
+
+~ nordhal
+Dorn: Les Guerriers du Nord. Ils vivent au-delà du cairn, dans les neiges qui ne fondent jamais.
+Dorn: Ils ne descendent pas, ils n'aiment pas qu'on monte. Ils gardent quelque chose, là-haut. Mon grand-père disait : une porte.
+=> FIN

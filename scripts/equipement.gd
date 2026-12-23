@@ -52,6 +52,10 @@ const PIECES := {
 		"Tressée de fougère d'argent par une main de Sylvain. Elle ne fait aucun bruit dans le sous-bois."],
 	"gants_ecorce": ["Gants d'écorce", "mains", {"attaque": 2, "defense": 3}, "Racines de l'Aïeul",
 		"De l'écorce assouplie à la sève. Ils tiennent la serpe comme l'épée."],
+	"hache_khazdur": ["Hache de Khazdur", "arme", {"attaque": 9, "defense": 1}, "forge",
+		"Une hache naine à double tranchant, l'argent-de-roche sur le fil. Elle ne s'émousse pas sur la pierre."],
+	"heaume_givre": ["Heaume de givre", "tete", {"defense": 5, "pv_max": 8}, "forge",
+		"La pierre de givre fondue dans l'argent : un heaume qui reste froid même au feu. Œuvre de maître."],
 	"medaille": ["Médaille des Mirages", "bijou", {"attaque": 3, "defense": 3}, "Arène des Mirages",
 		"La médaille de ceux qui ont vaincu l'Arène des Mirages."],
 }
@@ -70,6 +74,8 @@ const FORGE := [
 	["plastron", {"sac_lingot_fer": 3}, 2],
 	["lame_arcanium", {"sac_lingot_arcanium": 2, "sac_lingot_fer": 1}, 2],
 	["ecailles_paria", {"sac_ecaille": 4, "sac_lingot_fer": 1}, 2],
+	["hache_khazdur", {"sac_lingot_argent": 2, "sac_lingot_fer": 1}, 2],
+	["heaume_givre", {"sac_pierre_givre": 2, "sac_lingot_argent": 1}, 3],
 ]
 
 
