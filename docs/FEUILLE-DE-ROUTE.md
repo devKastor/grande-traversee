@@ -12,7 +12,7 @@ Outils : vérifier licence (MIT/Apache/Unlicense/CC0/CC-BY-SA) ; addons dans `ad
 
 ## Tâches (dans l'ordre)
 
-- [ ] 1. Corriger les sapins (feuillage décollé du tronc) dans `scripts/ile.gd` `_objets`.
+- [x] 1. Corriger les sapins (feuillage décollé du tronc) dans `scripts/ile.gd` `_objets`.
 - [ ] 2. HUD : carte ronde ancrée au coin haut droit (suit la taille de la fenêtre), bouton menu d'options collé à la carte (Reprendre, Sauvegarder, Quitter) ; tous les éléments du HUD en ancres, pas en positions fixes.
 - [ ] 3. Sauvegarde `user://sauvegarde.json` : apparence, position, état des quêtes ; menu « Continuer / Nouvelle partie » au lancement.
 - [ ] 4. Dialogue Manager (nathanhoad, MIT) : installer dans `addons/` (vérifier compat Godot 4.3, sinon version compatible), retirer l'IA des dialogues (garder `ollama.gd` hors service), écrire `dialogues/*.dialogue` des six Exilés avec choix ; Maëlle = tutoriel.
@@ -26,3 +26,4 @@ Outils : vérifier licence (MIT/Apache/Unlicense/CC0/CC-BY-SA) ; addons dans `ad
 
 ## Journal
 - 2026-12-22 : feuille créée. État : île LPC, création de perso, 6 PNJ (IA locale), carte.
+- 2026-12-22 : tâche 1 faite (grands arbres espacés sur 5 rangées : plus de feuillage sur le tronc d'un autre).

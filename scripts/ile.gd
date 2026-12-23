@@ -275,11 +275,14 @@ func _chemins() -> void:
 
 # ---------------------------------------------------------------- Décor
 
-func _libre_autour(x: int, y: int, r: int) -> bool:
-	for yy in range(y - r, y + r + 1):
+func _libre_autour(x: int, y: int, r: int, rv: int = -1) -> bool:
+	if rv < 0:
+		rv = r
+	for yy in range(y - rv, y + rv + 1):
 		for xx in range(x - r, x + r + 1):
 			if dans(xx, yy):
-				if deco[idx(xx, yy)] != Deco.RIEN:
+				var dd := deco[idx(xx, yy)]
+				if dd != Deco.RIEN and (dd == Deco.TRONC or absi(yy - y) <= 1):
 					return false
 				var s := sol[idx(xx, yy)]
 				if s in [Sol.CHEMIN, Sol.PAVE, Sol.PONTON] and absi(xx - x) <= 1 and absi(yy - y) <= 1:
@@ -316,7 +319,9 @@ func _decor() -> void:
 			if dd == Deco.RIEN:
 				continue
 			var grand := dd == Deco.ARBRE_ROND or dd == Deco.SAPIN
-			if not _libre_autour(x, y, 2 if grand else 1):
+			# Un grand arbre fait 5 tuiles de haut : pas d'autre arbre dans sa colonne,
+			# sinon un feuillage recouvre le tronc d'un autre et semble flotter.
+			if not _libre_autour(x, y, 2 if grand else 1, 5 if grand else 1):
 				continue
 			deco[i] = Deco.TRONC if grand else dd
 			arbres.append([dd, x, y])
