@@ -139,6 +139,15 @@ func _ready() -> void:
 		await get_tree().create_timer(1.8).timeout
 		await _capturer(args[args.find("--capture-rite") + 1])
 		return
+	if "--capture-lien" in args:
+		var m = _lancer_monde(Apparence.defaut())
+		for i in 10:
+			await get_tree().process_frame
+		m.quetes["lien"] = "Ailés"
+		m._choisir_lien()
+		await get_tree().create_timer(1.0).timeout
+		await _capturer(args[args.find("--capture-lien") + 1])
+		return
 	if "--capture-titre" in args:
 		_accueil()
 		await _capturer(args[args.find("--capture-titre") + 1])

@@ -14,6 +14,9 @@ const Creature = preload("res://scripts/creature.gd")
 const Combat = preload("res://scripts/combat.gd")
 const Cinematique = preload("res://scripts/cinematique.gd")
 const ScenesOvox = preload("res://scripts/scenes_ovox.gd")
+const ChoixLien = preload("res://scripts/choix_lien.gd")
+const Liens = preload("res://scripts/liens.gd")
+const Regles = preload("res://scripts/regles_combat.gd")
 const EQUIPE_MAX := 6
 const LIEUX_CARTE := ["NORD", "SUD", "OUEST", "VOLCAN"]
 const PORTEE := 44.0
@@ -37,6 +40,7 @@ var morceaux: Array = []     # [texture, position] : la carte, pour le décor de
 var aventurier_etat: Dictionary = {"niveau": 1, "xp": 0}
 var combat = null
 var _repit := 0.0             # quelques secondes sans rencontre après un combat
+var _seve := 0.0
 var _trace: Array = []        # positions passées de l'aventurier, pour la file des compagnes
 var _avant_dialogue: Dictionary = {}
 
@@ -105,6 +109,7 @@ func _hud() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.preparer(ile, "%s — %s" % [donnees["nom"], donnees.get("classe_nom", "")])
+	_appliquer_lien()
 	hud.quitter.connect(func():
 		sauver()
 		get_tree().quit())
@@ -209,6 +214,7 @@ func _voir_creatures() -> void:
 		c.montrer_nom(dist < 110.0)
 		if dist < 140.0 and not quetes.has("vu_" + c.fiche["id"]):
 			quetes["vu_" + c.fiche["id"]] = 1
+			quetes["especes_vues"] = int(quetes.get("especes_vues", 0)) + 1
 			hud.dire("Nouvelle créature : %s" % c.fiche["nom"], "journal")
 			Style.jouer("quete", -10.0)
 
@@ -227,6 +233,7 @@ func _fin_combat(resultat: String, c) -> void:
 	_repit = 2.5
 	match resultat:
 		"victoire", "capture":
+			quetes["victoires_lien"] = int(quetes.get("victoires_lien", 0)) + 1
 			sauvages.erase(c)
 			var fiche: Dictionary = c.fiche
 			var gite: Vector2 = c.gite
@@ -259,6 +266,33 @@ func _repeupler(fiche: Dictionary, gite: Vector2) -> void:
 	c.gite = gite
 	entites.add_child(c)
 	sauvages.append(c)
+
+
+func _choisir_lien() -> void:
+	quetes["lien_choix"] = 0
+	var c = ChoixLien.new()
+	combat = c
+	add_child(c)
+	c.ouvrir(fiches_creatures, lien())
+	var id: String = await c.choisi
+	combat = null
+	quetes["lien"] = id
+	quetes["victoires_lien"] = 0
+	_appliquer_lien()
+	hud.dire("Ton lien fort : les %s." % Liens.nom(id), "quete")
+	sauver()
+
+
+func lien() -> String:
+	return str(quetes.get("lien", ""))
+
+
+func _appliquer_lien() -> void:
+	joueur.bonus_vitesse = 1.2 if lien() == "Ailés" else 1.0
+	var t := "%s — %s" % [donnees["nom"], donnees.get("classe_nom", "")]
+	if lien() != "":
+		t += "  ·  lien : %s" % Liens.nom(lien())
+	hud.qui.text = t
 
 
 func _rite() -> void:
@@ -311,7 +345,13 @@ func _ramasser(o) -> void:
 	objets.erase(o)
 	quetes["pris_" + o.id] = 1
 	quetes[o.compteur] = int(quetes.get(o.compteur, 0)) + 1
-	hud.dire("%s ramassée (%d)" % [o.nom, quetes[o.compteur]], o.icone)
+	if lien() == "Gelées" and randf() < 0.3:
+		quetes[o.compteur] = int(quetes[o.compteur]) + 1
+	if lien() == "Insectes" and randf() < 0.2:
+		quetes["potions"] = int(quetes.get("potions", 0)) + 1
+		hud.dire("%s ramassée… et une potion cachée dessous !" % o.nom, "potion")
+	else:
+		hud.dire("%s ramassée (%d)" % [o.nom, quetes[o.compteur]], o.icone)
 	Style.jouer("ramasser", -4.0)
 	o.queue_free()
 
@@ -369,6 +409,8 @@ func _fin_dialogue() -> void:
 			Style.jouer("quete", -4.0)
 	if int(quetes.get("rite", 0)) == 2:
 		_rite()
+	if int(quetes.get("lien_choix", 0)) == 1:
+		_choisir_lien()
 	if int(quetes.get("potions", 0)) > int(_avant_dialogue.get("potions", 0)):
 		hud.dire("Tu reçois %d potions de soin." % (int(quetes["potions"]) - int(_avant_dialogue.get("potions", 0))), "potion")
 	for h in habitants:
@@ -405,6 +447,16 @@ func _process(_delta: float) -> void:
 			_ramasser(o)
 	_suivre_compagnes()
 	_voir_creatures()
+	if lien() == "Flores":
+		_seve += _delta
+		if _seve > 4.0:
+			_seve = 0.0
+			for e in equipe:
+				if e.has("pv"):
+					var max_pv: int = Regles.creature(fiches_creatures[e["id"]], int(e["niveau"]))["pv_max"]
+					e["pv"] = int(e["pv"]) + 1
+					if int(e["pv"]) >= max_pv:
+						e.erase("pv")
 	if _repit <= 0.0 and not dialogue.visible and not hud.ouvert():
 		for c in sauvages:
 			if is_instance_valid(c) and c.position.distance_to(joueur.position) < 20.0:

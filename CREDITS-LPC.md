@@ -141,3 +141,5 @@ Licences des artistes ci-dessous (CC-BY-SA 3.0, GPL 3.0, OGA-BY, CC0…).
 ## Créatures (`assets/creatures/`)
 
 - Monstres des LPC Base Assets (chauve-souris, abeille, ver géant, œil, spectre, fleur carnivore, slime, serpent) : Charles Sanchez (CharlesGabriel), CC-BY-SA 3.0 ou GPL 3.0 — https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles . Le jeu les recolore et leur ajoute une lueur.
+
+- Icône des Dragons (`assets/icones/dragon.png`) : même pack 7Soul1, CC0.

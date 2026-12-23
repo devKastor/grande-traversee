@@ -39,6 +39,12 @@ func commencer(p_monde, sauvage) -> void:
 	var a: Dictionary = monde.aventurier_etat
 	heros = R.aventurier(monde.donnees["nom"], monde.donnees["classe"], int(a["niveau"]), int(a.get("pv", -1)))
 	ennemi = R.creature(sauvage.fiche, sauvage.niveau)
+	# Lien fort : avantages de combat de l'équipe.
+	for c in equipe:
+		if monde.lien() == "Vers":
+			c["defense"] = int(c["defense"] * 1.15)
+		if monde.lien() == "Reptiles":
+			c["vitesse"] += 3
 	_decor()
 	_interface()
 	actif = _premier_debout()
@@ -338,7 +344,8 @@ func _apprivoiser() -> void:
 	tw.tween_property(vue_ennemi, "scale", Vector2(2.7, 3.3), 0.18)
 	tw.tween_property(vue_ennemi, "scale", Vector2(3, 3), 0.18)
 	await tw.finished
-	if randf() < R.chance_capture(ennemi, heros["niveau"]):
+	var bonus := 0.15 if ennemi["fiche"]["famille"] == monde.lien() else 0.0
+	if randf() < R.chance_capture(ennemi, heros["niveau"]) + bonus:
 		Style.jouer("capture", -4.0)
 		var t2 := create_tween()
 		t2.tween_property(vue_ennemi, "modulate", Color(2, 2, 1.6), 0.25)
@@ -475,6 +482,8 @@ func _terminer() -> void:
 	_vider()
 	if _fin == "victoire" or _fin == "capture":
 		var gain := R.experience(ennemi["niveau"])
+		if monde.lien() == "Esprits":
+			gain = int(gain * 1.25)
 		var monte: Array = []
 		for c in [actif, heros]:
 			if c["pv"] <= 0 and c != heros:

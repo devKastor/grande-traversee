@@ -3,6 +3,7 @@ extends Node2D
 
 const Personnage = preload("res://scripts/personnage.gd")
 const VITESSE := 110.0
+var bonus_vitesse := 1.0   # lien fort des Ailés : +20 %
 
 var ile
 var donnees: Dictionary
@@ -35,7 +36,7 @@ func _process(delta: float) -> void:
 			perso.direction = 3 if dir.x > 0.0 else 1
 		else:
 			perso.direction = 2 if dir.y > 0.0 else 0
-		var dep := dir.normalized() * VITESSE * delta
+		var dep := dir.normalized() * VITESSE * bonus_vitesse * delta
 		var np := position + Vector2(dep.x, 0)
 		if _libre(np):
 			position = np

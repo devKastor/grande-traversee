@@ -1,5 +1,10 @@
 # Ysolde, guérisseuse : les mousses lumineuses.
 ~ debut
+[si lien_etape == 1] => lien_attente
+[si lien_etape == 3] => lien_retour
+=> normal
+
+~ normal
 [si mousses == 2] => fini
 [si mousses == 1] => attente
 Ysolde: Entre, entre. Tu n'es pas blessé, au moins ?
@@ -7,6 +12,7 @@ Ysolde: Je soigne les gens et les bêtes de l'île. Mais pour mon meilleur remè
 Ysolde: Elles poussent dans la forêt du sud, au pied des grands arbres, là où le soleil n'entre presque pas.
 - J'irai t'en chercher. => accepte
 - Pourquoi des soins, sans combats ? => soins
+[si lien_etape == 0] - On dit que tu connais les liens forts. => lien
 - Une autre fois. => FIN
 
 ~ soins
@@ -23,7 +29,8 @@ Ysolde: Cinq touffes suffiront. Tu les reconnaîtras : elles brillent d'un vert 
 ~ attente
 [si mousses_ramassees >= 5] => livrer
 Ysolde: Les mousses lumineuses poussent dans la forêt du sud. Il m'en faut cinq.
-=> FIN
+[si lien_etape == 0] - Parle-moi des liens forts. => lien
+- J'y retourne. => FIN
 
 ~ livrer
 Ysolde: Oh, elles sont superbes. Merci, {nom}.
@@ -34,4 +41,39 @@ Ysolde: Tiens, deux potions de soin. Garde-les toujours sur toi.
 
 ~ fini
 Ysolde: Mes remèdes tiennent grâce à toi. Reviens me voir si tu es blessé.
+[si lien_etape == 0] - Parle-moi des liens forts. => lien
+- À bientôt, Ysolde. => FIN
+
+~ lien
+Ysolde: Chaque voyageur a une famille de bêtes avec qui tout devient facile. On l'appelle le lien fort.
+Ysolde: Elles se laissent approcher, elles grandissent mieux à tes côtés. Mais un lien ne se choisit pas au hasard.
+Ysolde: Va regarder vivre les créatures de l'île. Observe trois espèces différentes, de près, puis reviens me voir.
+set lien_etape = 1
+=> FIN
+
+~ lien_attente
+[si especes_vues >= 3] => lien_pret
+Ysolde: Observe encore. Trois espèces différentes, de près. Prends ton temps.
+=> normal
+
+~ lien_pret
+Ysolde: Tu as regardé avec attention, je le vois dans tes yeux.
+Ysolde: Ferme-les. Écoute. Quelle famille t'appelle ?
+set lien_etape = 3
+set lien_choix = 1
+=> FIN
+
+~ lien_retour
+Ysolde: Alors, ce lien ? Il te va bien ?
+- Je voudrais changer de lien. => change
+- Il me va très bien. => normal
+
+~ change
+[si victoires_lien >= 3] => change_ok
+Ysolde: Un lien ne se défait pas sur un caprice. Mène d'abord trois combats victorieux avec celui-ci.
+=> FIN
+
+~ change_ok
+Ysolde: Tu l'as éprouvé. Si ton cœur a changé, ferme les yeux encore une fois.
+set lien_choix = 1
 => FIN
