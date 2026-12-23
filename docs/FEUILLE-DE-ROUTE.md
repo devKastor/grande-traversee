@@ -72,6 +72,10 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 43. La Sylve d'Elenwë, la carte : forêt profonde et ancienne (grands arbres, sous-bois, clairières de lumière, ruisseaux), un village sylvain dans les arbres (passerelles, maisons-troncs), intérieurs.
 - [x] 44. Les Sylvains et l'herboristerie avancée : habitants, maître herboriste (rang maître), plantes rares de la Sylve, nouvelles recettes d'alchimie ; quêtes qui enseignent le métier.
 - [x] 45. La faune de la Sylve et un donjon : les racines creuses sous le plus vieil arbre, où la Brèche a touché la sève ; boss et butin.
+- [ ] 46. Bloc 5 annoncé : vers les Monts Khazdur, au nord des Steppes (un col qui monte depuis les collines du Vent, Orvald et les nains déjà évoqués à Néfra, un messager nain, la carte du monde à jour).
+- [ ] 47. Les Monts Khazdur, la carte : pentes rocheuses, cols enneigés, lacs gelés, entrées de mines, et la cité naine taillée dans la roche (portes monumentales, forges, halls) ; intérieurs.
+- [ ] 48. Les Nains et le minage et la forge avancés : habitants, maître mineur (rang maître par épreuve, comme Talwë pour l'herboristerie), filons rares des monts, nouvelles recettes de forge ; quêtes qui enseignent le métier.
+- [ ] 49. La faune des monts et l'Épreuve de l'Enclume, une arène naine (duels dans un hall de pierre) avec le troisième sceau ; puis les Guerriers du Nord évoqués, plus haut, au Nordhal.
 
 ## Journal
 - 2026-12-22 : feuille créée. État : île LPC, création de perso, 6 PNJ (IA locale), carte.
