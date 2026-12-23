@@ -1,0 +1,15 @@
+# Lysandre, jardinière des jardins suspendus, venue d'Elenwë.
+~ debut
+Lysandre: Doucement, tu marches sur mes semis.
+- Comment les jardins tiennent-ils ? => tenir
+- Tu viens d'où ? => origine
+- Pardon. => FIN
+
+~ tenir
+Lysandre: Le Fil affleure sous les terrasses. Il soulève un peu la terre, la nuit surtout. Les Arcanistes disent que c'est mesurable. Moi, je dis que c'est beau.
+=> debut
+
+~ origine
+Lysandre: D'Elenwë, dans la Sylve. Talwë était ma maîtresse. Ici, les plantes sont plus bleues, et plus têtues.
+Lysandre: Si tu cueilles une fleur d'azur, prends-la en entier, avec la tige. Elle repoussera mieux.
+=> debut
