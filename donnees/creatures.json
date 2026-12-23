@@ -4,16 +4,16 @@
   "nom": "Braisille",
   "famille": "Gelées",
   "element": "feu",
-  "image": "slime",
+  "image": "braisille_ia",
   "cadre": [
-   32,
-   32
+   57,
+   40
   ],
-  "echelle": 1.1,
+  "echelle": 1.0,
   "teinte": [
-   -0.31,
-   1.35,
-   1.2
+   0.0,
+   1.0,
+   1.0
   ],
   "lueur": "ff7a2a",
   "zone": "VOLCAN",
@@ -39,16 +39,16 @@
   "nom": "Cendraile",
   "famille": "Ailés",
   "element": "air",
-  "image": "bat",
+  "image": "cendraile_ia",
   "cadre": [
-   32,
-   32
+   48,
+   42
   ],
-  "echelle": 1.15,
+  "echelle": 1.0,
   "teinte": [
-   0.25,
-   0.25,
-   0.8
+   0.0,
+   1.0,
+   1.0
   ],
   "lueur": "ffb347",
   "zone": "VOLCAN",
@@ -74,16 +74,16 @@
   "nom": "Lucibée",
   "famille": "Insectes",
   "element": "lumiere",
-  "image": "bee",
+  "image": "lucibee_ia",
   "cadre": [
-   32,
-   32
+   50,
+   40
   ],
-  "echelle": 1.1,
+  "echelle": 1.0,
   "teinte": [
-   0.45,
-   0.9,
-   1.15
+   0.0,
+   1.0,
+   1.0
   ],
   "lueur": "6ff7ff",
   "zone": "SUD",
@@ -108,16 +108,16 @@
   "nom": "Gueulombre",
   "famille": "Flores",
   "element": "plante",
-  "image": "man_eater_flower",
+  "image": "gueulombre_ia",
   "cadre": [
-   60,
-   76
+   68,
+   66
   ],
-  "echelle": 0.75,
+  "echelle": 1.0,
   "teinte": [
-   0.72,
-   1.1,
-   0.95
+   0.0,
+   1.0,
+   1.0
   ],
   "lueur": "c56bff",
   "zone": "SUD",
@@ -142,16 +142,16 @@
   "nom": "Sablovore",
   "famille": "Vers",
   "element": "terre",
-  "image": "big_worm",
+  "image": "sablovore_ia",
   "cadre": [
-   35,
-   50
+   62,
+   58
   ],
-  "echelle": 0.85,
+  "echelle": 1.0,
   "teinte": [
-   0.04,
-   0.7,
-   1.05
+   0.0,
+   1.0,
+   1.0
   ],
   "lueur": "",
   "zone": "NORD",
@@ -178,16 +178,16 @@
   "nom": "Sinuane",
   "famille": "Reptiles",
   "element": "poison",
-  "image": "snake",
+  "image": "sinuane_ia",
   "cadre": [
-   32,
-   32
+   38,
+   42
   ],
-  "echelle": 1.1,
+  "echelle": 1.0,
   "teinte": [
-   -0.12,
-   1.25,
-   1.2
+   0.0,
+   1.0,
+   1.0
   ],
   "lueur": "d7ff4a",
   "zone": "NORD",
@@ -214,16 +214,16 @@
   "nom": "Veilbrume",
   "famille": "Esprits",
   "element": "esprit",
-  "image": "eyeball",
+  "image": "veilbrume_ia",
   "cadre": [
-   32,
-   38
+   40,
+   50
   ],
   "echelle": 1.0,
   "teinte": [
-   0.55,
-   0.5,
-   1.1
+   0.0,
+   1.0,
+   1.0
   ],
   "lueur": "a9d8ff",
   "zone": "OUEST",
@@ -248,16 +248,16 @@
   "nom": "Hurlevent",
   "famille": "Esprits",
   "element": "air",
-  "image": "ghost",
+  "image": "hurlevent_ia",
   "cadre": [
-   40,
-   46
+   47,
+   54
   ],
-  "echelle": 0.9,
+  "echelle": 1.0,
   "teinte": [
-   0.38,
-   0.45,
-   1.05
+   0.0,
+   1.0,
+   1.0
   ],
   "lueur": "dff8ff",
   "zone": "OUEST",
@@ -282,16 +282,16 @@
   "nom": "Vitrogarde",
   "famille": "Esprits",
   "element": "terre",
-  "image": "golem",
+  "image": "vitrogarde_ia",
   "cadre": [
-   64,
-   64
+   62,
+   68
   ],
-  "echelle": 0.85,
+  "echelle": 1.0,
   "teinte": [
-   0.22,
-   3.0,
-   0.95
+   0.0,
+   1.0,
+   1.0
   ],
   "lueur": "b07cff",
   "zone": "VOLCAN",
@@ -317,16 +317,16 @@
   "nom": "Plumaube",
   "famille": "Ailés",
   "element": "lumiere",
-  "image": "oiseau_aigle",
+  "image": "plumaube_ia",
   "cadre": [
-   32,
-   32
+   49,
+   44
   ],
-  "echelle": 1.2,
+  "echelle": 1.0,
   "teinte": [
-   0.4,
-   1.2,
-   1.1
+   0.0,
+   1.0,
+   1.0
   ],
   "lueur": "7cf5d8",
   "zone": "SUD",
@@ -351,16 +351,16 @@
   "nom": "Brumaile",
   "famille": "Ailés",
   "element": "air",
-  "image": "oiseau_huppe",
+  "image": "brumaile_ia",
   "cadre": [
-   32,
-   32
+   65,
+   44
   ],
-  "echelle": 1.15,
+  "echelle": 1.0,
   "teinte": [
    0.0,
    1.0,
-   1.05
+   1.0
   ],
   "lueur": "cfe8ff",
   "zone": "OUEST",
@@ -385,16 +385,16 @@
   "nom": "Sabluisant",
   "famille": "Vers",
   "element": "lumiere",
-  "image": "petit_ver",
+  "image": "sabluisant_ia",
   "cadre": [
-   64,
-   64
+   31,
+   40
   ],
-  "echelle": 0.9,
+  "echelle": 1.0,
   "teinte": [
-   0.05,
-   1.3,
-   1.1
+   0.0,
+   1.0,
+   1.0
   ],
   "lueur": "ffd36a",
   "zone": "NORD",

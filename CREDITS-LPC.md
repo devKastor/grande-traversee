@@ -140,10 +140,7 @@ Licences des artistes ci-dessous (CC-BY-SA 3.0, GPL 3.0, OGA-BY, CC0…).
 
 ## Créatures (`assets/creatures/`)
 
-- Monstres des LPC Base Assets (chauve-souris, abeille, ver géant, œil, spectre, fleur carnivore, slime, serpent) : Charles Sanchez (CharlesGabriel), CC-BY-SA 3.0 ou GPL 3.0 — https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles . Le jeu les recolore et leur ajoute une lueur.
-- Golem (Vitrogarde) : William.Thompsonj, « [LPC] Golem », CC-BY 3.0 — https://opengameart.org/content/lpc-golem . Remis au format du jeu, recoloré.
-- Oiseaux (Plumaube, Brumaile) : bluecarrot16, « [LPC] Birds », CC-BY-SA 3.0 — https://opengameart.org/content/lpc-birds . Remis au format du jeu, recolorés.
-- Petit ver (Sabluisant) : « [LPC] Monsters » réunis par bluecarrot16, CC-BY-SA 3.0 — https://opengameart.org/content/lpc-monsters . Remis au format du jeu, recoloré.
+- Les douze créatures : images générées avec Gemini (Google) d'après les descriptions de l'auteur (`docs/art/CREATURES-IA.md`), puis détourées, réduites en pixel art, contourées et animées par `outils/creatures_ia.py`. Elles font partie de l'univers d'Héréga (voir `LICENSE-UNIVERS.md`).
 - Clôture, abreuvoir et foin du ranch : « [LPC] Farm » de bluecarrot16, Wolthera van Hövell tot Westerflier (TheraHedwig) et Ivan Voirol, CC-BY 4.0 — https://opengameart.org/content/lpc-farm
 
 - Icône des Dragons (`assets/icones/dragon.png`) : même pack 7Soul1, CC0.

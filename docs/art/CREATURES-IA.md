@@ -1,15 +1,15 @@
 # Créatures : images générées par IA
 
-*Méthode choisie par l'auteur le 2026-12-23 pour la tâche 8h2.*
+*Méthode choisie par l'auteur le 2026-12-23 pour la tâche 8h2. Les douze créatures ont été faites ainsi le même jour.*
 
 ## Comment ça marche
 
-1. L'auteur génère une image par créature avec le texte ci-dessous (Gemini ou un autre outil).
-2. Il dépose les images dans son dossier de dépôt, nommées d'après l'identifiant : `braisille.png`, `cendraile.png`…
-3. Je les détoure, les réduis en pixel art de 32 à 64 px, refais les couleurs pour qu'elles s'accordent avec LPC, et les anime : face, dos, profil (le profil droit est le miroir du gauche), trois images de marche.
-4. L'ancienne image libre reste tant que la nouvelle n'est pas prête.
+1. `python3 outils/creatures_gemini.py ID` demande à Gemini une vue de face d'après la description ci-dessous, puis le dos et le profil gauche en lui redonnant la face (la créature reste la même). Fond uni magenta, ou vert ou gris foncé pour une créature rose ou violette. Environ 0,04 $US l'image.
+2. `python3 outils/creatures_ia.py DEPOT ID HAUTEUR` détoure, réduit en pixel art (contraste et saturation relevés, 28 couleurs), ajoute un contour sombre, fait le profil droit en miroir et trois images de marche (base, rebond, écrasement), avec une marge pour la lueur.
+3. Mettre `ID_ia` et le cadre affiché dans `donnees/creatures.json` (échelle 1, teinte neutre).
+4. Regarder le résultat de près : du fond resté à l'intérieur (bouche, reflets) se voit tout de suite ; régénérer alors sur un autre fond.
 
-Une seule image de trois quarts face suffit. Une deuxième vue de dos ou de profil est un bonus.
+Hauteurs retenues : 26 à 30 px pour les petites bêtes, 36 à 44 pour les moyennes, 52 à 54 pour Gueulombre et Vitrogarde.
 
 ## Le style commun (à coller avant chaque description)
 
