@@ -1,0 +1,16 @@
+# Ansel, à la porte du Conclave : l'accueil des six sceaux, et le retour vers Azuréa.
+~ debut
+Ansel: Te voici au Conclave des Gardiens. L'allée des feux mène au dais ; la Doyenne t'y attend.
+- Qui sont les Gardiens ? => qui
+- Ramène-moi à Azuréa. => retour
+- Merci. => FIN
+
+~ qui
+Ansel: Quatre Gardiens, et la Doyenne. Sarkan pour les sables, Iselde pour les vents, Brom pour la pierre, Vaëlle pour le Fil. Hesper les réunit.
+Ansel: Chacun se tient près de la pierre de son peuple. Deux pierres n'ont pas de Gardien : le Nord et la Houle. Demande à Hesper pourquoi.
+=> debut
+
+~ retour
+set cercle = 1
+Ansel: Comme tu voudras. La porte te reconnaîtra, maintenant.
+=> FIN

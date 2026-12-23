@@ -10,6 +10,7 @@ Ansel: Pour ceux que quatre peuples ont reconnus. Les Marcheurs, les Vents, l'En
 => FIN
 
 ~ message
+[si sceaux >= 6] => six
 [si conclave >= 1] => rappel
 Ansel: Quatre sceaux. Alors ce message est pour toi.
 Ansel: Il existe, au cœur de l'Illgarde, un lieu où les peuples se retrouvent quand le monde vacille : le Conclave des Gardiens.
@@ -30,4 +31,16 @@ Ansel: Regarde ta carte du monde : la porte est marquée, au cœur de l'Illgarde
 
 ~ rappel
 Ansel: Six sceaux. La porte, au cœur de l'Illgarde. Les Guerriers du Nord t'attendent au-delà du cairn du Nordhal.
+=> FIN
+
+~ six
+Ansel: Six sceaux. Les Marcheurs, les Vents, l'Enclume, la Tour, le Nord, la Houle.
+Ansel: La porte du Conclave s'ouvrira pour toi. Les Gardiens t'attendent, au cœur de l'Illgarde.
+- Ouvre la porte. => ouvrir
+- Pas encore. => FIN
+
+~ ouvrir
+set conclave = 2
+set cercle = 1
+Ansel: Tiens tes sceaux dans ta main. Tous les six. Et ne te retourne pas avant le premier feu.
 => FIN

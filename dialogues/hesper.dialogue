@@ -1,0 +1,22 @@
+# Hesper, Doyenne du Conclave, près du dais : ce qu'est le Conclave, les deux pierres sans Gardien.
+~ debut
+Hesper: Approche. Laisse-moi voir tes sceaux… Oui. Six peuples. C'est rare.
+- Qu'est-ce que le Conclave ? => conclave
+- Pourquoi deux pierres sans Gardien ? => vides
+- Et maintenant ? => suite
+- Je reviendrai. => FIN
+
+~ conclave
+Hesper: Quand la Brèche s'est ouverte, les peuples se sont battus entre eux, chacun pour sa part de ce qui restait. Il a fallu un lieu où l'on parle avant de frapper.
+Hesper: Ce lieu, c'est ici. Ce feu ne s'est pas éteint depuis. Les Gardiens veillent pour qu'il ne s'éteigne pas.
+=> debut
+
+~ vides
+Hesper: Les Guerriers du Nord gardent leurs glaces, et n'en descendent plus. Les Gens de la Houle suivent la mer, pas les conseils.
+Hesper: Leurs pierres attendent. Toi, tu portes leurs sceaux. C'est peut-être la première fois que le Nord et la Houle se tiennent ensemble au Conclave… dans ta main.
+=> debut
+
+~ suite
+Hesper: Maintenant, les Gardiens voudront te mesurer. Pas pour te faire tomber : pour savoir jusqu'où tu peux tenir.
+Hesper: Ce sera une longue épreuve. Les uns après les autres, sans repos entre deux. Prépare-toi bien. Nous t'appellerons quand le feu sera prêt.
+=> FIN

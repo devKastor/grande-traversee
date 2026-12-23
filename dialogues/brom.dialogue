@@ -1,0 +1,10 @@
+# Brom, Gardien de la pierre, près de la pierre de l'Enclume.
+~ debut
+Brom: Hm. Un anneau d'argent-de-roche au doigt. Haldora a bon goût.
+- Tu connais Haldora ? => haldora
+- Au revoir. => FIN
+
+~ haldora
+Brom: Ma cousine. Elle frappe mieux que moi. Ne lui répète pas.
+Brom: Le Conclave voulait le meilleur forgeron de Khazdur. Khazdur a envoyé le plus têtu. C'est moi.
+=> FIN

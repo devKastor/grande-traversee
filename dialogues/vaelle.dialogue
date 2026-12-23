@@ -1,0 +1,15 @@
+# Vaëlle, Gardienne du Fil, près de la pierre de la Tour.
+~ debut
+Vaëlle: Le Fil frémit autour de toi. Tu as touché quelque chose de la Brèche, n'est-ce pas ?
+- Dans les Voûtes, et sous les glaces. => breche
+- Qu'est-ce que le Fil ? => fil
+- Au revoir. => FIN
+
+~ breche
+Vaëlle: Je le savais. Ce qui est défait laisse une trace sur ceux qui l'approchent. Pas une marque : un souvenir.
+Vaëlle: Garde-le. Un jour, il faudra aller là où la Brèche commence. Ce souvenir te montrera le chemin.
+=> FIN
+
+~ fil
+Vaëlle: Ce qui relie les choses entre elles. La mer au rivage, la bête à son gîte, toi à tes créatures. La Brèche le défait. Nous le retissons.
+=> debut

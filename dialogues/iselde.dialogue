@@ -1,0 +1,14 @@
+# Iselde, Gardienne des vents, centauresse, près de la pierre des Vents.
+~ debut
+Iselde: Te voilà enfin ! On parle de toi jusque dans les Steppes, tu sais.
+- Qu'est-ce qu'on dit ? => on_dit
+- Tu cours toujours ainsi ? => course
+- À plus tard. => FIN
+
+~ on_dit
+Iselde: Qu'un voyageur a battu Aëla à la course. Ou presque. Les histoires grandissent en traversant l'herbe.
+=> debut
+
+~ course
+Iselde: Matin et soir, le tour du plateau. Sinon je deviens folle, à attendre près d'une pierre. Les Gardiens attendent beaucoup.
+=> debut

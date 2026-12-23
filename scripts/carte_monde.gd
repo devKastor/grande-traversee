@@ -142,7 +142,9 @@ func preparer(region: String) -> void:
 	add_child(verrou)
 	var nc := _texte("Conclave des Gardiens", 13, Color("4a1e52"))
 	nc.position = conclave + Vector2(-110, 14)
-	var sc := _texte("Scellé : les sceaux de six peuples", 11, Color(0.3, 0.12, 0.33, 0.8))
+	var sc := _texte("Tu es ici" if region == "conclave" else "Scellé : les sceaux de six peuples", 11,
+		Color("a01818") if region == "conclave" else Color(0.3, 0.12, 0.33, 0.8))
+	verrou.visible = region != "conclave"
 	sc.position = conclave + Vector2(-110, 30)
 	var titre := _texte("Héréga — l'Illgarde et La Hurlante", 15, Color("3a2412"))
 	titre.position = Vector2(custom_minimum_size.x / 2 - 110, 16)

@@ -1,0 +1,189 @@
+[
+ {
+  "id": "ansel_conclave",
+  "nom": "Ansel",
+  "role": "héraut du Conclave",
+  "lieu": [
+   "porte",
+   2,
+   -1
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "paladin",
+   "peau": "olive",
+   "coiffure": "ch_courte",
+   "cheveux": "black",
+   "yeux": "gray",
+   "barbe": "barbe_courte",
+   "tenue": "black",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Grave, exact, il pèse chaque mot.",
+  "raison": "Que le Conclave se réunisse quand le monde vacille.",
+  "quotidien": "Il garde la porte du sud et accueille ceux qui portent six sceaux.",
+  "salut": "Tu es venu. Le Conclave t'attendait.",
+  "secours": [
+   "La porte te ramènera à Azuréa quand tu voudras.",
+   "Les Gardiens sont près des pierres de leurs peuples."
+  ]
+ },
+ {
+  "id": "hesper",
+  "nom": "Hesper",
+  "role": "Doyenne du Conclave",
+  "lieu": [
+   "dais",
+   0,
+   2
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "pretre",
+   "peau": "taupe",
+   "coiffure": "ch_chignon",
+   "cheveux": "white",
+   "yeux": "gray",
+   "barbe": "",
+   "tenue": "white",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Douce, lente, inflexible.",
+  "raison": "Que l'Illgarde tienne debout, peuple contre peuple s'il le faut, mais debout.",
+  "quotidien": "Elle entretient le feu du dais, que personne n'a vu s'éteindre.",
+  "salut": "Approche. Laisse-moi voir tes sceaux… Oui. Six peuples. C'est rare.",
+  "secours": [
+   "Le feu du Conclave brûle depuis l'ouverture de la Brèche.",
+   "Deux pierres attendent encore leur Gardien."
+  ]
+ },
+ {
+  "id": "sarkan",
+  "nom": "Sarkan",
+  "role": "Gardien des sables",
+  "lieu": [
+   "pierre_marcheurs",
+   0,
+   0
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "paladin",
+   "peau": "brown",
+   "coiffure": "ch_rase",
+   "cheveux": "black",
+   "yeux": "yellow",
+   "barbe": "barbe_courte",
+   "tenue": "yellow",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Sec, droit, il ne gaspille rien, pas même un mot.",
+  "raison": "Que les routes du désert restent ouvertes à tous.",
+  "quotidien": "Il veille près de la pierre des Marcheurs, les yeux mi-clos, comme sous le soleil.",
+  "salut": "Le sable t'a laissé passer. Bien.",
+  "secours": [
+   "Les Marcheurs m'ont jugé il y a trente ans. Je n'ai pas fini d'en être digne.",
+   "La patience est une arme. La plus longue."
+  ]
+ },
+ {
+  "id": "iselde",
+  "nom": "Iselde",
+  "role": "Gardienne des vents",
+  "lieu": [
+   "pierre_vents",
+   0,
+   0
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "archer",
+   "peau": "bronze",
+   "coiffure": "ch_tresse",
+   "cheveux": "chestnut",
+   "yeux": "green",
+   "barbe": "",
+   "tenue": "forest",
+   "style": "normale",
+   "fantaisie": "",
+   "centaure": "alezan"
+  },
+  "personnalite": "Vive, rieuse, elle ne tient pas en place.",
+  "raison": "Courir partout où l'Illgarde a besoin d'elle.",
+  "quotidien": "Elle fait le tour du plateau au galop, matin et soir.",
+  "salut": "Te voilà enfin ! On parle de toi jusque dans les Steppes, tu sais.",
+  "secours": [
+   "Le vent porte les nouvelles plus vite que les héraults.",
+   "Aëla m'a appris à courir. Le Conclave m'a appris à attendre. C'est plus dur."
+  ]
+ },
+ {
+  "id": "brom",
+  "nom": "Brom",
+  "role": "Gardien de la pierre",
+  "lieu": [
+   "pierre_enclume",
+   0,
+   0
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barbare",
+   "peau": "light",
+   "coiffure": "ch_courte",
+   "cheveux": "gray",
+   "yeux": "brown",
+   "barbe": "barbe_hiver",
+   "tenue": "gray",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Bourru, loyal, il rit rarement mais longtemps.",
+  "raison": "Que rien de ce qui a été bâti ne tombe.",
+  "quotidien": "Il polit la pierre de l'Enclume avec un chiffon, tous les jours.",
+  "salut": "Hm. Un anneau d'argent-de-roche au doigt. Haldora a bon goût.",
+  "secours": [
+   "Une pierre bien posée tient mille ans.",
+   "Je ne parle pas beaucoup. Je frappe juste."
+  ]
+ },
+ {
+  "id": "vaelle",
+  "nom": "Vaëlle",
+  "role": "Gardienne du Fil",
+  "lieu": [
+   "pierre_tour",
+   0,
+   0
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "mage",
+   "peau": "light",
+   "coiffure": "ch_longue_raie",
+   "cheveux": "platinum",
+   "yeux": "purple",
+   "barbe": "",
+   "tenue": "blue",
+   "style": "normale",
+   "fantaisie": "oreilles_elfiques"
+  },
+  "personnalite": "Précise, distante, curieuse de tout.",
+  "raison": "Comprendre ce que la Brèche a défait, et le retisser.",
+  "quotidien": "Elle lit le Fil autour des pierres, du bout des doigts.",
+  "salut": "Le Fil frémit autour de toi. Tu as touché quelque chose de la Brèche, n'est-ce pas ?",
+  "secours": [
+   "Le Fil se souvient de tout. Même de ce qu'on voudrait oublier.",
+   "Corisande était mon élève. Elle ne le dit à personne."
+  ]
+ }
+]

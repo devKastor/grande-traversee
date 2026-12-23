@@ -1,0 +1,10 @@
+# Sarkan, Gardien des sables, près de la pierre des Marcheurs.
+~ debut
+Sarkan: Le sable t'a laissé passer. Bien.
+- Comment devient-on Gardien ? => gardien
+- Au revoir. => FIN
+
+~ gardien
+Sarkan: On ne le devient pas. Un peuple te juge, un jour, et te confie sa pierre. Tu peux refuser. Je n'ai pas refusé.
+Sarkan: Depuis, je ne retourne au désert qu'une fois l'an. Il me manque. C'est le prix.
+=> FIN

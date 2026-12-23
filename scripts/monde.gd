@@ -47,6 +47,7 @@ const REGIONS := {
 	"azurea": ["res://scripts/azurea.gd", "res://donnees/pnj_azurea.json"],
 	"nordhal": ["res://scripts/nordhal.gd", "res://donnees/pnj_nordhal.json"],
 	"septmers": ["res://scripts/septmers.gd", "res://donnees/pnj_septmers.json"],
+	"conclave": ["res://scripts/conclave.gd", "res://donnees/pnj_conclave.json"],
 }
 
 var region := "hurlante"
@@ -713,7 +714,9 @@ func _voyager(dest: String) -> void:
 	elif dest == "nordhal":
 		partie["arrivee"] = "cairn"
 	elif dest == "azurea":
-		partie["arrivee"] = "lac" if region_avant == "septmers" else "borne"
+		partie["arrivee"] = {"septmers": "lac", "conclave": "tour"}.get(region_avant, "borne")
+	elif dest == "conclave":
+		partie["arrivee"] = "porte"
 	elif dest == "septmers":
 		partie["arrivee"] = "route"
 	elif dest == "orvent":
@@ -731,9 +734,12 @@ func _voyager(dest: String) -> void:
 		"khazdur": "Deux jours de montée. Le vent coupe, la neige crisse : voici les Monts Khazdur.",
 		"azurea": "La route des crêtes descend vers un lac qui luit. Au bord, une tour blanche : Azuréa.",
 		"nordhal": "Passé le cairn, le vent change de voix. Une fumée monte au-dessus des sapins : le Nordhal.",
-		"septmers": "Trois jours de route vers l'est. L'air sent le sel ; au bout des landes, la mer : la côte des Sept Mers."}
+		"septmers": "Trois jours de route vers l'est. L'air sent le sel ; au bout des landes, la mer : la côte des Sept Mers.",
+		"conclave": "Ansel ouvre la porte avec les six sceaux. Une allée de feux monte vers un plateau : le Conclave des Gardiens."}
 	if dest == "khazdur" and region_avant == "nordhal":
 		m.hud.dire("Eskil te raccompagne jusqu'au cairn, sans un mot. Les Monts, de nouveau.", "lieu")
+	elif dest == "azurea" and region_avant == "conclave":
+		m.hud.dire("Ansel te ramène au pied de la Tour d'Azur. Derrière toi, la porte se referme sans bruit.", "lieu")
 	elif dest == "azurea" and region_avant == "septmers":
 		m.hud.dire("Erwan te raccompagne jusqu'au lac. Les tours blanches, de nouveau.", "lieu")
 	elif dest == "khazdur" and region_avant == "azurea":
@@ -776,7 +782,7 @@ func _cinematique(etapes: Array, piste := "rite") -> void:
 ## La piste de chaque coin de l'île ; le large garde celle d'où l'on vient.
 func _piste_zone(z: int) -> String:
 	match z:
-		Ile.Zone.AMBIOSSE, Ile.Zone.ORVENT, Ile.Zone.ELENWE, Ile.Zone.KHAZDUR, Ile.Zone.AZUREA, Ile.Zone.NORDHAL, Ile.Zone.SEPTMERS: return "village"
+		Ile.Zone.AMBIOSSE, Ile.Zone.ORVENT, Ile.Zone.ELENWE, Ile.Zone.KHAZDUR, Ile.Zone.AZUREA, Ile.Zone.NORDHAL, Ile.Zone.SEPTMERS, Ile.Zone.CONCLAVE: return "village"
 		Ile.Zone.SABLERIVE, Ile.Zone.PALMERAIE, Ile.Zone.NEFRA: return "desert"
 		Ile.Zone.DUNES, Ile.Zone.DENTS_ROUGES, Ile.Zone.OUED, Ile.Zone.GRAND_ERG, Ile.Zone.ROCS_KHAMSIN: return "dunes"
 		Ile.Zone.SUD, Ile.Zone.LISIERE_ELENWE, Ile.Zone.SYLVE_PROFONDE, Ile.Zone.CLAIRIERES: return "jungle"
@@ -1025,6 +1031,9 @@ func _fin_dialogue() -> void:
 	elif int(quetes.get("nord", 0)) == 1:
 		quetes["nord"] = 0
 		_voyager("nordhal" if region == "khazdur" else "khazdur")
+	elif int(quetes.get("cercle", 0)) == 1:
+		quetes["cercle"] = 0
+		_voyager("conclave" if region == "azurea" else "azurea")
 	elif int(quetes.get("houle", 0)) == 1:
 		quetes["houle"] = 0
 		_voyager("septmers" if region == "azurea" else "azurea")
@@ -1183,7 +1192,7 @@ func _lister_portes() -> void:
 		"khazdur_maison": "maison", "khazdur_maison2": "maison2", "khazdur_hall": "halle",
 		"azurea_maison": "maison", "azurea_maison2": "maison2", "azurea_tour": "halle",
 		"nordhal_maison": "maison", "nordhal_maison2": "maison2", "nordhal_hall": "halle",
-		"houle_maison": "maison", "houle_maison2": "maison2", "houle_halle": "halle", "tal_ashir": "donjon", "citernes": "donjon", "racines": "donjon", "mine_est": "donjon", "voutes": "donjon", "caverne_givre": "donjon", "desert_arene": "arene"}
+		"houle_maison": "maison", "houle_maison2": "maison2", "houle_halle": "halle", "conclave_salle": "halle", "tal_ashir": "donjon", "citernes": "donjon", "racines": "donjon", "mine_est": "donjon", "voutes": "donjon", "caverne_givre": "donjon", "desert_arene": "arene"}
 	for i in ile.batiments.size():
 		var b: Array = ile.batiments[i]
 		var genre := ""
@@ -1220,7 +1229,7 @@ func _lister_portes() -> void:
 		if lieu == "halle":
 			nom = "la Halle des Exilés"
 		elif lieu == "capitainerie":
-			nom = {"nefra": "le caravansérail", "elenwe": "le Grand Arbre du conseil", "khazdur": "le Grand Hall de Khazdur", "azurea": "la Tour d'Azur", "nordhal": "le Grand Hall du Nordhal", "septmers": "la Maison de la Houle"}.get(region, "la capitainerie")
+			nom = {"nefra": "le caravansérail", "elenwe": "le Grand Arbre du conseil", "khazdur": "le Grand Hall de Khazdur", "azurea": "la Tour d'Azur", "nordhal": "le Grand Hall du Nordhal", "septmers": "la Maison de la Houle", "conclave": "la Salle du Conclave"}.get(region, "la capitainerie")
 		_portes.append({"n": i, "genre": genre, "px": Vector2(case) * ile.T + Vector2(16, 14), "qui": qui, "nom": nom})
 
 
