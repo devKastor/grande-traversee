@@ -24,13 +24,16 @@ const RESSOURCES := [
 	["argent_roche", "Argent-de-roche", "minage", "PENTES_KHAZDUR", "TERRE_ARIDE", Color("e8eef8"), 12, 1, "roche"],
 	["fer", "Minerai de fer", "minage", "PENTES_KHAZDUR", "TERRE_ARIDE", Color("ff6a4a"), 8, 1, "roche"],
 	["pierre_givre", "Pierre de givre", "minage", "NEIGES_KHAZDUR", "SABLE", Color("a0f0ff"), 8, 2, "roche"],
+	["eclat_fil", "Éclat du Fil", "minage", "RUINES_FIL", "TERRE_ARIDE", Color("7ad8ff"), 12, 1, ""],
+	["fleur_azur", "Fleur d'azur", "herbo", "JARDINS_AZUR", "PRAIRIE", Color("6aa8ff"), 14, 1, ""],
 ]
-const METIERS := {"herbo": "Herboristerie", "minage": "Minage", "forge": "Forge", "alchimie": "Alchimie"}
-const OUTILS := {"herbo": "serpe d'herboriste", "minage": "pioche", "forge": "marteau", "alchimie": "alambic"}
+const METIERS := {"herbo": "Herboristerie", "minage": "Minage", "forge": "Forge", "alchimie": "Alchimie", "enchant": "Enchantement"}
+const OUTILS := {"herbo": "serpe d'herboriste", "minage": "pioche", "forge": "marteau", "alchimie": "alambic", "enchant": "stylet runique"}
 const MAITRES := {"herbo": "Nadia, à la palmeraie de Sablerive", "minage": "Dagna, aux Dents Rouges de Sablerive",
-	"forge": "Kadir, quand il aura sa forge", "alchimie": "Ilyas, quand il aura des fioles"}
+	"forge": "Kadir, quand il aura sa forge", "alchimie": "Ilyas, quand il aura des fioles",
+	"enchant": "Cassien, à la Tour d'Azur"}
 ## Les métiers dont le rang maître ne vient pas de la pratique seule : il faut l'épreuve d'un maître.
-const MAITRISE := {"herbo": "Talwë, à Elenwë", "minage": "Brann, à Khazdur"}
+const MAITRISE := {"herbo": "Talwë, à Elenwë", "minage": "Brann, à Khazdur", "alchimie": "Mirelle, à Azuréa"}
 
 ## Les recettes de chaque atelier : [produit (clé du sac), nom, quantité, ingrédients, rang requis, note]
 const RECETTES := {
@@ -58,9 +61,15 @@ const RECETTES := {
 			"La recette de Talwë : la lunaire des clairières et la sauge des Steppes. Trois doses ; rang compagnon."],
 		["potions", "Larme de veilleuse", 5, {"sac_fiole": 1, "sac_veilleuse": 1, "sac_lotus": 1}, 3,
 			"La veilleuse luit encore dans la fiole. Cinq doses ; rang maître."],
+		["sac_encre_runique", "Encre runique", 2, {"sac_fiole": 1, "sac_fleur_azur": 2, "sac_eclat_fil": 1}, 2,
+			"La fleur d'azur broyée avec un éclat du Fil : l'encre des enchanteurs. Rang compagnon."],
+		["potions", "Élixir d'azur", 6, {"sac_fiole": 1, "sac_fleur_azur": 2, "sac_veilleuse": 1}, 3,
+			"La recette de Mirelle : six doses dans une seule fiole, tant la lueur est dense. Rang maître."],
 	],
+	# Les pièces à enchanter sont listées par l'atelier lui-même (celles du paquetage).
+	"enchant": [],
 }
-const ATELIERS := {"forge": "La forge de Kadir", "alchimie": "L'alambic d'Ilyas"}
+const ATELIERS := {"forge": "La forge de Kadir", "alchimie": "L'alambic d'Ilyas", "enchant": "La table runique de la Tour d'Azur"}
 const RANGS := ["", "apprenti", "compagnon", "maître"]
 const SEUILS := [0, 0, 15, 40]   # récoltes pour atteindre chaque rang
 const REPOUSSE := 150.0

@@ -171,15 +171,28 @@ func _competences() -> void:
 
 
 ## L'herboristerie plafonne au rang compagnon : le rang maître vient de l'épreuve de Talwë.
-## Le minage aussi (épreuve de Brann). Les autres métiers montent jusqu'à maître par la seule pratique.
+## Le minage aussi (épreuve de Brann), et l'alchimie (épreuve de Mirelle). La forge et l'enchantement
+## montent jusqu'à maître par la seule pratique.
 func _metiers() -> void:
 	var M = preload("res://scripts/metiers.gd")
-	var e := {"herbo_rang": 1, "alchimie_rang": 1}
+	var e := {"herbo_rang": 1, "alchimie_rang": 1, "enchant_rang": 1}
 	for i in 60:
 		M.pratiquer(e, "herbo")
 		M.pratiquer(e, "alchimie")
+		M.pratiquer(e, "enchant")
 	verifier(M.rang(e, "herbo") == 2, "herboristerie plafonnée à compagnon sans l'épreuve")
-	verifier(M.rang(e, "alchimie") == 3, "alchimie maître par la pratique")
+	verifier(M.rang(e, "alchimie") == 2, "alchimie plafonnée à compagnon sans l'épreuve de Mirelle")
+	verifier(M.rang(e, "enchant") == 3, "enchantement maître par la pratique")
+	# L'enchantement : +1 par rune sur la qualité principale, trois runes au plus.
+	var E = preload("res://scripts/equipement.gd")
+	var av := {"porte": {"arme": "epee_fer"}, "equipements": []}
+	var avant := int(E.bonus(av).get("attaque", 0))
+	for i in 5:
+		E.enchanter(av, "epee_fer")
+	verifier(E.niveau_enchant(av, "epee_fer") == 3, "trois runes au plus")
+	verifier(int(E.bonus(av).get("attaque", 0)) == avant + 3, "chaque rune ajoute 1 en attaque")
+	verifier(E.nom(av, "epee_fer").ends_with("+3"), "le nom de la pièce montre ses runes")
+	verifier(E.cout_enchant(2) == {"sac_encre_runique": 2, "sac_eclat_fil": 2}, "le coût monte avec la rune")
 	var e2 := {"minage_rang": 1}
 	for i in 60:
 		M.pratiquer(e2, "minage")

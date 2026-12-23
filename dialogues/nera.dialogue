@@ -1,0 +1,22 @@
+# Néra, gardienne de la Tour d'Azur : le lore des Arcanistes et du Fil.
+~ debut
+Néra: La Tour d'Azur t'accueille. On y étudie le Fil, pas la guerre.
+- Qu'est-ce que le Fil ? => fil
+- Qui sont les Arcanistes ? => arcanistes
+- Et le cratère, et Ovox ? => ovox
+- Merci. => FIN
+
+~ fil
+Néra: La magie du monde. Elle court sous la terre comme l'eau sous le sable. Là où elle affleure, la pierre brille et les plantes poussent plus hautes.
+Néra: Le lac de mana est l'endroit où il affleure le plus. C'est pour ça que la Tour est ici.
+=> debut
+
+~ arcanistes
+Néra: Des curieux, surtout. Des alchimistes, des enchanteurs, des archivistes. Ils lisent le Fil, ils le notent, ils essaient de comprendre.
+Néra: Ils ne prennent pas parti dans les querelles des royaumes. Les voleurs de créatures ne sont pas les bienvenus ici, voilà tout.
+=> debut
+
+~ ovox
+Néra: L'archimage du cratère ? Les plus vieux Arcanistes l'ont rencontré, dit-on. Ils en parlent peu.
+Néra: La barrière autour du cratère est faite d'un Fil que personne ici ne sait tisser. On l'étudie depuis des générations. Sans succès.
+=> debut

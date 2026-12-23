@@ -78,7 +78,7 @@ func _maj() -> void:
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		t.add_theme_constant_override("separation", 0)
 		var n := Label.new()
-		n.text = "%s : %s" % [e[1], Equipement.PIECES[id][0] if id != null else "—"]
+		n.text = "%s : %s" % [e[1], Equipement.nom(aventurier, id) if id != null else "—"]
 		n.add_theme_font_size_override("font_size", 15)
 		n.add_theme_color_override("font_color", Color("f3e6c8") if id != null else Color("7a6c56"))
 		t.add_child(n)
@@ -124,7 +124,7 @@ func _maj() -> void:
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		t.add_theme_constant_override("separation", 0)
 		var n := Label.new()
-		n.text = Equipement.PIECES[id][0]
+		n.text = Equipement.nom(aventurier, id)
 		n.add_theme_font_size_override("font_size", 15)
 		t.add_child(n)
 		var b := Label.new()

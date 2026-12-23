@@ -999,7 +999,7 @@ func _fin_dialogue() -> void:
 	if int(quetes.get("lien_choix", 0)) == 1:
 		_choisir_lien()
 	if int(quetes.get("atelier", 0)) > 0:
-		var quel := "forge" if int(quetes["atelier"]) == 1 else "alchimie"
+		var quel: String = ["", "forge", "alchimie", "enchant"][clampi(int(quetes["atelier"]), 1, 3)]
 		quetes["atelier"] = 0
 		_ouvrir_atelier(quel)
 	if int(quetes.get("forge", 0)) == 2 and int(_avant_dialogue.get("forge", 0)) == 1:
@@ -1215,6 +1215,7 @@ func _entrer(p: Dictionary) -> void:
 	dedans = Arene.new() if p["genre"] == "arene" else Interieur.new()
 	dedans.sylve = ile.sylve
 	dedans.pierre = ile.pierre
+	dedans.arcane = ile.arcane
 	dedans.construire(p["genre"], Vector2(-8000, -8000), ile.desert)
 	_piece = Node2D.new()
 	var fond := ColorRect.new()
@@ -1968,6 +1969,7 @@ func _ouvrir_atelier(quel: String) -> void:
 	combat = p
 	add_child(p)
 	p.aventurier = aventurier_etat
+	p.titre = {"khazdur": {"forge": "La forge de Hilde"}, "azurea": {"alchimie": "L'alambic de Mirelle"}}.get(region, {}).get(quel, "")
 	p.ouvrir(quetes, quel)
 	await p.ferme
 	combat = null

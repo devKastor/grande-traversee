@@ -10,6 +10,7 @@ var _abords: Array = []   # les abords de la borne et des ruines, laissés libre
 
 func _init() -> void:
 	region = "azurea"
+	arcane = true
 	# Une herbe bleutée, la pierre blanche des allées, la terre pâle des ruines.
 	teintes = {Sol.PRAIRIE: [0.06, 0.85, 1.05], Sol.LANDE: [0.08, 0.6, 1.0], 
 		Sol.CHEMIN: [0.0, 0.25, 1.25], Sol.TERRE_ARIDE: [0.0, 0.55, 0.92],

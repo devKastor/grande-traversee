@@ -30,5 +30,197 @@
    "Les jardins suspendus, au nord. Les ruines du Fil, au sud.",
    "Le lac de mana luit la nuit. Il ne gèle jamais."
   ]
+ },
+ {
+  "id": "cassien",
+  "nom": "Cassien",
+  "role": "maître enchanteur",
+  "lieu": [
+   "tour",
+   3,
+   2
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "mage",
+   "peau": "light",
+   "coiffure": "ch_longue_raie",
+   "cheveux": "gray",
+   "yeux": "blue",
+   "barbe": "barbe_courte",
+   "tenue": "purple",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Patient, un peu distrait, il parle aux runes comme à des élèves.",
+  "raison": "Que le savoir des runes ne meure pas avec lui.",
+  "quotidien": "Il grave des runes sur des pièces cassées, pour s'exercer.",
+  "salut": "Ah, un voyageur. Tu portes du fer qui ne chante pas encore.",
+  "secours": [
+   "Une rune ne rend pas une lame plus lourde : elle la rend plus juste.",
+   "L'encre runique ? Demande à Mirelle, elle seule la fait bien.",
+   "Le Fil affleure dans les ruines. Ramasses-en, prudemment."
+  ]
+ },
+ {
+  "id": "mirelle",
+  "nom": "Mirelle",
+  "role": "maître alchimiste",
+  "lieu": [
+   "tour",
+   -4,
+   2
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "pretre",
+   "peau": "amber",
+   "coiffure": "ch_chignon",
+   "cheveux": "white",
+   "yeux": "yellow",
+   "barbe": "",
+   "tenue": "teal",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Exigeante, franche, elle goûte tout ce qu'elle distille.",
+  "raison": "Qu'aucun remède ne sorte de la Tour sans être parfait.",
+  "quotidien": "Elle surveille trois alambics à la fois et note les couleurs.",
+  "salut": "Ne touche à rien. Ou plutôt : touche, mais dis-moi ce que ça fait.",
+  "secours": [
+   "Une potion ratée, c'est une leçon. Deux, c'est de la paresse.",
+   "La fleur d'azur pousse dans les jardins suspendus, au nord.",
+   "Mon alambic est ouvert à qui sait déjà distiller."
+  ]
+ },
+ {
+  "id": "nera",
+  "nom": "Néra",
+  "role": "gardienne de la Tour",
+  "lieu": [
+   "tour",
+   0,
+   4
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "paladin",
+   "peau": "brown",
+   "coiffure": "ch_tresse",
+   "cheveux": "black",
+   "yeux": "gray",
+   "barbe": "",
+   "tenue": "navy",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Calme, attentive, elle connaît chaque visiteur par son pas.",
+  "raison": "Que la Tour reste ouverte à qui cherche, fermée à qui prend.",
+  "quotidien": "Elle fait le tour de la place à chaque heure.",
+  "salut": "La Tour d'Azur t'accueille. On y étudie le Fil, pas la guerre.",
+  "secours": [
+   "Les Arcanistes lisent le Fil comme on lit un fleuve.",
+   "Le lac de mana ne gèle jamais, même en plein hiver.",
+   "Si tu cherches le savoir, entre. Si tu cherches le pouvoir, passe ton chemin."
+  ]
+ },
+ {
+  "id": "pell",
+  "nom": "Pell",
+  "role": "apprenti arcaniste",
+  "lieu": [
+   "village",
+   6,
+   4
+  ],
+  "rayon": 4,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "mage",
+   "peau": "light",
+   "coiffure": "ch_ebouriffee",
+   "cheveux": "ginger",
+   "yeux": "green",
+   "barbe": "",
+   "tenue": "teal",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Bavard, enthousiaste, il rate une formule sur deux.",
+  "raison": "Devenir le plus jeune enchanteur de la Tour.",
+  "quotidien": "Il court entre la Tour et les jardins, les bras pleins de fleurs.",
+  "salut": "Tu viens des Monts ? Tu as vu des Nains ? Pour de vrai ?",
+  "secours": [
+   "Cassien dit que je suis doué. Mirelle dit que je suis pressé.",
+   "Les jardins tiennent en l'air grâce au Fil. Enfin, je crois.",
+   "Un jour j'aurai mon propre stylet runique."
+  ]
+ },
+ {
+  "id": "ysme",
+  "nom": "Ysmé",
+  "role": "jardinière des jardins suspendus",
+  "lieu": [
+   "jardins",
+   2,
+   1
+  ],
+  "rayon": 3,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "pretre",
+   "peau": "light",
+   "coiffure": "ch_longue",
+   "cheveux": "blonde",
+   "yeux": "green",
+   "barbe": "",
+   "tenue": "forest",
+   "style": "normale",
+   "fantaisie": "oreilles_elfiques"
+  },
+  "personnalite": "Douce, rêveuse, elle chante pour les plantes.",
+  "raison": "Que les fleurs d'azur ne manquent jamais à la Tour.",
+  "quotidien": "Elle taille, arrose et parle aux bêtes des jardins.",
+  "salut": "Doucement, tu marches sur mes semis.",
+  "secours": [
+   "Je viens d'Elenwë. Le Fil chante ici aussi, mais plus haut.",
+   "Cueille les fleurs d'azur en entier : elles repoussent mieux.",
+   "Les terrasses flottent un peu la nuit. Tu le sens, sous tes pieds."
+  ]
+ },
+ {
+  "id": "aubin",
+  "nom": "Aubin",
+  "role": "archiviste des ruines",
+  "lieu": [
+   "ruines",
+   2,
+   1
+  ],
+  "rayon": 3,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "pretre",
+   "peau": "taupe",
+   "coiffure": "ch_courte",
+   "cheveux": "dark_brown",
+   "yeux": "brown",
+   "barbe": "barbe_pleine",
+   "tenue": "brown",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Méticuleux, sec, mais passionné dès qu'on parle d'histoire.",
+  "raison": "Comprendre qui a bâti ces arches, et pourquoi elles sont tombées.",
+  "quotidien": "Il relève les inscriptions des arches dans un grand registre.",
+  "salut": "Attention où tu poses le pied : ces pierres sont plus vieilles qu'Azuréa.",
+  "secours": [
+   "Ces ruines datent d'avant la cité. Personne ne sait qui les a bâties.",
+   "Là où le Fil affleure, la pierre brille un peu.",
+   "La Brèche ? Les archives n'en disent rien d'utile. Rien de sûr, en tout cas."
+  ]
  }
 ]

@@ -57,9 +57,11 @@ func construire(genre: String, p_origine: Vector2, desert_: bool) -> void:
 	# Le plancher (une terre cuite claire dans le désert), puis le mur du fond, puis le seuil.
 	var sol_tuile := _teinter(_planche("inside"), [0.0, 0.7, 1.2] if desert_ else [])
 	var dalles := _teinter(_planche("castlefloors"), [0.02, 0.28, 1.05]) if pierre else null
+	if arcane:
+		dalles = _teinter(_planche("castlefloors"), [0.6, 0.18, 1.45])
 	for y in range(3, lh):
 		for x in lw:
-			if pierre:
+			if pierre or arcane:
 				# Chez les Nains : un dallage de pierre, des dalles gravées au milieu.
 				image.blit_rect(dalles, Rect2i(224 if (x * 7 + y * 3) % 5 else 160, 160, T, T), Vector2i(x * T, y * T))
 			else:
@@ -76,6 +78,8 @@ func construire(genre: String, p_origine: Vector2, desert_: bool) -> void:
 		for x in lw:
 			var sx := 0 if x == 0 else (64 if x == lw - 1 else 32)
 			image.blend_rect(mur, Rect2i(sx, 0, T, 104), Vector2i(x * T, 0))
+	if arcane:
+		_cercle_runique()
 	image.fill_rect(Rect2i(porte.x * T - 4, lh * T, T + 8, 24), Color("3a2a1c"))
 	image.fill_rect(Rect2i(porte.x * T, lh * T, T, 24), Color("c8a46a") if desert_ else (Color("8a8690") if pierre else Color("6b8f4a")))
 	for m in def[1]:
@@ -83,7 +87,13 @@ func construire(genre: String, p_origine: Vector2, desert_: bool) -> void:
 		var r: Rect2i = meuble[1]
 		var em: Vector2i = meuble[2]
 		var bas := Vector2i(int(m[1]), int(m[2]))
-		image.blend_rect(_planche(meuble[0]), r, Vector2i(bas.x * T, (bas.y + 1) * T - r.size.y))
+		if arcane and m[0] == "lampe":
+			# Chez les Arcanistes, la lampe est un cristal qui flotte et luit.
+			var cr := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tuiles/azurea_cristal.png"))
+			cr.convert(Image.FORMAT_RGBA8)
+			image.blend_rect(cr, Rect2i(0, 0, 32, 72), Vector2i(bas.x * T, (bas.y + 1) * T - 72))
+		else:
+			image.blend_rect(_planche(meuble[0]), r, Vector2i(bas.x * T, (bas.y + 1) * T - r.size.y))
 		for dx in em.x:
 			for dy in em.y:
 				var c := Vector2i(bas.x + dx, bas.y - dy)
@@ -91,6 +101,23 @@ func construire(genre: String, p_origine: Vector2, desert_: bool) -> void:
 					bloque[c.y * lw + c.x] = 1
 		if m[0] == "coffre":
 			coffre = bas
+
+
+## Au milieu du sol, un cercle de runes gravé et rempli d'une lueur bleue (les Arcanistes y lisent le Fil).
+func _cercle_runique() -> void:
+	var c := Vector2(lw * T / 2.0, (3 + lh) * T / 2.0 + 8)
+	var r := minf(lw, lh - 3) * T * 0.36
+	for y in int(r * 2.4):
+		for x in int(r * 2.4):
+			var p := Vector2(c.x - r * 1.2 + x, c.y - r * 1.2 + y)
+			var d := p.distance_to(c)
+			var a := atan2(p.y - c.y, p.x - c.x)
+			var cerne := absf(d - r) < 1.5 or absf(d - r * 0.72) < 1.0
+			var rune := d > r * 0.76 and d < r * 0.96 and fmod(a + PI, PI / 6.0) < 0.07
+			if cerne or rune:
+				var px := Vector2i(p)
+				if px.x >= 0 and px.y >= 3 * T and px.x < lw * T and px.y < lh * T:
+					image.set_pixelv(px, image.get_pixelv(px).lerp(Color("6ec8ff"), 0.75))
 
 
 ## Le mur bleu-gris devient de la terre crue ocre ; les moulures crème restent crème.

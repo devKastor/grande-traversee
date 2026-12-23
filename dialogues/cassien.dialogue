@@ -1,0 +1,46 @@
+# Cassien, maître enchanteur de la Tour d'Azur : il enseigne l'enchantement et ouvre la table runique.
+~ debut
+[si enchant_rang >= 1] => enchanteur
+[si runes == 1] => attente
+Cassien: Ah, un voyageur. Tu portes du fer qui ne chante pas encore.
+- Qu'est-ce que l'enchantement ? => explique
+- Rien, merci. => FIN
+
+~ explique
+Cassien: On grave une rune sur une pièce, avec une encre qui tient le Fil. La pièce devient plus juste : une lame frappe mieux, un casque protège mieux.
+Cassien: Trois runes au plus. La première, un apprenti la tient. La troisième, il faut être maître.
+- Apprends-moi. => quete
+- Une autre fois. => FIN
+
+~ quete
+set runes = 1
+Cassien: D'abord, il faut toucher le Fil. Va aux ruines, au sud de la cité. Au pied des arches, la pierre brille : ramasse trois éclats et rapporte-les-moi.
+Cassien: Une pioche suffira. Ne creuse pas trop, les arches sont fragiles.
+=> FIN
+
+~ attente
+[si sac_eclat_fil >= 3] => rendre
+Cassien: Trois éclats du Fil, au pied des arches des ruines, au sud. Aubin, l'archiviste, te montrera où chercher.
+=> FIN
+
+~ rendre
+Cassien: Les voilà. Tu sens ? Ils sont tièdes. Le Fil n'est jamais tout à fait froid.
+set sac_eclat_fil += -3
+set runes = 2
+set enchant_rang = 1
+Cassien: Voici ton stylet runique. Tu es apprenti enchanteur. Il te faudra de l'encre runique : Mirelle t'apprendra à la faire, si tu sais déjà distiller.
+=> enchanteur
+
+~ enchanteur
+Cassien: La table runique est à toi quand tu veux. Une encre et un éclat pour la première rune, deux pour la deuxième, trois pour la dernière.
+- Ouvrir la table runique. => table
+- Pourquoi trois runes, pas plus ? => trois
+- À plus tard. => FIN
+
+~ table
+set atelier = 3
+=> FIN
+
+~ trois
+Cassien: Une quatrième rune ferait chanter la pièce trop fort. Elle finirait par se fendre. J'en ai cassé, des épées, avant de l'admettre.
+=> enchanteur

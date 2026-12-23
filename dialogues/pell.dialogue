@@ -1,0 +1,39 @@
+# Pell, apprenti arcaniste : la quête des fleurs d'azur.
+~ debut
+[si jardins == 2] => merci
+[si jardins == 1] => attente
+Pell: Tu viens des Monts ? Tu as vu des Nains ? Pour de vrai ?
+- Pour de vrai. => nains
+- Tu as l'air pressé. => presse
+- Salut. => FIN
+
+~ nains
+Pell: Ils sont aussi grands qu'on le dit ? Non, aussi petits ? Bon, je les verrai moi-même un jour.
+=> presse
+
+~ presse
+Pell: Mirelle m'a demandé des fleurs d'azur, et j'ai encore raté ma formule de lévitation. Si je reviens les mains vides, elle va soupirer. Elle soupire fort.
+- Je vais t'en cueillir. => quete
+- Bonne chance. => FIN
+
+~ quete
+set jardins = 1
+Pell: Vrai ? Quatre fleurs d'azur, dans les jardins suspendus, au nord de la cité. Il te faut une serpe : les tiges sont dures.
+=> FIN
+
+~ attente
+[si sac_fleur_azur >= 4] => rendre
+Pell: Quatre fleurs d'azur, dans les jardins au nord. Ysmé, la jardinière, ne mord pas. Enfin, pas souvent.
+=> FIN
+
+~ rendre
+Pell: Quatre ! Merci, merci ! Tiens, je n'ai pas grand-chose, mais Mirelle m'a donné ces potions pour mes chutes.
+set sac_fleur_azur += -4
+set jardins = 2
+set potions += 3
+Pell: Garde-les, moi je vais apprendre à ne plus tomber.
+=> FIN
+
+~ merci
+Pell: Mirelle n'a pas soupiré ! Elle a presque souri. Presque.
+=> FIN

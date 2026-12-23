@@ -80,13 +80,17 @@ func _ready() -> void:
 			m._poser_forge()
 			if "--atelier" in args:
 				m.quetes.merge({"sac_obsidienne": 2, "sac_sel": 3, "sac_fer": 5, "sac_cuivre": 1, "sac_armoise": 2,
-					"sac_fiole": 1, "sac_trefle": 1, "forge_rang": 1, "alchimie_rang": 1, "forge_xp": 3, "alchimie_xp": 1})
+					"sac_fiole": 1, "sac_trefle": 1, "forge_rang": 1, "alchimie_rang": 1, "forge_xp": 3, "alchimie_xp": 1,
+					"enchant_rang": 1, "sac_encre_runique": 2, "sac_eclat_fil": 3})
+				if args[args.find("--atelier") + 1] == "enchant":
+					m.aventurier_etat["porte"] = {"arme": "epee_fer", "tete": "casque_cuivre"}
+					m.aventurier_etat["equipements"] = ["gants_cuir"]
 				m._ouvrir_atelier(args[args.find("--atelier") + 1])
 				await get_tree().process_frame
 				if "--fabriquer" in args:
-					m.combat._fabriquer(Metiers.RECETTES[m.combat.metier][0])
+					m.combat._fabriquer(m.combat._recettes()[0])
 				await get_tree().create_timer(0.6).timeout
-				print("FIOLES=", m.quetes.get("sac_fiole"), " POTIONS=", m.quetes.get("potions"), " XP=", m.quetes.get("forge_xp"))
+				print("FIOLES=", m.quetes.get("sac_fiole"), " POTIONS=", m.quetes.get("potions"), " XP=", m.quetes.get("forge_xp"), " ENCHANT=", m.aventurier_etat.get("enchant", {}), " ENCRE=", m.quetes.get("sac_encre_runique"))
 		if "--recolte" in args:
 			# Devant le premier filon ou la première plante du métier donné, appris, puis une récolte.
 			for i in 10:

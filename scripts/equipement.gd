@@ -85,6 +85,38 @@ const FORGE := [
 ]
 
 
+## L'enchantement : +1 à +3 sur la qualité principale d'une pièce (la première qui est positive).
+## Il vit dans aventurier["enchant"][id] ; deux pièces identiques partagent leur enchantement.
+const ENCHANT_MAX := 3
+
+
+static func stat_enchant(id: String) -> String:
+	for s in PIECES[id][2]:
+		if int(PIECES[id][2][s]) > 0:
+			return s
+	return "defense"
+
+
+static func niveau_enchant(aventurier: Dictionary, id: String) -> int:
+	return int(aventurier.get("enchant", {}).get(id, 0))
+
+
+## Pour passer au niveau n : n encres runiques et n éclats du Fil.
+static func cout_enchant(n: int) -> Dictionary:
+	return {"sac_encre_runique": n, "sac_eclat_fil": n}
+
+
+static func enchanter(aventurier: Dictionary, id: String) -> void:
+	if not aventurier.has("enchant"):
+		aventurier["enchant"] = {}
+	aventurier["enchant"][id] = mini(ENCHANT_MAX, niveau_enchant(aventurier, id) + 1)
+
+
+static func nom(aventurier: Dictionary, id: String) -> String:
+	var n := niveau_enchant(aventurier, id)
+	return PIECES[id][0] + (" +%d" % n if n > 0 else "")
+
+
 static func icone(id: String) -> String:
 	return "equipement/" + id
 
@@ -97,6 +129,10 @@ static func bonus(aventurier: Dictionary) -> Dictionary:
 		if PIECES.has(id):
 			for s in PIECES[id][2]:
 				b[s] = int(b.get(s, 0)) + int(PIECES[id][2][s])
+			var n := niveau_enchant(aventurier, id)
+			if n > 0:
+				var s := stat_enchant(id)
+				b[s] = int(b.get(s, 0)) + n * (3 if s == "pv_max" else 1)
 	return b
 
 

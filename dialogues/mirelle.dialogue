@@ -1,0 +1,48 @@
+# Mirelle, maître alchimiste d'Azuréa : l'épreuve de maître en alchimie, et son alambic.
+~ debut
+[si alchimie_rang == 0] => profane
+[si maitrise_alchimie == 2] => maitre
+[si maitrise_alchimie == 1] => attente
+Mirelle: Ne touche à rien. Ou plutôt : touche, mais dis-moi ce que ça fait.
+- Je voudrais devenir maître alchimiste. => demande
+- Puis-je utiliser ton alambic ? => alambic
+- Au revoir. => FIN
+
+~ profane
+Mirelle: Tu ne sais pas encore distiller. Va voir Ilyas, à Sablerive : il apprend aux débutants. Ici, on perfectionne.
+=> FIN
+
+~ demande
+[si alchimie_rang < 2] => trop_tot
+Mirelle: Compagnon, déjà. Bien. Voici l'épreuve : l'encre runique. Fleur d'azur, éclat du Fil, une fiole. Rien de plus, mais tout doit être juste.
+Mirelle: Fais-en deux à mon alambic, et montre-les-moi. Si elles tiennent la lumière, tu seras maître.
+set maitrise_alchimie = 1
+=> FIN
+
+~ trop_tot
+Mirelle: Tu es encore apprenti. Distille, rate, recommence. Reviens quand tu seras compagnon.
+=> FIN
+
+~ attente
+[si sac_encre_runique >= 2] => rendre
+Mirelle: Deux encres runiques. Les fleurs d'azur sont dans les jardins, au nord ; les éclats, dans les ruines, au sud.
+- Puis-je utiliser ton alambic ? => alambic
+- J'y vais. => FIN
+
+~ rendre
+Mirelle: Montre. Elle accroche la lumière, elle ne coule pas trop vite. Et la seconde aussi.
+set sac_encre_runique += -2
+set maitrise_alchimie = 2
+set alchimie_rang = 3
+Mirelle: Te voilà maître alchimiste. Tu peux faire l'Élixir d'azur, et la Larme de veilleuse. Garde le secret de mes dosages, je t'en prie.
+=> FIN
+
+~ maitre
+Mirelle: Maître, et pourtant tu reviens. C'est bon signe : les vrais maîtres reviennent toujours apprendre.
+- Puis-je utiliser ton alambic ? => alambic
+- Au revoir. => FIN
+
+~ alambic
+[si alchimie_rang == 0] => profane
+set atelier = 2
+=> FIN

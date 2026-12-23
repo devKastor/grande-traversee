@@ -15,7 +15,9 @@ const OBJETS := [["potions", "Potion de soin", "potion"], ["sac_branche", "Branc
 	["sac_arcanium", "Éclat d'arcanium", "arcanium"], ["sac_obsidienne", "Obsidienne", "obsidienne"],
 	["sac_fiole", "Fiole de verre", "fiole"], ["sac_lingot_cuivre", "Lingot de cuivre", "lingot_cuivre"],
 	["sac_lingot_fer", "Lingot de fer", "lingot_fer"], ["sac_lingot_arcanium", "Lingot d'arcanium", "lingot_arcanium"],
-	["sac_lingot_argent", "Lingot d'argent-de-roche", "lingot_argent"]]
+	["sac_lingot_argent", "Lingot d'argent-de-roche", "lingot_argent"],
+	["sac_eclat_fil", "Éclat du Fil", "eclat_fil"], ["sac_fleur_azur", "Fleur d'azur", "fleur_azur"],
+	["sac_encre_runique", "Encre runique", "encre_runique"]]
 
 
 static func places(etat: Dictionary) -> int:

@@ -1,0 +1,16 @@
+# Aubin, archiviste des ruines : l'histoire des arches et où trouver les éclats du Fil.
+~ debut
+Aubin: Attention où tu poses le pied : ces pierres sont plus vieilles qu'Azuréa.
+- Qui a bâti ces ruines ? => qui
+- Où trouver les éclats du Fil ? => eclats
+- Je ne fais que passer. => FIN
+
+~ qui
+Aubin: Personne ne le sait. Les inscriptions ne ressemblent à aucune langue connue. Les arches suivent les veines du Fil, ça, j'en suis sûr.
+Aubin: Ceux qui les ont bâties savaient lire le Fil mieux que nous. Puis ils sont partis. Ou pire.
+=> debut
+
+~ eclats
+Aubin: Au pied des arches, là où la terre est pâle. La pierre brille un peu. Une pioche suffit, mais ne touche pas aux arches elles-mêmes.
+Aubin: Et note ce que tu trouves. Non ? Personne ne note jamais rien.
+=> debut

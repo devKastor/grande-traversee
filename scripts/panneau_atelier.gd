@@ -1,5 +1,5 @@
 extends CanvasLayer
-## L'atelier : la forge de Kadir ou l'alambic d'Ilyas. Chaque recette montre ce qu'elle donne,
+## L'atelier : une forge, un alambic ou la table runique des enchanteurs. Chaque recette montre ce qu'elle donne,
 ## ce qu'il faut (ce qu'on a / ce qu'il faut) et se fabrique d'un bouton. Fabriquer fait monter le rang.
 
 signal ferme
@@ -10,7 +10,8 @@ const Equipement = preload("res://scripts/equipement.gd")
 
 var etat: Dictionary
 var metier := "forge"
-var aventurier: Dictionary = {}   # pour l'équipement forgé
+var aventurier: Dictionary = {}   # pour l'équipement forgé ou enchanté
+var titre := ""                   # le nom de l'atelier, s'il n'est pas celui de Metiers.ATELIERS
 var _liste: VBoxContainer
 var _rang: Label
 var _message: Label
@@ -33,11 +34,11 @@ func ouvrir(p_etat: Dictionary, p_metier: String) -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
 	p.add_child(col)
-	var titre := Label.new()
-	titre.text = Metiers.ATELIERS[metier]
-	titre.add_theme_font_size_override("font_size", 26)
-	titre.add_theme_color_override("font_color", Color("f0cf7f"))
-	col.add_child(titre)
+	var t := Label.new()
+	t.text = titre if titre != "" else Metiers.ATELIERS[metier]
+	t.add_theme_font_size_override("font_size", 26)
+	t.add_theme_color_override("font_color", Color("f0cf7f"))
+	col.add_child(t)
 	_rang = Label.new()
 	_rang.add_theme_font_size_override("font_size", 14)
 	_rang.add_theme_color_override("font_color", Color("c8b48a"))
@@ -51,7 +52,7 @@ func ouvrir(p_etat: Dictionary, p_metier: String) -> void:
 	_message.custom_minimum_size = Vector2(0, 22)
 	col.add_child(_message)
 	var aide := Label.new()
-	aide.text = "Flèches ou souris : choisir · Entrée : fabriquer · Échap : partir"
+	aide.text = "Flèches ou souris : choisir · Entrée : %s · Échap : partir" % ("enchanter" if metier == "enchant" else "fabriquer")
 	aide.add_theme_font_size_override("font_size", 13)
 	aide.add_theme_color_override("font_color", Color("9a8a6c"))
 	col.add_child(aide)
@@ -75,11 +76,26 @@ func _recettes() -> Array:
 		for f in Equipement.FORGE:
 			var p: Array = Equipement.PIECES[f[0]]
 			l.append(["eq_" + f[0], p[0], 1, f[1], f[2], "%s (%s)" % [p[4], Equipement.texte_bonus(f[0])]])
+	elif metier == "enchant":
+		# Les pièces du paquetage, portées d'abord ; le rang requis suit le niveau visé (+1 apprenti…).
+		var vues: Array = []
+		for id in aventurier.get("porte", {}).values() + aventurier.get("equipements", []):
+			if vues.has(id) or not Equipement.PIECES.has(id):
+				continue
+			vues.append(id)
+			var n := Equipement.niveau_enchant(aventurier, id) + 1
+			var s := Equipement.stat_enchant(id)
+			var gain := "+%d %s" % [3 if s == "pv_max" else 1, Equipement.NOMS_STATS[s]]
+			if n > Equipement.ENCHANT_MAX:
+				l.append(["en_" + id, Equipement.nom(aventurier, id), 0, {}, 0, "Les runes ne tiennent pas davantage sur cette pièce."])
+			else:
+				l.append(["en_" + id, "%s → +%d" % [Equipement.PIECES[id][0], n], 0, Equipement.cout_enchant(n), n,
+					"Graver une rune de plus : %s (%s)." % [gain, Equipement.texte_bonus(id)]])
 	return l
 
 
 func _icone(cle: String) -> String:
-	if cle.begins_with("eq_"):
+	if cle.begins_with("eq_") or cle.begins_with("en_"):
 		return Equipement.icone(cle.substr(3))
 	for o in Sac.OBJETS:
 		if o[0] == cle:
@@ -105,7 +121,7 @@ func _maj() -> void:
 		produit.custom_minimum_size = Vector2(36, 36)
 		ligne.add_child(produit)
 		var nom := Label.new()
-		nom.text = "%s ×%d" % [r[1], r[2]]
+		nom.text = r[1] if int(r[2]) == 0 else "%s ×%d" % [r[1], r[2]]
 		nom.custom_minimum_size = Vector2(200, 0)
 		nom.add_theme_font_size_override("font_size", 16)
 		nom.tooltip_text = r[5]
@@ -134,7 +150,10 @@ func _maj() -> void:
 		b.custom_minimum_size = Vector2(150, 38)
 		b.set_meta("rang", k)
 		var assez_rang := Metiers.rang(etat, metier) >= int(r[4])
-		if not assez_rang:
+		if str(r[0]).begins_with("en_") and r[3].is_empty():
+			b.text = "Au plus haut"
+			b.disabled = true
+		elif not assez_rang:
 			b.text = "Rang %s" % Metiers.RANGS[int(r[4])]
 			b.disabled = true
 		elif not possible:
@@ -144,7 +163,7 @@ func _maj() -> void:
 			b.text = "Sac plein"
 			b.disabled = true
 		else:
-			b.text = "Fabriquer"
+			b.text = "Enchanter" if metier == "enchant" else "Fabriquer"
 		b.tooltip_text = r[5]
 		b.pressed.connect(_fabriquer.bind(r))
 		ligne.add_child(b)
@@ -156,7 +175,7 @@ func _maj() -> void:
 
 ## Vrai si tout le produit tient dans le sac (les ingrédients libèrent leur place d'abord).
 func _place(r: Array) -> bool:
-	if str(r[0]).begins_with("eq_"):
+	if str(r[0]).begins_with("eq_") or str(r[0]).begins_with("en_"):
 		return true   # l'équipement va au paquetage, pas dans le sac
 	var essai := etat.duplicate()
 	for cle in r[3]:
@@ -173,10 +192,15 @@ func _fabriquer(r: Array) -> void:
 		etat[cle] = int(etat.get(cle, 0)) - int(r[3][cle])
 	if str(r[0]).begins_with("eq_"):
 		Equipement.ajouter(aventurier, str(r[0]).substr(3))
+	elif str(r[0]).begins_with("en_"):
+		Equipement.enchanter(aventurier, str(r[0]).substr(3))
 	else:
 		etat[r[0]] = int(etat.get(r[0], 0)) + int(r[2])
-	Style.jouer("coup" if metier == "forge" else "ramasser", -4.0)
-	_message.text = "%s ×%d : c'est fait." % [r[1], r[2]]
+	Style.jouer("coup" if metier == "forge" else ("quete" if metier == "enchant" else "ramasser"), -4.0)
+	if str(r[0]).begins_with("en_"):
+		_message.text = "Les runes s'allument : %s." % Equipement.nom(aventurier, str(r[0]).substr(3))
+	else:
+		_message.text = "%s ×%d : c'est fait." % [r[1], r[2]]
 	var nouveau := Metiers.pratiquer(etat, metier)
 	if nouveau > 0:
 		_message.text += "  Te voilà %s en %s !" % [Metiers.RANGS[nouveau], Metiers.METIERS[metier].to_lower()]

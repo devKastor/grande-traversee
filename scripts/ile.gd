@@ -100,6 +100,7 @@ var desert := false
 var steppe := false   # les Steppes : les buissons deviennent de l'herbe haute
 var sylve := false    # la Sylve : les buissons deviennent des fougères
 var pierre := false   # les Monts : les maisons sont de pierre, dedans comme dehors
+var arcane := false   # Azuréa : des dalles blanches et des cristaux qui luisent dans les maisons
 var couleurs_carte := {}   # les couleurs propres à une région sur la carte du coin (la neige des Monts)
 ## Lieux nommés de la région (nom -> case), en plus de ceux d'Ambiosse.
 var lieux := {}
