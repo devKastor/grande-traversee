@@ -1,0 +1,137 @@
+extends Node2D
+## Une créature d'Héréga sur la carte : sauvage (elle erre près de son gîte) ou compagne
+## (elle suit l'aventurier). Dessin LPC recoloré, avec une lueur qui pulse doucement.
+
+const VITESSE := 34.0
+const LISIERE := preload("res://scripts/teinte.gdshader")
+
+var fiche: Dictionary
+var niveau := 1
+var ile
+var gite := Vector2.ZERO
+var compagne := false
+var cible := Vector2.ZERO      # point à rejoindre (compagne : sa place dans la file)
+var direction := 2
+var _sprite: Sprite2D
+var _lueur: Sprite2D
+var _etiquette: Label
+var _t := 0.0
+var _pause := 0.0
+var _but := Vector2.ZERO
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	_rng.randomize()
+	_t = _rng.randf() * TAU
+	var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/creatures/%s.png" % fiche["image"]))
+	var tex := ImageTexture.create_from_image(img)
+	var cadre: Array = fiche["cadre"]
+	_sprite = Sprite2D.new()
+	_sprite.texture = tex
+	_sprite.hframes = 3
+	_sprite.vframes = 4
+	_sprite.offset = Vector2(0, -cadre[1] / 2.0 + 4)
+	_sprite.scale = Vector2.ONE * float(fiche["echelle"])
+	var m := ShaderMaterial.new()
+	m.shader = LISIERE
+	var t: Array = fiche["teinte"]
+	m.set_shader_parameter("dh", t[0])
+	m.set_shader_parameter("sat", t[1])
+	m.set_shader_parameter("val", t[2])
+	_sprite.material = m
+	if fiche["lueur"] != "":
+		# Lueur : la même silhouette, floue de couleur, en mode additif derrière la créature.
+		_lueur = Sprite2D.new()
+		_lueur.texture = tex
+		_lueur.hframes = 3
+		_lueur.vframes = 4
+		_lueur.offset = _sprite.offset
+		_lueur.scale = _sprite.scale * 1.18
+		var lm := ShaderMaterial.new()
+		lm.shader = preload("res://scripts/lueur.gdshader")
+		lm.set_shader_parameter("couleur", Color(fiche["lueur"]))
+		_lueur.material = lm
+		add_child(_lueur)
+	add_child(_sprite)
+	_etiquette = Label.new()
+	_etiquette.text = "%s  niv. %d" % [fiche["nom"], niveau]
+	_etiquette.add_theme_font_size_override("font_size", 9)
+	_etiquette.add_theme_color_override("font_outline_color", Color("1a120b"))
+	_etiquette.add_theme_constant_override("outline_size", 3)
+	_etiquette.position = Vector2(-50, -cadre[1] * float(fiche["echelle"]) - 6)
+	_etiquette.size = Vector2(100, 12)
+	_etiquette.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_etiquette.visible = false
+	add_child(_etiquette)
+	_but = position
+
+
+func montrer_nom(oui: bool) -> void:
+	_etiquette.visible = oui
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	var vise := cible if compagne else _but
+	var ecart := vise - position
+	var bouge := false
+	if compagne:
+		if ecart.length() > 320.0:
+			# Trop loin (voyage, chargement) : elle rejoint sa place d'un coup.
+			position = vise
+		elif ecart.length() > 6.0:
+			var v := minf(ecart.length() * 3.0, 160.0)
+			position += ecart.normalized() * v * delta
+			bouge = true
+	else:
+		if _pause > 0.0:
+			_pause -= delta
+		elif ecart.length() < 3.0:
+			_pause = _rng.randf_range(1.0, 3.5)
+			_choisir_but()
+		else:
+			var pas := ecart.normalized() * VITESSE * delta
+			if ile.marchable_px(position + pas):
+				position += pas
+				bouge = true
+			else:
+				_choisir_but()
+	if bouge:
+		if absf(ecart.x) > absf(ecart.y):
+			direction = 1 if ecart.x < 0 else 3
+		else:
+			direction = 0 if ecart.y < 0 else 2
+	var image := (int(_t * 6.0) % 3) if bouge else 1
+	_sprite.frame = direction * 3 + image
+	# Les créatures qui volent flottent ; les autres respirent à peine.
+	var flotte := sin(_t * 3.0) * (2.0 if fiche["famille"] in ["Ailés", "Insectes", "Esprits"] else 0.4)
+	_sprite.position.y = flotte
+	if _lueur:
+		_lueur.frame = _sprite.frame
+		_lueur.position.y = flotte
+		_lueur.modulate.a = 0.45 + 0.25 * sin(_t * 2.2)
+	queue_redraw()
+
+
+func _draw() -> void:
+	var r: float = 9.0 * float(fiche["echelle"]) * (fiche["cadre"][0] / 32.0)
+	draw_set_transform(Vector2(0, 1), 0, Vector2(1, 0.4))
+	draw_circle(Vector2.ZERO, clampf(r, 7, 16), Color(0, 0, 0, 0.25))
+	if fiche["lueur"] != "":
+		# Halo de bioluminescence : des disques très pâles, qui respirent avec la créature.
+		draw_set_transform(Vector2.ZERO)
+		var c := Color(fiche["lueur"])
+		var haut: float = fiche["cadre"][1] * float(fiche["echelle"]) * 0.45
+		var souffle := 0.75 + 0.25 * sin(_t * 2.2)
+		for k in 5:
+			draw_circle(Vector2(0, -haut + _sprite.position.y), (10.0 + k * 6.0) * souffle, Color(c, 0.07))
+
+
+func _choisir_but() -> void:
+	for essai in 8:
+		var p: Vector2 = gite + Vector2(_rng.randf_range(-1, 1), _rng.randf_range(-1, 1)) * ile.T * 4.0
+		if ile.marchable_px(p):
+			_but = p
+			return
+	_but = position

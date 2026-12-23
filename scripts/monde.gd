@@ -10,6 +10,8 @@ const Hud = preload("res://scripts/hud.gd")
 const Sauvegarde = preload("res://scripts/sauvegarde.gd")
 const Quetes = preload("res://scripts/quetes.gd")
 const Objet = preload("res://scripts/objet.gd")
+const Creature = preload("res://scripts/creature.gd")
+const EQUIPE_MAX := 6
 const LIEUX_CARTE := ["NORD", "SUD", "OUEST", "VOLCAN"]
 const PORTEE := 44.0
 
@@ -24,12 +26,18 @@ var proche = null
 var quetes: Dictionary = {}
 var objets: Array = []
 var entites: Node2D
+var fiches_creatures: Dictionary = {}
+var sauvages: Array = []
+var equipe: Array = []        # [{id, niveau}] : les créatures qui suivent l'aventurier (6 au plus)
+var compagnes: Array = []
+var _trace: Array = []        # positions passées de l'aventurier, pour la file des compagnes
 var _avant_dialogue: Dictionary = {}
 
 
 func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	donnees = d.duplicate()
 	quetes = partie.get("quetes", {})
+	equipe = partie.get("equipe", [])
 	for c in Apparence.CLASSES:
 		if c[0] == donnees["classe"]:
 			donnees["classe_nom"] = c[1]
@@ -70,6 +78,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 		entites.add_child(h)
 		habitants.append(h)
 	_poser_objets()
+	_poser_creatures()
 
 	var cam := Camera2D.new()
 	cam.zoom = Vector2(2, 2)
@@ -127,6 +136,74 @@ func _poser_objets() -> void:
 			objets.append(o)
 
 
+func _poser_creatures() -> void:
+	for f in JSON.parse_string(FileAccess.get_file_as_string("res://donnees/creatures.json")):
+		fiches_creatures[f["id"]] = f
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	for f in fiches_creatures.values():
+		var z: int = Ile.Zone[f["zone"]]
+		var sols: Array = []
+		for s in f["sols"]:
+			sols.append(Ile.Sol[s])
+		var cases: Array = []
+		for i in ile.W * ile.H:
+			if ile.zone[i] == z and ile.sol[i] in sols and ile.deco[i] == Ile.Deco.RIEN and ile.pied[i] == 0:
+				cases.append(i)
+		if cases.is_empty():
+			continue
+		for n in int(f["nombre"]):
+			var i: int = cases[rng.randi_range(0, cases.size() - 1)]
+			var c = Creature.new()
+			c.fiche = f
+			c.ile = ile
+			c.niveau = rng.randi_range(f["niveaux"][0], f["niveaux"][1])
+			c.position = Vector2(i % ile.W, i / ile.W) * ile.T + Vector2(16, 24)
+			c.gite = c.position
+			entites.add_child(c)
+			sauvages.append(c)
+	_former_equipe()
+
+
+## (Re)crée les compagnes qui suivent l'aventurier, dans l'ordre de l'équipe.
+func _former_equipe() -> void:
+	for c in compagnes:
+		c.queue_free()
+	compagnes.clear()
+	for e in equipe.slice(0, EQUIPE_MAX):
+		if not fiches_creatures.has(e["id"]):
+			continue
+		var c = Creature.new()
+		c.fiche = fiches_creatures[e["id"]]
+		c.ile = ile
+		c.niveau = int(e["niveau"])
+		c.compagne = true
+		c.position = joueur.position
+		c.cible = joueur.position
+		entites.add_child(c)
+		compagnes.append(c)
+
+
+func _suivre_compagnes() -> void:
+	if _trace.is_empty() or _trace[0].distance_to(joueur.position) > 3.0:
+		_trace.push_front(joueur.position)
+		if _trace.size() > 120:
+			_trace.pop_back()
+	for k in compagnes.size():
+		var j := mini((k + 1) * 9, _trace.size() - 1)
+		compagnes[k].cible = _trace[j]
+
+
+func _voir_creatures() -> void:
+	for c in sauvages:
+		var dist: float = c.position.distance_to(joueur.position)
+		c.montrer_nom(dist < 110.0)
+		if dist < 140.0 and not quetes.has("vu_" + c.fiche["id"]):
+			quetes["vu_" + c.fiche["id"]] = 1
+			hud.dire("Nouvelle créature : %s" % c.fiche["nom"], "journal")
+			Style.jouer("quete", -10.0)
+
+
 func _ramasser(o) -> void:
 	objets.erase(o)
 	quetes["pris_" + o.id] = 1
@@ -140,7 +217,7 @@ func sauver() -> bool:
 	var app := donnees.duplicate()
 	app.erase("classe_nom")
 	return Sauvegarde.ecrire({"apparence": app, "position": [joueur.position.x, joueur.position.y],
-		"quetes": quetes})
+		"quetes": quetes, "equipe": equipe})
 
 
 func _notification(what: int) -> void:
@@ -216,6 +293,8 @@ func _process(_delta: float) -> void:
 	for o in objets:
 		if is_instance_valid(o) and o.position.distance_to(joueur.position) < 18.0:
 			_ramasser(o)
+	_suivre_compagnes()
+	_voir_creatures()
 	hud.suivre(joueur.position)
 	proche = null
 	var meilleur := PORTEE

@@ -44,6 +44,19 @@ func _ready() -> void:
 		d["classe"] = "archer"
 		d["fantaisie"] = "oreilles_elfiques"
 		var m = _lancer_monde(d)
+		if "--creatures" in args:
+			# Trois compagnes de test, et l'aventurier au milieu des Lucibées.
+			m.equipe = [{"id": "braisille", "niveau": 5}, {"id": "hurlevent", "niveau": 4}, {"id": "sinuane", "niveau": 3}]
+			m._former_equipe()
+			for c in m.sauvages:
+				if c.fiche["id"] == "lucibee":
+					m.joueur.position = c.position + Vector2(-60, 10)
+					break
+			for i in 60:
+				m.joueur.position.x += 4
+				await get_tree().process_frame
+			for i in 30:
+				await get_tree().process_frame
 		if "--rampe" in args:
 			# Place l'aventurier au pied de la rampe du volcan.
 			for i in m.ile.W * m.ile.H:
