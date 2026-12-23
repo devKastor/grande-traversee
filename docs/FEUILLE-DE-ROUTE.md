@@ -68,6 +68,10 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 39. Les centaures : un corps de centaure dessiné par le code (buste LPC posé sur un corps de cheval), quatre directions ; le clan, ses chasseurs, son chaman, son maître des courses ; dialogues et quêtes de chasse (traquer des bêtes de la Brèche qui ne laissent pas de traces).
 - [x] 40. La faune des Steppes (recolorés et dessins au code) et la Grande Chasse comme épreuve : une arène à ciel ouvert (courses, traque), avec un sceau.
 - [x] 41. Les grandes distances : relais de poste centaures (voyage rapide entre relais découverts), et Dune qui galope dans l'herbe.
+- [ ] 42. Bloc 4 annoncé : vers la Sylve d'Elenwë, à l'ouest des Steppes (une lisière de forêt au bord de la carte d'Orvent, un messager sylvain, la carte du monde à jour, une quête du clan des Vents qui ouvre le passage).
+- [ ] 43. La Sylve d'Elenwë, la carte : forêt profonde et ancienne (grands arbres, sous-bois, clairières de lumière, ruisseaux), un village sylvain dans les arbres (passerelles, maisons-troncs), intérieurs.
+- [ ] 44. Les Sylvains et l'herboristerie avancée : habitants, maître herboriste (rang maître), plantes rares de la Sylve, nouvelles recettes d'alchimie ; quêtes qui enseignent le métier.
+- [ ] 45. La faune de la Sylve et un donjon : les racines creuses sous le plus vieil arbre, où la Brèche a touché la sève ; boss et butin.
 
 ## Journal
 - 2026-12-22 : feuille créée. État : île LPC, création de perso, 6 PNJ (IA locale), carte.
