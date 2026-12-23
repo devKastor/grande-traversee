@@ -47,6 +47,9 @@ const COUCHES := [
 var sol := PackedByteArray()
 var deco := PackedByteArray()
 var zone := PackedByteArray()
+var niveau := PackedByteArray()   # hauteur de chaque case : 0 plaine, 1 et 2 paliers du volcan, 1 falaises
+var rampe := PackedByteArray()    # cases du sentier qui grimpent d'un palier à l'autre
+var pied := PackedByteArray()     # pied de falaise : infranchissable, sauf sur la rampe
 var morceaux: Array = []  # [Image, position en pixels]
 var depart := Vector2.ZERO
 var rng := RandomNumberGenerator.new()
@@ -59,10 +62,14 @@ func generer(graine: int) -> void:
 	sol.resize(W * H)
 	deco.resize(W * H)
 	zone.resize(W * H)
+	niveau.resize(W * H)
+	rampe.resize(W * H)
+	pied.resize(W * H)
 	deco.fill(Deco.RIEN)
 	_terrain(graine)
 	_ambiosse()
 	_chemins()
+	_relief()
 	_decor()
 	_rendre()
 
@@ -81,7 +88,7 @@ func marchable_px(p: Vector2) -> bool:
 	if not dans(x, y):
 		return false
 	var i := idx(x, y)
-	return deco[i] == Deco.RIEN and not (sol[i] in BLOQUANTS)
+	return deco[i] == Deco.RIEN and pied[i] == 0 and not (sol[i] in BLOQUANTS)
 
 
 func sol_px(p: Vector2) -> int:
@@ -239,6 +246,114 @@ func _ambiosse() -> void:
 
 # ---------------------------------------------------------------- Chemins
 
+# ---------------------------------------------------------------- Relief
+
+func _relief() -> void:
+	for i in W * H:
+		match sol[i]:
+			Sol.ROCHE, Sol.FALAISE: niveau[i] = 1
+			Sol.ROCHE_VOLC, Sol.LAVE: niveau[i] = 2
+			_: niveau[i] = 0
+	# Une case touchant un palier plus haut est un pied de falaise : on ne passe que par la rampe.
+	for y in H:
+		for x in W:
+			var i := idx(x, y)
+			if rampe[i] == 1:
+				continue
+			for v in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
+				if dans(x + v.x, y + v.y) and niveau[idx(x + v.x, y + v.y)] > niveau[i]:
+					pied[i] = 1
+					# Une paroi face au sud a deux cases de haut.
+					if v.y == -1 and dans(x, y + 1) and rampe[idx(x, y + 1)] == 0 and niveau[idx(x, y + 1)] <= niveau[i]:
+						pied[idx(x, y + 1)] = 1
+					break
+
+
+## Vrai si une paroi est sur la case ou juste au-dessus : un arbre y cacherait la falaise.
+func _pres_paroi(x: int, y: int) -> bool:
+	for yy in range(y - 3, y + 2):
+		for xx in range(x - 1, x + 2):
+			if dans(xx, yy) and (pied[idx(xx, yy)] == 1 or rampe[idx(xx, yy)] == 1):
+				return true
+	return false
+
+
+func _haut(x: int, y: int) -> int:
+	return niveau[idx(x, y)] if dans(x, y) else 0
+
+
+## Dessine le relief : un mur de roche sous chaque bord sud d'un palier, une ombre sur les côtés,
+## des marches taillées sur la rampe.
+func _dessiner_relief(image: Image) -> void:
+	var mont := _tuile("mountains")
+	# Paroi de la planche LPC « mountains » (x 184 à 230, y 72 à 112), en deux variantes décalées.
+	var mur_brun := Image.create(64, 68, false, Image.FORMAT_RGBA8)
+	mur_brun.blit_rect(mont, Rect2i(184, 72, 32, 68), Vector2i.ZERO)
+	mur_brun.blit_rect(mont, Rect2i(198, 72, 32, 68), Vector2i(32, 0))
+	var murs := {1: _teinter(mur_brun, [0.0, 0.3, 0.72]), 2: _teinter(mur_brun, [0.0, 0.2, 0.42])}
+	var ombre := Color(0, 0, 0, 0.32)
+	for y in H:
+		for x in W:
+			var n := _haut(x, y)
+			var px := Vector2i(x * T, y * T)
+			var dessus := _haut(x, y - 1)
+			if dessus > n and dessus > 0:
+				var src: Image = murs[mini(dessus, 2)]
+				if rampe[idx(x, y)] == 1:
+					_marches(image, px, true)
+				else:
+					# Le mur commence un peu au-dessus de la case : la lèvre du palier déborde.
+					image.blend_rect(src, Rect2i(((x * 7 + y) % 2) * 32, 0, 32, 68), px - Vector2i(0, 6))
+				continue
+			for c in [[-1, 0], [1, 0]]:
+				var cote_haut := _haut(x + c[0], y)
+				if cote_haut > n:
+					if rampe[idx(x, y)] == 1:
+						_marches(image, px, false)
+					else:
+						# Paroi de côté : une tranche de roche de 10 px, puis l'ombre qu'elle porte.
+						var src: Image = murs[mini(cote_haut, 2)]
+						var bx: int = px.x if c[0] < 0 else px.x + T - 10
+						image.blend_rect(src, Rect2i(10 + (y % 2) * 6, 14, 10, T), Vector2i(bx, px.y))
+						var ox: int = px.x + 10 if c[0] < 0 else px.x + T - 17
+						image.blend_rect(_aplat(7, T, ombre), Rect2i(0, 0, 7, T), Vector2i(ox, px.y))
+			if _haut(x, y + 1) > n and rampe[idx(x, y)] == 0:
+				image.blend_rect(_aplat(T, 6, ombre), Rect2i(0, 0, T, 6), Vector2i(px.x, px.y + T - 6))
+
+
+var _aplats := {}
+
+
+func _aplat(w: int, h: int, c: Color) -> Image:
+	var k := "%d_%d" % [w, h]
+	if not _aplats.has(k):
+		var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+		for yy in h:
+			# Dégradé : l'ombre s'efface en s'éloignant de la paroi.
+			for xx in w:
+				var t := float(xx) / w if w < h else float(yy) / h
+				img.set_pixel(xx, yy, Color(c, c.a * (1.0 - t * 0.7)))
+		_aplats[k] = img
+	return _aplats[k]
+
+
+func _marches(image: Image, px: Vector2i, horizontales: bool) -> void:
+	# Marches taillées dans la roche, jointives d'une case à l'autre (la rampe a deux cases de large).
+	var pierre := Color("665c53")
+	var arete := Color("8f8273")
+	var creux := Color("3b332d")
+	for k in 4:
+		var o := k * 8
+		if horizontales:
+			image.fill_rect(Rect2i(px.x, px.y + o, T, 8), pierre)
+			image.fill_rect(Rect2i(px.x, px.y + o, T, 2), arete)
+			image.fill_rect(Rect2i(px.x, px.y + o + 6, T, 2), creux)
+		else:
+			image.fill_rect(Rect2i(px.x + o, px.y, 8, T), pierre)
+			image.fill_rect(Rect2i(px.x + o, px.y, 2, T), arete)
+			image.fill_rect(Rect2i(px.x + o + 6, px.y, 2, T), creux)
+
+
 func _sentier(x: int, y: int) -> bool:
 	## Pose deux tuiles de sentier ; renvoie faux si on touche l'eau, une falaise ou la lave.
 	if not dans(x, y) or _est_eau(x, y):
@@ -249,7 +364,7 @@ func _sentier(x: int, y: int) -> bool:
 	for yy in [y, y + 1]:
 		if dans(x, yy) and not _est_eau(x, yy):
 			var i := idx(x, yy)
-			if sol[i] in [Sol.PAVE, Sol.PONTON, Sol.ROCHE_VOLC, Sol.FALAISE] or deco[i] == Deco.OCCUPE:
+			if sol[i] in [Sol.PAVE, Sol.PONTON, Sol.ROCHE, Sol.ROCHE_VOLC, Sol.FALAISE] or deco[i] == Deco.OCCUPE:
 				continue
 			sol[i] = Sol.CHEMIN
 			deco[i] = Deco.RIEN
@@ -260,8 +375,16 @@ func _chemins() -> void:
 	var cx := int(W * 0.5)
 	for x in range(vx - 15, cx, -1):
 		var y: int = vy + int(sin(x * 0.15) * 2.0)
-		if sol[idx(x, y)] == Sol.ROCHE_VOLC:
+		# Le sentier grimpe le volcan jusqu'au bord du cratère : ses cases servent de rampe.
+		var dv := Vector2(x - cx, y - int(H * 0.5)).length()
+		if dv < 5.5:
 			break
+		if dv < 20.0:
+			for yy in [y, y + 1]:
+				if dans(x, yy):
+					rampe[idx(x, yy)] = 1
+		if sol[idx(x, y)] == Sol.ROCHE_VOLC:
+			continue
 		if not _sentier(x, y):
 			break
 	var jx := vx - 26
@@ -301,7 +424,7 @@ func _decor() -> void:
 	for y in range(5, H):
 		for x in range(1, W - 1):
 			var i := idx(x, y)
-			if deco[i] != Deco.RIEN or zone[i] == Zone.AMBIOSSE:
+			if deco[i] != Deco.RIEN or zone[i] == Zone.AMBIOSSE or _pres_paroi(x, y):
 				continue
 			# Une marge sans arbres autour d'Ambiosse
 			if x >= vx - 17 and x <= cote + 2 and y >= vy - 13 and y <= vy + 15:
@@ -410,6 +533,7 @@ func _rendre() -> void:
 				else:
 					for p in PIECES[m]:
 						image.blend_rect(tex, Rect2i(p[0] * T, p[1] * T, T, T), dest)
+	_dessiner_relief(image)
 	_quai(image)
 	_objets(image)
 	# Découpe en morceaux pour des textures de taille raisonnable

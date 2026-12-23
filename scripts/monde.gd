@@ -109,7 +109,7 @@ func _poser_objets() -> void:
 		for y in ile.H:
 			for x in ile.W:
 				var i: int = ile.idx(x, y)
-				if ile.zone[i] == z and ile.sol[i] == sol_voulu and ile.deco[i] == Ile.Deco.RIEN:
+				if ile.zone[i] == z and ile.sol[i] == sol_voulu and ile.deco[i] == Ile.Deco.RIEN and ile.pied[i] == 0:
 					cases.append(Vector2i(x, y))
 		for n in mini(def[4], cases.size()):
 			var c: Vector2i = cases[rng.randi_range(0, cases.size() - 1)]

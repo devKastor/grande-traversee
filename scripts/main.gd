@@ -43,7 +43,13 @@ func _ready() -> void:
 		var d: Dictionary = Apparence.defaut()
 		d["classe"] = "archer"
 		d["fantaisie"] = "oreilles_elfiques"
-		_lancer_monde(d)
+		var m = _lancer_monde(d)
+		if "--rampe" in args:
+			# Place l'aventurier au pied de la rampe du volcan.
+			for i in m.ile.W * m.ile.H:
+				if m.ile.rampe[i] == 1 and m.ile.niveau[i] == 0:
+					m.joueur.position = Vector2(i % m.ile.W - 3, i / m.ile.W) * m.ile.T + Vector2(16, 28)
+					break
 		await _capturer(args[args.find("--capture-monde") + 1])
 		return
 	if "--capture-dialogue" in args:
