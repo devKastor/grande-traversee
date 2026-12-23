@@ -1,37 +1,26 @@
 extends PanelContainer
-## Conversation avec un habitant. L'IA locale joue le personnage, à partir du lore d'Héréga
-## et de sa fiche (donnees/pnj.json). Sans IA, l'habitant répond par ses répliques de secours.
-## La mémoire de chaque habitant est gardée dans user://pnj/<id>.json.
+## Conversation avec un habitant, écrite à la main dans dialogues/<id>.dialogue
+## (voir dialogue_lecteur.gd pour la syntaxe). Les choix modifient l'état des quêtes,
+## gardé dans la sauvegarde.
+## L'ancienne version jouée par une IA locale (ollama.gd) est hors service : elle répondait
+## à n'importe quoi, même en écrivant du code.
 
 signal ferme
 
-const Ollama = preload("res://scripts/ollama.gd")
-const MEMOIRE := 16
+const Lecteur = preload("res://scripts/dialogue_lecteur.gd")
 
-var ollama
-var lore := ""
 var pnj: Dictionary
-var joueur: Dictionary
-var historique: Array = []
-var lignes: Array = []
-var en_cours := false
-var secours_i := 0
+var lecteur
+var etape: Dictionary = {}
 var titre: Label
-var journal: RichTextLabel
-var saisie: LineEdit
+var texte: RichTextLabel
+var choix: VBoxContainer
 var aide: Label
 
 
 func _ready() -> void:
-	ollama = Ollama.new()
-	add_child(ollama)
-	ollama.morceau.connect(_morceau)
-	ollama.fini.connect(_fini)
-	ollama.prechauffer()
-	lore = FileAccess.get_file_as_string("res://donnees/lore.txt")
-
 	set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	offset_top = -250
+	offset_top = -260
 	offset_left = 24
 	offset_right = -24
 	offset_bottom = -16
@@ -48,149 +37,84 @@ func _ready() -> void:
 	titre.add_theme_font_size_override("font_size", 20)
 	titre.add_theme_color_override("font_color", Color("e8c27a"))
 	col.add_child(titre)
-	journal = RichTextLabel.new()
-	journal.bbcode_enabled = true
-	journal.scroll_following = true
-	journal.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	journal.add_theme_color_override("default_color", Color("f3e6c4"))
-	journal.add_theme_font_size_override("normal_font_size", 17)
-	journal.add_theme_font_size_override("bold_font_size", 17)
-	col.add_child(journal)
-	saisie = LineEdit.new()
-	saisie.placeholder_text = "Écris ce que tu dis, puis Entrée"
-	saisie.max_length = 200
-	saisie.text_submitted.connect(_dire)
-	col.add_child(saisie)
+	texte = RichTextLabel.new()
+	texte.bbcode_enabled = true
+	texte.fit_content = true
+	texte.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	texte.add_theme_color_override("default_color", Color("f3e6c4"))
+	texte.add_theme_font_size_override("normal_font_size", 18)
+	texte.add_theme_font_size_override("bold_font_size", 18)
+	col.add_child(texte)
+	choix = VBoxContainer.new()
+	col.add_child(choix)
 	aide = Label.new()
-	aide.text = "Entrée : parler · Échap : partir"
 	aide.add_theme_font_size_override("font_size", 13)
 	aide.add_theme_color_override("font_color", Color("b8a888"))
 	col.add_child(aide)
 	visible = false
 
 
-func ouvrir(p: Dictionary, j: Dictionary) -> void:
+func ouvrir(p: Dictionary, j: Dictionary, quetes: Dictionary) -> void:
 	pnj = p
-	joueur = j
-	historique = _charger()
-	lignes.clear()
 	titre.text = "%s — %s" % [p["nom"], p["role"]]
-	var salut: String = p["salut"]
-	if not historique.is_empty():
-		salut = "Ah, te revoilà, %s." % j["nom"]
-	lignes.append([p["nom"], salut])
-	_afficher()
+	var chemin := "res://dialogues/%s.dialogue" % p["id"]
+	lecteur = Lecteur.new(FileAccess.get_file_as_string(chemin) if FileAccess.file_exists(chemin) else "")
+	for e in lecteur.erreurs:
+		push_warning("%s : %s" % [chemin, e])
 	visible = true
-	saisie.text = ""
-	saisie.grab_focus()
+	if not lecteur.noeuds.has("debut"):
+		_montrer({"type": "ligne", "qui": p["nom"], "texte": p["salut"]})
+		lecteur.noeuds["debut"] = []
+		return
+	_montrer(lecteur.commencer("debut", quetes, {"nom": j["nom"], "classe": j.get("classe_nom", j["classe"])}))
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	if visible and event.is_pressed() and event is InputEventKey and event.keycode == KEY_ESCAPE:
-		fermer()
-		get_viewport().set_input_as_handled()
+func _montrer(e: Dictionary) -> void:
+	etape = e
+	for b in choix.get_children():
+		b.queue_free()
+	match e["type"]:
+		"fin":
+			fermer()
+		"ligne":
+			var couleur := "e8c27a" if e["qui"] == pnj["nom"] else "9fc2e8"
+			texte.text = "[b][color=#%s]%s :[/color][/b] %s" % [couleur, e["qui"], str(e["texte"]).replace("[", "(")]
+			aide.text = "Espace, Entrée ou E : continuer · Échap : partir"
+		"choix":
+			var options: Array = e["options"]
+			for i in options.size():
+				var b := Button.new()
+				b.text = "%d. %s" % [i + 1, options[i]]
+				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				b.add_theme_font_size_override("font_size", 17)
+				b.pressed.connect(_montrer_choix.bind(i))
+				choix.add_child(b)
+			(choix.get_child(0) as Button).grab_focus.call_deferred()
+			aide.text = "Chiffre, flèches + Entrée, ou clic : répondre · Échap : partir"
+
+
+func _montrer_choix(i: int) -> void:
+	_montrer(lecteur.choisir(i))
 
 
 func _input(event: InputEvent) -> void:
-	if visible and event.is_pressed() and event is InputEventKey and event.keycode == KEY_ESCAPE:
+	if not visible or not (event is InputEventKey and event.is_pressed() and not event.is_echo()):
+		return
+	var k: int = event.physical_keycode
+	if k == KEY_ESCAPE:
 		fermer()
-		get_viewport().set_input_as_handled()
+	elif etape.get("type") == "ligne" and k in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]:
+		_montrer(lecteur.suivant())
+	elif etape.get("type") == "choix" and k >= KEY_1 and k < KEY_1 + etape["options"].size():
+		_montrer_choix(k - KEY_1)
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 func fermer() -> void:
-	visible = false
-	saisie.release_focus()
-	ferme.emit()
-
-
-func _dire(txt: String) -> void:
-	txt = txt.strip_edges()
-	if en_cours or txt == "":
+	if not visible:
 		return
-	saisie.text = ""
-	lignes.append([joueur["nom"], txt])
-	historique.append({"role": "user", "content": txt})
-	lignes.append([pnj["nom"], "…"])
-	_afficher()
-	en_cours = true
-	var messages: Array = [{"role": "system", "content": _consigne()}]
-	messages.append_array(historique.slice(maxi(0, historique.size() - 10)))
-	ollama.demander(messages)
-
-
-func _morceau(t: String) -> void:
-	lignes[-1][1] = _nettoyer(t) + " …"
-	_afficher()
-
-
-func _fini(t: String, ok: bool) -> void:
-	en_cours = false
-	var rep := _nettoyer(t)
-	if not ok or rep == "":
-		var sec: Array = pnj["secours"]
-		rep = str(sec[secours_i % sec.size()])
-		secours_i += 1
-		aide.text = "IA locale injoignable : réplique toute faite · Entrée : parler · Échap : partir"
-	else:
-		aide.text = "Entrée : parler · Échap : partir"
-	lignes[-1][1] = rep
-	historique.append({"role": "assistant", "content": rep})
-	_sauver()
-	_afficher()
-
-
-func _nettoyer(t: String) -> String:
-	t = t.strip_edges()
-	for prefixe in [pnj["nom"] + " :", pnj["nom"] + ":", "**" + pnj["nom"] + "** :"]:
-		if t.begins_with(prefixe):
-			t = t.substr(prefixe.length()).strip_edges()
-	if t.begins_with("\"") and t.ends_with("\"") and t.length() > 1:
-		t = t.substr(1, t.length() - 2)
-	return t
-
-
-func _afficher() -> void:
-	var s := ""
-	for l in lignes.slice(maxi(0, lignes.size() - 8)):
-		var couleur := "e8c27a" if l[0] == pnj.get("nom", "") else "9fc2e8"
-		s += "[b][color=#%s]%s :[/color][/b] %s\n" % [couleur, l[0], str(l[1]).replace("[", "(")]
-	journal.text = s
-
-
-func _consigne() -> String:
-	return lore + """
-
-# Ton rôle
-Tu es %s, %s, à Ambiosse.
-Caractère : %s
-Ce qui te fait vivre : %s
-Ton quotidien : %s
-
-# La personne devant toi
-%s, %s, un aventurier qui vient d'arriver à Ambiosse pour commencer son voyage dans Héréga.
-
-# Règles
-- Réponds toujours en français, en 1 à 3 phrases courtes, avec ta propre voix. Tutoie le voyageur.
-- Tu vis dans Héréga, monde médiéval fantastique : tu ne connais rien du monde moderne. Ne dis jamais que tu es une IA ou un personnage de jeu.
-- Tu ne sais pas qui a ouvert la Brèche.
-- Si on te demande une chose que tu ignores, dis-le simplement ; n'invente pas de grands faits sur le monde.
-- Tu peux parler de ce qui te fait vivre et demander de l'aide au voyageur.
-- N'écris que ta réplique, sans ton nom devant.""" % [pnj["nom"], pnj["role"], pnj["personnalite"],
-		pnj["raison"], pnj["quotidien"], joueur["nom"], joueur.get("classe_nom", joueur["classe"])]
-
-
-func _fichier() -> String:
-	return "user://pnj/%s.json" % pnj["id"]
-
-
-func _charger() -> Array:
-	if not FileAccess.file_exists(_fichier()):
-		return []
-	var d = JSON.parse_string(FileAccess.get_file_as_string(_fichier()))
-	return d if d is Array else []
-
-
-func _sauver() -> void:
-	DirAccess.make_dir_recursive_absolute("user://pnj")
-	var f := FileAccess.open(_fichier(), FileAccess.WRITE)
-	f.store_string(JSON.stringify(historique.slice(maxi(0, historique.size() - MEMOIRE))))
+	visible = false
+	etape = {}
+	ferme.emit()

@@ -1,0 +1,30 @@
+# Bastien, charpentier de marine : quête du bois des landes.
+~ debut
+[si bois == 2] => fini
+[si bois == 1] => attente
+Bastien: Hé, attention aux copeaux ! Tu viens voir la cogue ?
+Bastien: Elle nous a portés depuis l'Illgarde. Aujourd'hui, la coque prend l'eau de partout.
+Bastien: Il me faudrait du bois dur des landes de l'Ouest. Les arbres là-bas poussent penchés par le vent : rien ne les casse.
+- Je t'en rapporte. => accepte
+- Pas maintenant. => FIN
+
+~ accepte
+set bois = 1
+Bastien: Trois bonnes branches suffiront. Suis le sentier vers l'ouest, après les dernières maisons.
+Bastien: Et méfie-toi des falaises. Le vent y pousse plus fort qu'un taureau.
+=> FIN
+
+~ attente
+[si bois_ramasse >= 3] => livrer
+Bastien: Alors, ce bois des landes ? Trois branches, pas une de moins.
+=> FIN
+
+~ livrer
+Bastien: Ça, c'est du bois ! Regarde-moi ce grain.
+set bois = 2
+Bastien: Avec ça, la cogue tiendra la mer. Quand tu seras prêt, l'Illgarde t'attend.
+=> FIN
+
+~ fini
+Bastien: La coque est saine grâce à toi, {nom}. Il reste à calfater, mais elle tiendra.
+=> FIN

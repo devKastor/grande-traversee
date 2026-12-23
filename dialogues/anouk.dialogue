@@ -1,0 +1,30 @@
+# Anouk, apprentie cartographe : la carte de La Hurlante.
+~ debut
+[si carte == 2] => fini
+[si carte == 1] => attente
+Anouk: Oh ! Pardon, je ne t'avais pas vu. Je dessine la carte de l'île.
+Anouk: La première carte complète de La Hurlante ! Mais il me manque des morceaux… beaucoup de morceaux.
+- Je peux t'aider ? => aide
+- Elle est jolie, ta carte. => FIN
+
+~ aide
+set carte = 1
+Anouk: C'est vrai ? Il me faudrait quelqu'un qui va voir les quatre coins : le nord sec, la jungle du sud, les landes de l'ouest…
+Anouk: …et le volcan. Moi, je n'ai jamais osé monter là-haut.
+Anouk: Reviens me raconter quand tu les auras tous vus.
+=> FIN
+
+~ attente
+[si lieux_vus >= 4] => livrer
+Anouk: Le nord, le sud, l'ouest et le volcan. Tu as vu combien de coins pour l'instant ?
+=> FIN
+
+~ livrer
+Anouk: Tu les as tous vus ? Même le volcan ? Raconte !
+set carte = 2
+Anouk: Voilà, j'ajoute tout… La Hurlante est complète ! Je te fais une copie pour ton voyage.
+=> FIN
+
+~ fini
+Anouk: Un jour, je dessinerai la carte de tout Héréga. Tu me rapporteras des croquis de l'Illgarde ?
+=> FIN

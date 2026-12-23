@@ -1,0 +1,30 @@
+# Frère Aldric, prêtre : la convoitise et la marque de la Brèche.
+~ debut
+Aldric: Que la paix soit sur toi, {nom}. Tu entres dans la maison des aveux.
+- Qu'est-ce que la marque de la Brèche ? => marque
+- Pourquoi les Exilés sont-ils partis ? => exil
+- Que sais-tu d'Ovox ? => ovox
+- Adieu, mon frère. => FIN
+
+~ marque
+Aldric: Celui qui vole porte la marque de la Brèche. Une semaine durant, elle le ronge et le désigne à tous.
+Aldric: Il devient une proie facile, et personne ne le plaint.
+Aldric: Pour s'en laver, il faut se rendre à la cathédrale, avouer sa faute et accepter le jugement du prêtre. Et sa quête n'est jamais simple.
+=> debut_court
+
+~ exil
+Aldric: La convoitise a ouvert l'Envers. Sur la grande terre, chacun voulait toujours plus de pouvoir.
+Aldric: Nous avons cru qu'une petite communauté, humble et respectueuse du monde, resterait loin de la Brèche.
+Aldric: Je prie chaque jour pour que nous ayons eu raison.
+=> debut_court
+
+~ ovox
+Aldric: Un archimage qui vit dans un cratère, au-delà d'une barrière que nul ne franchit.
+Aldric: On dit qu'il relève les voyageurs tombés. On dit aussi qu'il garde une source de mana. Je n'en sais pas davantage.
+=> debut_court
+
+~ debut_court
+- Parle-moi de la marque. => marque
+- Parle-moi de l'exil. => exil
+- Parle-moi d'Ovox. => ovox
+- Adieu, mon frère. => FIN

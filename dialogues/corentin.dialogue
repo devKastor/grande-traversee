@@ -1,0 +1,35 @@
+# Corentin, pêcheur : les poissons ternes.
+~ debut
+[si poissons == 2] => fini
+[si poissons == 1] => attente
+Corentin: Regarde ce poisson. Tu vois ses écailles ? Ternes. Comme si on l'avait vidé de dedans.
+Corentin: Depuis quelques lunes, j'en remonte de plus en plus. J'ai peur que la Brèche nous ait suivis jusqu'ici.
+- Je peux t'aider ? => aide
+- Ça vient d'où, à ton avis ? => source
+- Courage, Corentin. => FIN
+
+~ source
+Corentin: Les poissons ternes viennent de la côte du sud, là où le sable est noir. Personne n'ose y pêcher la nuit.
+- Je vais aller voir. => aide
+- Je reviendrai. => FIN
+
+~ aide
+set poissons = 1
+Corentin: Va jeter un œil à la côte de sable noir, au sud. Dis-moi ce que tu y trouves.
+Corentin: Si c'est la Brèche, il faudra prévenir Maëlle. Et Frère Aldric.
+=> FIN
+
+~ attente
+[si cote_sud_vue] => rapport
+Corentin: Tu es allé voir la côte de sable noir ? Au sud, après la jungle.
+=> FIN
+
+~ rapport
+Corentin: De l'eau qui brille d'une lueur violette, tu dis ? Par les sept mers…
+set poissons = 2
+Corentin: Ce n'est pas encore la Brèche, mais ça lui ressemble. Merci, {nom}. Je ne pêcherai plus là-bas.
+=> FIN
+
+~ fini
+Corentin: Je pêche au nord maintenant. Les poissons y sont beaux, pleins de vie.
+=> FIN

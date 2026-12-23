@@ -15,7 +15,7 @@ Outils : vérifier licence (MIT/Apache/Unlicense/CC0/CC-BY-SA) ; addons dans `ad
 - [x] 1. Corriger les sapins (feuillage décollé du tronc) dans `scripts/ile.gd` `_objets`.
 - [x] 2. HUD : carte ronde ancrée au coin haut droit (suit la taille de la fenêtre), bouton menu d'options collé à la carte (Reprendre, Sauvegarder, Quitter) ; tous les éléments du HUD en ancres, pas en positions fixes.
 - [x] 3. Sauvegarde `user://sauvegarde.json` : apparence, position, état des quêtes ; menu « Continuer / Nouvelle partie » au lancement.
-- [ ] 4. Dialogue Manager (nathanhoad, MIT) : installer dans `addons/` (vérifier compat Godot 4.3, sinon version compatible), retirer l'IA des dialogues (garder `ollama.gd` hors service), écrire `dialogues/*.dialogue` des six Exilés avec choix ; Maëlle = tutoriel.
+- [x] 4. Dialogue Manager (nathanhoad, MIT) : installer dans `addons/` (vérifier compat Godot 4.3, sinon version compatible), retirer l'IA des dialogues (garder `ollama.gd` hors service), écrire `dialogues/*.dialogue` des six Exilés avec choix ; Maëlle = tutoriel.
 - [ ] 5. Quêtes simples suivies par le jeu (journal touche J) : bois des landes (Bastien), mousses lumineuses (Ysolde), carte de l'île (Anouk : visiter nord, sud, ouest, volcan), poissons ternes (Corentin). Objets ramassables sur la carte.
 - [ ] 6. Relief du volcan : paliers de falaises LPC (`mountains.png`) en anneaux, rampe d'accès par le sentier ; falaises de l'Ouest en vrai relief.
 - [ ] 7. Créatures : 6-8 créatures de La Hurlante (art LPC/OpenGameArt libre, crédits), apparitions selon le biome, elles suivent le joueur (6 max).
@@ -29,3 +29,4 @@ Outils : vérifier licence (MIT/Apache/Unlicense/CC0/CC-BY-SA) ; addons dans `ad
 - 2026-12-22 : tâche 1 faite (grands arbres espacés sur 5 rangées : plus de feuillage sur le tronc d'un autre).
 - 2026-12-22 : tâche 2 faite (scripts/hud.gd : carte ronde centrée sur le joueur, boutons Menu et Plan collés, menu Échap, ancres ; vérifié en 1600×900).
 - 2026-12-22 : tâche 3 faite — sauvegarde JSON (écriture en deux temps), sauvegarde en quittant, écran Continuer / Nouvelle partie ; aller-retour testé.
+- 2026-12-22 : tâche 4 faite — Dialogue Manager v4 exige Godot 4.6 (v3.3 pour 4.3 est vieille et dépend de l'importateur) : lecteur maison `dialogue_lecteur.gd` à la syntaxe de Dialogue Manager, six dialogues dans `dialogues/`, choix au clavier et à la souris, état des quêtes dans la sauvegarde. IA hors service. Les dialogues attendent déjà les compteurs de la tâche 5 : `bois_ramasse` (3), `mousses_ramassees` (5), `cote_sud_vue`, `lieux_vus` (4). À voir : une flaque d'eau et de roche bizarre à gauche du chemin, dans le village.

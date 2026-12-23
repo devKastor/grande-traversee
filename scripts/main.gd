@@ -51,11 +51,10 @@ func _ready() -> void:
 		var h = m.habitants[0]
 		m.joueur.position = h.position + Vector2(0, 30)
 		m.parler(h)
-		m.dialogue._dire("Bonjour ! Pourquoi les Exilés ont-ils quitté l'Illgarde ?")
-		var attente := 0.0
-		while m.dialogue.en_cours and attente < 80.0:
-			await get_tree().create_timer(0.5).timeout
-			attente += 0.5
+		for i in 3:
+			m.dialogue._montrer(m.dialogue.lecteur.suivant())
+		for i in 5:
+			await get_tree().process_frame
 		await _capturer(args[args.find("--capture-dialogue") + 1])
 		return
 	if "--capture-titre" in args:

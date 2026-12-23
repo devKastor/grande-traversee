@@ -126,7 +126,7 @@ func parler(h) -> void:
 	h.occupe = true
 	h.regarder(joueur.position)
 	hud.indice.text = ""
-	dialogue.ouvrir(h.donnees, donnees)
+	dialogue.ouvrir(h.donnees, donnees, quetes)
 
 
 func _fin_dialogue() -> void:
@@ -139,6 +139,7 @@ func _process(_delta: float) -> void:
 	if joueur == null:
 		return
 	joueur.bloque = dialogue.visible or hud.ouvert()
+	hud.aide.visible = not dialogue.visible
 	var z: int = ile.zone_px(joueur.position)
 	if z != zone_actuelle:
 		zone_actuelle = z

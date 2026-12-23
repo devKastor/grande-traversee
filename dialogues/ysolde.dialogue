@@ -1,0 +1,37 @@
+# Ysolde, guérisseuse : les mousses lumineuses.
+~ debut
+[si mousses == 2] => fini
+[si mousses == 1] => attente
+Ysolde: Entre, entre. Tu n'es pas blessé, au moins ?
+Ysolde: Je soigne les gens et les bêtes de l'île. Mais pour mon meilleur remède, il me manque des mousses lumineuses.
+Ysolde: Elles poussent dans la forêt du sud, au pied des grands arbres, là où le soleil n'entre presque pas.
+- J'irai t'en chercher. => accepte
+- Pourquoi des soins, sans combats ? => soins
+- Une autre fois. => FIN
+
+~ soins
+Ysolde: Un voyageur qui se bat doit toujours porter de quoi soigner. Même pour son adversaire.
+Ysolde: Sur Héréga, celui qui gagne relève celui qui perd. C'est notre façon de garder le monde entier.
+- J'irai chercher tes mousses. => accepte
+- Je retiens. => FIN
+
+~ accepte
+set mousses = 1
+Ysolde: Cinq touffes suffiront. Tu les reconnaîtras : elles brillent d'un vert très doux.
+=> FIN
+
+~ attente
+[si mousses_ramassees >= 5] => livrer
+Ysolde: Les mousses lumineuses poussent dans la forêt du sud. Il m'en faut cinq.
+=> FIN
+
+~ livrer
+Ysolde: Oh, elles sont superbes. Merci, {nom}.
+set mousses = 2
+set potions += 2
+Ysolde: Tiens, deux potions de soin. Garde-les toujours sur toi.
+=> FIN
+
+~ fini
+Ysolde: Mes remèdes tiennent grâce à toi. Reviens me voir si tu es blessé.
+=> FIN

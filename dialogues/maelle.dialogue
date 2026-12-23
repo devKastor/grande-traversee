@@ -1,0 +1,52 @@
+# Maëlle, doyenne des Exilés : le tutoriel d'Ambiosse.
+~ debut
+[si tuto_fait] => retour
+Maëlle: Bienvenue à Ambiosse, {nom}. Tu as fait bonne traversée ?
+Maëlle: Ici, tu es chez les Exilés de l'Illgarde. Nous avons quitté la grande terre pour fuir l'ombre de la Brèche.
+Maëlle: Personne ne lève la main sur personne à Ambiosse. Prends le temps d'apprendre avant de partir.
+- Comment je me déplace ? => bouger
+- Qu'est-ce que la Brèche ? => breche
+- Je voudrais partir vers l'Illgarde. => partir
+
+~ bouger
+Maëlle: Tes jambes te portent avec WASD ou les flèches. Approche-toi des gens et appuie sur E pour leur parler.
+Maëlle: La carte ronde, en haut à droite, te montre les environs. M ouvre le plan de toute l'île, Échap ouvre le menu.
+=> conseils
+
+~ breche
+Maëlle: Une déchirure dans le monde. La convoitise des hommes l'a rendue plus grande, et l'Envers s'en est nourri.
+Maëlle: Ceux qui volent portent sa marque. Elle les ronge pendant des jours, et tout le monde la voit.
+=> conseils
+
+~ partir
+Maëlle: La cogue de Bastien n'est pas encore en état. Et tu n'es pas prêt non plus, si tu veux mon avis.
+=> conseils
+
+~ conseils
+Maëlle: Sur Héréga, on ne devient pas fort en se battant. On devient fort en voyageant.
+Maëlle: Les créatures de l'île suivront qui sait les comprendre. Chacun de nous a un lien fort avec une famille de bêtes.
+Maëlle: Et si un jour tu tombes au combat, n'aie pas trop peur. On raconte qu'un vieil archimage relève les voyageurs.
+Maëlle: Va voir les gens du village. Chacun a besoin d'un coup de main, et chacun t'apprendra quelque chose.
+set tuto_fait = 1
+- Qui dois-je aller voir ? => qui
+- Merci, Maëlle. => FIN
+
+~ qui
+Maëlle: Bastien répare la cogue sur le quai. Corentin pêche juste à côté.
+Maëlle: Ysolde soigne dans la maison du sud, Frère Aldric garde la chapelle, et la petite Anouk dessine des cartes près du carrefour.
+=> FIN
+
+~ retour
+Maëlle: Te revoilà, {nom}. Comment se passe ton séjour ?
+- Rappelle-moi les commandes. => bouger_court
+- Qui a besoin d'aide ? => qui
+- Parle-moi de la Brèche. => breche_court
+- Tout va bien. => FIN
+
+~ bouger_court
+Maëlle: WASD ou flèches pour marcher, E pour parler, M pour le plan, Échap pour le menu.
+=> FIN
+
+~ breche_court
+Maëlle: Une plaie du monde, que la convoitise agrandit. Ne vole jamais, {nom}. Ça se paie cher.
+=> FIN
