@@ -61,6 +61,9 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 32. Les tempêtes de sable (la vue se réduit, on cherche un abri) et la faune des grandes dunes (sans nouvelles images IA tant que le crédit est vide : recolorations ou dessin au code).
 - [x] 33. Khamsin, le dragon des sables, aperçu de loin ; une quête sur les dragons parias (lore : ils n'obéissent plus à la matriarche).
 - [x] 34. Le chameau de caravane : une monture pour les grandes distances (vitesse, quête pour l'obtenir).
+- [ ] 35. Néfra, deuxième voie : un donjon (les citernes englouties sous le lac, la source du fond du monde) ou une arène, avec un sceau ou un boss et du butin ; les récoltes de Néfra (plantes du lac, sel, filons des Rocs).
+- [ ] 36. Finitions du désert : Dune en pixel art plus riche (quatre directions), le cavalier assis ; Rocs du Khamsin plus vivants (griffures, nid abandonné, écailles à ramasser).
+- [ ] 37. Bloc 3 annoncé : vers les Steppes d'Orvent (un passage depuis Néfra, le peuple des centaures évoqué, la carte du monde à jour).
 
 ## Journal
 - 2026-12-22 : feuille créée. État : île LPC, création de perso, 6 PNJ (IA locale), carte.
