@@ -184,6 +184,10 @@ func _ready() -> void:
 				await get_tree().process_frame
 			m.joueur.position = m.ile.lieu(args[args.find("--lieu") + 1], 0, 3 if not "--haut" in args else -1)
 			m._camera(true)
+			if "--tempete" in args:
+				m._tempete = -40.0
+				for i in 90:
+					await get_tree().process_frame
 			for i in 30:
 				await get_tree().process_frame
 			print("LIEU=", m.ile.lieux.get(args[args.find("--lieu") + 1]), " POS=", m.joueur.position / 32.0, " H=", m.ile.H)

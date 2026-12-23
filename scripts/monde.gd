@@ -55,6 +55,8 @@ var _pres_coffre := false
 var _salle := -1               # la salle du donjon où l'on se trouve (-1 : pas dans un donjon)
 var gardiens: Array = []       # les gardiens de cette salle
 var _grille: Sprite2D = null
+var _tempete := 0.0              # secondes avant la prochaine tempête (positif) ou restantes (négatif)
+var _voile_tempete: CanvasLayer = null
 var _arene_pnj: Array = []      # les fiches des dresseurs, qui vivent dans l'arène
 var _dresseurs: Array = []     # leurs personnages, quand on est dedans
 var recoltes: Array = []       # plantes et filons
@@ -1022,6 +1024,8 @@ func _process(_delta: float) -> void:
 			quetes[q["compte"]] = q["sur"]
 			hud.dire("%s : c'est fait. Retourne voir %s." % [q["titre"], q["qui"]], "quete")
 			Style.jouer("quete", -4.0)
+	if region == "nefra":
+		_meteo(_delta, z)
 	if not quetes.has("cote_sud_vue") and ile.sol_px(joueur.position) == Ile.Sol.SABLE_NOIR:
 		quetes["cote_sud_vue"] = 1
 		hud.dire("L'eau de la côte noire luit d'une lueur violette…", "lieu")
@@ -1213,6 +1217,8 @@ func _camera(dehors: bool) -> void:
 
 
 func _vivre_dedans() -> void:
+	if _voile_tempete != null:
+		_voile(false)    # sous un toit, la tempête ne se voit plus
 	if (joueur.position - dedans.origine).y > dedans.lh * ile.T + 2:
 		_sortir()
 		if _salle < 0 and _porte_active.get("genre", "") == "donjon":
@@ -1254,6 +1260,62 @@ func _fouiller() -> void:
 	hud.dire("Le coffre du voyageur : %s. Les %s y laissent toujours un présent pour qui passe." % [texte, peuple], "piece")
 	Style.jouer("ramasser", -4.0)
 	sauver()
+
+
+# ------------------------------------------------------------------ Les tempêtes du Grand Erg
+
+## Dans le Grand Erg, une tempête se lève de temps en temps : le sable cache tout et ralentit la
+## marche. L'oasis et les maisons protègent ; la tempête passe au bout d'un moment.
+func _meteo(delta: float, z: int) -> void:
+	if _tempete == 0.0:
+		_tempete = randf_range(70.0, 140.0)
+	var abri: bool = z == Ile.Zone.NEFRA
+	if _tempete > 0.0:
+		_tempete = maxf(0.001, _tempete - delta)
+		if _tempete <= 0.001 and not abri:
+			_tempete = -randf_range(35.0, 55.0)
+			hud.dire("Le vent tourne au nord : une tempête de sable se lève ! Abrite-toi à Néfra.", "lieu")
+			Style.jouer("lieu", -4.0)
+	else:
+		_tempete += delta
+		if _tempete >= 0.0:
+			_tempete = randf_range(90.0, 160.0)
+			hud.dire("La tempête retombe. Le Grand Erg a changé de forme.", "lieu")
+	var dans_tempete: bool = _tempete < 0.0 and not abri
+	joueur.bonus_vitesse = (1.2 if lien() == "Ailés" else 1.0) * (0.6 if dans_tempete else 1.0)
+	_voile(dans_tempete)
+
+
+func _voile(oui: bool) -> void:
+	if _voile_tempete == null:
+		_voile_tempete = CanvasLayer.new()
+		_voile_tempete.layer = 0
+		var r := ColorRect.new()
+		r.color = Color(0.86, 0.68, 0.42, 0.0)
+		r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_voile_tempete.add_child(r)
+		var sable := CPUParticles2D.new()
+		sable.amount = 260
+		sable.lifetime = 1.6
+		sable.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		sable.emission_rect_extents = Vector2(40, 400)
+		sable.position = Vector2(1320, 360)
+		sable.direction = Vector2(-1, 0.15)
+		sable.spread = 8.0
+		sable.initial_velocity_min = 700.0
+		sable.initial_velocity_max = 1100.0
+		sable.gravity = Vector2.ZERO
+		sable.scale_amount_min = 2.0
+		sable.scale_amount_max = 5.0
+		sable.color = Color(0.95, 0.82, 0.58, 0.7)
+		sable.emitting = false
+		_voile_tempete.add_child(sable)
+		add_child(_voile_tempete)
+	var r: ColorRect = _voile_tempete.get_child(0)
+	var cible := 0.62 if oui else 0.0
+	r.color.a = move_toward(r.color.a, cible, 0.01)
+	(_voile_tempete.get_child(1) as CPUParticles2D).emitting = r.color.a > 0.2
 
 
 # ------------------------------------------------------------------ L'Arène des Mirages

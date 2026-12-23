@@ -782,5 +782,181 @@
   "region": "sablerive",
   "donjon": true,
   "capturable": false
+ },
+ {
+  "id": "dunoire",
+  "nom": "Dunoire",
+  "famille": "Vers",
+  "element": "terre",
+  "image": "sablovore_ia",
+  "cadre": [
+   62,
+   58
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.05,
+   0.7,
+   0.7
+  ],
+  "lueur": "",
+  "zone": "GRAND_ERG",
+  "sols": [
+   "SABLE"
+  ],
+  "niveaux": [
+   11,
+   14
+  ],
+  "nombre": 7,
+  "stats": {
+   "pv": 46,
+   "attaque": 12,
+   "defense": 13,
+   "vitesse": 5
+  },
+  "texte": "Un ver des grandes dunes, noir comme le sable brûlé. Il nage sous l'erg et ne sort que pour respirer.",
+  "region": "nefra"
+ },
+ {
+  "id": "ventrille",
+  "nom": "Ventrille",
+  "famille": "Ailés",
+  "element": "air",
+  "image": "plumaube_ia",
+  "cadre": [
+   49,
+   44
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.5,
+   0.6,
+   1.0
+  ],
+  "lueur": "bfe6ff",
+  "zone": "GRAND_ERG",
+  "sols": [
+   "SABLE",
+   "TERRE_ARIDE"
+  ],
+  "niveaux": [
+   12,
+   15
+  ],
+  "nombre": 6,
+  "stats": {
+   "pv": 34,
+   "attaque": 13,
+   "defense": 8,
+   "vitesse": 15
+  },
+  "texte": "Un oiseau qui vole dans les tempêtes. Plus le vent est fort, plus il chante.",
+  "region": "nefra"
+ },
+ {
+  "id": "rocharde",
+  "nom": "Rocharde",
+  "famille": "Insectes",
+  "element": "feu",
+  "image": "scorbrase_ia",
+  "cadre": [
+   52,
+   50
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.94,
+   1.2,
+   0.75
+  ],
+  "lueur": "ff4a2a",
+  "zone": "ROCS_KHAMSIN",
+  "sols": [
+   "TERRE_ARIDE"
+  ],
+  "niveaux": [
+   13,
+   16
+  ],
+  "nombre": 6,
+  "stats": {
+   "pv": 48,
+   "attaque": 16,
+   "defense": 13,
+   "vitesse": 9
+  },
+  "texte": "Un scorpion des Rocs du Khamsin. Les griffures dans la roche ? Lui jure que ce n'est pas lui.",
+  "region": "nefra"
+ },
+ {
+  "id": "lacelune",
+  "nom": "Lacelune",
+  "famille": "Flores",
+  "element": "plante",
+  "image": "oaselia_ia",
+  "cadre": [
+   56,
+   54
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.35,
+   0.8,
+   1.1
+  ],
+  "lueur": "9fe8ff",
+  "zone": "NEFRA",
+  "sols": [
+   "JUNGLE"
+  ],
+  "niveaux": [
+   10,
+   12
+  ],
+  "nombre": 4,
+  "stats": {
+   "pv": 46,
+   "attaque": 10,
+   "defense": 12,
+   "vitesse": 7
+  },
+  "texte": "Une fleur qui ne s'ouvre qu'au bord du lac de Néfra, la nuit. On dit qu'elle boit la lune.",
+  "region": "nefra"
+ },
+ {
+  "id": "selonde",
+  "nom": "Selonde",
+  "famille": "Insectes",
+  "element": "lumiere",
+  "image": "lucibee_ia",
+  "cadre": [
+   50,
+   40
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.08,
+   0.3,
+   1.25
+  ],
+  "lueur": "fff4d0",
+  "zone": "GRAND_ERG",
+  "sols": [
+   "TERRE_ARIDE"
+  ],
+  "niveaux": [
+   11,
+   13
+  ],
+  "nombre": 5,
+  "stats": {
+   "pv": 28,
+   "attaque": 11,
+   "defense": 8,
+   "vitesse": 14
+  },
+  "texte": "Une abeille blanche qui butine le sel des cuvettes. Son miel est salé, et très recherché.",
+  "region": "nefra"
  }
 ]
