@@ -668,13 +668,13 @@ func _soigner_tous(message: String) -> void:
 ## Ce que E ferait ici, ou ce qu'on voit à ses pieds.
 func _indice() -> String:
 	if proche:
-		return "E : parler à %s" % proche.donnees["nom"]
+		return Touches.texte("{parler} : parler à %s") % proche.donnees["nom"]
 	if _pres_du_ranch:
-		return "E : t'occuper de ton ranch"
+		return Touches.texte("{parler} : t'occuper de ton ranch")
 	if _arbre_proche.x >= 0:
 		if _arbres_coupes.get(_arbre_proche, 0.0) > Time.get_ticks_msec() / 1000.0:
 			return "Ce sapin a déjà donné une branche. Elle repoussera."
-		return "E : couper une branche"
+		return Touches.texte("{parler} : couper une branche")
 	for o in objets:
 		if is_instance_valid(o) and o.position.distance_to(joueur.position) < 70.0:
 			return "%s : marche dessus pour la ramasser" % o.nom
@@ -770,40 +770,43 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if dialogue.visible:
 		return
-	match event.physical_keycode:
-		KEY_ESCAPE:
-			if hud.journal.visible:
-				hud.basculer_journal("")
-			elif hud.plan.visible:
-				hud.basculer_plan()
-			else:
-				hud.basculer_menu()
-		KEY_M:
+	if event.physical_keycode == KEY_ESCAPE:
+		if hud.commandes_ouvertes():
+			return
+		if hud.journal.visible:
+			hud.basculer_journal("")
+		elif hud.plan.visible:
 			hud.basculer_plan()
-		KEY_J:
-			hud.basculer_journal(Quetes.journal(quetes))
-		KEY_I:
-			if not hud.ouvert():
-				_ouvrir_sac(false)
-		KEY_T:
-			if not hud.ouvert() and combat == null:
-				_changer_suivie()
-		KEY_G:
-			if not hud.ouvert() and combat == null:
-				_basculer_auto()
-		KEY_C:
-			if not hud.ouvert() and combat == null:
-				_ouvrir_fiche()
-		KEY_B:
-			if not hud.ouvert() and combat == null:
-				_ouvrir_bestiaire()
-		KEY_E:
-			if proche != null and not hud.ouvert():
-				parler(proche)
-			elif _pres_du_ranch and not hud.ouvert() and combat == null:
-				_ouvrir_ranch()
-			elif _arbre_proche.x >= 0 and not hud.ouvert() and combat == null and _coupe <= 0.0:
-				_couper()
+		else:
+			hud.basculer_menu()
+	elif hud.commandes_ouvertes():
+		return
+	elif Touches.appui(event, "plan"):
+		hud.basculer_plan()
+	elif Touches.appui(event, "journal"):
+		hud.basculer_journal(Quetes.journal(quetes))
+	elif Touches.appui(event, "sac"):
+		if not hud.ouvert():
+			_ouvrir_sac(false)
+	elif Touches.appui(event, "quete"):
+		if not hud.ouvert() and combat == null:
+			_changer_suivie()
+	elif Touches.appui(event, "aller"):
+		if not hud.ouvert() and combat == null:
+			_basculer_auto()
+	elif Touches.appui(event, "aventurier"):
+		if not hud.ouvert() and combat == null:
+			_ouvrir_fiche()
+	elif Touches.appui(event, "bestiaire"):
+		if not hud.ouvert() and combat == null:
+			_ouvrir_bestiaire()
+	elif Touches.appui(event, "parler"):
+		if proche != null and not hud.ouvert():
+			parler(proche)
+		elif _pres_du_ranch and not hud.ouvert() and combat == null:
+			_ouvrir_ranch()
+		elif _arbre_proche.x >= 0 and not hud.ouvert() and combat == null and _coupe <= 0.0:
+			_couper()
 
 
 func parler(h) -> void:
@@ -852,7 +855,6 @@ func _process(_delta: float) -> void:
 		return
 	_repit = maxf(0.0, _repit - _delta)
 	_sac_plein_dit = maxf(0.0, _sac_plein_dit - _delta)
-	hud.aide.visible = not dialogue.visible
 	var z: int = ile.zone_px(joueur.position)
 	if z != zone_actuelle:
 		zone_actuelle = z
@@ -905,4 +907,4 @@ func _process(_delta: float) -> void:
 	_pres_du_ranch = ranch_lieu != null and proche == null and joueur.position.distance_to(ranch_lieu.porte_px()) < 48.0
 	_arbre_proche = _chercher_arbre() if proche == null and not _pres_du_ranch else Vector2i(-1, -1)
 	if not dialogue.visible:
-		hud.indice.text = _indice()
+		hud.indice.text = "" if hud.ouvert() else _indice()

@@ -27,13 +27,14 @@ func _process(delta: float) -> void:
 	if bloque:
 		perso.marche = false
 		return
-	if Input.is_physical_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+	# Actions de l'autoload Touches : la touche choisie par le joueur, ou la flèche.
+	if Input.is_action_pressed("haut"):
 		dir.y -= 1
-	if Input.is_physical_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+	if Input.is_action_pressed("bas"):
 		dir.y += 1
-	if Input.is_physical_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+	if Input.is_action_pressed("gauche"):
 		dir.x -= 1
-	if Input.is_physical_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+	if Input.is_action_pressed("droite"):
 		dir.x += 1
 	if dir != Vector2.ZERO and not chemin.is_empty():
 		chemin.clear()

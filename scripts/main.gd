@@ -37,6 +37,12 @@ func _ready() -> void:
 		var mm = _lancer_monde(Apparence.defaut())
 		get_window().size = Vector2i(1600, 900)
 		mm.hud.basculer_menu()
+		if "--commandes" in args:
+			await get_tree().process_frame
+			mm.hud._ouvrir_commandes()
+			await get_tree().process_frame
+			mm.hud._commandes._attendre("parler")
+			await get_tree().create_timer(0.5).timeout
 		await _capturer(args[args.find("--capture-menu") + 1])
 		return
 	if "--capture-monde" in args:

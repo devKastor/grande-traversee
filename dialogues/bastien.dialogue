@@ -11,14 +11,14 @@ Bastien: Il me faudrait du bois dur des landes de l'Ouest. Les arbres là-bas po
 ~ accepte
 set bois = 1
 Bastien: Trois bonnes branches suffiront. Suis le sentier vers l'ouest, après les dernières maisons.
-Bastien: Approche-toi d'un sapin des landes et appuie sur E : un coup de hache, et la branche est à toi. Le vent en fait tomber aussi : celles qui brillent dans l'herbe, tu n'as qu'à marcher dessus.
+Bastien: Approche-toi d'un sapin des landes et appuie sur {parler} : un coup de hache, et la branche est à toi. Le vent en fait tomber aussi : celles qui brillent dans l'herbe, tu n'as qu'à marcher dessus.
 Bastien: Et méfie-toi des falaises. Le vent y pousse plus fort qu'un taureau.
 => FIN
 
 ~ attente
 [si bois_ramasse >= 3] => livrer
 Bastien: Alors, ce bois des landes ? Trois branches, pas une de moins.
-Bastien: Un sapin penché, E pour couper. Ou ramasse celles que le vent a cassées : elles brillent dans l'herbe.
+Bastien: Un sapin penché, {parler} pour couper. Ou ramasse celles que le vent a cassées : elles brillent dans l'herbe.
 => FIN
 
 ~ livrer

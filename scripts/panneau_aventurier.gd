@@ -136,7 +136,7 @@ func ouvrir(p_donnees: Dictionary, p_etat: Dictionary, equipe: Array = [], ranch
 	droite.add_child(_attributs)
 
 	var aide := Label.new()
-	aide.text = "Tab : changer d'onglet   ·   C ou Échap : fermer"
+	aide.text = Touches.texte("Tab : changer d'onglet   ·   {aventurier} ou Échap : fermer")
 	aide.add_theme_font_size_override("font_size", 13)
 	aide.add_theme_color_override("font_color", Color("9a8a6c"))
 	cadre.add_child(aide)
@@ -274,7 +274,7 @@ func _input(event: InputEvent) -> void:
 		_onglet(1 if _pages[0].visible else 0)
 		return
 	if event is InputEventKey and event.is_pressed() and not event.is_echo() \
-			and event.physical_keycode in [KEY_ESCAPE, KEY_C]:
+			and (event.physical_keycode == KEY_ESCAPE or event.physical_keycode == Touches.touche("aventurier")):
 		get_viewport().set_input_as_handled()
 		Style.jouer("fermer")
 		ferme.emit()

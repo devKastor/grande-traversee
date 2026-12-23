@@ -556,7 +556,7 @@ func _terminer() -> void:
 					monte.append("%s apprend [b]%s[/b] !" % [c["nom"], R.AVANCEES[c["element"]][0]])
 				if c == heros:
 					entree["points"] = int(entree.get("points", 0)) + R.POINTS_PAR_NIVEAU
-					monte.append("%d points d'attribut à répartir : touche C." % R.POINTS_PAR_NIVEAU)
+					monte.append(Touches.texte("%d points d'attribut à répartir : touche {aventurier}.") % R.POINTS_PAR_NIVEAU)
 		await _dire("Victoire ! Chacun gagne %d points d'expérience." % gain if _fin == "victoire"
 			else "Tu gagnes %d points d'expérience." % gain)
 		for m in monte:

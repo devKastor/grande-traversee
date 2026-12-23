@@ -7,6 +7,7 @@ signal quitter
 
 const DIAMETRE := 196.0
 const TUILES_VUES := 56.0
+const PanneauCommandes = preload("res://scripts/panneau_commandes.gd")
 
 var ile
 var carte: TextureRect
@@ -16,7 +17,8 @@ var bandeau: Label
 var indice: Label
 var qui: Label
 var menu: PanelContainer
-var aide: Label
+var _lettres: Array = []      # [Label, action] : la touche écrite sur chaque bouton de la carte
+var _commandes = null
 var journal: PanelContainer
 var journal_texte: RichTextLabel
 var message: Label
@@ -57,13 +59,12 @@ func preparer(p_ile, titre: String) -> void:
 	rangee.add_theme_constant_override("separation", 6)
 	rangee.position = Vector2(DIAMETRE / 2 - 117, DIAMETRE - 10)
 	carte.add_child(rangee)
-	for e in [["menu", "Menu d'options", "Échap", basculer_menu],
-			["journal", "Journal des quêtes", "J", func(): journal_demande.emit()],
-			["sac", "Sac", "I", func(): sac_demande.emit()],
-			["plan", "Plan de l'île", "M", basculer_plan]]:
+	for e in [["menu", "Menu d'options", "", basculer_menu],
+			["journal", "Journal des quêtes", "journal", func(): journal_demande.emit()],
+			["sac", "Sac", "sac", func(): sac_demande.emit()],
+			["plan", "Plan de l'île", "plan", basculer_plan]]:
 		var b := Button.new()
 		b.icon = Style.icone(e[0])
-		b.tooltip_text = "%s (%s)" % [e[1], e[2]]
 		b.custom_minimum_size = Vector2(44, 44)
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.expand_icon = true
@@ -71,7 +72,7 @@ func preparer(p_ile, titre: String) -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(e[3])
 		var touche := Label.new()
-		touche.text = e[2]
+		_lettres.append([touche, e[2], b, e[1]])
 		touche.add_theme_font_size_override("font_size", 11)
 		touche.add_theme_color_override("font_color", Style.OR_VIF)
 		touche.add_theme_color_override("font_outline_color", Color("1a120b"))
@@ -113,12 +114,6 @@ func preparer(p_ile, titre: String) -> void:
 	qui.text = titre
 	add_child(qui)
 
-	aide = _etiquette(15)
-	aide.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	aide.offset_left = 16
-	aide.offset_top = -32
-	aide.text = "WASD ou flèches : se déplacer · E : parler · J : journal · I : sac · C : aventurier · B : bestiaire · M : plan · Échap : menu"
-	add_child(aide)
 
 	indice = _etiquette(18)
 	indice.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -155,7 +150,7 @@ func preparer(p_ile, titre: String) -> void:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(t)
 	for e in [["Reprendre", basculer_menu, "menu"], ["Sauvegarder", func(): sauvegarder.emit(), "sauver"],
-			["Quitter le jeu", func(): quitter.emit(), "quitter"]]:
+			["Commandes", _ouvrir_commandes, "clavier"], ["Quitter le jeu", func(): quitter.emit(), "quitter"]]:
 		var b := Button.new()
 		b.text = e[0]
 		b.icon = Style.icone(e[2])
@@ -196,10 +191,13 @@ func preparer(p_ile, titre: String) -> void:
 	journal_texte.add_theme_color_override("default_color", Color("f3e6c4"))
 	jc.add_child(journal_texte)
 	var jf := _etiquette(13)
-	jf.text = "J ou Échap : fermer"
+	jf.text = "Échap : fermer"
+	_lettres.append([jf, "journal", null, ""])
 	jc.add_child(jf)
 	journal.visible = false
 	add_child(_centre(journal))
+	Touches.change.connect(_ecrire_touches)
+	_ecrire_touches()
 
 
 func _centre(c: Control) -> CenterContainer:
@@ -281,4 +279,32 @@ func _apparaitre(p: Control) -> void:
 
 
 func ouvert() -> bool:
-	return menu.visible or plan.visible or journal.visible
+	return menu.visible or plan.visible or journal.visible or commandes_ouvertes()
+
+
+func commandes_ouvertes() -> bool:
+	return _commandes != null and is_instance_valid(_commandes)
+
+
+func _ouvrir_commandes() -> void:
+	if commandes_ouvertes():
+		return
+	menu.visible = false
+	_commandes = PanneauCommandes.new()
+	add_child(_commandes)
+	Style.jouer("ouvrir")
+	await _commandes.ferme
+	_commandes = null
+	basculer_menu()
+
+
+## Les touches écrites dans l'interface suivent les choix du joueur (menu → Commandes).
+func _ecrire_touches() -> void:
+	for l in _lettres:
+		var lab: Label = l[0]
+		if l[2] == null:
+			lab.text = "%s ou Échap : fermer" % Touches.nom(l[1])
+			continue
+		var nom := "Échap" if l[1] == "" else Touches.nom(l[1])
+		lab.text = nom
+		(l[2] as Button).tooltip_text = "%s (%s)" % [l[3], nom]

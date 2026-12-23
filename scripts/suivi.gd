@@ -62,13 +62,13 @@ func _ready() -> void:
 	distance.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ligne.add_child(distance)
 	bouton = Button.new()
-	bouton.text = "Y aller (G)"
+	bouton.text = Touches.texte("Y aller ({aller})")
 	bouton.add_theme_font_size_override("font_size", 13)
 	bouton.focus_mode = Control.FOCUS_NONE
 	bouton.pressed.connect(func(): aller_demande.emit())
 	ligne.add_child(bouton)
 	aide = Label.new()
-	aide.text = "T : changer de quête"
+	aide.text = Touches.texte("{quete} : changer de quête")
 	aide.add_theme_font_size_override("font_size", 11)
 	aide.add_theme_color_override("font_color", Color("9a8a6c"))
 	col.add_child(aide)
@@ -89,6 +89,7 @@ func montrer(p_titre: String, p_but: String, d: Vector2, auto: bool, plusieurs: 
 		if secteur < 0:
 			secteur += 8
 		distance.text = "%d pas, %s" % [pas, DIRECTIONS[secteur]]
-	bouton.text = "Arrêter (G)" if auto else "Y aller (G)"
+	bouton.text = Touches.texte("Arrêter ({aller})" if auto else "Y aller ({aller})")
 	bouton.disabled = pas <= 1 and not auto
+	aide.text = Touches.texte("{quete} : changer de quête")
 	aide.visible = plusieurs

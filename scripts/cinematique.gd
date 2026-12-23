@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## Une petite cinématique : fond, personnages LPC, lumières et paroles, jouée étape par étape.
-## Le joueur fait avancer les paroles (Espace, Entrée, E ou clic) ; le reste se joue seul.
+## Le joueur fait avancer les paroles (Espace, Entrée, la touche « parler » ou clic) ; le reste se joue seul.
 ## Étapes : {"fond": [couleur haut, couleur bas], "duree"} · {"dit": texte, "qui": nom} ·
 ## {"acteur": clé, "apparence": dict, "x": 0..1, "dir": 0-3, "echelle"} · {"apparait": clé} ·
 ## {"eclair": true} · {"noir": durée} · {"jour": durée} · {"cercle": true} · {"ombre": true} ·
@@ -284,7 +284,7 @@ func _input(event: InputEvent) -> void:
 	if not _attend:
 		return
 	var appui: bool = (event is InputEventKey and event.is_pressed() and not event.is_echo()
-		and event.physical_keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]) \
+		and (event.physical_keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] or event.physical_keycode == Touches.touche("parler"))) \
 		or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT)
 	if not appui:
 		return

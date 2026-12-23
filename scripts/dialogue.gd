@@ -115,8 +115,8 @@ func _montrer(e: Dictionary) -> void:
 			fermer()
 		"ligne":
 			var couleur := "e8c27a" if e["qui"] == pnj["nom"] else "9fc2e8"
-			texte.text = "[b][color=#%s]%s :[/color][/b] %s" % [couleur, e["qui"], str(e["texte"]).replace("[", "(")]
-			aide.text = "Espace, Entrée ou E : continuer · Échap : partir"
+			texte.text = "[b][color=#%s]%s :[/color][/b] %s" % [couleur, e["qui"], Touches.texte(str(e["texte"])).replace("[", "(")]
+			aide.text = Touches.texte("Espace, Entrée ou {parler} : continuer · Échap : partir")
 		"choix":
 			var options: Array = e["options"]
 			for i in options.size():
@@ -140,7 +140,7 @@ func _input(event: InputEvent) -> void:
 	var k: int = event.physical_keycode
 	if k == KEY_ESCAPE:
 		fermer()
-	elif etape.get("type") == "ligne" and k in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]:
+	elif etape.get("type") == "ligne" and (k in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] or k == Touches.touche("parler")):
 		Style.jouer("avance", -12.0)
 		_montrer(lecteur.suivant())
 	elif etape.get("type") == "choix" and k >= KEY_1 and k < KEY_1 + etape["options"].size():

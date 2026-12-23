@@ -60,7 +60,7 @@ func ouvrir(p_fiches: Dictionary, p_etat: Dictionary) -> void:
 	corps.add_child(_detail)
 
 	var aide := Label.new()
-	aide.text = "Flèches ou souris : choisir · B ou Échap : fermer"
+	aide.text = Touches.texte("Flèches ou souris : choisir · {bestiaire} ou Échap : fermer")
 	aide.add_theme_font_size_override("font_size", 13)
 	aide.add_theme_color_override("font_color", Color("9a8a6c"))
 	col.add_child(aide)
@@ -172,7 +172,7 @@ func _ligne(txt: String, couleur: Color) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_pressed() and not event.is_echo() \
-			and event.physical_keycode in [KEY_ESCAPE, KEY_B]:
+			and (event.physical_keycode == KEY_ESCAPE or event.physical_keycode == Touches.touche("bestiaire")):
 		get_viewport().set_input_as_handled()
 		Style.jouer("fermer")
 		ferme.emit()

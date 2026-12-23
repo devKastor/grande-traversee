@@ -53,7 +53,7 @@ func ouvrir(p_etat: Dictionary, p_boutique := false) -> void:
 	_achats.add_theme_constant_override("separation", 8)
 	col.add_child(_achats)
 	var aide := Label.new()
-	aide.text = ("Échap : partir" if boutique else "I ou Échap : fermer")
+	aide.text = ("Échap : partir" if boutique else Touches.texte("{sac} ou Échap : fermer"))
 	aide.add_theme_font_size_override("font_size", 13)
 	aide.add_theme_color_override("font_color", Color("9a8a6c"))
 	col.add_child(aide)
@@ -140,7 +140,7 @@ func _achat(txt: String, icone: String, possible: bool, f: Callable) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_pressed() and not event.is_echo() \
-			and event.physical_keycode in [KEY_ESCAPE, KEY_I]:
+			and (event.physical_keycode == KEY_ESCAPE or event.physical_keycode == Touches.touche("sac")):
 		get_viewport().set_input_as_handled()
 		Style.jouer("fermer")
 		ferme.emit()

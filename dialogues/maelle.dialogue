@@ -9,8 +9,8 @@ Maëlle: Personne ne lève la main sur personne à Ambiosse. Prends le temps d'a
 - Je voudrais partir vers l'Illgarde. => partir
 
 ~ bouger
-Maëlle: Tes jambes te portent avec WASD ou les flèches. Approche-toi des gens et appuie sur E pour leur parler.
-Maëlle: La carte ronde, en haut à droite, te montre les environs. M ouvre le plan de toute l'île, Échap ouvre le menu.
+Maëlle: Tes jambes te portent avec {haut}{gauche}{bas}{droite} ou les flèches. Approche-toi des gens et appuie sur {parler} pour leur parler.
+Maëlle: La carte ronde, en haut à droite, te montre les environs. {plan} ouvre le plan de toute l'île, Échap ouvre le menu. Dans le menu, « Commandes » te laisse changer chaque touche.
 => conseils
 
 ~ breche
@@ -54,7 +54,7 @@ set boutique = 1
 => FIN
 
 ~ bouger_court
-Maëlle: WASD ou flèches pour marcher, E pour parler, M pour le plan, Échap pour le menu.
+Maëlle: {haut}{gauche}{bas}{droite} ou flèches pour marcher, {parler} pour parler, {plan} pour le plan, Échap pour le menu. Tout se change dans le menu, « Commandes ».
 => FIN
 
 ~ breche_court
@@ -70,6 +70,6 @@ set ranch = 1
 - Merci, Maëlle. Je m'en occuperai bien. => FIN
 
 ~ ranch_ok
-Maëlle: Je passe devant chaque matin. Tes bêtes ont l'air bien. Approche-toi de la porte et appuie sur E pour t'en occuper.
+Maëlle: Je passe devant chaque matin. Tes bêtes ont l'air bien. Approche-toi de la porte et appuie sur {parler} pour t'en occuper.
 Maëlle: Chez elles, elles se reposent et reprennent des forces. Et elles gardent ton pré mieux que n'importe quel chien.
 => FIN
