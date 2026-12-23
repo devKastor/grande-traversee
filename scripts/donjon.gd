@@ -113,6 +113,27 @@ const VOUTES := [
 		"colonnes": [[2, 4], [11, 4], [2, 8], [11, 8]], "rochers": []},
 ]
 const TRESORS_VOUTES := {1: "chapeau_azur", 2: "robe_trame"}
+
+## La Caverne figée, sous les glaces du Nordhal : le froid de la Brèche y dort, gardé par les Guerriers.
+const CAVERNE := [
+	{"nom": "Caverne figée — la bouche de glace", "etage": 1,
+		"texte": "Des glaçons comme des crocs. Le froid, ici, ne mord pas : il serre, et il ne lâche plus.",
+		"gardiens": [["fige", 30, 7, 5]], "coffre": null,
+		"colonnes": [[2, 4], [11, 4], [3, 8], [10, 8]], "rochers": [[5, 7], [9, 6]]},
+	{"nom": "Caverne figée — la salle des chasseurs", "etage": 1,
+		"texte": "Des silhouettes dans la glace des murs : des bêtes, des chasseurs, la lance levée. Personne ne les a jamais dégagés.",
+		"gardiens": [["pilier_givre", 30, 4, 5], ["fige", 31, 10, 6]], "coffre": [12, 8],
+		"colonnes": [[3, 4], [10, 4]], "rochers": [[1, 7], [7, 8]]},
+	{"nom": "Caverne figée — le lac sous la glace", "etage": 2,
+		"texte": "Sous tes pieds, un lac pris dans la glace. Quelque chose y luit, violet, comme un œil qui ne cligne pas.",
+		"gardiens": [["fige", 31, 3, 6], ["pilier_givre", 31, 10, 6], ["fige", 32, 7, 4]], "coffre": [1, 8],
+		"colonnes": [[4, 4], [9, 4]], "rochers": [[12, 6]]},
+	{"nom": "Caverne figée — le cœur de l'hiver", "etage": 2,
+		"texte": "Au fond, la fissure, prise dans la glace. Devant elle, ce qui en est sorti : un froid qui a pris forme, et qui s'éveille.",
+		"gardiens": [["coeur_fige", 33, 7, 4]], "coffre": null, "boss": true,
+		"colonnes": [[2, 4], [11, 4], [2, 8], [11, 8]], "rochers": []},
+]
+const TRESORS_CAVERNE := {1: "collier_givre", 2: "bottes_fourrees"}
 ## Ce que chaque donjon dit de lui-même : son nom, le premier butin du cœur, les coffres, la chute.
 const RECITS := {
 	"tal_ashir": {"nom": "les Ruines de Tal-Ashir", "butin": "masque", "coffre": "Le coffre d'un scribe de Tal-Ashir : %s.",
@@ -130,9 +151,12 @@ const RECITS := {
 	"voutes": {"nom": "les Voûtes du Fil", "butin": "grimoire_azur", "coffre": "Une niche des bâtisseurs, scellée d'une rune : %s.",
 		"boss": "Le Tisserand s'immobilise ; les fils bleus se renouent un à un. +%d pièces", "tombe": "%s se défait en poussière de lumière.",
 		"sortie": "Tu remontes entre les arches. Le lac luit au loin ; sous tes pieds, le Fil chante de nouveau juste."},
+	"caverne_givre": {"nom": "la Caverne figée", "butin": "hache_hiver", "coffre": "Le paquetage d'un chasseur, pris dans la glace : %s.",
+		"boss": "Le Cœur figé se fend ; la fissure se referme sous une glace claire, enfin ordinaire. +%d pièces", "tombe": "%s se brise en éclats de givre.",
+		"sortie": "Tu remontes dans les glaces. Le vent souffle, mais c'est un froid d'ici : il passera."},
 }
 ## Teinte de la pierre de chaque donjon (le grès doré de Tal-Ashir, la pierre bleue des citernes).
-const PIERRE := {"tal_ashir": [0.085, 0.4, 0.28], "citernes": [0.57, 0.22, 0.12], "racines": [0.075, 0.62, 0.22, 0.62], "mine_est": [0.6, 0.12, 0.04, 0.7], "voutes": [0.6, 0.1, 0.3, 1.15]}   # [teinte, saturation, ajout, clarté]
+const PIERRE := {"tal_ashir": [0.085, 0.4, 0.28], "citernes": [0.57, 0.22, 0.12], "racines": [0.075, 0.62, 0.22, 0.62], "mine_est": [0.6, 0.12, 0.04, 0.7], "voutes": [0.6, 0.1, 0.3, 1.15], "caverne_givre": [0.56, 0.3, 0.2, 1.2]}   # [teinte, saturation, ajout, clarté]
 
 
 static func salles(id: String) -> Array:
@@ -141,6 +165,7 @@ static func salles(id: String) -> Array:
 		"racines": return RACINES
 		"mine_est": return MINE
 		"voutes": return VOUTES
+		"caverne_givre": return CAVERNE
 	return SALLES
 
 
@@ -150,6 +175,7 @@ static func tresors(id: String) -> Dictionary:
 		"racines": return TRESORS_RACINES
 		"mine_est": return TRESORS_MINE
 		"voutes": return TRESORS_VOUTES
+		"caverne_givre": return TRESORS_CAVERNE
 	return TRESORS
 
 var n := 0
@@ -204,6 +230,8 @@ func construire_salle(num: int, p_origine: Vector2, p_donjon := "tal_ashir") -> 
 		_galerie(rng)
 	elif donjon == "voutes":
 		_trame(rng)
+	elif donjon == "caverne_givre":
+		_givre(rng)
 	# La porte du fond : une arche de grès, noire dedans.
 	if haut.x >= 0:
 		var px := haut.x * T
@@ -301,6 +329,15 @@ func _congere(c: Vector2, rx: float, ry: float) -> void:
 			var d := pow((x - c.x) / rx, 2) + pow((y - c.y) / ry, 2)
 			if d < 1.0:
 				var fond := image.get_pixel(x, y)
+				if donjon == "caverne_givre":
+					# Des plaques de glace au sol, un reflet clair sur le bord haut ; violettes au second étage.
+					var gl := Color("a8d0ec") if d < 0.7 else Color("c8e4f6")
+					if d > 0.5 and d < 0.75 and y < c.y:
+						gl = Color("f0faff")
+					if n >= 2 and d < 0.25:
+						gl = Color("9a7ad8")
+					image.set_pixel(x, y, fond.lerp(gl, 0.8))
+					continue
 				if donjon == "voutes":
 					# Des éclats de pierre blanche tombés des voûtes, quelques-uns encore runés.
 					var eclat := Color("d8dce8") if d < 0.6 else Color("b8bccc")
@@ -399,6 +436,27 @@ func _trame(rng: RandomNumberGenerator) -> void:
 			var fond := image.get_pixel(x, y0)
 			image.set_pixel(x, y0, fond.lerp(Color("4ab0ff"), 0.8))
 			image.set_pixel(x, y0 + 1, fond.lerp(Color("c8f0ff"), 0.6))
+
+
+## La Caverne figée : du givre sur le mur, des glaçons qui pendent du haut, et dans la glace des
+## murs, des silhouettes de bêtes et de chasseurs figés.
+func _givre(rng: RandomNumberGenerator) -> void:
+	for x in lw * T:
+		var h := 4 + int(absf(sin(x * 0.7)) * 3.0)
+		for y in range(0, h):
+			image.set_pixel(x, y + 8, image.get_pixel(x, y + 8).lerp(Color("e8f6ff"), 0.85))
+	for x in range(6, lw * T - 6, 9):
+		var l := rng.randi_range(8, 22)
+		for y in l:
+			var w := maxi(1, 3 - y * 3 / l)
+			image.fill_rect(Rect2i(x - w / 2, 14 + y, w, 1), Color("d8f0ff") if y < l - 2 else Color("ffffff"))
+	for k in 3:
+		var sx := rng.randi_range(1, lw - 2) * T
+		var col := Color(0.25, 0.32, 0.45, 0.55)
+		image.fill_rect(Rect2i(sx + 8, 40, 14, 10), col.lightened(0.1))
+		image.fill_rect(Rect2i(sx + 10, 50, 10, 30), col)
+		image.fill_rect(Rect2i(sx + 4, 52, 4, 20), col)
+		image.fill_rect(Rect2i(sx + 22, 46, 3, 30), col)   # la lance levée
 
 
 ## La fissure de la Brèche : une fente sombre, ourlée de violet.

@@ -29,6 +29,31 @@ Hrolf: Ha ! Enfin !
 => FIN
 
 ~ fini
+[si caverne == 2] => apres
+[si caverne == 1] => caverne_attente
 Hrolf: Le croc te va bien. Il en manque un au Conclave, de sceau, hein ? Va. Mais reviens nous voir : les glaces ne dorment jamais longtemps.
+- Une revanche ? => defi
+- Les glaces ne dorment plus ? => glaces
+- À plus tard. => FIN
+
+~ glaces
+Hrolf: Depuis quelques lunes, le froid remonte. Les Scorgivres sortent des lacs, les Figés descendent jusqu'à la taïga. Ce qui dort dans la caverne s'éveille.
+Hrolf: Tu portes le croc. Tu es des nôtres. Descends dans la Caverne figée, au nord-est des glaces, et rendors-le. Ou mieux.
+set caverne = 1
+=> FIN
+
+~ caverne_attente
+[si caverne_givre_boss >= 1] => caverne_rendre
+Hrolf: La Caverne figée, au nord-est des glaces. Une bouche noire dans un tertre de neige. Prends des forces.
+=> FIN
+
+~ caverne_rendre
+set caverne = 2
+set pieces += 200
+Hrolf: Refermée ? Sous une glace claire ? Ha ! Ce soir, Knut chantera ton nom au feu, et il trouvera la rime, je te le promets. Prends ceci, pour la route.
+=> FIN
+
+~ apres
+Hrolf: La caverne dort, pour de bon cette fois. Mais la Brèche, elle, est toujours ouverte. Le froid n'en était qu'un morceau.
 - Une revanche ? => defi
 - À plus tard. => FIN

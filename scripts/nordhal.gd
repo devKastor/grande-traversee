@@ -98,7 +98,12 @@ func _ambiosse() -> void:
 	_occuper(cairn.x, cairn.y, 2, 2)
 	batiments.append(["sprite", cairn.x, cairn.y, "khazdur_cairn", 2, 2])
 	_abords.append(Rect2i(cairn.x - 4, cairn.y - 3, 10, 9))
-	lieux = {"cairn": Vector2i(cairn.x + 1, cairn.y + 2), "village": Vector2i(vx, vy + 3), "feu": Vector2i(vx, vy + 2),
+	# La Caverne figée, tout au nord-est, dans les glaces : un tertre de neige et une bouche noire.
+	var caverne := Vector2i(int(W * 0.8), int(H * 0.1))
+	_occuper(caverne.x, caverne.y, 4, 2)
+	batiments.append(["sprite", caverne.x, caverne.y, "caverne_givre", 4, 2])
+	_abords.append(Rect2i(caverne.x - 4, caverne.y - 4, 12, 11))
+	lieux = {"caverne": Vector2i(caverne.x + 2, caverne.y + 2), "cairn": Vector2i(cairn.x + 1, cairn.y + 2), "village": Vector2i(vx, vy + 3), "feu": Vector2i(vx, vy + 2),
 		"hall": Vector2i(vx, vy - 8), "capitainerie": Vector2i(vx, vy - 8),
 		"taiga": Vector2i(int(W * 0.2), int(H * 0.5)), "glaces": Vector2i(int(W * 0.6), int(H * 0.14)),
 		"lac": Vector2i(int(W * 0.35), int(H * 0.16))}
@@ -107,7 +112,8 @@ func _ambiosse() -> void:
 func _chemins() -> void:
 	var traces := [[Vector2(lieux["cairn"]) + Vector2(-1, -1), Vector2(vx - 1, vy + 12)],
 		[Vector2(vx - 1, vy - 16), Vector2(lieux["glaces"]) + Vector2(0, 1)],
-		[Vector2(vx - 23, vy), Vector2(lieux["taiga"])]]
+		[Vector2(vx - 23, vy), Vector2(lieux["taiga"])],
+		[Vector2(lieux["glaces"]) + Vector2(1, 1), Vector2(lieux["caverne"]) + Vector2(0, -1)]]
 	for t in traces:
 		var a: Vector2 = t[0]
 		var b: Vector2 = t[1]
@@ -117,6 +123,8 @@ func _chemins() -> void:
 			var x := int(p.x + sin(k * 0.2) * 2.0 * minf(1.0, k / 6.0) * minf(1.0, (pas - k) / 6.0))
 			_sentier(x, int(p.y))
 			_sentier(x + 1, int(p.y))
+	for dy in [-1, 0]:
+		_sentier(lieux["caverne"].x - 1, lieux["caverne"].y + dy)
 	# Des sentiers de neige tassée vers chaque porte.
 	for b in batiments:
 		if not str(b[3]).begins_with("nordhal_maison") and str(b[3]) != "nordhal_hall":

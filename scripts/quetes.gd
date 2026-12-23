@@ -95,6 +95,8 @@ const QUETES := [
 		"but": "Cueillir 4 lichens de givre dans les touffes d'herbe gelée de la toundra, au sud, pour Ylva.", "compte": "sac_lichen_givre", "sur": 4},
 	{"id": "epreuve_nord", "titre": "L'Épreuve du Nordhal", "qui": "Hrolf", "region": "nordhal", "cap": "feu",
 		"but": "Battre Halvard, puis Brynja, puis le jarl Hrolf à l'Épreuve du Nordhal, autour du grand feu.", "compte": "nords_gagnes", "sur": 3},
+	{"id": "caverne", "titre": "Le cœur de l'hiver", "qui": "Hrolf", "region": "nordhal", "cap": "caverne",
+		"but": "Descendre dans la Caverne figée, au nord-est des glaces, et y affronter le froid de la Brèche qui s'éveille.", "compte": "caverne_givre_boss", "sur": 1},
 	{"id": "maitrise_alchimie", "titre": "L'épreuve de l'encre", "qui": "Mirelle", "region": "azurea",
 		"but": "Fabriquer 2 encres runiques de ta main (fleur d'azur, éclat du Fil, une fiole) et les montrer à Mirelle.", "compte": "sac_encre_runique", "sur": 2},
 	{"id": "chameau", "titre": "Un chameau pour la route", "qui": "Hamid", "region": "nefra",

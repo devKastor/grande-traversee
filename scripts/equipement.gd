@@ -72,6 +72,12 @@ const PIECES := {
 		"Une cape cousue de la toison d'une Cornebise. Sigrun dit qu'on n'a plus jamais froid, même dans les glaces."],
 	"arc_nordhal": ["Arc du Nordhal", "arme", {"attaque": 12, "vitesse": 3}, "Nordhal",
 		"Un arc de bois de sapin et de corne, tendu d'un nerf de Cornebise. Ses flèches portent une pointe de dard de Scorgivre."],
+	"collier_givre": ["Collier de givre", "bijou", {"defense": 4, "pv_max": 8, "vitesse": 1}, "Caverne figée",
+		"Un collier de chasseur, pris dans la glace depuis des générations. La perle centrale ne fond jamais."],
+	"bottes_fourrees": ["Bottes fourrées", "pieds", {"defense": 4, "vitesse": 2}, "Caverne figée",
+		"Des bottes de cuir doublées de fourrure. On y marche sur la glace comme sur la terre."],
+	"hache_hiver": ["Hache d'hiver", "arme", {"attaque": 13, "defense": 2}, "Caverne figée",
+		"La hache d'un ancien jarl, retrouvée au fond des glaces. Son fil reste froid, même au feu."],
 	"medaille": ["Médaille des Mirages", "bijou", {"attaque": 3, "defense": 3}, "Arène des Mirages",
 		"La médaille de ceux qui ont vaincu l'Arène des Mirages."],
 }

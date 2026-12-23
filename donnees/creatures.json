@@ -2472,5 +2472,109 @@
   },
   "texte": "Une bête de la glace qui vit sous les lacs gelés. Son dard brûle de froid ; les Guerriers en font des pointes de flèche.",
   "region": "nordhal"
+ },
+ {
+  "id": "fige",
+  "nom": "Figé",
+  "famille": "Gelées",
+  "element": "esprit",
+  "image": "braisille_ia",
+  "cadre": [
+   57,
+   40
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.5,
+   0.4,
+   1.2
+  ],
+  "lueur": "b8d8ff",
+  "zone": "CAVERNE_GIVRE",
+  "sols": [],
+  "niveaux": [
+   30,
+   32
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 66,
+   "attaque": 19,
+   "defense": 20,
+   "vitesse": 10
+  },
+  "texte": "Une bête que le froid de la Brèche a touchée. Elle ne bouge plus qu'en saccades, et chaque pas la fige un peu plus.",
+  "region": "nordhal",
+  "donjon": true
+ },
+ {
+  "id": "pilier_givre",
+  "nom": "Pilier de givre",
+  "famille": "Esprits",
+  "element": "terre",
+  "image": "sirocombre_ia",
+  "cadre": [
+   40,
+   58
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   -0.25,
+   0.5,
+   1.25
+  ],
+  "lueur": "c8e8ff",
+  "zone": "CAVERNE_GIVRE",
+  "sols": [],
+  "niveaux": [
+   30,
+   32
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 72,
+   "attaque": 21,
+   "defense": 21,
+   "vitesse": 9
+  },
+  "texte": "Une colonne de glace qui pousse vers le haut, et qui frappe quand on passe trop près. Il en pousse une nouvelle chaque nuit.",
+  "region": "nordhal",
+  "donjon": true
+ },
+ {
+  "id": "coeur_fige",
+  "nom": "Le Cœur figé",
+  "famille": "Esprits",
+  "element": "air",
+  "image": "vitrogarde_ia",
+  "cadre": [
+   62,
+   68
+  ],
+  "echelle": 1.5,
+  "teinte": [
+   -0.1,
+   0.9,
+   0.8
+  ],
+  "lueur": "b07aff",
+  "zone": "CAVERNE_GIVRE",
+  "sols": [],
+  "niveaux": [
+   33,
+   33
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 180,
+   "attaque": 25,
+   "defense": 23,
+   "vitesse": 13
+  },
+  "texte": "Le froid de la Brèche a pris forme au fond des glaces. Il ne veut rien ; il fige, c'est tout. Les Guerriers le gardent endormi depuis des générations.",
+  "region": "nordhal",
+  "donjon": true,
+  "boss": true,
+  "capturable": false
  }
 ]
