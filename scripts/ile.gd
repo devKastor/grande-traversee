@@ -12,7 +12,8 @@ const MORCEAU := 1024  # taille des textures de la carte, en pixels
 enum Sol { EAU_PROFONDE, EAU, SABLE, SABLE_NOIR, HERBE_SECHE, TERRE_ARIDE, JUNGLE, PRAIRIE,
 	LANDE, FALAISE, ROCHE, ROCHE_VOLC, LAVE, CHEMIN, PAVE, PONTON }
 enum Deco { RIEN, ARBRE_ROND, SAPIN, BUISSON_SEC, ROCHER, OCCUPE, TRONC }
-enum Zone { MER, AMBIOSSE, NORD, SUD, OUEST, VOLCAN, EST }
+enum Zone { MER, AMBIOSSE, NORD, SUD, OUEST, VOLCAN, EST,
+	SABLERIVE, DUNES, PALMERAIE, DENTS_ROUGES, OUED }
 
 const NOMS_ZONES := {
 	Zone.MER: "Le large",
@@ -22,6 +23,11 @@ const NOMS_ZONES := {
 	Zone.OUEST: "Landes et falaises de l'Ouest",
 	Zone.VOLCAN: "Le volcan de La Hurlante",
 	Zone.EST: "Côte est de La Hurlante",
+	Zone.SABLERIVE: "Sablerive — port des caravanes de Khar-Ashan",
+	Zone.DUNES: "Les dunes du nord",
+	Zone.PALMERAIE: "La palmeraie",
+	Zone.DENTS_ROUGES: "Les Dents Rouges",
+	Zone.OUED: "L'oued à sec",
 }
 
 const BLOQUANTS := [Sol.EAU_PROFONDE, Sol.EAU, Sol.FALAISE, Sol.LAVE]
@@ -60,6 +66,8 @@ var arbres: Array = []     # [type, x tuile, y tuile]
 ## Cache de la carte : la génération prend plusieurs secondes, la relecture beaucoup moins.
 ## La clé change dès que le générateur ou une tuile change : le cache ne ment jamais.
 const CACHE := "user://carte_cache"
+## Chaque région garde son propre cache : changer de région ne fait pas tout régénérer.
+var region := "hurlante"
 
 
 func generer(graine: int) -> void:
@@ -71,7 +79,8 @@ func generer(graine: int) -> void:
 
 
 func _cle_cache(graine: int) -> String:
-	var empreinte := "%d|%s" % [graine, FileAccess.get_md5("res://scripts/ile.gd")]
+	var empreinte := "%d|%s|%s" % [graine, FileAccess.get_md5("res://scripts/ile.gd"),
+		FileAccess.get_md5(get_script().resource_path)]
 	var dossier := DirAccess.open("res://assets/tuiles")
 	if dossier:
 		var noms := Array(dossier.get_files())
@@ -79,7 +88,7 @@ func _cle_cache(graine: int) -> String:
 		for n in noms:
 			if n.ends_with(".png"):
 				empreinte += "|" + FileAccess.get_md5("res://assets/tuiles/" + n)
-	return empreinte.md5_text()
+	return region + "_" + empreinte.md5_text()
 
 
 func _lire_cache(cle: String) -> bool:
@@ -105,14 +114,15 @@ func _lire_cache(cle: String) -> bool:
 
 
 func _ecrire_cache(cle: String) -> void:
-	# Un seul cache gardé : les anciens (autre générateur, autres tuiles) sont effacés.
+	# Un seul cache gardé par région : les anciens (autre générateur, autres tuiles) sont effacés,
+	# comme ceux d'avant les régions (sans préfixe).
 	var racine := DirAccess.open("user://")
 	if racine == null:
 		return
 	if racine.dir_exists("carte_cache"):
 		var vieux := DirAccess.open(CACHE)
 		for n in vieux.get_directories():
-			if n != cle:
+			if n != cle and (n.begins_with(region + "_") or not "_" in n):
 				var d := DirAccess.open("%s/%s" % [CACHE, n])
 				for fichier in d.get_files():
 					d.remove(fichier)

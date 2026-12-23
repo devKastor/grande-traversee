@@ -3,6 +3,8 @@ extends RefCounted
 
 const FICHIER := "user://sauvegarde.json"
 const VERSION := 1
+## Vrai pendant les essais et les captures : la vraie partie du joueur n'est jamais écrasée.
+static var muette := false
 
 
 static func existe() -> bool:
@@ -10,6 +12,8 @@ static func existe() -> bool:
 
 
 static func ecrire(donnees: Dictionary) -> bool:
+	if muette:
+		return true
 	var d := donnees.duplicate(true)
 	d["version"] = VERSION
 	d["date"] = Time.get_datetime_string_from_system()

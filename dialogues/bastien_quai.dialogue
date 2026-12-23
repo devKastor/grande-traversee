@@ -1,0 +1,11 @@
+# Bastien au port de Sablerive : la cogue fait la navette avec La Hurlante.
+~ debut
+Bastien: Sablerive, {nom} ! Le port des caravanes de Khar-Ashan. Les Marcheurs du désert vendent ici tout ce que le sable leur donne.
+Bastien: Moi, je décharge la cogue. Quand tu voudras revoir Ambiosse, je te ramène.
+- Ramène-moi sur La Hurlante. => repartir
+- Je vais explorer. => FIN
+
+~ repartir
+Bastien: On largue les amarres. Le vent du large nous attend.
+set voyage = 1
+=> FIN

@@ -1,0 +1,34 @@
+[
+ {
+  "id": "bastien_quai",
+  "nom": "Bastien",
+  "role": "charpentier de marine",
+  "lieu": [
+   "quai",
+   -3,
+   -1
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barde",
+   "peau": "light",
+   "coiffure": "ch_courte",
+   "cheveux": "blonde",
+   "yeux": "blue",
+   "barbe": "barbe_courte",
+   "tenue": "forest",
+   "style": "legere",
+   "fantaisie": ""
+  },
+  "personnalite": "Enthousiaste, bavard, fier de son métier. Il rêve de revoir l'Illgarde sans l'avouer aux autres.",
+  "raison": "Remettre la cogue en état pour la première traversée vers l'Illgarde. Il lui manque du bois solide des landes de l'Ouest.",
+  "quotidien": "Il décharge la cogue au port de Sablerive et fait la navette avec La Hurlante.",
+  "salut": "Sablerive ! Sens-moi ça : les épices, le sable chaud. Rien à voir avec nos landes.",
+  "secours": [
+   "La cogue repart quand tu veux pour La Hurlante.",
+   "Les Marcheurs du désert disent que l'eau vaut plus que l'or. Ici, je les crois.",
+   "Ne t'éloigne pas du port sans eau."
+  ]
+ }
+]

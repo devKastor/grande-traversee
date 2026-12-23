@@ -36,6 +36,7 @@ Bastien: Avec ça, la cogue tiendra la mer. Quand tu seras prêt, l'Illgarde t'a
 => FIN
 
 ~ fini
+[si traversee == 2] => retour
 Bastien: La coque est saine grâce à toi, {nom}. Elle tiendra la mer.
 - Embarquons pour l'Illgarde. => embarquer
 - Pas encore. => FIN
@@ -48,4 +49,14 @@ set traversee = 1
 
 ~ pas_de_rite
 Bastien: Sans le rite de passage ? Jamais. Frère Aldric ne me le pardonnerait pas, et la mer non plus.
+=> FIN
+
+~ retour
+Bastien: Revoilà notre voyageur ! La cogue fait la navette avec Sablerive, maintenant.
+- Cap sur Sablerive. => repartir
+- Je reste un peu. => FIN
+
+~ repartir
+Bastien: Monte. Le vent du désert nous poussera.
+set voyage = 1
 => FIN

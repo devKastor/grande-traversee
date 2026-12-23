@@ -14,8 +14,9 @@ const Sauvegarde = preload("res://scripts/sauvegarde.gd")
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
+	Sauvegarde.muette = not args.is_empty()
 	if "--carte" in args:
-		var ile = Ile.new()
+		var ile = load("res://scripts/sablerive.gd").new() if "--region" in args else Ile.new()
 		ile.generer(7)
 		ile.image_reduite(4).save_png(args[args.find("--carte") + 1])
 		get_tree().quit()
@@ -76,6 +77,16 @@ func _ready() -> void:
 				if m.ile.rampe[i] == 1 and m.ile.niveau[i] == 0:
 					m.joueur.position = Vector2(i % m.ile.W - 3, i / m.ile.W) * m.ile.T + Vector2(16, 28)
 					break
+		if "--voyage" in args:
+			# Bastien ramène l'aventurier : le monde renaît sur l'autre région, au quai.
+			m.quetes["traversee"] = 2
+			m.quetes["voyage"] = 1
+			m._fin_dialogue()
+			for i in 10:
+				await get_tree().process_frame
+			for e in get_children():
+				if e.get("region") != null and is_instance_valid(e) and not e.is_queued_for_deletion():
+					print("REGION=", e.region, " POS=", e.joueur.position, " PNJ=", e.habitants.size())
 		await _capturer(args[args.find("--capture-monde") + 1])
 		return
 	if "--capture-dialogue" in args:
@@ -328,7 +339,8 @@ func _ouvrir_creation() -> void:
 func _lancer_monde(d: Dictionary):
 	var m = Monde.new()
 	add_child(m)
-	m.preparer(d)
+	var args := OS.get_cmdline_user_args()
+	m.preparer(d, {"region": args[args.find("--region") + 1]} if "--region" in args else {})
 	return m
 
 

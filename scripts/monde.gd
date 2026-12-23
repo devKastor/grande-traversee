@@ -28,6 +28,13 @@ const SAC_DE := {"bois_ramasse": "sac_branche", "mousses_ramassees": "sac_mousse
 const EQUIPE_MAX := 6
 const LIEUX_CARTE := ["NORD", "SUD", "OUEST", "VOLCAN"]
 const PORTEE := 44.0
+## Chaque région : son générateur de carte et ses habitants.
+const REGIONS := {
+	"hurlante": ["res://scripts/ile.gd", "res://donnees/pnj.json"],
+	"sablerive": ["res://scripts/sablerive.gd", "res://donnees/pnj_sablerive.json"],
+}
+
+var region := "hurlante"
 
 var ile
 var joueur
@@ -75,10 +82,13 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	equipe = partie.get("equipe", [])
 	ranch = partie.get("ranch", [])
 	aventurier_etat = partie.get("aventurier", aventurier_etat)
+	region = partie.get("region", "hurlante")
+	if not REGIONS.has(region):
+		region = "hurlante"
 	for c in Apparence.CLASSES:
 		if c[0] == donnees["classe"]:
 			donnees["classe_nom"] = c[1]
-	ile = Ile.new()
+	ile = load(REGIONS[region][0]).new()
 	ile.generer(7)
 	for m in ile.morceaux:
 		var s := Sprite2D.new()
@@ -103,9 +113,11 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 		var pos := Vector2(float(p[0]), float(p[1]))
 		if ile.marchable_px(pos):
 			joueur.position = pos
+	elif partie.get("arrivee", "") == "quai":
+		joueur.position = ile.lieu("quai", -1, 1)
 	entites.add_child(joueur)
 
-	var fiches = JSON.parse_string(FileAccess.get_file_as_string("res://donnees/pnj.json"))
+	var fiches = JSON.parse_string(FileAccess.get_file_as_string(REGIONS[region][1]))
 	for f in fiches:
 		var h = Pnj.new()
 		h.donnees = f
@@ -217,7 +229,8 @@ func _poser_creatures() -> void:
 
 ## Le ranch, si l'aventurier s'est établi (Maëlle) : le pré clos et ses bêtes qui paissent.
 func _installer_ranch() -> void:
-	if int(quetes.get("ranch", 0)) < 1:
+	# Le ranch est à Ambiosse : on ne le voit que sur La Hurlante.
+	if int(quetes.get("ranch", 0)) < 1 or region != "hurlante":
 		return
 	if ranch_lieu == null:
 		ranch_lieu = Ranch.new()
@@ -598,10 +611,21 @@ func _appliquer_lien() -> void:
 func _traversee() -> void:
 	quetes["traversee"] = 2
 	await _cinematique(ScenesOvox.traversee(donnees, ImageTexture.create_from_image(ile._bateau())), "aventure")
-	joueur.position = ile.lieu("quai", -1, 1)
-	_trace.clear()
-	hud.dire("Tu as vu la côte de l'Illgarde. La route sera bientôt prête.", "lieu")
-	sauver()
+	_voyager("sablerive")
+
+
+## Change de région : la partie est sauvée sans position, et le monde renaît au quai d'arrivée.
+func _voyager(dest: String) -> void:
+	region = dest
+	var partie := _partie()
+	partie.erase("position")
+	partie["arrivee"] = "quai"
+	Sauvegarde.ecrire(partie)
+	var m = get_script().new()
+	get_parent().add_child(m)
+	m.preparer(partie["apparence"], partie)
+	m.hud.dire("La cogue accoste. Bienvenue à %s." % ("Sablerive" if dest == "sablerive" else "Ambiosse"), "lieu")
+	queue_free()
 
 
 func _rite() -> void:
@@ -629,7 +653,7 @@ func _cinematique(etapes: Array, piste := "rite") -> void:
 ## La piste de chaque coin de l'île ; le large garde celle d'où l'on vient.
 func _piste_zone(z: int) -> String:
 	match z:
-		Ile.Zone.AMBIOSSE: return "village"
+		Ile.Zone.AMBIOSSE, Ile.Zone.SABLERIVE: return "village"
 		Ile.Zone.SUD: return "jungle"
 		Ile.Zone.VOLCAN: return "volcan"
 		Ile.Zone.MER: return ""
@@ -751,10 +775,14 @@ func _ramasser(o) -> void:
 
 
 func sauver() -> bool:
+	return Sauvegarde.ecrire(_partie())
+
+
+func _partie() -> Dictionary:
 	var app := donnees.duplicate()
 	app.erase("classe_nom")
-	return Sauvegarde.ecrire({"apparence": app, "position": [joueur.position.x, joueur.position.y],
-		"quetes": quetes, "equipe": equipe, "aventurier": aventurier_etat, "ranch": ranch})
+	return {"apparence": app, "position": [joueur.position.x, joueur.position.y], "region": region,
+		"quetes": quetes, "equipe": equipe, "aventurier": aventurier_etat, "ranch": ranch}
 
 
 func _notification(what: int) -> void:
@@ -834,6 +862,9 @@ func _fin_dialogue() -> void:
 		_choisir_lien()
 	if int(quetes.get("traversee", 0)) == 1:
 		_traversee()
+	elif int(quetes.get("voyage", 0)) == 1:
+		quetes["voyage"] = 0
+		_voyager("sablerive" if region == "hurlante" else "hurlante")
 	if int(quetes.get("boutique", 0)) == 1:
 		quetes["boutique"] = 0
 		_ouvrir_sac(true)
@@ -862,6 +893,8 @@ func _process(_delta: float) -> void:
 			Style.jouer("lieu", -14.0)
 		if z == Ile.Zone.AMBIOSSE:
 			_soigner_tous("Les Exilés soignent ton équipe.")
+		elif z == Ile.Zone.SABLERIVE:
+			_soigner_tous("Les Marcheurs du désert offrent l'eau et l'ombre à ton équipe.")
 		var nom_zone: String = Ile.Zone.keys()[z]
 		if nom_zone in LIEUX_CARTE and not quetes.has("vu_" + nom_zone):
 			quetes["vu_" + nom_zone] = 1
