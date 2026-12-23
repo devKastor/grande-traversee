@@ -128,6 +128,15 @@ const ATTRIBUTS := [
 const POINTS_PAR_NIVEAU := 2
 
 
+## Les dragons sont des parias, loin du chant de la Matriarche : ils reprennent leur force sceau après
+## sceau (70 % sans sceau, la pleine force à six). Le monde tient ce compte à jour ; 6 par défaut.
+static var eveil_dragons := 6
+
+
+static func force_dragon(sceaux: int) -> float:
+	return minf(1.0, 0.7 + 0.05 * sceaux)
+
+
 static func creature(fiche: Dictionary, niveau: int, pv := -1) -> Dictionary:
 	var s: Dictionary = fiche["stats"]
 	var c := {
@@ -136,6 +145,10 @@ static func creature(fiche: Dictionary, niveau: int, pv := -1) -> Dictionary:
 		"attaque": int(s["attaque"]) + niveau, "defense": int(s["defense"]) + niveau, "vitesse": int(s["vitesse"]) + niveau,
 		"attaques": attaques_apprises(fiche["element"], niveau), "aventurier": false, "furie": 0,
 	}
+	if fiche.get("famille", "") == "Dragons":
+		var f := force_dragon(eveil_dragons)
+		for k in ["pv_max", "attaque", "defense", "vitesse"]:
+			c[k] = maxi(1, roundi(c[k] * f))
 	c["pv"] = c["pv_max"] if pv < 0 else mini(pv, c["pv_max"])
 	return c
 

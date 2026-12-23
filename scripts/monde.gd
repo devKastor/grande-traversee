@@ -114,6 +114,7 @@ const REPOUSSE := 120.0
 func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	donnees = d.duplicate()
 	quetes = partie.get("quetes", {})
+	Regles.eveil_dragons = int(quetes.get("sceaux", 0))
 	equipe = partie.get("equipe", [])
 	ranch = partie.get("ranch", [])
 	aventurier_etat = partie.get("aventurier", aventurier_etat)

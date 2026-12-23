@@ -37,6 +37,7 @@ var liste: VBoxContainer
 
 func commencer(p_monde, sauvage) -> void:
 	monde = p_monde
+	R.eveil_dragons = int(monde.quetes.get("sceaux", 0))
 	layer = 5
 	for e in monde.equipe:
 		var c := R.creature(monde.fiches_creatures[e["id"]], int(e["niveau"]), int(e.get("pv", -1)))

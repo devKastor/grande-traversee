@@ -27,6 +27,7 @@ const RESSOURCES := [
 	["eclat_fil", "Éclat du Fil", "minage", "RUINES_FIL", "TERRE_ARIDE", Color("7ad8ff"), 12, 1, ""],
 	["fleur_azur", "Fleur d'azur", "herbo", "JARDINS_AZUR", "PRAIRIE", Color("6aa8ff"), 14, 1, ""],
 	["lichen_givre", "Lichen de givre", "herbo", "TOUNDRA", "HERBE_SECHE", Color("c8e8d0"), 14, 1, ""],
+	["algue_greve", "Algue des grèves", "herbo", "GREVES", "SABLE", Color("8ab070"), 14, 1, ""],
 ]
 const METIERS := {"herbo": "Herboristerie", "minage": "Minage", "forge": "Forge", "alchimie": "Alchimie", "enchant": "Enchantement"}
 const OUTILS := {"herbo": "serpe d'herboriste", "minage": "pioche", "forge": "marteau", "alchimie": "alambic", "enchant": "stylet runique"}
@@ -64,6 +65,8 @@ const RECETTES := {
 			"La veilleuse luit encore dans la fiole. Cinq doses ; rang maître."],
 		["potions", "Infusion de lichen", 3, {"sac_fiole": 1, "sac_lichen_givre": 2}, 1,
 			"La recette d'Ylva : le lichen de la toundra, infusé longtemps. Trois doses qui réchauffent."],
+		["potions", "Bouillon d'algue", 3, {"sac_fiole": 1, "sac_algue_greve": 2}, 1,
+			"La recette d'Annaig : l'algue des grèves, bouillie avec un peu de sel. Trois doses qui sentent la marée."],
 		["sac_encre_runique", "Encre runique", 2, {"sac_fiole": 1, "sac_fleur_azur": 2, "sac_eclat_fil": 1}, 2,
 			"La fleur d'azur broyée avec un éclat du Fil : l'encre des enchanteurs. Rang compagnon."],
 		["potions", "Élixir d'azur", 6, {"sac_fiole": 1, "sac_fleur_azur": 2, "sac_veilleuse": 1}, 3,

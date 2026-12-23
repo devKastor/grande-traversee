@@ -14,7 +14,7 @@ func _init() -> void:
 	buisson = "houle_oyat"
 	# Le sable pâle des grèves, la lande salée grise et verte, la roche sombre des falaises.
 	teintes = {Sol.SABLE: [0.0, 0.8, 1.18], Sol.LANDE: [0.06, 0.55, 0.95], Sol.HERBE_SECHE: [-0.04, 0.42, 1.18],
-		Sol.ROCHE: [0.55, 0.25, 0.8], Sol.PRAIRIE: [0.04, 0.7, 0.95]}
+		Sol.PRAIRIE: [0.04, 0.7, 0.95]}
 	couleurs_carte = {Sol.SABLE: Color("e6dcc0"), Sol.LANDE: Color("6f8466"), Sol.HERBE_SECHE: Color("9aa47e"),
 		Sol.ROCHE: Color("5e646c"), Sol.CHEMIN: Color("c8b89a"), Sol.EAU: Color("4f8fb8"), Sol.EAU_PROFONDE: Color("2f6890")}
 
@@ -49,15 +49,13 @@ func _terrain(graine: int) -> void:
 			elif y < H * 0.3 + b * 8.0:
 				# Les falaises des embruns : la roche, une herbe rase battue par le vent.
 				z = Zone.FALAISES_EMBRUNS
-				s = Sol.ROCHE if (f > 0.5 or x > bord - 2) else Sol.HERBE_SECHE
+				s = Sol.ROCHE if x > bord - 2 else Sol.HERBE_SECHE
 			elif y > H * 0.78 + b * 6.0:
 				# Les grèves : le sable, des mares laissées par la marée, quelques roches.
 				z = Zone.GREVES
 				s = Sol.SABLE
 				if f > 0.42:
 					s = Sol.EAU
-				elif f < -0.62:
-					s = Sol.ROCHE
 			elif x > bord - 5:
 				s = Sol.SABLE; z = Zone.GREVES
 			else:
@@ -178,7 +176,7 @@ func _decor() -> void:
 					elif r < 0.086: dd = Deco.ROCHER
 				Sol.HERBE_SECHE:
 					if r < 0.06: dd = Deco.BUISSON_SEC
-					elif r < 0.075: dd = Deco.ROCHER
+					elif r < (0.1 if zone[i] == Zone.FALAISES_EMBRUNS else 0.075): dd = Deco.ROCHER
 				Sol.SABLE:
 					if r < 0.05: dd = Deco.BUISSON_SEC
 					elif r < 0.058: dd = Deco.ROCHER

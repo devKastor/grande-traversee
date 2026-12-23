@@ -1,16 +1,39 @@
-# Loïc, pêcheur à pied des grèves.
+# Loïc, pêcheur à pied des grèves : la perle de la Houle, les algues, les dragonnets des mares.
 ~ debut
+[si algues == 2] => fini
+[si algues == 1] => attente
 Loïc: Marée basse ! C'est le meilleur moment. Regarde où tu poses les pieds.
 - Que cherches-tu ? => perle
 - C'est dangereux, les grèves ? => danger
 - Bonne pêche. => FIN
 
 ~ perle
-Loïc: Des coques, des couteaux, des crabes. Et la perle de la Houle, un jour. On dit qu'elle brille sous le sable, quand la lune est pleine.
-Loïc: Personne ne l'a jamais vue. C'est pour ça que je cherche : il faut bien que quelqu'un la trouve en premier.
-=> debut
+Loïc: Des coques, des couteaux, des algues. Et la perle de la Houle, un jour. On dit qu'elle brille sous le sable, quand la lune est pleine.
+Loïc: En attendant, je n'ai que deux mains, et la marée remonte. Tu veux m'aider ?
+- Je t'aide. => quete
+- Pas maintenant. => FIN
+
+~ quete
+set algues = 1
+Loïc: Quatre algues des grèves. Elles poussent sur le sable mouillé, près des mares. Il te faut une serpe, comme pour les herbes.
+=> FIN
+
+~ attente
+[si sac_algue_greve >= 4] => rendre
+Loïc: Quatre algues, sur le sable des grèves, près des mares. Avant la marée !
+=> FIN
+
+~ rendre
+set sac_algue_greve += -4
+set algues = 2
+set pieces += 90
+Loïc: Parfait, juste avant la marée. Tiens. Et un secret, entre nous : dans les mares chaudes, des Ondelins se lovent. De vrais petits dragons. Ils ont peur de tout, mais ils reviennent toujours vers qui est patient.
+=> FIN
 
 ~ danger
-Loïc: Pas si tu reviens avant la marée. Et pas si tu laisses tranquilles les bêtes qui dorment dans les mares.
-Loïc: Les mares sont pleines de vie, cette année. Trop, peut-être.
+Loïc: Pas si tu reviens avant la marée. Et pas si tu laisses tranquilles les Méduselles échouées : elles piquent, même endormies.
 => debut
+
+~ fini
+Loïc: La perle ? Toujours pas. Mais j'ai trouvé un ami qui cueille vite. C'est déjà ça.
+=> FIN

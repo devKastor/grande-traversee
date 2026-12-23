@@ -2576,5 +2576,250 @@
   "donjon": true,
   "boss": true,
   "capturable": false
+ },
+ {
+  "id": "ecaillon",
+  "nom": "Écaillon",
+  "famille": "Dragons",
+  "element": "air",
+  "image": "cendraile_ia",
+  "cadre": [
+   48,
+   42
+  ],
+  "echelle": 1.1,
+  "teinte": [
+   -0.35,
+   1.0,
+   1.15
+  ],
+  "lueur": "7ae8d8",
+  "zone": "FALAISES_EMBRUNS",
+  "sols": [
+   "HERBE_SECHE"
+  ],
+  "niveaux": [
+   28,
+   30
+  ],
+  "nombre": 2,
+  "stats": {
+   "pv": 70,
+   "attaque": 22,
+   "defense": 18,
+   "vitesse": 20
+  },
+  "texte": "Un dragonnet des embruns, né loin du chant de la Matriarche. Il vole bas et se fatigue vite ; mais il n'oublie jamais qui l'a nourri.",
+  "region": "septmers"
+ },
+ {
+  "id": "ondelin",
+  "nom": "Ondelin",
+  "famille": "Dragons",
+  "element": "esprit",
+  "image": "sinuane_ia",
+  "cadre": [
+   38,
+   42
+  ],
+  "echelle": 1.1,
+  "teinte": [
+   0.5,
+   0.85,
+   1.0
+  ],
+  "lueur": "6ac8ff",
+  "zone": "GREVES",
+  "sols": [
+   "SABLE"
+  ],
+  "niveaux": [
+   28,
+   30
+  ],
+  "nombre": 2,
+  "stats": {
+   "pv": 74,
+   "attaque": 20,
+   "defense": 20,
+   "vitesse": 18
+  },
+  "texte": "Un jeune dragon des mers, sans ailes encore, qui se love dans les mares chaudes. On dit que les parias le laissent approcher.",
+  "region": "septmers"
+ },
+ {
+  "id": "pincegreve",
+  "nom": "Pincegrève",
+  "famille": "Insectes",
+  "element": "terre",
+  "image": "scorbrase_ia",
+  "cadre": [
+   52,
+   50
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.1,
+   1.3,
+   1.0
+  ],
+  "lueur": "ff9a6a",
+  "zone": "GREVES",
+  "sols": [
+   "SABLE"
+  ],
+  "niveaux": [
+   28,
+   30
+  ],
+  "nombre": 4,
+  "stats": {
+   "pv": 60,
+   "attaque": 22,
+   "defense": 22,
+   "vitesse": 11
+  },
+  "texte": "Une pince plus grosse que l'autre, et un caractère pire encore. Elle ronge les filets la nuit, par pur plaisir.",
+  "region": "septmers"
+ },
+ {
+  "id": "meduselle",
+  "nom": "Méduselle",
+  "famille": "Gelées",
+  "element": "poison",
+  "image": "veilbrume_ia",
+  "cadre": [
+   40,
+   50
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.25,
+   0.7,
+   1.2
+  ],
+  "lueur": "ffaae8",
+  "zone": "GREVES",
+  "sols": [
+   "SABLE"
+  ],
+  "niveaux": [
+   29,
+   31
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 58,
+   "attaque": 20,
+   "defense": 16,
+   "vitesse": 16
+  },
+  "texte": "Échouée à chaque marée, elle repart à la suivante. Ne la touche pas : elle pique, même endormie.",
+  "region": "septmers"
+ },
+ {
+  "id": "goelame",
+  "nom": "Goélame",
+  "famille": "Ailés",
+  "element": "air",
+  "image": "plumaube_ia",
+  "cadre": [
+   49,
+   44
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.0,
+   0.25,
+   1.25
+  ],
+  "lueur": "e8f0ff",
+  "zone": "FALAISES_EMBRUNS",
+  "sols": [
+   "HERBE_SECHE"
+  ],
+  "niveaux": [
+   28,
+   30
+  ],
+  "nombre": 4,
+  "stats": {
+   "pv": 54,
+   "attaque": 20,
+   "defense": 13,
+   "vitesse": 24
+  },
+  "texte": "Un goéland aux ailes tranchantes, qui pêche en piqué. Il vole le poisson des séchoirs, et s'en vante en criant.",
+  "region": "septmers"
+ },
+ {
+  "id": "varechine",
+  "nom": "Varechine",
+  "famille": "Flores",
+  "element": "plante",
+  "image": "gueulombre_ia",
+  "cadre": [
+   68,
+   66
+  ],
+  "echelle": 0.9,
+  "teinte": [
+   -0.65,
+   0.5,
+   0.7
+  ],
+  "lueur": "a8c870",
+  "zone": "LANDES_SALEES",
+  "sols": [
+   "LANDE"
+  ],
+  "niveaux": [
+   28,
+   30
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 66,
+   "attaque": 18,
+   "defense": 20,
+   "vitesse": 10
+  },
+  "texte": "Une algue qui a quitté la mer pour la lande salée. Elle garde l'odeur des grèves et la patience des marées.",
+  "region": "septmers"
+ },
+ {
+  "id": "embrunelle",
+  "nom": "Embrunelle",
+  "famille": "Esprits",
+  "element": "air",
+  "image": "sirocombre_ia",
+  "cadre": [
+   40,
+   58
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   -0.25,
+   0.35,
+   1.3
+  ],
+  "lueur": "dff4ff",
+  "zone": "LANDES_SALEES",
+  "sols": [
+   "HERBE_SECHE"
+  ],
+  "niveaux": [
+   29,
+   31
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 56,
+   "attaque": 21,
+   "defense": 14,
+   "vitesse": 20
+  },
+  "texte": "L'écume qui monte des falaises par grand vent prend parfois forme. Elle danse un moment, puis retombe en pluie salée.",
+  "region": "septmers"
  }
 ]

@@ -21,6 +21,7 @@ func _init() -> void:
 	_competences()
 	_attaques()
 	_metiers()
+	_dragons()
 	print("TESTS : %s" % ("tous réussis" if echecs == 0 else "%d échec(s)" % echecs))
 	quit(1 if echecs > 0 else 0)
 
@@ -29,6 +30,18 @@ func verifier(cond: bool, quoi: String) -> void:
 	if not cond:
 		echecs += 1
 		print("ÉCHEC : ", quoi)
+
+
+func _dragons() -> void:
+	var f := {"id": "d", "nom": "D", "famille": "Dragons", "element": "eau", "stats": {"pv": 70, "attaque": 20, "defense": 20, "vitesse": 20}}
+	var g := f.duplicate()
+	g["famille"] = "Reptiles"
+	R.eveil_dragons = 0
+	var faible := R.creature(f, 20)
+	verifier(faible["attaque"] < R.creature(g, 20)["attaque"], "un dragon sans sceau est plus faible")
+	R.eveil_dragons = 6
+	verifier(R.creature(f, 20)["attaque"] == R.creature(g, 20)["attaque"], "un dragon à six sceaux a sa pleine force")
+	verifier(is_equal_approx(R.force_dragon(0), 0.7) and is_equal_approx(R.force_dragon(9), 1.0), "force des dragons de 70 % à 100 %")
 
 
 func _elements() -> void:
