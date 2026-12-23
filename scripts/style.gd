@@ -143,6 +143,11 @@ func pas(genre: String) -> void:
 	_lecteur_pas.play()
 
 
+## L'icône d'un élément (feu, air, lumiere, plante, terre, poison, esprit, neutre, soin).
+func icone_element(el: String) -> Texture2D:
+	return icone("elements/" + el)
+
+
 func icone(nom: String) -> Texture2D:
 	if not _icones.has(nom):
 		var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/icones/%s.png" % nom))

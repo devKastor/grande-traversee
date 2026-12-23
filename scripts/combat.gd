@@ -12,7 +12,6 @@ const Creature = preload("res://scripts/creature.gd")
 const Personnage = preload("res://scripts/personnage.gd")
 const ELEMENTS := {"feu": "Feu", "air": "Air", "lumiere": "Lumière", "plante": "Plante", "terre": "Terre",
 	"poison": "Poison", "esprit": "Esprit", "neutre": "Neutre", "soin": "Soin"}
-const ICONES_ELEMENT := {"feu": "🔥", "air": "≈", "lumiere": "✦", "plante": "❦", "terre": "▲", "poison": "☠", "esprit": "◎", "neutre": "•", "soin": "✚"}
 
 var monde
 var equipe: Array = []      # combattants (dictionnaires de regles_combat) de l'équipe
@@ -145,7 +144,7 @@ func _interface() -> void:
 	texte.add_theme_color_override("default_color", Color("f3e6c4"))
 	rangee.add_child(texte)
 	var droite := VBoxContainer.new()
-	droite.custom_minimum_size.x = 560
+	droite.custom_minimum_size.x = 780
 	rangee.add_child(droite)
 	actions = GridContainer.new()
 	actions.columns = 4    # première rangée : les quatre attaques ; ensuite les actions
@@ -163,10 +162,19 @@ func _fiche_vie(pos: Vector2) -> Dictionary:
 	add_child(p)
 	var col := VBoxContainer.new()
 	p.add_child(col)
+	var ligne := HBoxContainer.new()
+	ligne.add_theme_constant_override("separation", 6)
+	col.add_child(ligne)
+	var icone := TextureRect.new()
+	icone.custom_minimum_size = Vector2(24, 24)
+	icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icone.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ligne.add_child(icone)
 	var nom := Label.new()
 	nom.add_theme_font_size_override("font_size", 20)
 	nom.add_theme_color_override("font_color", Color("f0cf7f"))
-	col.add_child(nom)
+	ligne.add_child(nom)
 	var barre := ProgressBar.new()
 	barre.show_percentage = false
 	barre.custom_minimum_size = Vector2(330, 14)
@@ -183,17 +191,18 @@ func _fiche_vie(pos: Vector2) -> Dictionary:
 	chiffres.add_theme_font_size_override("font_size", 14)
 	chiffres.add_theme_color_override("font_color", Color("c9b48a"))
 	col.add_child(chiffres)
-	return {"panneau": p, "nom": nom, "barre": barre, "plein": plein, "chiffres": chiffres}
+	return {"panneau": p, "nom": nom, "icone": icone, "barre": barre, "plein": plein, "chiffres": chiffres}
 
 
 func _maj_vie(info: Dictionary, c: Dictionary, anime := true) -> void:
-	var elem: String = ICONES_ELEMENT.get(c["element"], "•")
+	info["icone"].texture = Style.icone_element(str(c["element"]))
+	info["icone"].tooltip_text = ELEMENTS.get(c["element"], "")
 	var etats: Array = []
 	for e in [["furie", "furie"], ["bouclier", "bouclier"], ["garde", "garde"], ["sommeil", "endormi"],
 			["brulure", "brûlé"], ["poison", "empoisonné"], ["affaibli", "affaibli"], ["etourdi", "étourdi"]]:
 		if int(c.get(e[0], 0)) > 0:
 			etats.append(e[1])
-	info["nom"].text = "%s %s   niv. %d" % [elem, c["nom"], c["niveau"]] + ("   (%s)" % ", ".join(etats) if etats else "")
+	info["nom"].text = "%s   niv. %d" % [c["nom"], c["niveau"]] + ("   (%s)" % ", ".join(etats) if etats else "")
 	info["barre"].max_value = c["pv_max"]
 	var ratio := float(c["pv"]) / float(c["pv_max"])
 	info["plein"].bg_color = Color("6fd46a") if ratio > 0.5 else (Color("e8c547") if ratio > 0.2 else Color("e0553f"))
@@ -252,11 +261,15 @@ func _bouton(parent: Control, txt: String, f: Callable, actif_ := true, icone :=
 	var b := Button.new()
 	b.text = txt
 	b.disabled = not actif_
-	b.custom_minimum_size = Vector2(176, 40)
+	b.custom_minimum_size = Vector2(188, 40)
 	if icone != "":
 		b.icon = Style.icone(icone)
 		b.expand_icon = true
-		b.add_theme_constant_override("icon_max_width", 26)
+		b.add_theme_constant_override("icon_max_width", 22)
+		# Un nom long ne doit pas écraser l'icône : le texte se coupe avec des points de suspension.
+		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		b.tooltip_text = txt
 	b.pressed.connect(f)
 	parent.add_child(b)
 	return b
@@ -269,8 +282,11 @@ func _menu() -> void:
 		texte.text += "\n[color=#9a8a6c][font_size=15]Équipe complète : laisse une créature au ranch pour en apprivoiser une autre.[/font_size][/color]"
 	for att in actif["attaques"]:
 		var a: Array = att
-		var ba := _bouton(actions, "%s %s" % [ICONES_ELEMENT.get(a[1], "•"), a[0]], func(): _tour({"type": "attaque", "attaque": a}))
-		ba.tooltip_text = _decrire(a)
+		var ba := _bouton(actions, a[0], func(): _tour({"type": "attaque", "attaque": a}), true, "elements/" + str(a[1]))
+		var ef := R.efficacite(str(a[1]), str(ennemi["element"])) if a[1] != "soin" else 1.0
+		ba.tooltip_text = "%s — %s%s" % [a[0], _decrire(a),
+			"\nTrès efficace contre %s" % ennemi["nom"] if ef > 1.0 else ("\nPeu efficace contre %s" % ennemi["nom"] if ef < 1.0 else "")]
+		ba.add_theme_font_size_override("font_size", 15)
 	var comp := R.competence(str(heros.get("classe", "")), int(heros["niveau"])) if actif == heros else {}
 	if not comp.is_empty():
 		var libre: bool = not heros.get("competence_faite", false) and not (comp["effet"] == "furie" and heros["furie"] > 0)

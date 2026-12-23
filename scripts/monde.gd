@@ -375,11 +375,11 @@ func _ouvrir_fiche(onglet := 0) -> void:
 	sauver()
 
 
-func _ouvrir_bestiaire() -> void:
+func _ouvrir_bestiaire(onglet := 0) -> void:
 	var p = PanneauBestiaire.new()
 	combat = p
 	add_child(p)
-	p.ouvrir(fiches_creatures, quetes)
+	p.ouvrir(fiches_creatures, quetes, onglet)
 	await p.ferme
 	combat = null
 	_repit = 0.5
@@ -849,6 +849,7 @@ func _process(_delta: float) -> void:
 	_coupe = maxf(0.0, _coupe - _delta)
 	joueur.bloque = dialogue.visible or hud.ouvert() or combat != null or _coupe > 0.0
 	if combat != null:
+		hud.indice.text = ""    # un panneau ou un combat est ouvert : l'indice ne transparaît pas dessous
 		return
 	_repit = maxf(0.0, _repit - _delta)
 	_sac_plein_dit = maxf(0.0, _sac_plein_dit - _delta)

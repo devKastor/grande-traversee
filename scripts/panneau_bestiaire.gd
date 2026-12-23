@@ -5,6 +5,8 @@ extends CanvasLayer
 signal ferme
 
 const TEINTE = preload("res://scripts/teinte.gdshader")
+const TableauElements = preload("res://scripts/tableau_elements.gd")
+const R = preload("res://scripts/regles_combat.gd")
 const ELEMENTS := {"feu": "Feu", "air": "Air", "lumiere": "Lumière", "plante": "Plante", "terre": "Terre",
 	"poison": "Poison", "esprit": "Esprit"}
 const ZONES := {"AMBIOSSE": "Ambiosse", "NORD": "le nord aride", "SUD": "la jungle du sud", "OUEST": "les landes de l'ouest",
@@ -15,9 +17,11 @@ var etat: Dictionary
 var _grille: GridContainer
 var _detail: VBoxContainer
 var _compte: Label
+var _pages: Array = []
+var _onglets: Array = []
 
 
-func ouvrir(p_fiches: Dictionary, p_etat: Dictionary) -> void:
+func ouvrir(p_fiches: Dictionary, p_etat: Dictionary, onglet := 0) -> void:
 	etat = p_etat
 	fiches = p_fiches.values()
 	layer = 6
@@ -46,9 +50,27 @@ func ouvrir(p_fiches: Dictionary, p_etat: Dictionary) -> void:
 	_compte.add_theme_color_override("font_color", Color("c9b48a"))
 	tete.add_child(_compte)
 
+	var barre := HBoxContainer.new()
+	barre.add_theme_constant_override("separation", 6)
+	col.add_child(barre)
+	var groupe := ButtonGroup.new()
+	for i in 2:
+		var o := Button.new()
+		o.text = ["Créatures", "Éléments"][i]
+		o.toggle_mode = true
+		o.button_group = groupe
+		o.focus_mode = Control.FOCUS_NONE
+		o.custom_minimum_size = Vector2(150, 36)
+		o.pressed.connect(_onglet.bind(i))
+		barre.add_child(o)
+		_onglets.append(o)
 	var corps := HBoxContainer.new()
 	corps.add_theme_constant_override("separation", 20)
+	corps.custom_minimum_size = Vector2(790, 0)    # même largeur que le tableau : le panneau ne saute pas
 	col.add_child(corps)
+	var tableau = TableauElements.new()
+	col.add_child(tableau)
+	_pages = [corps, tableau]
 	_grille = GridContainer.new()
 	_grille.columns = 4
 	_grille.add_theme_constant_override("h_separation", 8)
@@ -60,7 +82,7 @@ func ouvrir(p_fiches: Dictionary, p_etat: Dictionary) -> void:
 	corps.add_child(_detail)
 
 	var aide := Label.new()
-	aide.text = Touches.texte("Flèches ou souris : choisir · {bestiaire} ou Échap : fermer")
+	aide.text = Touches.texte("Flèches ou souris : choisir · Tab : changer d'onglet · {bestiaire} ou Échap : fermer")
 	aide.add_theme_font_size_override("font_size", 13)
 	aide.add_theme_color_override("font_color", Color("9a8a6c"))
 	col.add_child(aide)
@@ -97,6 +119,7 @@ func ouvrir(p_fiches: Dictionary, p_etat: Dictionary) -> void:
 	create_tween().tween_property(p, "modulate:a", 1.0, 0.15)
 	if premier:
 		premier.grab_focus.call_deferred()
+	_onglet(onglet, false)
 
 
 func _vue(f: Dictionary) -> bool:
@@ -149,6 +172,15 @@ func _montrer(f: Dictionary) -> void:
 		_ligne("Approche-toi d'une créature pour la noter ici.", Color("9a8a6c"))
 		return
 	_ligne("%s · %s" % [f["famille"], ELEMENTS.get(f["element"], f["element"])], Color("c9b48a"))
+	var forts: Array = R.FORT.get(f["element"], []).map(func(e): return ELEMENTS.get(e, e))
+	var craint: Array = []
+	for el in R.FORT:
+		if f["element"] in R.FORT[el]:
+			craint.append(ELEMENTS.get(el, el))
+	if not forts.is_empty():
+		_ligne("Fort contre : " + ", ".join(forts), Color("8fd47a"))
+	if not craint.is_empty():
+		_ligne("Craint : " + ", ".join(craint), Color("e08a6a"))
 	_ligne("Vit dans %s, niveaux %d à %d." % [ZONES.get(f["zone"], f["zone"]), f["niveaux"][0], f["niveaux"][1]], Style.PARCHEMIN)
 	var texte := Label.new()
 	texte.text = f["texte"]
@@ -170,7 +202,19 @@ func _ligne(txt: String, couleur: Color) -> void:
 	_detail.add_child(l)
 
 
+func _onglet(i: int, son := true) -> void:
+	for k in _pages.size():
+		_pages[k].visible = k == i
+	_onglets[i].set_pressed_no_signal(true)
+	if son:
+		Style.jouer("avance", -10.0)
+
+
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.is_pressed() and not event.is_echo() and event.physical_keycode == KEY_TAB:
+		get_viewport().set_input_as_handled()
+		_onglet(1 if _pages[0].visible else 0)
+		return
 	if event is InputEventKey and event.is_pressed() and not event.is_echo() \
 			and (event.physical_keycode == KEY_ESCAPE or event.physical_keycode == Touches.touche("bestiaire")):
 		get_viewport().set_input_as_handled()

@@ -214,7 +214,7 @@ func _ready() -> void:
 			m.quetes["vu_" + id] = 1
 		m.quetes["pris_creature_lucibee"] = 1
 		m.quetes["pris_creature_braisille"] = 1
-		m._ouvrir_bestiaire()
+		m._ouvrir_bestiaire(1 if "--elements" in args else 0)
 		await get_tree().create_timer(1.0).timeout
 		await _capturer(args[args.find("--capture-bestiaire") + 1])
 		return
