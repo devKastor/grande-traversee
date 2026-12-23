@@ -117,7 +117,7 @@ func preparer(p_ile, titre: String) -> void:
 	aide.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	aide.offset_left = 16
 	aide.offset_top = -32
-	aide.text = "WASD ou flèches : se déplacer · E : parler · J : journal · I : sac · M : plan · Échap : menu"
+	aide.text = "WASD ou flèches : se déplacer · E : parler · J : journal · I : sac · C : aventurier · M : plan · Échap : menu"
 	add_child(aide)
 
 	indice = _etiquette(18)

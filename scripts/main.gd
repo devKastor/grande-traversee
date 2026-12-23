@@ -159,6 +159,15 @@ func _ready() -> void:
 		await get_tree().create_timer(1.0).timeout
 		await _capturer(args[args.find("--capture-sac") + 1])
 		return
+	if "--capture-fiche" in args:
+		var m = _lancer_monde(Apparence.defaut())
+		for i in 10:
+			await get_tree().process_frame
+		m.aventurier_etat.merge({"niveau": 4, "xp": 61, "points": 3, "attributs": {"force": 2, "endurance": 1}, "pv": 40}, true)
+		m._ouvrir_fiche()
+		await get_tree().create_timer(1.0).timeout
+		await _capturer(args[args.find("--capture-fiche") + 1])
+		return
 	if "--capture-titre" in args:
 		_accueil()
 		await _capturer(args[args.find("--capture-titre") + 1])

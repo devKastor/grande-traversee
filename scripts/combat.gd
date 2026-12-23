@@ -37,7 +37,7 @@ func commencer(p_monde, sauvage) -> void:
 		c["entree"] = e
 		equipe.append(c)
 	var a: Dictionary = monde.aventurier_etat
-	heros = R.aventurier(monde.donnees["nom"], monde.donnees["classe"], int(a["niveau"]), int(a.get("pv", -1)))
+	heros = R.aventurier(monde.donnees["nom"], monde.donnees["classe"], int(a["niveau"]), int(a.get("pv", -1)), a.get("attributs", {}))
 	ennemi = R.creature(sauvage.fiche, sauvage.niveau)
 	# Lien fort : avantages de combat de l'équipe.
 	for c in equipe:
@@ -494,6 +494,9 @@ func _terminer() -> void:
 				entree["xp"] = int(entree["xp"]) - R.seuil(int(entree["niveau"]))
 				entree["niveau"] = int(entree["niveau"]) + 1
 				monte.append("%s passe au niveau %d !" % [c["nom"], entree["niveau"]])
+				if c == heros:
+					entree["points"] = int(entree.get("points", 0)) + R.POINTS_PAR_NIVEAU
+					monte.append("%d points d'attribut à répartir : touche C." % R.POINTS_PAR_NIVEAU)
 		await _dire("Victoire ! Chacun gagne %d points d'expérience." % gain if _fin == "victoire"
 			else "Tu gagnes %d points d'expérience." % gain)
 		for m in monte:

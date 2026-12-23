@@ -19,6 +19,7 @@ const Liens = preload("res://scripts/liens.gd")
 const Regles = preload("res://scripts/regles_combat.gd")
 const Sac = preload("res://scripts/sac.gd")
 const PanneauSac = preload("res://scripts/panneau_sac.gd")
+const PanneauAventurier = preload("res://scripts/panneau_aventurier.gd")
 const SAC_DE := {"bois_ramasse": "sac_branche", "mousses_ramassees": "sac_mousse"}
 const EQUIPE_MAX := 6
 const LIEUX_CARTE := ["NORD", "SUD", "OUEST", "VOLCAN"]
@@ -289,6 +290,17 @@ func _ouvrir_sac(boutique: bool) -> void:
 	_repit = 0.5
 
 
+func _ouvrir_fiche() -> void:
+	var p = PanneauAventurier.new()
+	combat = p
+	add_child(p)
+	p.ouvrir(donnees, aventurier_etat)
+	await p.ferme
+	combat = null
+	_repit = 0.5
+	sauver()
+
+
 func _choisir_lien() -> void:
 	quetes["lien_choix"] = 0
 	var c = ChoixLien.new()
@@ -439,6 +451,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_I:
 			if not hud.ouvert():
 				_ouvrir_sac(false)
+		KEY_C:
+			if not hud.ouvert() and combat == null:
+				_ouvrir_fiche()
 		KEY_E:
 			if proche != null and not hud.ouvert():
 				parler(proche)

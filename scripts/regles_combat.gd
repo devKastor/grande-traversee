@@ -33,8 +33,19 @@ const CLASSES := {
 	"barbare": {"pv": 48, "attaque": 11, "defense": 7, "vitesse": 6, "attaques": [["Coup de hache", "neutre", 55], ["Charge", "terre", 40]]},
 	"paladin": {"pv": 46, "attaque": 9, "defense": 10, "vitesse": 4, "attaques": [["Frappe sacrée", "lumiere", 45], ["Coup d'épée", "neutre", 40]]},
 	"assassin": {"pv": 34, "attaque": 10, "defense": 5, "vitesse": 12, "attaques": [["Lame empoisonnée", "poison", 45], ["Coup rapide", "neutre", 35]]},
-	"archer": {"pv": 36, "attaque": 9, "defense": 5, "vitesse": 10, "attaques": [["Flèche", "neutre", 45], ["Tir du vent", "air", 40]]},
+	"archer": {"pv": 36, "attaque": 9, "defense": 5, "vitesse": 10, "attaques": [["Flèche", "neutre", 50], ["Tir du vent", "air", 40]]},
 }
+
+
+## Attributs que l'aventurier répartit lui-même : 2 points à chaque niveau gagné.
+## [clé, nom, ce que donne un point, statistique touchée, gain par point]
+const ATTRIBUTS := [
+	["force", "Force", "+1 attaque", "attaque", 1],
+	["endurance", "Endurance", "+4 points de vie", "pv_max", 4],
+	["garde", "Garde", "+1 défense", "defense", 1],
+	["agilite", "Agilité", "+1 vitesse", "vitesse", 1],
+]
+const POINTS_PAR_NIVEAU := 2
 
 
 static func creature(fiche: Dictionary, niveau: int, pv := -1) -> Dictionary:
@@ -49,7 +60,7 @@ static func creature(fiche: Dictionary, niveau: int, pv := -1) -> Dictionary:
 	return c
 
 
-static func aventurier(nom: String, classe: String, niveau: int, pv := -1) -> Dictionary:
+static func aventurier(nom: String, classe: String, niveau: int, pv := -1, attributs := {}) -> Dictionary:
 	var s: Dictionary = CLASSES.get(classe, CLASSES["mage"])
 	var c := {
 		"nom": nom, "id": "aventurier", "classe": classe, "niveau": niveau, "element": "neutre",
@@ -57,6 +68,8 @@ static func aventurier(nom: String, classe: String, niveau: int, pv := -1) -> Di
 		"attaque": int(s["attaque"]) + niveau, "defense": int(s["defense"]) + niveau, "vitesse": int(s["vitesse"]) + niveau,
 		"attaques": s["attaques"], "aventurier": true, "furie": 0,
 	}
+	for a in ATTRIBUTS:
+		c[a[3]] += int(attributs.get(a[0], 0)) * int(a[4])
 	c["pv"] = c["pv_max"] if pv < 0 else mini(pv, c["pv_max"])
 	return c
 
@@ -93,4 +106,4 @@ static func experience(vaincu_niveau: int) -> int:
 
 
 static func seuil(niveau: int) -> int:
-	return 20 + niveau * niveau * 6
+	return 30 + niveau * niveau * 6

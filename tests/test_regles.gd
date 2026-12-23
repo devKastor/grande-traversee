@@ -1,0 +1,123 @@
+extends SceneTree
+## Tests automatiques des règles de combat (sans affichage).
+## Lancer : godot --headless --path . -s tests/test_regles.gd
+## Sort avec le code 1 si une règle est cassée.
+
+const R = preload("res://scripts/regles_combat.gd")
+
+var echecs := 0
+var fiches := {}
+
+
+func _init() -> void:
+	for x in JSON.parse_string(FileAccess.get_file_as_string("res://donnees/creatures.json")):
+		fiches[x["id"]] = x
+	_elements()
+	_degats()
+	_attributs()
+	_capture_et_fuite()
+	_experience()
+	_equilibre()
+	print("TESTS : %s" % ("tous réussis" if echecs == 0 else "%d échec(s)" % echecs))
+	quit(1 if echecs > 0 else 0)
+
+
+func verifier(cond: bool, quoi: String) -> void:
+	if not cond:
+		echecs += 1
+		print("ÉCHEC : ", quoi)
+
+
+func _elements() -> void:
+	verifier(R.efficacite("feu", "plante") == 1.5, "feu fort contre plante")
+	verifier(R.efficacite("plante", "feu") == 0.67, "plante faible contre feu")
+	verifier(R.efficacite("air", "feu") == 1.0, "air neutre contre feu")
+	verifier(R.efficacite("neutre", "esprit") == 1.0, "coup neutre partout")
+	# Chaque élément d'attaque existe et chaque créature a le sien.
+	for f in fiches.values():
+		verifier(R.ATTAQUES.has(f["element"]), "attaque pour l'élément de " + f["id"])
+
+
+func _degats() -> void:
+	var b := R.creature(fiches["braisille"], 5)
+	var g := R.creature(fiches["gueulombre"], 5)
+	verifier(R.degats(b, g, R.ATTAQUES["feu"]) > R.degats(b, g, R.COUP), "l'attaque forte bat le coup neutre")
+	verifier(R.degats(b, g, R.COUP, 0.85) <= R.degats(b, g, R.COUP, 1.0), "l'aléa baisse les dégâts")
+	var av := R.aventurier("T", "barbare", 3)
+	var normal := R.degats(av, g, av["attaques"][0])
+	av["furie"] = 3
+	verifier(R.degats(av, g, av["attaques"][0]) > normal, "la furie augmente les dégâts")
+	var faible := R.creature(fiches["lucibee"], 1)
+	faible["defense"] = 999
+	verifier(R.degats(b, faible, R.COUP) >= 1, "toujours au moins 1 dégât")
+
+
+func _attributs() -> void:
+	var nu := R.aventurier("T", "mage", 4)
+	var fort := R.aventurier("T", "mage", 4, -1, {"force": 2, "endurance": 1, "garde": 3, "agilite": 1})
+	verifier(fort["attaque"] == nu["attaque"] + 2, "force : +1 attaque par point")
+	verifier(fort["pv_max"] == nu["pv_max"] + 4, "endurance : +4 PV par point")
+	verifier(fort["pv"] == fort["pv_max"], "PV pleins sans blessure")
+	verifier(fort["defense"] == nu["defense"] + 3, "garde : +1 défense par point")
+	verifier(fort["vitesse"] == nu["vitesse"] + 1, "agilité : +1 vitesse par point")
+	var blesse := R.aventurier("T", "mage", 4, 999)
+	verifier(blesse["pv"] == blesse["pv_max"], "les PV ne dépassent pas le maximum")
+	for c in R.CLASSES:
+		verifier(R.CLASSES[c]["attaques"].size() == 2, "deux attaques pour la classe " + c)
+
+
+func _capture_et_fuite() -> void:
+	var l := R.creature(fiches["lucibee"], 3)
+	var plein := R.chance_capture(l, 1)
+	l["pv"] = 1
+	var blesse := R.chance_capture(l, 1)
+	verifier(blesse > plein, "plus facile d'apprivoiser une créature blessée")
+	verifier(plein >= 0.05 and blesse <= 0.95, "chance d'apprivoiser bornée")
+	var lent := {"vitesse": 1}
+	var vif := {"vitesse": 99}
+	verifier(R.chance_fuite(lent, vif) >= 0.2 and R.chance_fuite(vif, lent) <= 0.95, "fuite bornée")
+
+
+func _experience() -> void:
+	for n in range(1, 30):
+		verifier(R.seuil(n + 1) > R.seuil(n), "seuil croissant au niveau %d" % n)
+	verifier(R.experience(5) > R.experience(1), "plus d'expérience contre plus fort")
+	# Le jeu est lent : il faut au moins 3 victoires de même niveau pour monter, même au niveau 1.
+	for n in [1, 5, 10, 20]:
+		verifier(R.seuil(n) >= 3 * R.experience(n), "au moins 3 victoires pour quitter le niveau %d" % n)
+
+
+## Duel simulé, sans aléa : chacun frappe avec sa meilleure attaque, le plus rapide d'abord.
+## Renvoie les PV restants du premier (0 s'il tombe).
+func _duel(a: Dictionary, b: Dictionary) -> int:
+	for tour in 100:
+		var premier := a if a["vitesse"] >= b["vitesse"] else b
+		var second := b if premier == a else a
+		for paire in [[premier, second], [second, premier]]:
+			var att: Dictionary = paire[0]
+			var cible: Dictionary = paire[1]
+			var meilleur := 0
+			for x in att["attaques"]:
+				if x[1] != "soin":
+					meilleur = maxi(meilleur, R.degats(att, cible, x, 0.925))
+			cible["pv"] = maxi(0, cible["pv"] - meilleur)
+			if cible["pv"] == 0:
+				return a["pv"]
+	return a["pv"]
+
+
+## Règle d'équilibre du dossier de design : seul, un aventurier bat une créature de son niveau,
+## mais pas trois de suite sans soin. Les créatures restent indispensables.
+func _equilibre() -> void:
+	for classe in R.CLASSES:
+		for n in [1, 5, 10]:
+			var gagnes := 0
+			var av := R.aventurier("T", classe, n)
+			for id in ["braisille", "sablovore", "hurlevent"]:
+				if _duel(av, R.creature(fiches[id], n)) > 0:
+					gagnes += 1
+				else:
+					break
+			print("équilibre %s niv %d : %d créature(s) de suite" % [classe, n, gagnes])
+			verifier(gagnes >= 1, "%s niv %d bat au moins une créature de son niveau" % [classe, n])
+			verifier(gagnes <= 2, "%s niv %d ne bat pas trois créatures de suite" % [classe, n])
