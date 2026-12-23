@@ -359,5 +359,37 @@
    "Mes chemins ne s'ouvrent pas à tout le monde.",
    "Les lanternes de l'arche ne s'éteignent jamais."
   ]
+ },
+ {
+  "id": "grimma",
+  "nom": "Grimma",
+  "role": "messagère naine de Khazdur",
+  "lieu": [
+   "col",
+   3,
+   1
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "paladin",
+   "peau": "light",
+   "coiffure": "ch_tresse",
+   "cheveux": "ginger",
+   "yeux": "gray",
+   "barbe": "",
+   "tenue": "brown",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Franche, têtue, elle rit fort et compte ses pas.",
+  "raison": "Rouvrir la route du col entre Khazdur et les Steppes.",
+  "quotidien": "Elle frotte les runes du col pour qu'elles restent claires.",
+  "salut": "Halte ! Ah, non, pas halte. Viens. Il fait froid, à rester plantée.",
+  "secours": [
+   "Les runes du col luisent quand la route est sûre.",
+   "Les Pierrebises descendent des monts et se prennent pour des rochers.",
+   "Orvald ? Le marchand ? Il doit encore se plaindre de la chaleur, là-bas."
+  ]
  }
 ]

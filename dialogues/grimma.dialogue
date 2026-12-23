@@ -1,0 +1,46 @@
+# Grimma, messagère naine, au col de Khazdur : la piste des Monts, bloquée par les Pierrebises.
+~ debut
+[si col == 2] => fini
+[si col == 1] => attente
+Grimma: Halte ! Ah, non, pas halte. Viens. Il fait froid, à rester plantée.
+- Qui es-tu ? => qui
+- Où mène ce col ? => monts
+- Au revoir. => FIN
+
+~ qui
+Grimma: Grimma, de Khazdur. Messagère, porteuse, et quand il faut, casseuse de cailloux.
+Grimma: On m'a envoyée voir si la route des Steppes tenait encore. Elle tient. Mais elle est pleine de bêtes.
+- Quelles bêtes ? => betes
+- Bonne route. => FIN
+
+~ monts
+Grimma: Aux Monts Khazdur. Nos halls sont taillés dans la roche, nos forges ne s'éteignent jamais.
+Grimma: Plus haut encore, il y a le Nordhal. Les Guerriers du Nord. Ils ne descendent jamais, et ils n'aiment pas qu'on monte.
+=> debut
+
+~ betes
+Grimma: Des Pierrebises. Elles descendent des monts avec le vent et se couchent sur la piste. On les prend pour des rochers, et puis le rocher te mord.
+Grimma: Trois, au moins, rôdent dans les collines. Tant qu'elles sont là, aucun chariot ne passe.
+- Je m'en occupe. => oui
+- Une autre fois. => FIN
+
+~ oui
+set col = 1
+Grimma: Ha ! J'aime ça. Les collines du Vent, autour des buttes. Regarde les rochers qui respirent.
+=> FIN
+
+~ attente
+[si vaincu_pierrebise >= 3] => rendre
+Grimma: Les Pierrebises, dans les collines. Les rochers qui respirent. Il en reste.
+=> FIN
+
+~ rendre
+set col = 2
+set khazdur_invite = 1
+set pieces += 50
+Grimma: Trois ! Et toi debout. Les runes du col luisent plus clair, tu vois ?
+Grimma: Tiens, cinquante pièces, de bon or de Khazdur. Et une promesse : quand la neige du col aura tassé, je te fais monter aux Monts.
+=> FIN
+
+~ fini
+Grimma: La neige tasse. Bientôt, la piste. Va, en attendant : les Steppes ont encore besoin de toi.

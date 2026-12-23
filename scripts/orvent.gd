@@ -143,9 +143,11 @@ func _chemins() -> void:
 			break
 	_relais()
 	_lisiere()
+	_col()
 
 
 var _clairiere := Rect2i()   # l'abord de l'arche, que les arbres de la lisière laissent libre
+var _col_abords := Rect2i()  # le pied du col de Khazdur, sans arbres ni buttes
 
 
 ## Au bout de la piste de l'ouest, l'arche des Sylvains : la porte de la Sylve d'Elenwë.
@@ -164,6 +166,28 @@ func _lisiere() -> void:
 	batiments.append(["sprite", ax, ay, "elenwe_arche", 4, 3])
 	lieux["lisiere"] = Vector2i(ax + 2, ay + 1)
 	_clairiere = Rect2i(ax - 2, ay - 4, 14, 13)
+
+
+## Le col de Khazdur, tout au nord des collines du Vent : une porte naine taillée dans la roche,
+## d'où monte la piste des Monts. Un sentier la relie au relais des collines.
+func _col() -> void:
+	var cx := int(W * 0.3)
+	var cy := 2
+	_col_abords = Rect2i(cx - 3, cy, 10, 9)
+	for y in range(_col_abords.position.y, _col_abords.end.y):
+		for x in range(_col_abords.position.x, _col_abords.end.x):
+			if dans(x, y) and not _est_eau(x, y):
+				deco[idx(x, y)] = Deco.RIEN
+				_poser(x, y, Sol.LANDE, Zone.COLLINES_ORVENT)
+	_occuper(cx, cy, 4, 3)
+	batiments.append(["sprite", cx, cy, "khazdur_col", 4, 3])
+	lieux["col"] = Vector2i(cx + 2, cy + 3)
+	var depart := Vector2(cx + 1, cy + 3)
+	var arrivee := Vector2(int(W * 0.24) + 4, int(H * 0.26) + 4)
+	var pas := int(depart.distance_to(arrivee))
+	for k in pas:
+		var p := depart.lerp(arrivee, float(k) / pas)
+		_sentier(int(p.x + sin(k * 0.25) * 1.5 * minf(1.0, k / 6.0)), int(p.y))
 
 
 ## Les relais de poste des centaures : un abri, un mât, un abreuvoir et un relayeur. D'un relais
@@ -193,7 +217,8 @@ func _decor() -> void:
 	for y in range(5, H):
 		for x in range(1, W - 1):
 			var i := idx(x, y)
-			if deco[i] != Deco.RIEN or zone[i] == Zone.AMBIOSSE or _pres_paroi(x, y) or _clairiere.has_point(Vector2i(x, y)):
+			if deco[i] != Deco.RIEN or zone[i] == Zone.AMBIOSSE or _pres_paroi(x, y) or _clairiere.has_point(Vector2i(x, y)) \
+					or _col_abords.has_point(Vector2i(x, y)):
 				continue
 			var r := rng.randf()
 			var dd: int = Deco.RIEN

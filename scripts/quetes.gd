@@ -65,6 +65,8 @@ const QUETES := [
 		"but": "Cueillir 3 veilleuses, qui ne poussent que dans la mousse au bord des ruisseaux, sans en blesser une, et les montrer à Talwë.", "compte": "sac_veilleuse", "sur": 3},
 	{"id": "aieul", "titre": "Les racines de l'Aïeul", "qui": "Saule", "region": "elenwe", "cap": "vieil_arbre",
 		"but": "Descendre entre les racines de l'Aïeul, au nord de la Sylve, et trouver ce qui ronge sa sève.", "compte": "racines_boss", "sur": 1},
+	{"id": "col", "titre": "Le col de Khazdur", "qui": "Grimma", "region": "orvent", "cap": "col",
+		"but": "Vaincre 3 Pierrebises, qui descendent des monts et bloquent la piste des collines du Vent, puis revenir voir Grimma au col.", "compte": "vaincu_pierrebise", "sur": 3},
 	{"id": "chameau", "titre": "Un chameau pour la route", "qui": "Hamid", "region": "nefra",
 		"but": "Rapporter à Hamid 3 palmes d'aube de la palmeraie de Sablerive (et 80 pièces pour Dune).", "compte": "sac_palme", "sur": 3},
 	{"id": "fer_nain", "titre": "Du fer pour Khazdur", "qui": "Orvald", "region": "nefra",
