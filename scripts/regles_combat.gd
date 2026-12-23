@@ -37,6 +37,27 @@ const CLASSES := {
 }
 
 
+## Compétence de chaque classe, débloquée au niveau 3, une fois par combat.
+## effet : bouclier (dégâts reçus ×0,5), garde (défense ×2), sommeil (l'adversaire perd ses tours),
+## soin (rend une part des PV), furie (force ×1,5), ou une attaque spéciale (perce : défense ÷2, critique : ×2).
+const NIVEAU_COMPETENCE := 3
+const COMPETENCES := {
+	"mage": {"nom": "Bouclier de mana", "effet": "bouclier", "tours": 3, "texte": "Divise par deux les dégâts reçus pendant trois tours."},
+	"pretre": {"nom": "Bénédiction", "effet": "soin", "part": 0.6, "texte": "Rend 60 % des points de vie."},
+	"barde": {"nom": "Berceuse", "effet": "sommeil", "tours": 2, "texte": "Endort l'adversaire pendant deux tours."},
+	"barbare": {"nom": "Furie", "effet": "furie", "tours": 3, "texte": "Force ×1,5 pendant trois tours. S'éveille seule quand l'équipe tombe."},
+	"paladin": {"nom": "Garde sacrée", "effet": "garde", "tours": 3, "texte": "Double la défense pendant trois tours."},
+	"assassin": {"nom": "Coup dans l'ombre", "effet": "attaque", "attaque": ["Coup dans l'ombre", "poison", 45, "critique"], "texte": "Une frappe qui fait double dégâts."},
+	"archer": {"nom": "Tir précis", "effet": "attaque", "attaque": ["Tir précis", "air", 55, "perce"], "texte": "Une flèche qui ignore la moitié de la défense."},
+}
+
+
+static func competence(classe: String, niveau: int) -> Dictionary:
+	if niveau < NIVEAU_COMPETENCE or not COMPETENCES.has(classe):
+		return {}
+	return COMPETENCES[classe]
+
+
 ## Attributs que l'aventurier répartit lui-même : 2 points à chaque niveau gagné.
 ## [clé, nom, ce que donne un point, statistique touchée, gain par point]
 const ATTRIBUTS := [
@@ -86,7 +107,15 @@ static func efficacite(element: String, cible: String) -> float:
 static func degats(att: Dictionary, def: Dictionary, attaque: Array, alea := 1.0) -> int:
 	var puissance := float(attaque[2])
 	var force := float(att["attaque"]) * (1.5 if att["furie"] > 0 else 1.0)
-	var base: float = ((2.0 * att["niveau"] / 5.0 + 2.0) * puissance * force / float(def["defense"])) / 12.0 + 2.0
+	var defense := float(def["defense"]) * (2.0 if int(def.get("garde", 0)) > 0 else 1.0)
+	var special: String = attaque[3] if attaque.size() > 3 else ""
+	if special == "perce":
+		defense /= 2.0
+	var base: float = ((2.0 * att["niveau"] / 5.0 + 2.0) * puissance * force / defense) / 12.0 + 2.0
+	if special == "critique":
+		base *= 2.0
+	if int(def.get("bouclier", 0)) > 0:
+		base *= 0.5
 	return maxi(1, int(base * efficacite(attaque[1], def["element"]) * alea))
 
 

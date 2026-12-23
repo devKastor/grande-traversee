@@ -185,7 +185,11 @@ func _fiche_vie(pos: Vector2) -> Dictionary:
 
 func _maj_vie(info: Dictionary, c: Dictionary, anime := true) -> void:
 	var elem: String = ICONES_ELEMENT.get(c["element"], "•")
-	info["nom"].text = "%s %s   niv. %d" % [elem, c["nom"], c["niveau"]] + ("   (furie)" if c["furie"] > 0 else "")
+	var etats: Array = []
+	for e in [["furie", "furie"], ["bouclier", "bouclier"], ["garde", "garde"], ["sommeil", "endormi"]]:
+		if int(c.get(e[0], 0)) > 0:
+			etats.append(e[1])
+	info["nom"].text = "%s %s   niv. %d" % [elem, c["nom"], c["niveau"]] + ("   (%s)" % ", ".join(etats) if etats else "")
 	info["barre"].max_value = c["pv_max"]
 	var ratio := float(c["pv"]) / float(c["pv_max"])
 	info["plein"].bg_color = Color("6fd46a") if ratio > 0.5 else (Color("e8c547") if ratio > 0.2 else Color("e0553f"))
@@ -260,6 +264,11 @@ func _menu() -> void:
 	for att in actif["attaques"]:
 		var a: Array = att
 		_bouton(actions, "%s %s" % [ICONES_ELEMENT.get(a[1], "•"), a[0]], func(): _tour({"type": "attaque", "attaque": a}))
+	var comp := R.competence(str(heros.get("classe", "")), int(heros["niveau"])) if actif == heros else {}
+	if not comp.is_empty():
+		var libre: bool = not heros.get("competence_faite", false) and not (comp["effet"] == "furie" and heros["furie"] > 0)
+		var b := _bouton(actions, "★ %s" % comp["nom"], func(): _tour({"type": "competence"}), libre)
+		b.tooltip_text = comp["texte"] + ("" if libre else " (déjà utilisée dans ce combat)")
 	var debout := _debout().filter(func(c): return c != actif)
 	_bouton(actions, "Changer", func(): _choisir_creature(false), not debout.is_empty() and not actif.get("aventurier", false))
 	var potions := int(monde.quetes.get("potions", 0))
@@ -294,14 +303,19 @@ func _tour(action: Dictionary) -> void:
 	occupe = true
 	_vider()
 	var riposte := _choix_ennemi()
+	if action["type"] == "competence":
+		var comp := R.competence(str(heros["classe"]), int(heros["niveau"]))
+		heros["competence_faite"] = true
+		if comp["effet"] == "attaque":
+			action = {"type": "attaque", "attaque": comp["attaque"]}
 	var moi_d_abord: bool = action["type"] != "attaque" or actif["vitesse"] > ennemi["vitesse"] \
 		or (actif["vitesse"] == ennemi["vitesse"] and randf() < 0.5)
 	if moi_d_abord:
 		await _agir(action)
 		if _fin == "" and ennemi["pv"] > 0:
-			await _attaquer(ennemi, actif, riposte, false)
+			await _riposter(riposte)
 	else:
-		await _attaquer(ennemi, actif, riposte, false)
+		await _riposter(riposte)
 		if _fin == "" and actif["pv"] > 0:
 			await _agir(action)
 	if _fin == "":
@@ -328,6 +342,8 @@ func _agir(action: Dictionary) -> void:
 			Style.jouer("ramasser")
 			await _dire("%s boit une potion de soin." % actif["nom"] if actif.get("aventurier", false)
 				else "Tu soignes %s avec une potion." % actif["nom"])
+		"competence":
+			await _competence()
 		"capture":
 			await _apprivoiser()
 		"fuite":
@@ -336,6 +352,47 @@ func _agir(action: Dictionary) -> void:
 				_fin = "fuite"
 			else:
 				await _dire("Impossible de fuir !")
+
+
+## L'adversaire endormi perd son tour ; il se réveille quand le sommeil s'épuise.
+func _riposter(riposte: Array) -> void:
+	if int(ennemi.get("sommeil", 0)) > 0:
+		ennemi["sommeil"] -= 1
+		_maj_vie(info_ennemi, ennemi, false)
+		await _dire("%s dort profondément." % ennemi["nom"] if ennemi["sommeil"] > 0 else "%s se réveille en sursaut." % ennemi["nom"])
+		return
+	await _attaquer(ennemi, actif, riposte, false)
+
+
+## Compétence de classe de l'aventurier (hors attaques spéciales, traitées comme des attaques).
+func _competence() -> void:
+	var comp := R.competence(str(heros["classe"]), int(heros["niveau"]))
+	var couleur := Color(1.6, 1.6, 2.2)
+	match comp["effet"]:
+		"bouclier", "garde", "furie":
+			heros[comp["effet"]] = int(comp["tours"]) + 1
+			couleur = {"bouclier": Color(1.2, 1.6, 2.4), "garde": Color(2.2, 2.0, 1.2), "furie": Color(2.2, 0.8, 0.6)}[comp["effet"]]
+		"soin":
+			heros["pv"] = mini(heros["pv_max"], heros["pv"] + int(heros["pv_max"] * float(comp["part"])))
+			couleur = Color(1.8, 2.2, 1.6)
+		"sommeil":
+			ennemi["sommeil"] = int(comp["tours"])
+			_maj_vie(info_ennemi, ennemi, false)
+	Style.jouer("quete", -6.0)
+	var tw := create_tween()
+	tw.tween_property(vue_actif, "modulate", couleur, 0.2)
+	tw.tween_property(vue_actif, "modulate", Color.WHITE, 0.5)
+	_maj_vie(info_actif, heros)
+	var phrases := {
+		"bouclier": "%s tisse un bouclier de mana : les coups perdent la moitié de leur force.",
+		"garde": "%s lève sa garde sacrée : sa défense double.",
+		"furie": "%s laisse monter la furie : sa force grimpe pour trois tours !",
+		"soin": "%s reçoit une bénédiction : ses blessures se referment.",
+		"sommeil": "%s fredonne une berceuse…",
+	}
+	await _dire(phrases[comp["effet"]] % heros["nom"])
+	if comp["effet"] == "sommeil":
+		await _dire("%s s'endort." % ennemi["nom"])
 
 
 func _apprivoiser() -> void:
@@ -433,9 +490,10 @@ func _toucher(vue: Node2D, n: int) -> void:
 
 
 func _apres_tour() -> void:
-	if actif["furie"] > 0:
-		actif["furie"] -= 1
-		_maj_vie(info_actif, actif, false)
+	for etat in ["furie", "bouclier", "garde"]:
+		if int(actif.get(etat, 0)) > 0:
+			actif[etat] -= 1
+			_maj_vie(info_actif, actif, false)
 	if actif["pv"] > 0:
 		return
 	if not _debout().is_empty():

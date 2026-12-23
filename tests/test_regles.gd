@@ -18,6 +18,7 @@ func _init() -> void:
 	_capture_et_fuite()
 	_experience()
 	_equilibre()
+	_competences()
 	print("TESTS : %s" % ("tous réussis" if echecs == 0 else "%d échec(s)" % echecs))
 	quit(1 if echecs > 0 else 0)
 
@@ -121,3 +122,25 @@ func _equilibre() -> void:
 			print("équilibre %s niv %d : %d créature(s) de suite" % [classe, n, gagnes])
 			verifier(gagnes >= 1, "%s niv %d bat au moins une créature de son niveau" % [classe, n])
 			verifier(gagnes <= 2, "%s niv %d ne bat pas trois créatures de suite" % [classe, n])
+
+
+func _competences() -> void:
+	for c in R.CLASSES:
+		verifier(R.COMPETENCES.has(c), "compétence pour la classe " + c)
+		verifier(R.competence(c, R.NIVEAU_COMPETENCE - 1).is_empty(), "compétence verrouillée avant le niveau %d (%s)" % [R.NIVEAU_COMPETENCE, c])
+		verifier(not R.competence(c, R.NIVEAU_COMPETENCE).is_empty(), "compétence ouverte au niveau %d (%s)" % [R.NIVEAU_COMPETENCE, c])
+	var cible := R.creature(fiches["sablovore"], 5)
+	var av := R.aventurier("T", "mage", 5)
+	var normal := R.degats(cible, av, R.COUP)
+	av["bouclier"] = 2
+	verifier(R.degats(cible, av, R.COUP) < normal, "le bouclier réduit les dégâts reçus")
+	av["bouclier"] = 0
+	av["garde"] = 2
+	verifier(R.degats(cible, av, R.COUP) < normal, "la garde réduit les dégâts reçus")
+	var assassin := R.aventurier("T", "assassin", 5)
+	var ombre: Array = R.COMPETENCES["assassin"]["attaque"]
+	var lame: Array = ["Lame", ombre[1], ombre[2]]
+	verifier(R.degats(assassin, cible, ombre) > R.degats(assassin, cible, lame), "le coup dans l'ombre double les dégâts")
+	var archer := R.aventurier("T", "archer", 5)
+	var tir: Array = R.COMPETENCES["archer"]["attaque"]
+	verifier(R.degats(archer, cible, tir) > R.degats(archer, cible, [tir[0], tir[1], tir[2]]), "le tir précis perce la défense")

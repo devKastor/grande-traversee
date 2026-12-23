@@ -138,6 +138,18 @@ func _maj() -> void:
 	for att in a["attaques"]:
 		var detail := "soigne" if att[1] == "soin" else "%s · %d" % [ELEMENTS.get(att[1], att[1]), att[2]]
 		_ligne(_stats, att[0], detail)
+	var comp: Dictionary = R.COMPETENCES.get(str(donnees.get("classe", "")), {})
+	if not comp.is_empty():
+		_titre(_stats, "Compétence")
+		var debloquee := niv >= R.NIVEAU_COMPETENCE
+		_ligne(_stats, "★ " + comp["nom"], "" if debloquee else "niveau %d" % R.NIVEAU_COMPETENCE)
+		var t := Label.new()
+		t.text = comp["texte"] + (" Une fois par combat." if debloquee else "")
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		t.custom_minimum_size = Vector2(220, 0)
+		t.add_theme_font_size_override("font_size", 13)
+		t.add_theme_color_override("font_color", Color("9a8a6c") if debloquee else Color("6a5c48"))
+		_stats.add_child(t)
 
 	var points := int(etat.get("points", 0))
 	_points.text = ("%d point%s à répartir" % [points, "s" if points > 1 else ""]) if points > 0 else "Aucun point à répartir"

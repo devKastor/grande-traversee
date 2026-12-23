@@ -99,7 +99,7 @@ func _ready() -> void:
 		return
 	if "--capture-combat" in args:
 		var d: Dictionary = Apparence.defaut()
-		d["classe"] = "barbare"
+		d["classe"] = args[args.find("--duel") + 1] if "--duel" in args else "barbare"
 		var m = _lancer_monde(d)
 		for i in 10:
 			await get_tree().process_frame
@@ -107,6 +107,9 @@ func _ready() -> void:
 		if "--defaite" in args:
 			m.equipe = []
 			m.aventurier_etat["pv"] = 1
+		if "--duel" in args:
+			m.equipe = []
+			m.aventurier_etat = {"niveau": 5, "xp": 0}
 		m._former_equipe()
 		m.quetes["potions"] = 2
 		var cible = null
@@ -117,6 +120,9 @@ func _ready() -> void:
 		m.joueur.position = cible.position
 		m._rencontre(cible)
 		await get_tree().create_timer(3.5).timeout
+		if "--competence" in args:
+			m.combat._tour({"type": "competence"})
+			await get_tree().create_timer(2.6).timeout
 		if "--tour" in args:
 			m.combat._tour({"type": "attaque", "attaque": m.combat.actif["attaques"][1]})
 			await get_tree().create_timer(2.2).timeout
