@@ -24,6 +24,7 @@ const PanneauBestiaire = preload("res://scripts/panneau_bestiaire.gd")
 const PanneauRanch = preload("res://scripts/panneau_ranch.gd")
 const Ranch = preload("res://scripts/ranch.gd")
 const Suivi = preload("res://scripts/suivi.gd")
+const Interieur = preload("res://scripts/interieur.gd")
 const SAC_DE := {"bois_ramasse": "sac_branche", "mousses_ramassees": "sac_mousse", "palmes_ramassees": "sac_palme",
 	"racines_ramassees": "sac_racine", "argile_ramassee": "sac_argile"}
 const EQUIPE_MAX := 6
@@ -36,6 +37,14 @@ const REGIONS := {
 }
 
 var region := "hurlante"
+var dedans = null              # l'intérieur où se trouve l'aventurier, ou null dehors
+var _piece: Node2D             # le dessin de la pièce
+var _hote = null               # l'habitant, chez lui
+var _porte_active: Dictionary = {}
+var _retour := Vector2.ZERO    # où ressortir
+var _portes: Array = []        # {n, genre, px, qui, nom}
+var _porte_proche: Dictionary = {}
+var _pres_coffre := false
 
 var ile
 var joueur
@@ -129,6 +138,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 		entites.add_child(h)
 		habitants.append(h)
 	_poser_objets()
+	_lister_portes()
 	_reperes()
 	_poser_creatures()
 
@@ -704,6 +714,12 @@ func _indice() -> String:
 		return Touches.texte("{parler} : parler à %s") % proche.donnees["nom"]
 	if _pres_du_ranch:
 		return Touches.texte("{parler} : t'occuper de ton ranch")
+	if dedans != null:
+		if _pres_coffre:
+			return Touches.texte("{parler} : ouvrir le coffre du voyageur")
+		return "Le seuil, en bas : pour sortir"
+	if not _porte_proche.is_empty():
+		return Touches.texte("{parler} : entrer — %s") % _porte_proche["nom"]
 	if _arbre_proche.x >= 0:
 		if _arbres_coupes.get(_arbre_proche, 0.0) > Time.get_ticks_msec() / 1000.0:
 			return "Ce sapin a déjà donné une branche. Elle repoussera."
@@ -793,7 +809,8 @@ func sauver() -> bool:
 func _partie() -> Dictionary:
 	var app := donnees.duplicate()
 	app.erase("classe_nom")
-	return {"apparence": app, "position": [joueur.position.x, joueur.position.y], "region": region,
+	var pos: Vector2 = _retour if dedans != null else joueur.position
+	return {"apparence": app, "position": [pos.x, pos.y], "region": region,
 		"quetes": quetes, "equipe": equipe, "aventurier": aventurier_etat, "ranch": ranch}
 
 
@@ -842,6 +859,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			parler(proche)
 		elif _pres_du_ranch and not hud.ouvert() and combat == null:
 			_ouvrir_ranch()
+		elif dedans != null and _pres_coffre and not hud.ouvert():
+			_fouiller()
+		elif dedans == null and not _porte_proche.is_empty() and not hud.ouvert() and combat == null:
+			_entrer(_porte_proche)
 		elif _arbre_proche.x >= 0 and not hud.ouvert() and combat == null and _coupe <= 0.0:
 			_couper()
 
@@ -896,6 +917,9 @@ func _process(_delta: float) -> void:
 		return
 	_repit = maxf(0.0, _repit - _delta)
 	_sac_plein_dit = maxf(0.0, _sac_plein_dit - _delta)
+	if dedans != null:
+		_vivre_dedans()
+		return
 	var z: int = ile.zone_px(joueur.position)
 	if z != zone_actuelle:
 		zone_actuelle = z
@@ -956,5 +980,155 @@ func _process(_delta: float) -> void:
 			proche = h
 	_pres_du_ranch = ranch_lieu != null and proche == null and joueur.position.distance_to(ranch_lieu.porte_px()) < 48.0
 	_arbre_proche = _chercher_arbre() if proche == null and not _pres_du_ranch else Vector2i(-1, -1)
+	_porte_proche = {}
+	if proche == null and not _pres_du_ranch:
+		for p in _portes:
+			if joueur.position.distance_to(p["px"]) < 30.0:
+				_porte_proche = p
 	if not dialogue.visible:
 		hud.indice.text = "" if hud.ouvert() else _indice()
+
+
+# ------------------------------------------------------------------ Intérieurs
+
+## Les portes qui s'ouvrent : chaque maison, la Halle d'Ambiosse, la capitainerie de Sablerive.
+func _lister_portes() -> void:
+	const DESERT := {"desert_maison": "maison", "desert_maison2": "maison2", "desert_capitainerie": "halle"}
+	for i in ile.batiments.size():
+		var b: Array = ile.batiments[i]
+		var genre := ""
+		var case := Vector2i.ZERO
+		var lieu := "maison"
+		match b[0]:
+			"maison":
+				genre = "maison" if i % 2 == 0 else "maison2"
+				case = Vector2i(b[1] + 2, b[2] + 5)
+			"halle":
+				genre = "halle"
+				case = Vector2i(b[1] + 3, b[2] + 6)
+				lieu = "halle"
+			"sprite":
+				if not DESERT.has(str(b[3])):
+					continue
+				genre = DESERT[str(b[3])]
+				case = Vector2i(b[1] + int(b[4]) / 2, b[2] + int(b[5]))
+				if genre == "halle":
+					lieu = "capitainerie"
+			_:
+				continue
+		var qui = null
+		for h in habitants:
+			var l: Array = h.donnees["lieu"]
+			if l[0] == lieu and (lieu != "maison" or int(l[1]) == i):
+				qui = h
+		var nom := "chez %s" % qui.donnees["nom"] if qui != null else "une maison vide"
+		if lieu == "halle":
+			nom = "la Halle des Exilés"
+		elif lieu == "capitainerie":
+			nom = "la capitainerie"
+		_portes.append({"n": i, "genre": genre, "px": Vector2(case) * ile.T + Vector2(16, 14), "qui": qui, "nom": nom})
+
+
+func _entrer(p: Dictionary) -> void:
+	_arreter_auto()
+	_porte_active = p
+	_retour = joueur.position
+	dedans = Interieur.new()
+	dedans.construire(p["genre"], Vector2(-8000, -8000), ile.desert)
+	_piece = Node2D.new()
+	var fond := ColorRect.new()
+	fond.color = Color("0b0806")
+	fond.size = Vector2(3000, 3000)
+	fond.position = dedans.origine - Vector2(1300, 1300)
+	_piece.add_child(fond)
+	var s := Sprite2D.new()
+	s.texture = ImageTexture.create_from_image(dedans.image)
+	s.centered = false
+	s.position = dedans.origine
+	_piece.add_child(s)
+	add_child(_piece)
+	move_child(_piece, entites.get_index())
+	joueur.ile = dedans
+	joueur.position = dedans.case_px(Vector2i(dedans.porte.x, dedans.lh - 1))
+	for c in compagnes:
+		c.ile = dedans
+		c.position = joueur.position + Vector2(0, 20)
+	_trace.clear()
+	if p["qui"] != null:
+		_hote = Pnj.new()
+		_hote.donnees = p["qui"].donnees
+		_hote.ile = dedans
+		_hote.position = dedans.place_habitant()
+		_hote.maison = _hote.position
+		_hote.rayon = 1
+		entites.add_child(_hote)
+		habitants.append(_hote)
+		p["qui"].visible = false
+	_camera(false)
+	hud.lieu(p["nom"].substr(0, 1).to_upper() + p["nom"].substr(1))
+	Style.jouer("ouvrir", -6.0)
+
+
+func _sortir() -> void:
+	if _hote != null:
+		habitants.erase(_hote)
+		_hote.queue_free()
+		_hote = null
+		_porte_active["qui"].visible = true
+	_piece.queue_free()
+	dedans = null
+	joueur.ile = ile
+	joueur.position = _retour + Vector2(0, 8)
+	for c in compagnes:
+		c.ile = ile
+		c.position = joueur.position + Vector2(0, 16)
+	_trace.clear()
+	_camera(true)
+	zone_actuelle = -1
+	Style.jouer("fermer", -6.0)
+
+
+func _camera(dehors: bool) -> void:
+	for c in joueur.get_children():
+		if c is Camera2D:
+			c.limit_left = 0 if dehors else -100000
+			c.limit_top = 0 if dehors else -100000
+			c.limit_right = Ile.W * Ile.T if dehors else 100000
+			c.limit_bottom = Ile.H * Ile.T if dehors else 100000
+			c.reset_smoothing()
+
+
+func _vivre_dedans() -> void:
+	if (joueur.position - dedans.origine).y > dedans.lh * ile.T + 2:
+		_sortir()
+		return
+	proche = null
+	var meilleur := PORTEE
+	for h in habitants:
+		var d: float = h.position.distance_to(joueur.position)
+		if d < meilleur:
+			meilleur = d
+			proche = h
+	_suivre_compagnes()
+	var cle := "coffre_%s_%d" % [region, _porte_active["n"]]
+	_pres_coffre = proche == null and dedans.coffre.x >= 0 and not quetes.has(cle) \
+		and joueur.position.distance_to(dedans.case_px(dedans.coffre)) < 48.0
+	if not dialogue.visible:
+		hud.indice.text = "" if hud.ouvert() else _indice()
+
+
+## Le coffre du voyageur : chez les Exilés comme chez les Marcheurs, chaque maison garde
+## un présent pour qui passe. Une fois par maison.
+func _fouiller() -> void:
+	var n: int = _porte_active["n"]
+	quetes["coffre_%s_%d" % [region, n]] = 1
+	var pieces := 6 + (n * 7 + region.length()) % 11
+	quetes["pieces"] = int(quetes.get("pieces", 0)) + pieces
+	var texte := "%d pièces" % pieces
+	if n % 2 == 0 and Sac.peut_ajouter(quetes, "potions"):
+		quetes["potions"] = int(quetes.get("potions", 0)) + 1
+		texte += " et une potion"
+	var peuple := "Marcheurs" if region == "sablerive" else "Exilés"
+	hud.dire("Le coffre du voyageur : %s. Les %s y laissent toujours un présent pour qui passe." % [texte, peuple], "piece")
+	Style.jouer("ramasser", -4.0)
+	sauver()

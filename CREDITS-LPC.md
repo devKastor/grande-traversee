@@ -168,3 +168,4 @@ All tracks come from OpenGameArt.org under CC0. Thanks to their authors.
 - `assets/musique/desert.ogg` — « Desert Theme » (caravan), yd, CC0 (https://opengameart.org/content/desert-theme)
 - `assets/musique/dunes.mp3` — « Desert Mystic », polygondan, CC0 (https://opengameart.org/content/desertmystic-dynastic-egyptian-theme-cc0)
 - `assets/tuiles/desert_*.png` — décor du désert (maisons de terre crue, capitainerie, palmier, tente, étals, puits, jarres, buisson, dromadaire) : images générées par Gemini pour ce projet, passées en pixel art par `outils/gemini_image.py`.
+- `assets/tuiles/interieur/*.png` — murs, planchers et meubles des intérieurs (inside, kitchen, cabinets, chests, country, victoria, buckets) : Liberated Pixel Cup Base Assets (https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles), CC-BY-SA 3.0 / GPL 3.0.

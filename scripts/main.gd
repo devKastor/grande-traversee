@@ -71,6 +71,25 @@ func _ready() -> void:
 				await get_tree().process_frame
 			for i in 30:
 				await get_tree().process_frame
+		if "--interieur" in args:
+			# Entre dans la maison n (rang dans la liste des portes) et avance de deux pas.
+			for i in 10:
+				await get_tree().process_frame
+			m.equipe = [{"id": "braisille", "niveau": 5}]
+			m._former_equipe()
+			m._entrer(m._portes[int(args[args.find("--interieur") + 1])])
+			for i in 20:
+				m.joueur.position.y -= 2
+				await get_tree().process_frame
+			for i in 20:
+				await get_tree().process_frame
+			print("PORTES=", m._portes.size(), " DEDANS=", m._porte_active["nom"], " COFFRE=", m.dedans.coffre)
+			if "--sortie" in args:
+				m._fouiller()
+				m.joueur.position = m.dedans.case_px(Vector2i(m.dedans.porte.x, m.dedans.lh)) + Vector2(0, 4)
+				for i in 5:
+					await get_tree().process_frame
+				print("DEHORS=", m.dedans == null, " PIECES=", m.quetes.get("pieces"), " POS_OK=", m.ile.marchable_px(m.joueur.position))
 		if "--lieu" in args:
 			# Place l'aventurier à un lieu nommé de la région (souk, palmeraie, dents_rouges…).
 			for i in 10:
