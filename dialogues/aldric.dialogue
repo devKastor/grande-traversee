@@ -1,6 +1,7 @@
 # Frère Aldric, prêtre : la convoitise et la marque de la Brèche.
 ~ debut
 Aldric: Que la paix soit sur toi, {nom}. Tu entres dans la maison des aveux.
+[si rite == 1] - Je suis prêt pour le rite de passage. => rite
 - Qu'est-ce que la marque de la Brèche ? => marque
 - Pourquoi les Exilés sont-ils partis ? => exil
 - Que sais-tu d'Ovox ? => ovox
@@ -23,7 +24,19 @@ Aldric: Un archimage qui vit dans un cratère, au-delà d'une barrière que nul 
 Aldric: On dit qu'il relève les voyageurs tombés. On dit aussi qu'il garde une source de mana. Je n'en sais pas davantage.
 => debut_court
 
+~ rite
+Aldric: Le rite… Tu sais ce qu'il demande ? Celui qui part doit d'abord mourir à sa vie d'avant.
+Aldric: Les Exilés le font depuis l'exil. Personne n'en est jamais revenu tout à fait le même.
+- Je suis prêt. => rite_oui
+- Pas encore. => FIN
+
+~ rite_oui
+Aldric: Alors suis-moi à la chapelle. Les cierges sont déjà allumés.
+set rite = 2
+=> FIN
+
 ~ debut_court
+[si rite == 1] - Je suis prêt pour le rite de passage. => rite
 - Parle-moi de la marque. => marque
 - Parle-moi de l'exil. => exil
 - Parle-moi d'Ovox. => ovox

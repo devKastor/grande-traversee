@@ -125,6 +125,20 @@ func _ready() -> void:
 			print("FIN combat=", m.combat, " equipe=", m.equipe, " heros=", m.aventurier_etat, " sauvages=", m.sauvages.size())
 		await _capturer(args[args.find("--capture-combat") + 1])
 		return
+	if "--capture-rite" in args:
+		var m = _lancer_monde(Apparence.defaut())
+		for i in 10:
+			await get_tree().process_frame
+		var etapes: Array = m.ScenesOvox.rite(m.donnees) if not "--releve" in args else m.ScenesOvox.releve(m.donnees, 1)
+		m._cinematique(etapes)
+		var n := int(args[args.find("--capture-rite") + 2]) if args.size() > args.find("--capture-rite") + 2 and args[args.find("--capture-rite") + 2].is_valid_int() else 8
+		for i in n:
+			await get_tree().create_timer(1.6).timeout
+			if m.combat:
+				m.combat.avancer()
+		await get_tree().create_timer(1.8).timeout
+		await _capturer(args[args.find("--capture-rite") + 1])
+		return
 	if "--capture-titre" in args:
 		_accueil()
 		await _capturer(args[args.find("--capture-titre") + 1])

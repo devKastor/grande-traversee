@@ -27,7 +27,9 @@ Maëlle: Sur Héréga, on ne devient pas fort en se battant. On devient fort en 
 Maëlle: Les créatures de l'île suivront qui sait les comprendre. Chacun de nous a un lien fort avec une famille de bêtes.
 Maëlle: Et si un jour tu tombes au combat, n'aie pas trop peur. On raconte qu'un vieil archimage relève les voyageurs.
 Maëlle: Va voir les gens du village. Chacun a besoin d'un coup de main, et chacun t'apprendra quelque chose.
+Maëlle: Et avant de partir loin, passe voir Frère Aldric. Aucun Exilé ne prend la route sans le rite de passage.
 set tuto_fait = 1
+[si rite == 0] set rite = 1
 - Qui dois-je aller voir ? => qui
 - Merci, Maëlle. => FIN
 

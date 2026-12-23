@@ -1,0 +1,74 @@
+extends RefCounted
+## Les deux scènes d'Ovox : le rite de passage des Exilés, puis Ovox qui relève l'aventurier tombé.
+## Textes provisoires, à valider par l'auteur.
+
+# Ovox en pèlerin : bure grise, bâton, sans chapeau (lore : « un pèlerin en bure grise, un bâton de chêne à la main »).
+const OVOX := {"nom": "Ovox", "sexe": "homme", "classe": "pretre", "peau": "light", "coiffure": "ch_longue",
+	"cheveux": "white", "yeux": "blue", "barbe": "barbe_hiver", "tenue": "gray", "style": "normale", "fantaisie": ""}
+const ALDRIC := {"nom": "Aldric", "sexe": "homme", "classe": "pretre", "peau": "light", "coiffure": "ch_courte",
+	"cheveux": "gray", "yeux": "brown", "barbe": "barbe_courte", "tenue": "maroon", "style": "normale", "fantaisie": ""}
+
+const ENCOURAGEMENTS := [
+	"Tu es tombé. C'est ainsi qu'on apprend à marcher dans ce monde.",
+	"Héréga n'a pas besoin de héros qui ne tombent jamais. Il a besoin de ceux qui se relèvent.",
+	"Ta route est longue, et elle n'est pas finie. Bois, et repars.",
+	"Ne garde pas ta colère contre la bête. Elle ne faisait que vivre.",
+]
+
+
+static func rite(aventurier: Dictionary) -> Array:
+	var nom: String = aventurier["nom"]
+	return [
+		{"fond": ["1a1020", "3a2418"]},
+		{"acteur": "aldric", "apparence": ALDRIC, "x": 0.62, "dir": 1},
+		{"acteur": "moi", "apparence": aventurier, "x": 0.4, "dir": 3},
+		{"acteur": "ovox", "apparence": OVOX, "x": 0.5, "y": 0.5, "dir": 2, "echelle": 3.6, "cache": true, "halo": true},
+		{"jour": 1.2},
+		{"qui": "Frère Aldric", "dit": "Agenouille-toi, %s. Les Exilés n'envoient personne sur les routes d'Héréga sans le rite." % nom},
+		{"qui": "Frère Aldric", "dit": "Celui qui part doit d'abord mourir à sa vie d'avant. Ferme les yeux. N'aie pas peur."},
+		{"dit": "La lame de cérémonie brille à la lueur des cierges. Elle descend."},
+		{"eclair": true},
+		{"pause": 1.0},
+		{"dit": "Il n'y a plus rien. Ni froid, ni chaud. Seulement une lumière très lointaine qui s'approche."},
+		{"fond": ["05060f", "101830"]},
+		{"etoiles": true},
+		{"part": "aldric"},
+		{"jour": 1.5},
+		{"apparait": "ovox"},
+		{"qui": "Ovox", "dit": "Je ne réclame aucun sacrifice, voyageur. Mais le rite des Exilés m'appelle, et je réponds toujours."},
+		{"qui": "Ovox", "dit": "Je suis Ovox. J'ai noué les fils de ce monde, et je marche encore parmi eux."},
+		{"cercle": true},
+		{"qui": "Ovox", "dit": "Je lie ma volonté à la tienne. Où que tu tombes, %s, je saurai où te trouver." % nom},
+		{"qui": "Ovox", "dit": "Va. Voyage. On ne devient pas fort en se battant : on devient fort en voyageant."},
+		{"cercle": false},
+		{"part": "ovox"},
+		{"part": "moi"},
+		{"noir": 1.2},
+		{"acteur": "moi2", "apparence": aventurier, "x": 0.4, "dir": 3},
+		{"fond": ["40301e", "8a6a3a"]},
+		{"acteur": "aldric2", "apparence": ALDRIC, "x": 0.62, "dir": 1},
+		{"jour": 1.2},
+		{"qui": "Frère Aldric", "dit": "Te voilà revenu. Tes yeux ont changé : il t'a vu, n'est-ce pas ?"},
+		{"qui": "Frère Aldric", "dit": "Désormais, quand tu tomberas, il viendra. Ne le fais pas attendre trop souvent."},
+	]
+
+
+static func releve(aventurier: Dictionary, phrase: int) -> Array:
+	return [
+		{"fond": ["05060f", "1a2438"]},
+		{"etoiles": true},
+		{"acteur": "moi", "apparence": aventurier, "x": 0.45, "dir": 3},
+		{"acteur": "ovox", "apparence": OVOX, "x": 0.62, "dir": 1, "cache": true, "halo": true},
+		{"jour": 1.0},
+		{"dit": "Le monde se tait. Une silhouette en bure grise s'avance, appuyée sur un bâton de chêne."},
+		{"apparait": "ovox"},
+		{"qui": "Ovox", "dit": "Je t'ai trouvé. Bois ceci."},
+		{"son": "ramasser"},
+		{"dit": "Une main ridée te tend une potion, puis le bras. Il te relève sans effort."},
+		{"qui": "Ovox", "dit": ENCOURAGEMENTS[phrase % ENCOURAGEMENTS.size()]},
+		{"ombre": true},
+		{"dit": "Une ombre immense passe sur vous. Les vagues grondent : Thalassia, la Matriarche des Abysses, est venue le chercher."},
+		{"qui": "Ovox", "dit": "On m'attend. Reprends ta route, voyageur."},
+		{"part": "ovox"},
+		{"pause": 0.6},
+	]

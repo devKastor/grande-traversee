@@ -12,6 +12,8 @@ const Quetes = preload("res://scripts/quetes.gd")
 const Objet = preload("res://scripts/objet.gd")
 const Creature = preload("res://scripts/creature.gd")
 const Combat = preload("res://scripts/combat.gd")
+const Cinematique = preload("res://scripts/cinematique.gd")
+const ScenesOvox = preload("res://scripts/scenes_ovox.gd")
 const EQUIPE_MAX := 6
 const LIEUX_CARTE := ["NORD", "SUD", "OUEST", "VOLCAN"]
 const PORTEE := 44.0
@@ -259,13 +261,39 @@ func _repeupler(fiche: Dictionary, gite: Vector2) -> void:
 	sauvages.append(c)
 
 
-## Défaite contre la nature : Ovox relève l'aventurier (la scène mythique viendra avec la tâche 8b).
+func _rite() -> void:
+	quetes["rite"] = 3
+	await _cinematique(ScenesOvox.rite(donnees))
+	hud.dire("Ovox connaît désormais ton chemin.", "quete")
+	Style.jouer("quete", -4.0)
+	sauver()
+
+
+## Une cinématique par-dessus le monde ; l'aventurier reste immobile pendant ce temps.
+func _cinematique(etapes: Array) -> void:
+	var c = Cinematique.new()
+	combat = c
+	hud.visible = false
+	add_child(c)
+	c.jouer(etapes)
+	await c.fini
+	combat = null
+	hud.visible = true
+
+
+## Défaite contre la nature : après le rite, Ovox vient relever l'aventurier ; avant, les Exilés le ramènent.
 func _releve_par_ovox() -> void:
 	joueur.position = ile.depart
 	_trace.clear()
 	_soigner_tous("")
 	quetes["potions"] = int(quetes.get("potions", 0)) + 1
-	hud.dire("Une main ridée t'a relevé. « Debout, voyageur. Le monde a encore besoin de toi. »", "potion")
+	if int(quetes.get("rite", 0)) == 3:
+		var n := int(quetes.get("releve", 0))
+		quetes["releve"] = n + 1
+		await _cinematique(ScenesOvox.releve(donnees, n))
+		hud.dire("Ovox t'a laissé une potion de soin.", "potion")
+	else:
+		hud.dire("Des pêcheurs t'ont trouvé et ramené à Ambiosse. Ils t'ont laissé une potion.", "potion")
 
 
 func _soigner_tous(message: String) -> void:
@@ -339,6 +367,8 @@ func _fin_dialogue() -> void:
 		if apres != avant:
 			hud.dire(("Nouvelle quête : %s  (J : journal)" if apres == 1 else "Quête accomplie : %s") % q["titre"], "quete")
 			Style.jouer("quete", -4.0)
+	if int(quetes.get("rite", 0)) == 2:
+		_rite()
 	if int(quetes.get("potions", 0)) > int(_avant_dialogue.get("potions", 0)):
 		hud.dire("Tu reçois %d potions de soin." % (int(quetes["potions"]) - int(_avant_dialogue.get("potions", 0))), "potion")
 	for h in habitants:
