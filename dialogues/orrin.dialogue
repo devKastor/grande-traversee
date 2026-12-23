@@ -1,0 +1,45 @@
+# Orrin, gardien des lanternes d'Elenwë : les fougères d'argent.
+~ debut
+[si lanternes == 2] => fini
+[si lanternes == 1] => attente
+Orrin: Ah ! Un visage neuf sous les lanternes ! Elles t'aiment bien, regarde, elles brillent plus fort.
+- Comment brillent-elles ? => comment
+- Je peux t'aider ? => aider
+- Au revoir. => FIN
+
+~ comment
+Orrin: Pas de feu. Jamais de feu dans la Sylve. C'est la sève du Grand Arbre, dans le verre, qui luit.
+Orrin: Et la fougère d'argent, tressée autour, garde la lumière quand la nuit tombe.
+=> debut
+
+~ aider
+[si herbo_rang == 0] => sans_serpe
+Orrin: Ma foi, oui ! Il me faut quatre fougères d'argent. Elles poussent partout dans le sous-bois, à l'ombre.
+- Je les rapporte. => oui
+- Une autre fois. => FIN
+
+~ sans_serpe
+Orrin: Il me faut des fougères d'argent, mais il faut une serpe pour les couper. Tu n'en as pas, hein ?
+=> FIN
+
+~ oui
+set lanternes = 1
+Orrin: Merveilleux ! Lio, tu as entendu ? On aura de quoi tresser l'allée du sud !
+=> FIN
+
+~ attente
+[si sac_fougere_argent >= 4] => rendre
+Orrin: Quatre fougères d'argent. Dans le sous-bois, là où il fait sombre. Elles brillent un peu.
+=> FIN
+
+~ rendre
+set lanternes = 2
+set sac_fougere_argent += -4
+set pieces += 40
+set potions += 1
+Orrin: Ah, qu'elles sont belles ! Celle-ci, je la mets devant chez Talwë ; elle râlera, mais elle l'aimera.
+Orrin: Quarante pièces, et une potion. Et ce soir, l'allée du sud brillera pour toi.
+=> FIN
+
+~ fini
+Orrin: L'allée du sud brille depuis que tu es passé. Lio dit que c'est grâce à lui. Je le laisse dire.

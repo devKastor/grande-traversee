@@ -1,0 +1,15 @@
+# Lio, enfant d'Elenwë : curieux de tout, il parle des Steppes et du vieil arbre.
+~ debut
+Lio: T'es venu des Steppes ? Pour de vrai ? Avec des centaures ?
+- Oui, avec le clan des Vents. => steppes
+- Qu'y a-t-il au nord ? => nord
+- Au revoir. => FIN
+
+~ steppes
+Lio: Je le savais ! Un jour, j'irai. Je courrai plus vite qu'Aëla. Enfin… presque.
+=> debut
+
+~ nord
+Lio: Le vieil arbre. L'Aïeul. On n'a pas le droit d'y aller, à cause des racines.
+Lio: Saule y est toujours. Il dit que l'arbre est malade. Moi j'ai entendu quelque chose gratter, en dessous.
+=> FIN

@@ -62,5 +62,133 @@
    "La sève du vieil arbre a un goût de fer, depuis peu.",
    "Assieds-toi. Ici, personne n'est pressé."
   ]
+ },
+ {
+  "id": "talwe",
+  "nom": "Talwë",
+  "role": "maîtresse herboriste",
+  "lieu": [
+   "maison",
+   1,
+   0
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "pretre",
+   "peau": "olive",
+   "coiffure": "ch_tresse",
+   "cheveux": "gray",
+   "yeux": "green",
+   "barbe": "",
+   "tenue": "forest",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Lente, précise, elle parle aux plantes avant de les couper.",
+  "raison": "Qu'on cueille la Sylve sans la blesser.",
+  "quotidien": "Elle trie ses herbes sur le pas de sa porte.",
+  "salut": "Tu as des mains de cueilleur. Montre-moi ta serpe.",
+  "secours": [
+   "La lunaire ne s'ouvre que dans les clairières.",
+   "La veilleuse luit au bord des ruisseaux, dans la mousse.",
+   "Une plante coupée trop bas ne repousse pas."
+  ]
+ },
+ {
+  "id": "orrin",
+  "nom": "Orrin",
+  "role": "gardien des lanternes",
+  "lieu": [
+   "maison",
+   2,
+   0
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barde",
+   "peau": "light",
+   "coiffure": "ch_ebouriffee",
+   "cheveux": "chestnut",
+   "yeux": "brown",
+   "barbe": "barbe_courte",
+   "tenue": "teal",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Bavard, rieur, il sait le nom de chaque lanterne.",
+  "raison": "Qu'aucune allée du village ne reste dans le noir.",
+  "quotidien": "Il tresse des fougères autour du verre des lanternes.",
+  "salut": "Ah ! Un visage neuf sous les lanternes !",
+  "secours": [
+   "Une fougère d'argent tressée garde la lumière toute la nuit.",
+   "Les lanternes, c'est la sève qui les nourrit. Pas le feu.",
+   "Lio me suit partout. Il veut devenir gardien, lui aussi."
+  ]
+ },
+ {
+  "id": "lio",
+  "nom": "Lio",
+  "role": "enfant du village",
+  "lieu": [
+   "village",
+   3,
+   2
+  ],
+  "rayon": 3,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "archer",
+   "peau": "light",
+   "coiffure": "ch_courte",
+   "cheveux": "blonde",
+   "yeux": "blue",
+   "barbe": "",
+   "tenue": "forest",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Curieux de tout, il ne tient pas en place.",
+  "raison": "Voir les Steppes, une fois, juste une fois.",
+  "quotidien": "Il compte les lucioles.",
+  "salut": "T'es venu des Steppes ? Pour de vrai ? Avec des centaures ?",
+  "secours": [
+   "J'ai vu une veilleuse ! Au bord du ruisseau, dans la mousse !",
+   "Le vieil arbre du nord, on n'a pas le droit d'y aller.",
+   "Orrin dit que je serai gardien des lanternes."
+  ]
+ },
+ {
+  "id": "saule",
+  "nom": "Saule",
+  "role": "veilleur de l'Aïeul",
+  "lieu": [
+   "vieil_arbre",
+   0,
+   3
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "mage",
+   "peau": "olive",
+   "coiffure": "ch_longue",
+   "cheveux": "white",
+   "yeux": "green",
+   "barbe": "barbe_hiver",
+   "tenue": "brown",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Grave et silencieux, il ne quitte pas le vieil arbre.",
+  "raison": "Comprendre ce qui ronge les racines de l'Aïeul.",
+  "quotidien": "Il pose la main sur l'écorce et il écoute.",
+  "salut": "Ne marche pas sur les racines. Elles ont mal.",
+  "secours": [
+   "L'Aïeul était là avant le Grand Arbre. Avant les Sylvains.",
+   "La sève a un goût de fer. Ça vient d'en dessous.",
+   "Sous ses racines, il y a des galeries. Personne n'y descend plus."
+  ]
  }
 ]

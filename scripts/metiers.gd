@@ -18,11 +18,16 @@ const RESSOURCES := [
 	["arcanium", "Éclat d'arcanium", "minage", "ROCS_KHAMSIN", "TERRE_ARIDE", Color("c49aff"), 4, 2, "roche"],
 	["sauge", "Sauge-du-vent", "herbo", "COLLINES_ORVENT", "LANDE", Color("c8e8ff"), 9, 1, ""],
 	["obsidienne", "Obsidienne", "minage", "VOLCAN", "ROCHE_VOLC", Color("9a7aff"), 7, 1, ""],
+	["fougere_argent", "Fougère d'argent", "herbo", "SYLVE_PROFONDE", "JUNGLE", Color("d8f0e8"), 14, 1, ""],
+	["lunaire", "Lunaire", "herbo", "CLAIRIERES", "PRAIRIE", Color("e8ecff"), 10, 1, ""],
+	["veilleuse", "Veilleuse", "herbo", "SYLVE_PROFONDE", "LANDE", Color("8ad8ff"), 7, 2, "eau"],
 ]
 const METIERS := {"herbo": "Herboristerie", "minage": "Minage", "forge": "Forge", "alchimie": "Alchimie"}
 const OUTILS := {"herbo": "serpe d'herboriste", "minage": "pioche", "forge": "marteau", "alchimie": "alambic"}
 const MAITRES := {"herbo": "Nadia, à la palmeraie de Sablerive", "minage": "Dagna, aux Dents Rouges de Sablerive",
 	"forge": "Kadir, quand il aura sa forge", "alchimie": "Ilyas, quand il aura des fioles"}
+## Les métiers dont le rang maître ne vient pas de la pratique seule : il faut l'épreuve d'un maître.
+const MAITRISE := {"herbo": "Talwë, à Elenwë"}
 
 ## Les recettes de chaque atelier : [produit (clé du sac), nom, quantité, ingrédients, rang requis, note]
 const RECETTES := {
@@ -42,6 +47,12 @@ const RECETTES := {
 			"Le remède d'Ilyas contre la fièvre des dunes. Trois doses ; rang compagnon."],
 		["potions", "Eau de lotus", 3, {"sac_fiole": 1, "sac_lotus": 2}, 2,
 			"Le lotus du lac de Néfra, qui ne fane qu'au soleil : trois doses ; rang compagnon."],
+		["potions", "Baume de fougère", 2, {"sac_fiole": 1, "sac_fougere_argent": 2}, 1,
+			"La fougère d'argent de la Sylve, pilée à froid : deux doses."],
+		["potions", "Philtre de lune", 3, {"sac_fiole": 1, "sac_lunaire": 2, "sac_sauge": 1}, 2,
+			"La recette de Talwë : la lunaire des clairières et la sauge des Steppes. Trois doses ; rang compagnon."],
+		["potions", "Larme de veilleuse", 5, {"sac_fiole": 1, "sac_veilleuse": 1, "sac_lotus": 1}, 3,
+			"La veilleuse luit encore dans la fiole. Cinq doses ; rang maître."],
 	],
 }
 const ATELIERS := {"forge": "La forge de Kadir", "alchimie": "L'alambic d'Ilyas"}
@@ -59,7 +70,8 @@ static func pratiquer(etat: Dictionary, metier: String) -> int:
 	var xp := int(etat.get(metier + "_xp", 0)) + 1
 	etat[metier + "_xp"] = xp
 	var r := rang(etat, metier)
-	if r >= 1 and r < 3 and xp >= SEUILS[r + 1]:
+	var plafond := 2 if MAITRISE.has(metier) else 3
+	if r >= 1 and r < plafond and xp >= SEUILS[r + 1]:
 		etat[metier + "_rang"] = r + 1
 		return r + 1
 	return 0
@@ -80,4 +92,6 @@ static func texte(etat: Dictionary, metier: String) -> String:
 	var xp := int(etat.get(metier + "_xp", 0))
 	if r >= 3:
 		return "%s : maître (%d récoltes)." % [METIERS[metier], xp]
+	if r == 2 and xp >= SEUILS[3] and MAITRISE.has(metier):
+		return "%s : compagnon, prêt pour le rang maître (%s)." % [METIERS[metier], MAITRISE[metier]]
 	return "%s : %s (%d/%d vers %s)." % [METIERS[metier], RANGS[r], xp, SEUILS[r + 1], RANGS[r + 1]]

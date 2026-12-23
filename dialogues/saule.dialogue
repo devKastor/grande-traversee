@@ -1,0 +1,17 @@
+# Saule, veilleur de l'Aïeul : le plus vieil arbre de la Sylve, et ce qui ronge ses racines.
+~ debut
+Saule: Ne marche pas sur les racines. Elles ont mal.
+- Qu'est-ce qu'il a, cet arbre ? => mal
+- Qui es-tu ? => qui
+- Je m'en vais. => FIN
+
+~ qui
+Saule: Saule. Je veille l'Aïeul, comme mon père, comme le père de mon père.
+Saule: Il était là avant le Grand Arbre. Avant les Sylvains. Il nous a vus arriver.
+=> debut
+
+~ mal
+Saule: Sa sève a un goût de fer. Ses feuilles noircissent par le bord.
+Saule: Ça vient d'en dessous. Des racines creuses, où personne ne descend plus.
+Saule: La Brèche a soif de tout ce qui vit longtemps. Je crois qu'elle a trouvé l'Aïeul.
+=> FIN

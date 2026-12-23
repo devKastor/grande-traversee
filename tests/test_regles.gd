@@ -20,6 +20,7 @@ func _init() -> void:
 	_equilibre()
 	_competences()
 	_attaques()
+	_metiers()
 	print("TESTS : %s" % ("tous réussis" if echecs == 0 else "%d échec(s)" % echecs))
 	quit(1 if echecs > 0 else 0)
 
@@ -167,3 +168,18 @@ func _competences() -> void:
 	var archer := R.aventurier("T", "archer", 5)
 	var tir: Array = R.COMPETENCES["archer"]["attaque"]
 	verifier(R.degats(archer, cible, tir) > R.degats(archer, cible, [tir[0], tir[1], tir[2]]), "le tir précis perce la défense")
+
+
+## L'herboristerie plafonne au rang compagnon : le rang maître vient de l'épreuve de Talwë.
+## Les autres métiers montent jusqu'à maître par la seule pratique.
+func _metiers() -> void:
+	var M = preload("res://scripts/metiers.gd")
+	var e := {"herbo_rang": 1, "alchimie_rang": 1}
+	for i in 60:
+		M.pratiquer(e, "herbo")
+		M.pratiquer(e, "alchimie")
+	verifier(M.rang(e, "herbo") == 2, "herboristerie plafonnée à compagnon sans l'épreuve")
+	verifier(M.rang(e, "alchimie") == 3, "alchimie maître par la pratique")
+	verifier(M.texte(e, "herbo").contains("Talwë"), "le texte du métier nomme la maîtresse")
+	for r in M.RESSOURCES:
+		verifier(FileAccess.file_exists("res://assets/icones/%s.png" % r[0]), "icône de la ressource " + r[0])

@@ -1,0 +1,85 @@
+# Talwë, maîtresse herboriste d'Elenwë : la lunaire, puis l'épreuve de la veilleuse et le rang maître.
+~ debut
+[si herbo_rang == 0] => profane
+[si maitrise == 2] => maitre
+[si maitrise == 1] => epreuve_attente
+[si lunaire == 1] => lunaire_attente
+[si lunaire == 2] => apres_lunaire
+Talwë: Tu as des mains de cueilleur. Montre-moi ta serpe.
+Talwë: Hum. Une serpe du désert. Elle coupe bien, mais elle coupe sec. Ici, on coupe en remerciant.
+- Qu'est-ce qui pousse dans la Sylve ? => plantes
+- Apprends-moi à cueillir comme ici. => lunaire
+- Au revoir. => FIN
+
+~ profane
+Talwë: Tu n'as pas de serpe. Sans serpe, une herbe s'arrache, et une herbe arrachée ne repousse pas.
+Talwë: Apprends d'abord chez un herboriste. Nadia, à la palmeraie du désert, dit-on, a la main douce.
+=> FIN
+
+~ plantes
+Talwë: La fougère d'argent, partout dans le sous-bois. Orrin en tresse ses lanternes.
+Talwë: La lunaire, dans les clairières, là où la lumière tombe : elle s'ouvre quand on la regarde.
+Talwë: Et la veilleuse, au bord des ruisseaux, dans la mousse. Elle luit. Elle ne se laisse cueillir que par une main sûre.
+=> debut
+
+~ lunaire
+Talwë: Rapporte-moi trois lunaires, des clairières. Ne prends jamais la dernière d'un pied : la Sylve compte.
+- J'y vais. => lunaire_oui
+- Plus tard. => FIN
+
+~ lunaire_oui
+set lunaire = 1
+Talwë: Regarde-la avant de la couper. C'est tout le secret, et personne ne me croit.
+=> FIN
+
+~ lunaire_attente
+[si sac_lunaire >= 3] => lunaire_rendre
+Talwë: Les clairières, là où le ciel se voit. Des fleurs pâles, rondes comme la lune.
+=> FIN
+
+~ lunaire_rendre
+set lunaire = 2
+set sac_lunaire += -3
+set potions += 2
+Talwë: Pas une tige écrasée. Bien.
+Talwë: Avec la lunaire et un brin de sauge des Steppes, on fait un philtre qui rend le souffle. Ilyas, ton alchimiste, saura le faire si tu lui portes les herbes.
+Talwë: Tiens, deux potions de ma réserve. Reviens quand ta serpe aura vu beaucoup de saisons.
+=> FIN
+
+~ apres_lunaire
+[si herbo_rang < 2] => trop_tot
+[si herbo_xp >= 40] => epreuve
+Talwë: Tu cueilles bien, compagnon. Mais pas encore assez. Quarante cueillettes, et je te mettrai à l'épreuve.
+=> FIN
+
+~ trop_tot
+Talwë: Tu es encore apprenti. Cueille, cueille encore. La main apprend avant la tête.
+=> FIN
+
+~ epreuve
+Talwë: Ta serpe a vu assez de saisons. Voici l'épreuve des maîtres : trois veilleuses.
+Talwë: Elles poussent dans la mousse, au bord des ruisseaux. Elles luisent. Si tu les blesses, elles s'éteignent, et il faudra recommencer.
+- J'accepte l'épreuve. => epreuve_oui
+- Pas encore. => FIN
+
+~ epreuve_oui
+set maitrise = 1
+Talwë: Va. Et souviens-toi : on coupe en remerciant.
+=> FIN
+
+~ epreuve_attente
+[si sac_veilleuse >= 3] => epreuve_rendre
+Talwë: Trois veilleuses, au bord de l'eau, dans la mousse. Elles luisent ; tu ne peux pas te tromper.
+=> FIN
+
+~ epreuve_rendre
+set maitrise = 2
+set herbo_rang = 3
+set sac_veilleuse += -3
+Talwë: … Elles luisent encore. Toutes les trois.
+Talwë: Alors c'est dit, devant la Sylve : tu es maître herboriste. Chaque herbe que tu cueilleras te donnera double.
+Talwë: Garde-en une, de veilleuse, pour la Larme. Un alchimiste maître saura quoi en faire.
+=> FIN
+
+~ maitre
+Talwë: Maître. Ça te va bien, tu sais. Ça se voit à la façon dont tu marches dans la mousse.
