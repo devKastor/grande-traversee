@@ -1,0 +1,17 @@
+# Samira, dresseuse des dunes : l'épreuve du nombre (trois créatures).
+~ debut
+[si arene_1 == 1] => gagne
+Samira: Encore un voyageur ! Tu sais compter jusqu'à trois ?
+Samira: Mon épreuve, c'est celle du nombre : trois créatures, pas une de plus. Les trois premières de ton équipe.
+- Je relève le défi. => defi
+- Pas maintenant. => FIN
+
+~ defi
+Samira: Ha ! J'espère que tu as mis les bonnes devant.
+set defi = 1
+=> FIN
+
+~ gagne
+Samira: Tu m'as battue. Ne le répète pas trop fort, la foule a de la mémoire.
+- Une revanche ? => defi
+- Bon courage pour la suite. => FIN

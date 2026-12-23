@@ -150,6 +150,28 @@ func _ready() -> void:
 				m._repit = 0.0
 				m._rencontre(m.gardiens[0])
 				await get_tree().create_timer(3.5).timeout
+		if "--arene" in args:
+			# Entre dans l'Arène des Mirages ; --epreuve n lance l'épreuve n, --gagner la donne gagnée.
+			for i in 10:
+				await get_tree().process_frame
+			m.equipe = [{"id": "braisille", "niveau": 12}, {"id": "gueulombre", "niveau": 11}, {"id": "lucibee", "niveau": 10}, {"id": "sinuane", "niveau": 10}]
+			m._former_equipe()
+			m._entrer(m._portes.filter(func(p): return p["genre"] == "arene")[0])
+			for i in 30:
+				await get_tree().process_frame
+			print("DRESSEURS=", m._dresseurs.map(func(h): return h.donnees["nom"]), " PORTES=", m._portes.size())
+			if "--epreuve" in args:
+				var n := int(args[args.find("--epreuve") + 1])
+				m._epreuve(n)
+				await get_tree().create_timer(6.0).timeout
+				print("EQUIPE_COMBAT=", m.combat.equipe.size(), " ENNEMI=", m.combat.ennemi["nom"])
+				if "--gagner" in args:
+					var cb = m.combat
+					cb._fin = "victoire"
+					cb.fini.emit("victoire")
+					cb.queue_free()
+					await get_tree().create_timer(10.5).timeout
+					print("SCEAUX=", m.quetes.get("sceaux"), " ARENES=", m.quetes.get("arenes_gagnees"), " EQ=", m.aventurier_etat.get("equipements"))
 		if "--lieu" in args:
 			# Place l'aventurier à un lieu nommé de la région (souk, palmeraie, dents_rouges…).
 			for i in 10:

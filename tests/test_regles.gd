@@ -87,6 +87,9 @@ func _experience() -> void:
 	# Le jeu est lent : il faut au moins 3 victoires de même niveau pour monter, même au niveau 1.
 	for n in [1, 5, 10, 20]:
 		verifier(R.seuil(n) >= 3 * R.experience(n), "au moins 3 victoires pour quitter le niveau %d" % n)
+	# Les sceaux relèvent la limite de niveau des créatures.
+	verifier(R.niveau_max(0) == 15, "limite de 15 sans sceau")
+	verifier(R.niveau_max(1) > R.niveau_max(0), "un sceau relève la limite")
 
 
 ## Duel simulé, sans aléa : chacun frappe avec sa meilleure attaque, le plus rapide d'abord.

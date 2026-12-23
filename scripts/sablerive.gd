@@ -143,9 +143,19 @@ func _ambiosse() -> void:
 				deco[idx(x, y)] = Deco.RIEN
 	_occuper(rx, ry - 3, 5, 3)
 	batiments.append(["sprite", rx, ry - 3, "tal_ashir", 5, 3])
+	# L'Arène des Mirages, à l'ouest du souk, au nord de la route des caravanes.
+	for y in range(vy - 10, vy - 1):
+		for x in range(vx - 26, vx - 17):
+			if dans(x, y) and not _est_eau(x, y):
+				_poser(x, y, Sol.SABLE)
+				deco[idx(x, y)] = Deco.RIEN
+	for y in range(vy - 4, vy):
+		_poser(vx - 22, y, Sol.CHEMIN)
+	_occuper(vx - 25, vy - 9, 7, 5)
+	batiments.append(["sprite", vx - 25, vy - 9, "desert_arene", 7, 5])
 	lieux = {"souk": Vector2i(vx - 8, vy + 6), "capitainerie": Vector2i(vx + 10, vy - 1),
 		"puits": Vector2i(vx - 8, vy + 10), "dents_rouges": Vector2i(int(W * 0.3) - 6, vy + 1),
-		"forge_site": Vector2i(vx + 7, vy + 10), "tal_ashir": Vector2i(rx + 2, ry - 3), "forge": Vector2i(vx + 9, vy + 12), "palmeraie": Vector2i(int(W * 0.52), int(H * 0.62) - 6)}
+		"forge_site": Vector2i(vx + 7, vy + 10), "tal_ashir": Vector2i(rx + 2, ry - 3), "arene": Vector2i(vx - 22, vy - 7), "forge": Vector2i(vx + 9, vy + 12), "palmeraie": Vector2i(int(W * 0.52), int(H * 0.62) - 6)}
 	depart = Vector2((cote - 3) * T + 16, vy * T + 28)
 
 

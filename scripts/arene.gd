@@ -1,0 +1,99 @@
+extends "res://scripts/interieur.gd"
+## L'Arène des Mirages : une piste de sable cernée de gradins pleins de spectateurs.
+## Même interface qu'une pièce (marchable_px, case_px…) ; les dresseurs y attendent les défis.
+
+## Les épreuves, dans l'ordre : chacune impose sa règle. La dernière, celle du champion, donne
+## le Sceau des Marcheurs.
+const EPREUVES := [
+	{"dresseur": "Samira", "gain": 40, "equipe": [["dunerale", 9], ["mirajelle", 10]],
+		"regles": {"trois": true, "texte": "L'épreuve du nombre : trois créatures, pas une de plus. Choisis bien."}},
+	{"dresseur": "Tarek", "gain": 50, "equipe": [["palmisseau", 10], ["scorbrase", 11]],
+		"regles": {"sans_potion": true, "texte": "L'épreuve de la soif : ni potion ni remède. Tes créatures tiennent, ou tombent."}},
+	{"dresseur": "Zahir", "gain": 100, "equipe": [["mirajelle", 12], ["sirocombre", 12], ["dunerale", 13]],
+		"regles": {"trois": true, "interdit": "lumiere",
+			"texte": "L'épreuve des mirages : trois créatures, et pas de lumière. La lumière nourrit les mirages."}},
+]
+const TEINTES_FOULE := ["b03a2e", "2e5fa8", "d9a23a", "4f8a3a", "7a3a8a", "e0d2b0", "3a2a22", "c86a2a"]
+const PEAUX := ["f1c9a0", "d9a77a", "a8744a", "7a4a2a"]
+
+
+func construire(_genre: String, p_origine: Vector2, _desert: bool) -> void:
+	origine = p_origine
+	lw = 16
+	lh = 11
+	bloque.resize(lw * lh)
+	bloque.fill(0)
+	for x in lw:
+		for y in 3:
+			bloque[y * lw + x] = 1
+	porte = Vector2i(lw / 2, lh - 1)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 31
+	image = Image.create(lw * T, lh * T + 24, false, Image.FORMAT_RGBA8)
+	image.fill(Color("120d0a"))
+	# La piste : du sable ratissé, un grand cercle plus sombre, le soleil des Marcheurs au centre.
+	var c := Vector2(lw * T / 2.0, (lh + 3) * T / 2.0)
+	for y in range(3 * T, lh * T):
+		for x in lw * T:
+			var base := Color("e2c690").darkened(rng.randf_range(0.0, 0.06))
+			if (y / 3) % 2 == 0 and rng.randf() < 0.25:
+				base = base.darkened(0.05)    # les traces du râteau
+			var d := Vector2((x - c.x) / 200.0, (y - c.y) / 120.0).length()
+			if absf(d - 1.0) < 0.025:
+				base = Color("b8935a")
+			image.set_pixel(x, y, base)
+	for k in 12:
+		var a := TAU * k / 12.0
+		for r in range(10, 34):
+			var p := c + Vector2(cos(a), sin(a) * 0.6) * r
+			image.fill_rect(Rect2i(int(p.x), int(p.y), 2, 2), Color("c9963a"))
+	for y in range(-12, 13):
+		for x in range(-20, 21):
+			if Vector2(x / 20.0, y / 12.0).length() < 1.0:
+				image.set_pixel(int(c.x) + x, int(c.y) + y, Color("d9a23a"))
+	# Les gradins : trois rangées de grès, et la foule qui regarde.
+	for rang in 3:
+		var y0 := rang * T
+		image.fill_rect(Rect2i(0, y0, lw * T, T), Color("b88d55").darkened(0.12 * (2 - rang)))
+		image.fill_rect(Rect2i(0, y0 + T - 6, lw * T, 6), Color("8a6438").darkened(0.1 * (2 - rang)))
+		image.fill_rect(Rect2i(0, y0, lw * T, 2), Color("d9b47a"))
+		var x := rng.randi_range(2, 8)
+		while x < lw * T - 8:
+			_spectateur(Vector2i(x, y0 + T - 7), rng)
+			x += rng.randi_range(9, 16)
+	# Les oriflammes des peuples, accrochées au bord des gradins.
+	for k in 5:
+		var bx := int((k + 0.5) * lw * T / 5.0) - 8
+		var coul := Color(["b03a2e", "2e5fa8", "d9a23a", "4f8a3a", "7a3a8a"][k])
+		image.fill_rect(Rect2i(bx, 3 * T - 4, 16, 30), coul)
+		image.fill_rect(Rect2i(bx, 3 * T - 4, 16, 3), Color("e6c48a"))
+		for t in 8:
+			image.fill_rect(Rect2i(bx + t * 2, 3 * T + 26 + (t % 2) * 2, 2, 4 - (t % 2) * 2), coul)
+		image.fill_rect(Rect2i(bx + 5, 3 * T + 8, 6, 6), Color("e6c48a"))
+	# Deux braseros de part et d'autre de la porte.
+	for bx in [porte.x - 3, porte.x + 3]:
+		var p := Vector2i(bx * T + 6, (lh - 2) * T + 6)
+		image.fill_rect(Rect2i(p.x, p.y + 10, 20, 12), Color("4a3a2a"))
+		image.fill_rect(Rect2i(p.x - 2, p.y + 6, 24, 6), Color("6a5236"))
+		image.fill_rect(Rect2i(p.x + 3, p.y - 2, 14, 9), Color("ff8a2a"))
+		image.fill_rect(Rect2i(p.x + 7, p.y - 8, 6, 8), Color("ffd27a"))
+		bloque[(lh - 2) * lw + bx] = 1
+	# Le seuil.
+	image.fill_rect(Rect2i(porte.x * T - 4, lh * T, T + 8, 24), Color("3a2a1c"))
+	image.fill_rect(Rect2i(porte.x * T, lh * T, T, 24), Color("e2c58e"))
+
+
+## Les braseros, pour leur lueur.
+func feux() -> Array:
+	return [origine + Vector2((porte.x - 3) * T + 16, (lh - 2) * T + 2), origine + Vector2((porte.x + 3) * T + 16, (lh - 2) * T + 2)]
+
+
+func _spectateur(pied: Vector2i, rng: RandomNumberGenerator) -> void:
+	var tunique := Color(TEINTES_FOULE[rng.randi() % TEINTES_FOULE.size()])
+	var peau := Color(PEAUX[rng.randi() % PEAUX.size()])
+	image.fill_rect(Rect2i(pied.x, pied.y - 8, 6, 8), tunique)
+	image.fill_rect(Rect2i(pied.x + 1, pied.y - 13, 4, 5), peau)
+	if rng.randf() < 0.5:
+		image.fill_rect(Rect2i(pied.x, pied.y - 14, 6, 2), Color(TEINTES_FOULE[rng.randi() % TEINTES_FOULE.size()]))   # un turban
+	if rng.randf() < 0.2:
+		image.fill_rect(Rect2i(pied.x - 2, pied.y - 16, 2, 6), peau)    # un bras levé

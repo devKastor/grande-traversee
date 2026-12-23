@@ -1,13 +1,39 @@
-# Zahir, maître de l'Arène des Mirages (l'arène ouvrira plus tard).
+# Zahir, maître de l'Arène des Mirages : il éprouve les voyageurs, puis donne le Sceau des Marcheurs.
 ~ debut
+[si arene_3 == 1] => champion_fini
+[si arenes_gagnees >= 2] => defi
+[si sceau == 1] => attente
 Zahir: Tu regardes mes yeux ou le sable derrière moi ? Les deux mentent, parfois.
-Zahir: Je suis Zahir. Je garde l'Arène des Mirages, à l'ouest du souk.
+Zahir: Je suis Zahir. Bienvenue dans l'Arène des Mirages. Ici, ce ne sont pas tes poings qu'on éprouve : ce sont tes créatures, et ta tête.
 - Qu'est-ce que l'arène ? => arene
 - Rien. => FIN
 
 ~ arene
-Zahir: Une épreuve. Pas un combat pour le plaisir : une épreuve pour l'esprit, pour les créatures et pour leur maître.
-Zahir: Celui qui la réussit reçoit le Sceau des Marcheurs. Avec lui, tes créatures pourront grandir plus haut encore.
-Zahir: Mais l'arène ne s'ouvre pas aux nouveaux venus. Reviens quand ton équipe sera aguerrie.
+Zahir: Trois épreuves. Chacune a sa règle, et la règle ne se discute pas. Toi, tu regardes : seules tes créatures se battent.
+Zahir: Samira tient l'épreuve du nombre. Tarek, celle de la soif. Bats-les tous les deux, et je t'offrirai la mienne.
+Zahir: Celui qui me bat reçoit le Sceau des Marcheurs. Avec lui, tes créatures pourront grandir plus haut encore.
 set arene_vue = 1
+set sceau = 1
 => FIN
+
+~ attente
+Zahir: Samira, puis Tarek. Ou Tarek, puis Samira. Le sable se moque de l'ordre ; moi aussi.
+Zahir: Une créature ne dépasse pas le rang que ses sceaux autorisent. Sans sceau, le niveau quinze est un plafond.
+=> FIN
+
+~ defi
+Zahir: Samira et Tarek parlent de toi. Samira a même dit « pas mal », ce qui chez elle est une déclaration d'amour.
+Zahir: Mon épreuve est celle des mirages : trois créatures, et pas de lumière. La lumière nourrit les mirages.
+- Je suis prêt. => defi_oui
+- Pas encore. => FIN
+
+~ defi_oui
+Zahir: Alors regarde bien. Et ne crois pas tout ce que tu vois.
+set defi = 3
+=> FIN
+
+~ champion_fini
+Zahir: Le Sceau des Marcheurs te va bien. Les caravanes sauront ton nom avant que tu arrives.
+Zahir: Le désert de Khar-Ashan est plus grand qu'on ne le croit. D'autres peuples, d'autres arènes, d'autres sceaux.
+- Un combat, pour l'honneur. => defi_oui
+- Au revoir, Zahir. => FIN

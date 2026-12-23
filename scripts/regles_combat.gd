@@ -204,5 +204,10 @@ static func experience(vaincu_niveau: int) -> int:
 	return 6 + vaincu_niveau * 4
 
 
+## La limite de niveau des créatures : 15, puis 10 de plus par Sceau des peuples.
+static func niveau_max(sceaux: int) -> int:
+	return 15 + 10 * sceaux
+
+
 static func seuil(niveau: int) -> int:
 	return 30 + niveau * niveau * 6

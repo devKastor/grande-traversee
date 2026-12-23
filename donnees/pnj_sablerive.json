@@ -260,11 +260,11 @@
   "nom": "Zahir",
   "role": "maître de l'Arène des Mirages",
   "lieu": [
-   "souk",
-   6,
-   3
+   "arene",
+   8,
+   4
   ],
-  "rayon": 2,
+  "rayon": 1,
   "apparence": {
    "sexe": "homme",
    "classe": "assassin",
@@ -285,6 +285,70 @@
    "L'Arène des Mirages éprouve les créatures autant que leur maître.",
    "Celui qui gagne le Sceau des Marcheurs peut aller plus loin.",
    "Reviens quand ton équipe sera prête."
+  ]
+ },
+ {
+  "id": "samira",
+  "nom": "Samira",
+  "role": "dresseuse des dunes",
+  "lieu": [
+   "arene",
+   3,
+   6
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "archer",
+   "peau": "brown",
+   "coiffure": "ch_tresse",
+   "cheveux": "black",
+   "yeux": "yellow",
+   "barbe": "",
+   "tenue": "maroon",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Vive, moqueuse, elle compte tout : les pas, les dunes, les adversaires.",
+  "raison": "Devenir la championne de l'arène avant ses vingt ans.",
+  "quotidien": "Elle entraîne ses créatures dans les dunes à l'aube, quand le sable est encore froid.",
+  "salut": "Encore un voyageur ! Tu sais compter jusqu'à trois ?",
+  "secours": [
+   "Trois créatures. Pas une de plus. C'est la règle du nombre.",
+   "Les dunes bougent ; mes créatures aussi.",
+   "Reviens quand tu sauras choisir."
+  ]
+ },
+ {
+  "id": "tarek",
+  "nom": "Tarek",
+  "role": "porteur d'eau et dresseur",
+  "lieu": [
+   "arene",
+   12,
+   6
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barbare",
+   "peau": "taupe",
+   "coiffure": "ch_rase",
+   "cheveux": "black",
+   "yeux": "brown",
+   "barbe": "barbe_courte",
+   "tenue": "blue",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Grand, lent, il parle peu et boit encore moins.",
+  "raison": "Prouver qu'on gagne sans tricher avec la soif.",
+  "quotidien": "Il porte l'eau du puits aux caravanes, et ses créatures portent les outres.",
+  "salut": "Tu as soif ? Bien. Garde-la.",
+  "secours": [
+   "Pas de potion dans mon épreuve. Ni remède, ni excuse.",
+   "Le désert ne soigne personne.",
+   "Une créature qui tient debout sans eau, voilà une vraie créature."
   ]
  }
 ]

@@ -20,6 +20,10 @@ var ennemi: Dictionary
 var actif: Dictionary       # qui se bat de notre côté
 var occupe := false
 var _fin := ""
+## Une épreuve d'arène : {dresseur, suite: [[créature, niveau]…], regles: {trois, sans_potion, interdit, texte}}.
+## Vide pour une rencontre sauvage. Dans l'arène, seules les créatures se battent.
+var epreuve: Dictionary = {}
+var _vaincus := 0
 
 var scene: Node2D
 var vue_ennemi
@@ -42,6 +46,8 @@ func commencer(p_monde, sauvage) -> void:
 	heros = R.aventurier(monde.donnees["nom"], monde.donnees["classe"], int(a["niveau"]), int(a.get("pv", -1)), a.get("attributs", {}),
 		preload("res://scripts/equipement.gd").bonus(a))
 	ennemi = R.creature(sauvage.fiche, sauvage.niveau)
+	if epreuve.get("regles", {}).get("trois", false) and equipe.size() > 3:
+		equipe.resize(3)    # l'épreuve du nombre : les trois premières de l'équipe
 	# Lien fort : avantages de combat de l'équipe.
 	for c in equipe:
 		if monde.lien() == "Vers":
@@ -54,6 +60,9 @@ func commencer(p_monde, sauvage) -> void:
 	_montrer_ennemi()
 	_montrer_actif()
 	var arrivee := "Un %s sauvage surgit !" % ennemi["nom"] if not _feminin(ennemi) else "Une %s sauvage surgit !" % ennemi["nom"]
+	if not epreuve.is_empty():
+		await _dire("[b]%s[/b] : « %s »" % [epreuve["dresseur"], epreuve["regles"]["texte"]])
+		arrivee = "%s envoie %s !" % [epreuve["dresseur"], ennemi["nom"]]
 	await _dire(arrivee)
 	if actif == heros:
 		await _entrer_en_duel()
@@ -294,11 +303,14 @@ func _menu() -> void:
 		texte.text += "\n[color=#9a8a6c][font_size=15]Équipe complète : laisse une créature au ranch pour en apprivoiser une autre.[/font_size][/color]"
 	for att in actif["attaques"]:
 		var a: Array = att
-		var ba := _bouton(actions, a[0], func(): _tour({"type": "attaque", "attaque": a}), true, "elements/" + str(a[1]))
+		var permise: bool = str(a[1]) != str(epreuve.get("regles", {}).get("interdit", ""))
+		var ba := _bouton(actions, a[0], func(): _tour({"type": "attaque", "attaque": a}), permise, "elements/" + str(a[1]))
 		var ef := R.efficacite(str(a[1]), str(ennemi["element"])) if a[1] != "soin" else 1.0
 		ba.tooltip_text = "%s — %s%s" % [a[0], _decrire(a),
 			"\nTrès efficace contre %s" % ennemi["nom"] if ef > 1.0 else ("\nPeu efficace contre %s" % ennemi["nom"] if ef < 1.0 else "")]
 		ba.add_theme_font_size_override("font_size", 15)
+		if not permise:
+			ba.tooltip_text = "Interdit dans cette épreuve : %s" % epreuve["regles"]["texte"]
 	var comp := R.competence(str(heros.get("classe", "")), int(heros["niveau"])) if actif == heros else {}
 	if not comp.is_empty():
 		var libre: bool = not heros.get("competence_faite", false) and not (comp["effet"] == "furie" and heros["furie"] > 0)
@@ -307,16 +319,22 @@ func _menu() -> void:
 	var debout := _debout().filter(func(c): return c != actif)
 	_bouton(actions, "Changer", func(): _choisir_creature(false), not debout.is_empty() and not actif.get("aventurier", false))
 	var potions := int(monde.quetes.get("potions", 0))
-	_bouton(actions, "Potion (%d)" % potions, func(): _tour({"type": "potion"}), potions > 0 and actif["pv"] < actif["pv_max"], "potion")
+	var sans_potion: bool = epreuve.get("regles", {}).get("sans_potion", false)
+	var bp := _bouton(actions, "Potion (%d)" % potions, func(): _tour({"type": "potion"}),
+		potions > 0 and actif["pv"] < actif["pv_max"] and not sans_potion, "potion")
+	if sans_potion:
+		bp.tooltip_text = "Pas de potion dans cette épreuve."
 	# Six créatures au plus : équipe pleine, on n'apprivoise plus (il faut en laisser une au ranch).
 	var place: bool = monde.equipe.size() < EQUIPE_MAX
-	var libre: bool = ennemi.get("fiche", {}).get("capturable", true)
+	var libre: bool = ennemi.get("fiche", {}).get("capturable", true) and epreuve.is_empty()
 	var ap := _bouton(actions, "Apprivoiser", func(): _tour({"type": "capture"}), place and libre, "mousse")
-	if not libre:
+	if not epreuve.is_empty():
+		ap.tooltip_text = "On n'apprivoise pas la créature d'un dresseur : elle a déjà quelqu'un."
+	elif not libre:
 		ap.tooltip_text = "Un gardien défait par la Brèche ne se laisse pas apprivoiser : il ne sait plus suivre personne."
 	elif not place:
 		ap.tooltip_text = "Ton équipe est complète (%d). Laisse d'abord une créature à ton ranch." % EQUIPE_MAX
-	_bouton(actions, "Fuir", func(): _tour({"type": "fuite"}))
+	_bouton(actions, "Abandonner" if not epreuve.is_empty() else "Fuir", func(): _tour({"type": "fuite"}))
 	(actions.get_child(0) as Button).grab_focus.call_deferred()
 
 
@@ -420,7 +438,10 @@ func _agir(action: Dictionary) -> void:
 		"capture":
 			await _apprivoiser()
 		"fuite":
-			if randf() < R.chance_fuite(actif, ennemi):
+			if not epreuve.is_empty():
+				await _dire("Tu lèves la main : tu abandonnes l'épreuve.")
+				_fin = "fuite"
+			elif randf() < R.chance_fuite(actif, ennemi):
 				await _dire("Tu t'éloignes sans te retourner.")
 				_fin = "fuite"
 			else:
@@ -625,6 +646,15 @@ func _apres_tour() -> void:
 		t2.tween_property(vue_ennemi, "modulate:a", 0.0, 0.5)
 		await t2.finished
 		await _dire("%s est à terre." % ennemi["nom"])
+		if not epreuve.get("suite", []).is_empty():
+			# Le dresseur envoie sa créature suivante.
+			var suivante: Array = epreuve["suite"].pop_front()
+			_vaincus += 1
+			vue_ennemi.queue_free()
+			ennemi = R.creature(monde.fiches_creatures[suivante[0]], int(suivante[1]))
+			_montrer_ennemi()
+			await _dire("%s envoie %s !" % [epreuve["dresseur"], ennemi["nom"]])
+			return
 		_fin = "victoire"
 		return
 	if actif["pv"] > 0:
@@ -634,7 +664,7 @@ func _apres_tour() -> void:
 		_choisir_creature(true)
 		occupe = true
 		await _attendre_envoi()
-	elif actif != heros:
+	elif actif != heros and epreuve.is_empty():
 		actif = heros
 		_montrer_actif()
 		await _entrer_en_duel()
@@ -672,16 +702,22 @@ func _entrer_en_duel() -> void:
 func _terminer() -> void:
 	_vider()
 	if _fin == "victoire" or _fin == "capture":
-		var gain := R.experience(ennemi["niveau"])
+		var gain := R.experience(ennemi["niveau"]) * (1 + _vaincus)
 		if monde.lien() == "Esprits":
 			gain = int(gain * 1.25)
 		var monte: Array = []
-		for c in [actif, heros]:
+		var plafond := R.niveau_max(int(monde.quetes.get("sceaux", 0)))
+		for c in ([actif] if not epreuve.is_empty() else [actif, heros]):
 			if c["pv"] <= 0 and c != heros:
 				continue
 			var entree: Dictionary = c["entree"] if c.has("entree") else monde.aventurier_etat
 			entree["xp"] = int(entree.get("xp", 0)) + gain
-			while int(entree["xp"]) >= R.seuil(int(entree["niveau"])):
+			if c != heros and int(entree["niveau"]) >= plafond:
+				# Les sceaux des peuples fixent la limite de niveau des créatures.
+				entree["xp"] = mini(int(entree["xp"]), R.seuil(int(entree["niveau"])) - 1)
+				monte.append("%s a atteint la limite de tes sceaux (niv. %d). Un Sceau des peuples la relèvera." % [c["nom"], plafond])
+				continue
+			while int(entree["xp"]) >= R.seuil(int(entree["niveau"])) and (c == heros or int(entree["niveau"]) < plafond):
 				entree["xp"] = int(entree["xp"]) - R.seuil(int(entree["niveau"]))
 				entree["niveau"] = int(entree["niveau"]) + 1
 				monte.append("%s passe au niveau %d !" % [c["nom"], entree["niveau"]])
@@ -696,7 +732,8 @@ func _terminer() -> void:
 			Style.jouer("quete", -6.0)
 			await _dire(m)
 	elif _fin == "defaite":
-		await _dire("Ta vue se brouille… tout devient noir.")
+		await _dire("Tes créatures sont à terre : l'épreuve est perdue." if not epreuve.is_empty()
+			else "Ta vue se brouille… tout devient noir.")
 	# Les blessures restent : on garde les PV de chacun.
 	for c in equipe:
 		c["entree"]["pv"] = c["pv"]

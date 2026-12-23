@@ -26,6 +26,7 @@ const Ranch = preload("res://scripts/ranch.gd")
 const Suivi = preload("res://scripts/suivi.gd")
 const Interieur = preload("res://scripts/interieur.gd")
 const Donjon = preload("res://scripts/donjon.gd")
+const Arene = preload("res://scripts/arene.gd")
 const Equipement = preload("res://scripts/equipement.gd")
 const Metiers = preload("res://scripts/metiers.gd")
 const Recolte = preload("res://scripts/recolte.gd")
@@ -53,6 +54,8 @@ var _pres_coffre := false
 var _salle := -1               # la salle du donjon où l'on se trouve (-1 : pas dans un donjon)
 var gardiens: Array = []       # les gardiens de cette salle
 var _grille: Sprite2D = null
+var _arene_pnj: Array = []      # les fiches des dresseurs, qui vivent dans l'arène
+var _dresseurs: Array = []     # leurs personnages, quand on est dedans
 var recoltes: Array = []       # plantes et filons
 var _recolte_proche = null
 var _forge: Node2D             # le chantier puis la forge de Kadir, à Sablerive
@@ -140,6 +143,9 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 
 	var fiches = JSON.parse_string(FileAccess.get_file_as_string(REGIONS[region][1]))
 	for f in fiches:
+		if f["lieu"][0] == "arene":
+			_arene_pnj.append(f)
+			continue
 		var h = Pnj.new()
 		h.donnees = f
 		h.ile = ile
@@ -483,6 +489,8 @@ func _cible(q: Dictionary) -> Vector2:
 		for h in habitants:
 			if h.donnees["nom"] == q["qui"]:
 				return h.position + Vector2(0, 30)
+		if q.has("def") and q["def"].has("cap") and dedans == null:
+			return ile.lieu(q["def"]["cap"], 0, 3)    # la personne vit à l'intérieur : on mène à sa porte
 		return Vector2.INF
 	var meilleur := Vector2.INF
 	match q["id"]:
@@ -953,6 +961,10 @@ func _fin_dialogue() -> void:
 	if int(quetes.get("boutique", 0)) == 1:
 		quetes["boutique"] = 0
 		_ouvrir_sac(true)
+	if int(quetes.get("defi", 0)) > 0:
+		var n := int(quetes["defi"])
+		quetes["defi"] = 0
+		_epreuve(n)
 	if int(quetes.get("potions", 0)) > int(_avant_dialogue.get("potions", 0)):
 		hud.dire("Tu reçois %d potions de soin." % (int(quetes["potions"]) - int(_avant_dialogue.get("potions", 0))), "potion")
 	for h in habitants:
@@ -1053,7 +1065,7 @@ func _process(_delta: float) -> void:
 
 ## Les portes qui s'ouvrent : chaque maison, la Halle d'Ambiosse, la capitainerie de Sablerive.
 func _lister_portes() -> void:
-	const DESERT := {"desert_maison": "maison", "desert_maison2": "maison2", "desert_capitainerie": "halle", "tal_ashir": "donjon"}
+	const DESERT := {"desert_maison": "maison", "desert_maison2": "maison2", "desert_capitainerie": "halle", "tal_ashir": "donjon", "desert_arene": "arene"}
 	for i in ile.batiments.size():
 		var b: Array = ile.batiments[i]
 		var genre := ""
@@ -1074,8 +1086,9 @@ func _lister_portes() -> void:
 				case = Vector2i(b[1] + int(b[4]) / 2, b[2] + int(b[5]))
 				if genre == "halle":
 					lieu = "capitainerie"
-				elif genre == "donjon":
-					_portes.append({"n": i, "genre": genre, "px": Vector2(case) * ile.T + Vector2(16, 14), "qui": null, "nom": "les Ruines de Tal-Ashir"})
+				elif genre == "donjon" or genre == "arene":
+					_portes.append({"n": i, "genre": genre, "px": Vector2(case) * ile.T + Vector2(16, 14), "qui": null,
+						"nom": "les Ruines de Tal-Ashir" if genre == "donjon" else "l'Arène des Mirages"})
 					continue
 			_:
 				continue
@@ -1099,7 +1112,7 @@ func _entrer(p: Dictionary) -> void:
 	if p["genre"] == "donjon":
 		_entrer_salle(0)
 		return
-	dedans = Interieur.new()
+	dedans = Arene.new() if p["genre"] == "arene" else Interieur.new()
 	dedans.construire(p["genre"], Vector2(-8000, -8000), ile.desert)
 	_piece = Node2D.new()
 	var fond := ColorRect.new()
@@ -1130,12 +1143,18 @@ func _entrer(p: Dictionary) -> void:
 		entites.add_child(_hote)
 		habitants.append(_hote)
 		p["qui"].visible = false
+	if p["genre"] == "arene":
+		_peupler_arene(s)
 	_camera(false)
 	hud.lieu(p["nom"].substr(0, 1).to_upper() + p["nom"].substr(1))
 	Style.jouer("ouvrir", -6.0)
 
 
 func _sortir() -> void:
+	for h in _dresseurs:
+		habitants.erase(h)
+		h.queue_free()
+	_dresseurs.clear()
 	for g in gardiens:
 		g.queue_free()
 	gardiens.clear()
@@ -1221,6 +1240,123 @@ func _fouiller() -> void:
 	hud.dire("Le coffre du voyageur : %s. Les %s y laissent toujours un présent pour qui passe." % [texte, peuple], "piece")
 	Style.jouer("ramasser", -4.0)
 	sauver()
+
+
+# ------------------------------------------------------------------ L'Arène des Mirages
+
+## Les dresseurs prennent place sur la piste ; les braseros respirent.
+func _peupler_arene(fond_piece: Sprite2D) -> void:
+	for f in _arene_pnj:
+		var h = Pnj.new()
+		h.donnees = f
+		h.ile = dedans
+		h.position = dedans.case_px(Vector2i(int(f["lieu"][1]), int(f["lieu"][2])))
+		h.maison = h.position
+		h.rayon = 1
+		entites.add_child(h)
+		habitants.append(h)
+		_dresseurs.append(h)
+	for p in dedans.feux():
+		var halo := Sprite2D.new()
+		halo.texture = _halo()
+		halo.position = p
+		halo.scale = Vector2.ONE * 2.5
+		halo.modulate = Color(1.0, 0.6, 0.25, 0.4)
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		halo.material = mat
+		fond_piece.get_parent().add_child(halo)
+		var tw := halo.create_tween().set_loops()
+		tw.tween_property(halo, "modulate:a", 0.22, randf_range(0.5, 0.8))
+		tw.tween_property(halo, "modulate:a", 0.4, randf_range(0.5, 0.8))
+	hud.dire("La foule gronde en te voyant entrer. Quelqu'un crie ton nom ; quelqu'un d'autre parie contre toi.", "lieu")
+
+
+## Une épreuve : le dresseur envoie ses créatures une à une, selon la règle de son épreuve.
+func _epreuve(n: int) -> void:
+	if equipe.is_empty():
+		hud.dire("Il te faut au moins une créature : dans l'arène, ce sont elles qui se battent.", "quete")
+		return
+	var e: Dictionary = Arene.EPREUVES[n - 1]
+	var premier = Creature.new()
+	premier.fiche = fiches_creatures[e["equipe"][0][0]]
+	premier.niveau = int(e["equipe"][0][1])
+	_arreter_auto()
+	combat = Combat.new()
+	combat.epreuve = {"dresseur": e["dresseur"], "suite": e["equipe"].slice(1), "regles": e["regles"]}
+	Style.musique("combat")
+	hud.visible = false
+	add_child(combat)
+	combat.fini.connect(_fin_epreuve.bind(n, premier))
+	combat.commencer(self, premier)
+
+
+func _fin_epreuve(resultat: String, n: int, premier) -> void:
+	combat = null
+	hud.visible = true
+	_repit = 2.5
+	premier.free()
+	Style.musique(_piste_zone(zone_actuelle))
+	var e: Dictionary = Arene.EPREUVES[n - 1]
+	if resultat == "victoire":
+		var premiere := not quetes.has("arene_%d" % n)
+		quetes["arene_%d" % n] = 1
+		var gain: int = int(e["gain"]) if premiere else int(e["gain"]) / 4
+		quetes["pieces"] = int(quetes.get("pieces", 0)) + gain
+		if premiere:
+			quetes["arenes_gagnees"] = int(quetes.get("arenes_gagnees", 0)) + 1
+		Style.jouer("quete", -2.0)
+		if n == 3 and premiere:
+			quetes["sceaux"] = int(quetes.get("sceaux", 0)) + 1
+			quetes["sceau_marcheurs"] = 1
+			quetes["sceau"] = 2
+			Equipement.ajouter(aventurier_etat, "medaille")
+			await _cinematique_sceau()
+			hud.dire("Sceau des Marcheurs ! Niveau max. des créatures : %d. +%d pièces, une médaille."
+				% [Regles.niveau_max(int(quetes["sceaux"])), gain], "quete")
+		else:
+			hud.dire("La foule se lève : %s est vaincu%s. +%d pièces." % [e["dresseur"], "e" if e["dresseur"] == "Samira" else "", gain], "piece")
+	else:
+		hud.dire("Les soigneurs de l'arène relèvent tes créatures. %s t'attend quand tu voudras." % e["dresseur"], "potion")
+	_soigner_tous("")
+	sauver()
+
+
+## Le sceau remis devant la foule : un court moment, en mots.
+func _cinematique_sceau() -> void:
+	var voile := ColorRect.new()
+	voile.color = Color(0, 0, 0, 0)
+	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var couche := CanvasLayer.new()
+	couche.layer = 6
+	add_child(couche)
+	couche.add_child(voile)
+	var t := Label.new()
+	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.add_theme_font_size_override("font_size", 26)
+	t.add_theme_color_override("font_color", Color("f0d9a0"))
+	t.modulate.a = 0.0
+	couche.add_child(t)
+	var tw := create_tween()
+	tw.tween_property(voile, "color:a", 0.85, 0.6)
+	await tw.finished
+	for ligne in ["Zahir pose un genou dans le sable.",
+			"« Les Marcheurs du désert te reconnaissent, %s. »" % donnees["nom"],
+			"Il te remet un disque de bronze frappé du soleil des caravanes :
+le Sceau des Marcheurs."]:
+		t.text = ligne
+		var a := create_tween()
+		a.tween_property(t, "modulate:a", 1.0, 0.5)
+		a.tween_interval(1.8)
+		a.tween_property(t, "modulate:a", 0.0, 0.4)
+		await a.finished
+	var f := create_tween()
+	f.tween_property(voile, "color:a", 0.0, 0.5)
+	await f.finished
+	couche.queue_free()
 
 
 # ------------------------------------------------------------------ Les Ruines de Tal-Ashir

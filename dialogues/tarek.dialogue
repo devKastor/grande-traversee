@@ -1,0 +1,18 @@
+# Tarek, porteur d'eau : l'épreuve de la soif (aucune potion).
+~ debut
+[si arene_2 == 1] => gagne
+Tarek: Tu as soif ? Bien. Garde-la.
+Tarek: Mon épreuve, c'est la soif. Pas de potion, pas de remède. Tes créatures tiennent debout, ou elles tombent.
+- Je relève le défi. => defi
+- Pas maintenant. => FIN
+
+~ defi
+Tarek: Bois maintenant. Après, ce sera trop tard.
+set defi = 2
+=> FIN
+
+~ gagne
+Tarek: Tes créatures ont tenu sans boire. Les miennes aussi, d'habitude.
+Tarek: Va voir Zahir. Et méfie-toi de ce que tu verras.
+- Une revanche ? => defi
+- Merci, Tarek. => FIN
