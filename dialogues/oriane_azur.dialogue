@@ -1,0 +1,16 @@
+# Oriane, à la borne côté Azuréa : l'accueil, et le retour vers les Monts.
+~ debut
+Oriane: Bienvenue à Azuréa ! Ne touche pas l'eau du lac. Enfin, pas tout de suite.
+- Que trouve-t-on ici ? => azurea
+- Retournons aux Monts. => retour
+- À plus tard. => FIN
+
+~ azurea
+Oriane: La Tour d'Azur, au nord de la place : on y étudie le Fil, la magie du monde. Le lac de mana, à l'est : il luit, il ne gèle jamais.
+Oriane: Au nord, les jardins suspendus. Au sud, des ruines plus vieilles que la cité. Le Fil y affleure : on le voit briller au pied des arches.
+=> debut
+
+~ retour
+set crete = 1
+Oriane: Déjà ? Je note : « Voyageur pressé. » Suis l'anneau.
+=> FIN

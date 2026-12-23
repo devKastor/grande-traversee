@@ -13,7 +13,7 @@ const BLOCS := [
 	["khazdur", "Monts Khazdur", "Nains, Guerriers du Nord", Vector2(282, 112)],
 	["azurea", "Azuréa", "Arcanistes", Vector2(470, 112)],
 ]
-const OUVERTS := ["hurlante", "sablerive", "nefra", "orvent", "elenwe", "khazdur"]
+const OUVERTS := ["hurlante", "sablerive", "nefra", "orvent", "elenwe", "khazdur", "azurea"]
 const ECHELLE := 1.25
 
 

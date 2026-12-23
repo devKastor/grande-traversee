@@ -17,7 +17,8 @@ enum Zone { MER, AMBIOSSE, NORD, SUD, OUEST, VOLCAN, EST,
 	NEFRA, GRAND_ERG, ROCS_KHAMSIN,
 	ORVENT, HAUTES_HERBES, COLLINES_ORVENT, LISIERE_ELENWE,
 	ELENWE, SYLVE_PROFONDE, CLAIRIERES,
-	KHAZDUR, CONTREFORTS, PENTES_KHAZDUR, NEIGES_KHAZDUR }
+	KHAZDUR, CONTREFORTS, PENTES_KHAZDUR, NEIGES_KHAZDUR,
+	AZUREA, LAC_MANA, JARDINS_AZUR, RUINES_FIL }
 
 const NOMS_ZONES := {
 	Zone.MER: "Le large",
@@ -46,6 +47,10 @@ const NOMS_ZONES := {
 	Zone.CONTREFORTS: "Les contreforts de Khazdur",
 	Zone.PENTES_KHAZDUR: "Les pentes de Khazdur",
 	Zone.NEIGES_KHAZDUR: "Les neiges de Khazdur",
+	Zone.AZUREA: "Azuréa — la cité des Arcanistes",
+	Zone.LAC_MANA: "Le lac de mana",
+	Zone.JARDINS_AZUR: "Les jardins suspendus",
+	Zone.RUINES_FIL: "Les ruines du Fil",
 }
 
 const BLOQUANTS := [Sol.EAU_PROFONDE, Sol.EAU, Sol.FALAISE, Sol.LAVE]
@@ -86,6 +91,8 @@ var arbres: Array = []     # [type, x tuile, y tuile]
 const CACHE := "user://carte_cache"
 ## Chaque région garde son propre cache : changer de région ne fait pas tout régénérer.
 var region := "hurlante"
+## Texture de certains sols propre à la région (remplace le fichier de COUCHES).
+var fichiers := {}
 ## Teinte de certains sols propre à la région (remplace celle de COUCHES).
 var teintes := {}
 ## Décor du désert : palmiers au lieu des arbres ronds, buissons épineux.
@@ -640,7 +647,7 @@ func _rendre() -> void:
 	# Chaque couche, en grille duale : la tuile (x, y) couvre les centres des cases (x, y) à (x+1, y+1).
 	for k in COUCHES.size():
 		var niveau := k + 1
-		var tex := _teinter(_tuile(COUCHES[k][1]), teintes.get(COUCHES[k][0], COUCHES[k][2]))
+		var tex := _teinter(_tuile(fichiers.get(COUCHES[k][0], COUCHES[k][1])), teintes.get(COUCHES[k][0], COUCHES[k][2]))
 		for y in range(-1, H):
 			for x in range(-1, W):
 				var m := 0

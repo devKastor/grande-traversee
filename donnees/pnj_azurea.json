@@ -1,0 +1,34 @@
+[
+ {
+  "id": "oriane_azur",
+  "nom": "Oriane",
+  "role": "messagère arcaniste",
+  "lieu": [
+   "borne",
+   3,
+   1
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "mage",
+   "peau": "olive",
+   "coiffure": "ch_longue_raie",
+   "cheveux": "black",
+   "yeux": "blue",
+   "barbe": "",
+   "tenue": "navy",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Curieuse, précise, elle prend des notes sur tout.",
+  "raison": "Que la route des crêtes reste ouverte.",
+  "quotidien": "Elle mesure la lueur de la borne avec un petit cristal.",
+  "salut": "Bienvenue à Azuréa ! Ne touche pas l'eau du lac. Enfin, pas tout de suite.",
+  "secours": [
+   "La Tour d'Azur, au nord de la place. On y étudie le Fil.",
+   "Les jardins suspendus, au nord. Les ruines du Fil, au sud.",
+   "Le lac de mana luit la nuit. Il ne gèle jamais."
+  ]
+ }
+]

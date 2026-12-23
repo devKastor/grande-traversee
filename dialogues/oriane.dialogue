@@ -43,4 +43,11 @@ Oriane: Elle respire ! Tu vois l'anneau ? La route des crêtes est ouverte : qua
 => FIN
 
 ~ fini
-Oriane: La borne chante. J'ai écrit à la Tour. Ils répondent toujours, mais jamais vite.
+Oriane: La borne chante, et la Tour a répondu : on t'attend à Azuréa. On y va ?
+- Allons à Azuréa. => partir
+- Pas encore. => FIN
+
+~ partir
+set crete = 1
+Oriane: Suis l'anneau de lumière. Et ne regarde pas trop le lac en arrivant : il donne le vertige.
+=> FIN
