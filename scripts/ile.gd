@@ -18,7 +18,8 @@ enum Zone { MER, AMBIOSSE, NORD, SUD, OUEST, VOLCAN, EST,
 	ORVENT, HAUTES_HERBES, COLLINES_ORVENT, LISIERE_ELENWE,
 	ELENWE, SYLVE_PROFONDE, CLAIRIERES,
 	KHAZDUR, CONTREFORTS, PENTES_KHAZDUR, NEIGES_KHAZDUR,
-	AZUREA, LAC_MANA, JARDINS_AZUR, RUINES_FIL }
+	AZUREA, LAC_MANA, JARDINS_AZUR, RUINES_FIL,
+	NORDHAL, TOUNDRA, TAIGA, GLACES }
 
 const NOMS_ZONES := {
 	Zone.MER: "Le large",
@@ -51,6 +52,10 @@ const NOMS_ZONES := {
 	Zone.LAC_MANA: "Le lac de mana",
 	Zone.JARDINS_AZUR: "Les jardins suspendus",
 	Zone.RUINES_FIL: "Les ruines du Fil",
+	Zone.NORDHAL: "Le Nordhal — le village des Guerriers du Nord",
+	Zone.TOUNDRA: "La toundra du Nordhal",
+	Zone.TAIGA: "La taïga",
+	Zone.GLACES: "Les glaces du Nordhal",
 }
 
 const BLOQUANTS := [Sol.EAU_PROFONDE, Sol.EAU, Sol.FALAISE, Sol.LAVE]
@@ -101,6 +106,7 @@ var steppe := false   # les Steppes : les buissons deviennent de l'herbe haute
 var sylve := false    # la Sylve : les buissons deviennent des fougères
 var buisson := ""     # une image de tuiles/ qui remplace les buissons (Azuréa : des fleurs d'azur)
 var pierre := false   # les Monts : les maisons sont de pierre, dedans comme dehors
+var nord := false     # le Nordhal : des maisons de bois, dedans comme dehors
 var arcane := false   # Azuréa : des dalles blanches et des cristaux qui luisent dans les maisons
 var couleurs_carte := {}   # les couleurs propres à une région sur la carte du coin (la neige des Monts)
 ## Lieux nommés de la région (nom -> case), en plus de ceux d'Ambiosse.

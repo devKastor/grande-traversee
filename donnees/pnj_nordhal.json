@@ -1,0 +1,34 @@
+[
+ {
+  "id": "eskil_nord",
+  "nom": "Eskil",
+  "role": "guerrier du Nord, gardien du cairn",
+  "lieu": [
+   "cairn",
+   2,
+   0
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barbare",
+   "peau": "light",
+   "coiffure": "ch_longue",
+   "cheveux": "white",
+   "yeux": "blue",
+   "barbe": "barbe_hiver",
+   "tenue": "navy",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Silencieux, immobile comme le cairn, il ne sourit jamais.",
+  "raison": "Que personne ne passe le cairn sans y être invité.",
+  "quotidien": "Il regarde vers le sud, vers les Monts, appuyé sur sa hache.",
+  "salut": "Te voilà au Nordhal. Le village est au nord, au milieu des sapins. Suis la fumée.",
+  "secours": [
+   "Le village est au nord, dans la clairière.",
+   "Les glaces sont plus haut. N'y va pas seul la première fois.",
+   "Le grand feu ne s'éteint jamais. Jamais."
+  ]
+ }
+]

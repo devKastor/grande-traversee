@@ -74,7 +74,7 @@ func construire(genre: String, p_origine: Vector2, desert_: bool) -> void:
 			var sx := 0 if x == 0 else (64 if x == lw - 1 else 32)
 			image.blend_rect(blocs, Rect2i(sx, 0, T, 96), Vector2i(x * T, 8))
 	else:
-		var mur := _ocre(_planche("inside")) if desert_ else (_ocre(_planche("inside"), 0.09, 0.45, 0.62) if sylve else _planche("inside"))
+		var mur := _ocre(_planche("inside")) if desert_ else (_ocre(_planche("inside"), 0.09, 0.45, 0.62) if sylve or nord else _planche("inside"))
 		for x in lw:
 			var sx := 0 if x == 0 else (64 if x == lw - 1 else 32)
 			image.blend_rect(mur, Rect2i(sx, 0, T, 104), Vector2i(x * T, 0))

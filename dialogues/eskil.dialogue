@@ -16,5 +16,16 @@ Eskil: Ce n'est pas pour toi. Pas encore. Reviens quand l'Enclume t'aura jugé.
 => FIN
 
 ~ juge
+[si sceaux >= 4] => appel
 Eskil: L'anneau de l'Enclume. Haldora t'a jugé.
 Eskil: Le nord ne t'appelle pas encore. Mais il a entendu ton nom. Quand il appellera, je serai là.
+
+~ appel
+Eskil: Quatre sceaux. Le nord t'appelle, maintenant. Je l'ai entendu cette nuit, dans le vent.
+- Passons le cairn. => passer
+- Pas encore. => FIN
+
+~ passer
+set nord = 1
+Eskil: Marche dans mes pas. Là-haut, la neige ment : elle cache la glace, et la glace cache l'eau.
+=> FIN

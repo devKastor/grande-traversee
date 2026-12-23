@@ -12,10 +12,11 @@ const BLOCS := [
 	["elenwe", "Sylve d'Elenwë", "Sylvains", Vector2(124, 226)],
 	["khazdur", "Monts Khazdur", "Nains, Guerriers du Nord", Vector2(282, 112)],
 	["azurea", "Azuréa", "Arcanistes", Vector2(470, 112)],
+	["nordhal", "Nordhal", "Guerriers du Nord", Vector2(214, 40)],
 ]
 ## Le Conclave des Gardiens, là où se touchent les Steppes, les Dunes et Azuréa.
 const CONCLAVE := Vector2(372, 150)
-const OUVERTS := ["hurlante", "sablerive", "nefra", "orvent", "elenwe", "khazdur", "azurea"]
+const OUVERTS := ["hurlante", "sablerive", "nefra", "orvent", "elenwe", "khazdur", "azurea", "nordhal"]
 const ECHELLE := 1.25
 
 
@@ -80,6 +81,15 @@ func preparer(region: String) -> void:
 		pointille.default_color = Color(0.22, 0.36, 0.62, 0.6)
 		for t in [t0, t0 + 0.07]:
 			pointille.add_point((BLOCS[5][3].lerp(BLOCS[6][3], t) + Vector2(50, 0).lerp(Vector2(-50, 0), t) + Vector2(0, sin(t * PI) * -12)) * ECHELLE)
+		add_child(pointille)
+	# La piste du cairn, des Monts vers le Nordhal : des pointillés gris, dans la neige.
+	for k in 6:
+		var t0 := k / 6.0
+		var pointille := Line2D.new()
+		pointille.width = 2.0
+		pointille.default_color = Color(0.36, 0.34, 0.4, 0.6)
+		for t in [t0, t0 + 0.09]:
+			pointille.add_point((BLOCS[5][3].lerp(BLOCS[7][3], t) + Vector2(-10, -16).lerp(Vector2(10, 18), t)) * ECHELLE)
 		add_child(pointille)
 	for b in BLOCS:
 		var ouvert: bool = b[0] in OUVERTS

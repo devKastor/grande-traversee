@@ -1,0 +1,16 @@
+# Eskil, au cairn côté Nordhal : l'accueil, et le retour vers les Monts.
+~ debut
+Eskil: Te voilà au Nordhal. Le village est au nord, au milieu des sapins. Suis la fumée.
+- Que trouve-t-on ici ? => nordhal
+- Redescendons aux Monts. => retour
+- Merci. => FIN
+
+~ nordhal
+Eskil: La toundra, ici. La taïga, plus haut : des sapins si serrés qu'il y fait nuit à midi. Au milieu, notre village, autour du grand feu.
+Eskil: Au nord, les glaces. Des lacs gelés où l'on marche, et d'autres où l'on ne marche qu'une fois.
+=> debut
+
+~ retour
+set nord = 1
+Eskil: Bien. Marche dans mes pas.
+=> FIN
