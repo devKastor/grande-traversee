@@ -194,3 +194,12 @@ Projet Godot 4.3 dans ce dossier. Lancer : `godot --path ~/Donnees/Projets/grand
 - **Habitants d'Ambiosse** (`donnees/pnj.json`) : Maëlle (doyenne), Corentin (pêcheur), Bastien (charpentier de la cogue), Ysolde (guérisseuse), Frère Aldric (prêtre), Anouk (apprentie cartographe). Chacun flâne autour de son coin, a un caractère, un quotidien et une raison de vivre (un besoin qui peut devenir une quête). **Noms et fiches provisoires : à valider par l'auteur avant d'entrer au coffre du lore.**
 - **Dialogues par IA locale** : E pour parler ; Ollama sur la machine du joueur (`qwen2.5:3b-instruct`, 127.0.0.1), réponse affichée au fil de l'écriture (~10-15 s sur ce processeur). Consigne = `donnees/lore.txt` (résumé du coffre, sans le secret d'Ovox) + fiche du PNJ. Mémoire par habitant dans `user://pnj/`. Sans Ollama, répliques toutes faites.
 - Pas encore là : créatures, combat, quêtes suivies par le jeu, découpage en cartes reliées (section 16).
+
+
+## 18. Décisions du 2026-12-22
+
+- **Rituel de passage des Exilés.** Au début du voyage, un Exilé accomplit le rituel et « sacrifie » l'aventurier. Ovox apparaît et lie sa volonté à la sienne : c'est pourquoi Ovox sait où chaque aventurier tombe et vient le relever. La scène est mythique, jamais sanglante.
+- **Lien fort.** Un PNJ guide l'apprend à l'aventurier par une quête. Le lien n'est pas permanent ; en changer demande une autre quête.
+- **Sac.** Places limitées, agrandies par achat au fil du jeu.
+- **Bestiaire.** Héréga est un monde à la faune riche et étrange, dans l'esprit de Pandora (créatures complexes, liées à leur biome, souvent lumineuses), sans jamais copier une créature existante.
+- **Musique.** Pistes enregistrées, jamais de MIDI.
