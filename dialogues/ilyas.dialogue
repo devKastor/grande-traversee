@@ -1,0 +1,39 @@
+# Ilyas, alchimiste : les racines-de-mirage des dunes.
+~ debut
+[si racines == 2] => fini
+[si racines == 1] => attente
+Ilyas: Oh ! Un voyageur. Tu ne serais pas, par hasard, porteur de racines-de-mirage ?
+Ilyas: Non ? Dommage. Je suis Ilyas, alchimiste. Je cherche un remède à la fièvre des dunes, celle qui fait voir des mirages.
+Ilyas: Les racines-de-mirage poussent sous le sable des dunes, au nord. Elles scintillent, on dirait de l'or qui respire.
+- Je t'en rapporte. => accepte
+- La fièvre des dunes ? => fievre
+- Une autre fois. => FIN
+
+~ fievre
+Ilyas: Les caravaniers qui restent trop longtemps au soleil voient des oasis partout. Ils s'y précipitent, et ne trouvent que du sable.
+Ilyas: Le remède est dans la racine même qui fait le mirage. L'alchimie aime ce genre d'ironie.
+- J'irai chercher tes racines. => accepte
+- Je retiens. => FIN
+
+~ accepte
+set racines = 1
+Ilyas: Trois racines suffiront. Ne les mange pas, surtout. Enfin… sauf si tu veux voir des chameaux qui dansent.
+=> FIN
+
+~ attente
+[si sac_racine >= 3] => livrer
+Ilyas: Trois racines-de-mirage, sous le sable des dunes, au nord. Elles scintillent.
+=> FIN
+
+~ livrer
+set racines = 2
+set sac_racine += -3
+set potions += 1
+set pieces += 15
+Ilyas: Magnifiques ! Tiens, une potion de ma fabrication, et quinze pièces.
+Ilyas: Il ne me manque plus que des fioles. Le verrier est parti… L'alchimie, c'est de la patience en bouteille. Sans bouteille, c'est juste de la patience.
+=> FIN
+
+~ fini
+Ilyas: La fièvre des dunes recule, {nom}. Trois caravaniers guéris cette semaine !
+=> FIN

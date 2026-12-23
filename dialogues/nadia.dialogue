@@ -1,0 +1,49 @@
+# Nadia, herboriste de la palmeraie : les épices de Saïna, puis les palmes d'aube.
+~ debut
+[si epices == 1] => epices
+=> normal
+
+~ epices
+[si epices_livrees >= 1] => normal
+Nadia: Oh, ce parfum… Ce sont mes épices de chez Saïna ! Merci, voyageur.
+set epices_livrees = 1
+set sac_epices += -1
+Nadia: Dis-lui que tout est arrivé, et que je la paierai en tisanes, comme toujours.
+=> normal
+
+~ normal
+[si palmes == 2] => fini
+[si palmes == 1] => attente
+Nadia: Chut… tu entends ? Les palmes chantent quand le vent vient de la mer.
+Nadia: Je suis Nadia. Je cueille ce que la palmeraie et les dunes veulent bien me donner.
+Nadia: J'aurais besoin de palmes d'aube. Elles poussent ici, au cœur de la palmeraie, et brillent d'un rose doré.
+- Je t'en cueille. => accepte
+- L'herboristerie, ça s'apprend ? => metier
+- Une autre fois. => FIN
+
+~ metier
+Nadia: Bien sûr. Mais d'abord, il faut savoir reconnaître. Rapporte-moi des palmes d'aube, et je te montrerai.
+- D'accord. => accepte
+- Plus tard. => FIN
+
+~ accepte
+set palmes = 1
+Nadia: Quatre palmes suffiront. Et laisse toujours les plus jeunes : elles feront les palmes de demain.
+=> FIN
+
+~ attente
+[si sac_palme >= 4] => livrer
+Nadia: Quatre palmes d'aube, au cœur de la palmeraie. Elles brillent d'un rose doré.
+=> FIN
+
+~ livrer
+set palmes = 2
+set sac_palme += -4
+set pieces += 20
+Nadia: Elles sont parfaites. Tu as la main douce, ça se voit.
+Nadia: Quand tu voudras apprendre l'herboristerie pour de bon, reviens me voir. Je t'apprendrai à cueillir sans abîmer.
+=> FIN
+
+~ fini
+Nadia: La palmeraie te salue, {nom}. Elle se souvient de ceux qui la respectent.
+=> FIN

@@ -1,0 +1,42 @@
+# Saïna, princesse marchande : le souk, et les épices pour Nadia.
+~ debut
+[si epices == 2] => fini
+[si epices == 1] => attente
+Saïna: Approche, approche ! Bienvenue au souk de Saïna, le plus grand de la côte.
+Saïna: Épices, tissus, potions, cordes… Tout ce que la mer apporte et tout ce que le sable donne.
+- Montre-moi ce que tu vends. => boutique
+- Tu as du travail pour moi ? => travail
+- Je regarde seulement. => FIN
+
+~ boutique
+set boutique = 1
+Saïna: Choisis bien. Ici, on ne rend pas, on échange.
+=> FIN
+
+~ travail
+Saïna: Du travail ? Ha ! J'aime les voyageurs qui ont les mains vides et les poches trouées.
+Saïna: Nadia, l'herboriste de la palmeraie, m'a commandé ce paquet d'épices. Porte-le-lui, et je te paierai la course.
+- C'est d'accord. => accepte
+- Pas maintenant. => FIN
+
+~ accepte
+set epices = 1
+set sac_epices += 1
+Saïna: Ne l'ouvre pas : ça fait éternuer les créatures pendant trois jours. La palmeraie est au sud-ouest du port.
+=> FIN
+
+~ attente
+[si epices_livrees >= 1] => rendre
+Saïna: Nadia t'attend à la palmeraie. Les épices ne se gardent pas éternellement, tu sais.
+=> FIN
+
+~ rendre
+set epices = 2
+set pieces += 20
+Saïna: Nadia les a reçues ? Parfait. Voilà vingt pièces, et le souk t'est ouvert quand tu veux.
+=> FIN
+
+~ fini
+Saïna: Mon coursier préféré ! Tu viens acheter, ou tu viens me faire rire ?
+- Montre-moi ce que tu vends. => boutique
+- Au revoir. => FIN

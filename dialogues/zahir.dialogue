@@ -1,0 +1,13 @@
+# Zahir, maître de l'Arène des Mirages (l'arène ouvrira plus tard).
+~ debut
+Zahir: Tu regardes mes yeux ou le sable derrière moi ? Les deux mentent, parfois.
+Zahir: Je suis Zahir. Je garde l'Arène des Mirages, à l'ouest du souk.
+- Qu'est-ce que l'arène ? => arene
+- Rien. => FIN
+
+~ arene
+Zahir: Une épreuve. Pas un combat pour le plaisir : une épreuve pour l'esprit, pour les créatures et pour leur maître.
+Zahir: Celui qui la réussit reçoit le Sceau des Marcheurs. Avec lui, tes créatures pourront grandir plus haut encore.
+Zahir: Mais l'arène ne s'ouvre pas aux nouveaux venus. Reviens quand ton équipe sera aguerrie.
+set arene_vue = 1
+=> FIN

@@ -1,0 +1,44 @@
+# Rahim, maître du port : l'hospitalité des Marcheurs, l'eau d'abord.
+~ debut
+[si eau == 2] => fini
+[si eau == 1] => attente
+Rahim: Que l'eau te soit douce, voyageur. Tu arrives de La Hurlante, sur la cogue de Bastien ?
+Rahim: Je suis Rahim, maître du port. Chez les Marcheurs du désert, on ne parle jamais affaires avant d'avoir bu.
+Rahim: Le puits est au milieu du souk. Va boire, puis reviens me voir : je te dirai qui est qui à Sablerive.
+- J'y vais. => accepte
+- Je n'ai pas soif. => pas_soif
+
+~ pas_soif
+Rahim: Ici, tout le monde a soif. Seulement, certains ne le savent pas encore.
+- Bon, j'y vais. => accepte
+- Plus tard. => FIN
+
+~ accepte
+set eau = 1
+Rahim: Bois lentement. Le désert punit ceux qui se pressent.
+=> FIN
+
+~ attente
+[si puits_bu >= 1] => rendre
+Rahim: Le puits est au milieu du souk, entre les étals et les tentes.
+=> FIN
+
+~ rendre
+set eau = 2
+set pieces += 15
+Rahim: Bien. Maintenant, tu es notre invité, et personne ici ne te refusera l'ombre.
+Rahim: Écoute : Saïna tient le souk. Oumar, le maçon, rebâtit ce que les tempêtes abattent. Kadir, le forgeron, attend sa forge.
+Rahim: Nadia cueille à la palmeraie, Dagna pioche les Dents Rouges à l'ouest, et Ilyas distille dans sa maison au sud de la rue.
+Rahim: Et Zahir… Zahir garde l'Arène des Mirages. Ne le fais pas attendre, mais ne le fais pas rire non plus.
+Rahim: Prends ces quinze pièces : le port souhaite la bienvenue à ses invités.
+=> FIN
+
+~ fini
+Rahim: L'eau t'a fait du bien, je le vois. Sablerive est à toi, {nom}.
+- Parle-moi de Khar-Ashan. => khar
+- Au revoir. => FIN
+
+~ khar
+Rahim: Le grand désert commence derrière les dunes. Les caravanes y vont d'oasis en oasis, jusqu'à Néfra.
+Rahim: On dit qu'un dragon y vole quand le vent se lève. Les anciens l'appellent Khamsin. Moi, je ne l'ai jamais vu. Et je ne veux pas le voir.
+=> FIN

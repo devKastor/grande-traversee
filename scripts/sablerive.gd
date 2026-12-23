@@ -132,7 +132,7 @@ func _ambiosse() -> void:
 			arbres.append([Deco.ARBRE_ROND, c[0], c[1]])
 	batiments.append(["bateau", cote + 4, vy + 2, 0])
 	lieux = {"souk": Vector2i(vx - 8, vy + 6), "capitainerie": Vector2i(vx + 10, vy - 1),
-		"puits": Vector2i(vx - 8, vy + 10), "palmeraie": Vector2i(int(W * 0.52), int(H * 0.62) - 6)}
+		"puits": Vector2i(vx - 8, vy + 10), "dents_rouges": Vector2i(int(W * 0.3) - 6, vy + 1), "palmeraie": Vector2i(int(W * 0.52), int(H * 0.62) - 6)}
 	depart = Vector2((cote - 3) * T + 16, vy * T + 28)
 
 

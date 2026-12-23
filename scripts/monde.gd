@@ -24,7 +24,8 @@ const PanneauBestiaire = preload("res://scripts/panneau_bestiaire.gd")
 const PanneauRanch = preload("res://scripts/panneau_ranch.gd")
 const Ranch = preload("res://scripts/ranch.gd")
 const Suivi = preload("res://scripts/suivi.gd")
-const SAC_DE := {"bois_ramasse": "sac_branche", "mousses_ramassees": "sac_mousse"}
+const SAC_DE := {"bois_ramasse": "sac_branche", "mousses_ramassees": "sac_mousse", "palmes_ramassees": "sac_palme",
+	"racines_ramassees": "sac_racine", "argile_ramassee": "sac_argile"}
 const EQUIPE_MAX := 6
 const LIEUX_CARTE := ["NORD", "SUD", "OUEST", "VOLCAN"]
 const PORTEE := 44.0
@@ -434,7 +435,8 @@ func _a_suivre() -> Array:
 		if n >= q["sur"]:
 			l.append({"id": q["id"], "titre": q["titre"], "but": "C'est fait : retourne voir %s." % q["qui"], "qui": q["qui"]})
 		else:
-			l.append({"id": q["id"], "titre": q["titre"], "but": "%s (%d/%d)" % [q["but"], n, q["sur"]], "qui": ""})
+			l.append({"id": q["id"], "titre": q["titre"], "but": "%s (%d/%d)" % [q["but"], n, q["sur"]],
+				"qui": q.get("vers", ""), "def": q})
 	return l
 
 
@@ -451,6 +453,14 @@ func _cible(q: Dictionary) -> Vector2:
 			var compteur := "bois_ramasse" if q["id"] == "bois" else "mousses_ramassees"
 			for o in objets:
 				if is_instance_valid(o) and o.compteur == compteur and joueur.position.distance_to(o.position) < joueur.position.distance_to(meilleur):
+					meilleur = o.position
+		_ when q.has("def") and q["def"].get("region", region) != region:
+			return Vector2.INF
+		_ when q.has("def") and q["def"].has("lieu"):
+			return ile.lieu(q["def"]["lieu"], 0, 0)
+		_ when q.has("def") and q["def"]["id"] not in ["poissons", "carte"]:
+			for o in objets:
+				if is_instance_valid(o) and o.compteur == q["def"]["compte"] and joueur.position.distance_to(o.position) < joueur.position.distance_to(meilleur):
 					meilleur = o.position
 		"poissons":
 			for p in _sable_noir:
@@ -729,7 +739,7 @@ func _couper() -> void:
 		hud.dire("Ce sapin a déjà donné une branche. Elle repoussera.", "branche")
 		return
 	if not Sac.peut_ajouter(quetes, "sac_branche"):
-		hud.dire("Ton sac est plein. La Halle d'Ambiosse vend des places en plus.", "sac")
+		hud.dire("Ton sac est plein. %s vend des places en plus." % ("Le souk de Saïna" if region == "sablerive" else "La Halle d'Ambiosse"), "sac")
 		Style.jouer("rate", -8.0)
 		return
 	_coupe = 0.9
@@ -756,7 +766,7 @@ func _ramasser(o) -> void:
 	var cle: String = SAC_DE.get(o.compteur, "")
 	if cle != "" and not Sac.peut_ajouter(quetes, cle):
 		if _sac_plein_dit <= 0.0:
-			hud.dire("Ton sac est plein. La Halle d'Ambiosse vend des places en plus.", "sac")
+			hud.dire("Ton sac est plein. %s vend des places en plus." % ("Le souk de Saïna" if region == "sablerive" else "La Halle d'Ambiosse"), "sac")
 			Style.jouer("rate", -8.0)
 			_sac_plein_dit = 3.0
 		return
@@ -903,6 +913,13 @@ func _process(_delta: float) -> void:
 			quetes["lieux_vus"] = int(quetes.get("lieux_vus", 0)) + 1
 			if int(quetes.get("carte", 0)) == 1:
 				hud.dire("Anouk sera contente : %d coin(s) de l'île sur 4." % quetes["lieux_vus"], "lieu")
+	# Les quêtes « aller voir un lieu » : le puits du souk, par exemple.
+	for q in Quetes.QUETES:
+		if q.has("lieu") and q.get("region", region) == region and int(quetes.get(q["id"], 0)) == 1 \
+				and int(quetes.get(q["compte"], 0)) < q["sur"] and joueur.position.distance_to(ile.lieu(q["lieu"], 0, 0)) < 56.0:
+			quetes[q["compte"]] = q["sur"]
+			hud.dire("%s : c'est fait. Retourne voir %s." % [q["titre"], q["qui"]], "quete")
+			Style.jouer("quete", -4.0)
 	if not quetes.has("cote_sud_vue") and ile.sol_px(joueur.position) == Ile.Sol.SABLE_NOIR:
 		quetes["cote_sud_vue"] = 1
 		hud.dire("L'eau de la côte noire luit d'une lueur violette…", "lieu")

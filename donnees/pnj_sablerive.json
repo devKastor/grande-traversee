@@ -30,5 +30,261 @@
    "Les Marcheurs du désert disent que l'eau vaut plus que l'or. Ici, je les crois.",
    "Ne t'éloigne pas du port sans eau."
   ]
+ },
+ {
+  "id": "rahim",
+  "nom": "Rahim",
+  "role": "maître du port de Sablerive",
+  "lieu": [
+   "capitainerie",
+   0,
+   0
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "paladin",
+   "peau": "brown",
+   "coiffure": "ch_rase",
+   "cheveux": "black",
+   "yeux": "brown",
+   "barbe": "barbe_pleine",
+   "tenue": "navy",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Solennel et hospitalier, il ne parle jamais affaires avant d'avoir offert l'eau.",
+  "raison": "Que chaque navire reparte de Sablerive plus riche qu'il n'est arrivé, et chaque voyageur aussi.",
+  "quotidien": "Il compte les caisses, accueille les bateaux et règle les querelles des quais.",
+  "salut": "Que l'eau te soit douce, voyageur. Avant toute chose, as-tu bu ?",
+  "secours": [
+   "Ici, l'eau vaut plus que l'or.",
+   "Les caravanes partent vers les dunes quand le vent tombe.",
+   "La capitainerie garde les registres de tout ce qui entre au port."
+  ]
+ },
+ {
+  "id": "saina",
+  "nom": "Saïna",
+  "role": "princesse marchande des Marcheurs du désert",
+  "lieu": [
+   "souk",
+   0,
+   0
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "barde",
+   "peau": "amber",
+   "coiffure": "ch_longue",
+   "cheveux": "black",
+   "yeux": "yellow",
+   "barbe": "",
+   "tenue": "maroon",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Vive, rieuse, redoutable en affaires ; elle connaît le prix de tout et la valeur de chacun.",
+  "raison": "Que le souk de Sablerive soit le plus grand de la côte, et que personne n'y soit volé.",
+  "quotidien": "Elle tient le souk, achète et vend, et envoie des commissions partout dans la région.",
+  "salut": "Approche, approche ! Au souk de Saïna, même le sable a un prix. Mais pour toi, ami, un prix d'ami.",
+  "secours": [
+   "Achète, vends, mais ne marchande jamais l'eau.",
+   "Mes caravanes vont jusqu'à l'oasis de Néfra.",
+   "Un bon marchand connaît tous les métiers du port."
+  ]
+ },
+ {
+  "id": "oumar",
+  "nom": "Oumar",
+  "role": "maçon de Sablerive",
+  "lieu": [
+   "maison",
+   0,
+   0
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barbare",
+   "peau": "bronze",
+   "coiffure": "ch_courte",
+   "cheveux": "dark_brown",
+   "yeux": "brown",
+   "barbe": "barbe_courte",
+   "tenue": "brown",
+   "style": "legere",
+   "fantaisie": ""
+  },
+  "personnalite": "Bourru, patient, fier de ses murs qui tiennent depuis trois générations.",
+  "raison": "Que Sablerive tienne debout, brique après brique, tempête après tempête.",
+  "quotidien": "Il moule des briques de terre crue avec l'argile de l'oued et répare les murs après les tempêtes.",
+  "salut": "Attention, le mortier est frais. Tu cherches quelqu'un ?",
+  "secours": [
+   "Une brique de terre crue, c'est de l'argile, de la paille et du soleil.",
+   "L'oued est à sec, mais son argile est la meilleure de la côte.",
+   "Kadir attend sa forge. Il l'aura."
+  ]
+ },
+ {
+  "id": "kadir",
+  "nom": "Kadir",
+  "role": "forgeron sans forge",
+  "lieu": [
+   "maison",
+   2,
+   0
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barbare",
+   "peau": "taupe",
+   "coiffure": "ch_ebouriffee",
+   "cheveux": "chestnut",
+   "yeux": "gray",
+   "barbe": "barbe_hiver",
+   "tenue": "red",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Colérique mais tendre, il tourne en rond depuis que la tempête a couché sa forge.",
+  "raison": "Rallumer son feu et forger des lames dignes des voyageurs.",
+  "quotidien": "Il répare ce qu'il peut à froid, en grommelant contre le vent.",
+  "salut": "Une forge sans feu, c'est un forgeron sans mains. Qu'est-ce que tu veux ?",
+  "secours": [
+   "La tempête a couché ma forge. Oumar doit la remonter.",
+   "Le fer des Dents Rouges est le meilleur de la côte.",
+   "Sans forge, pas de lames. Sans lames, pas de voyageurs."
+  ]
+ },
+ {
+  "id": "nadia",
+  "nom": "Nadia",
+  "role": "herboriste de la palmeraie",
+  "lieu": [
+   "palmeraie",
+   0,
+   0
+  ],
+  "rayon": 3,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "pretre",
+   "peau": "olive",
+   "coiffure": "ch_tresse",
+   "cheveux": "dark_brown",
+   "yeux": "green",
+   "barbe": "",
+   "tenue": "green",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Douce et précise, elle parle aux plantes comme à des enfants sages.",
+  "raison": "Que chaque plante cueillie soit remplacée par une autre qui pousse.",
+  "quotidien": "Elle cueille et fait sécher les plantes de la palmeraie et des dunes.",
+  "salut": "Chut… tu entends ? Les palmes chantent quand le vent vient de la mer.",
+  "secours": [
+   "On ne cueille jamais tout : on laisse de quoi repousser.",
+   "La palme d'aube ne s'ouvre qu'au lever du soleil.",
+   "Les racines-de-mirage brillent sous le sable des dunes."
+  ]
+ },
+ {
+  "id": "dagna",
+  "nom": "Dagna",
+  "role": "mineuse des Dents Rouges",
+  "lieu": [
+   "dents_rouges",
+   0,
+   0
+  ],
+  "rayon": 3,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "barbare",
+   "peau": "light",
+   "coiffure": "ch_queue_haute",
+   "cheveux": "ginger",
+   "yeux": "blue",
+   "barbe": "",
+   "tenue": "maroon",
+   "style": "legere",
+   "fantaisie": ""
+  },
+  "personnalite": "Franche, infatigable, elle tape la roche en chantant les vieilles chansons des Monts Khazdur.",
+  "raison": "Trouver le filon que personne n'a trouvé.",
+  "quotidien": "Elle pioche les mesas rouges et vend son minerai au port.",
+  "salut": "Ho ! Pas trop près, ça tombe ! Tu viens voir les Dents Rouges ?",
+  "secours": [
+   "La roche rouge, c'est du fer. La roche qui brille, c'est mieux.",
+   "Je viens des Monts Khazdur, très au nord. La roche y est grise et froide.",
+   "Une bonne pioche vaut dix épées."
+  ]
+ },
+ {
+  "id": "ilyas",
+  "nom": "Ilyas",
+  "role": "alchimiste de Sablerive",
+  "lieu": [
+   "maison",
+   3,
+   0
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "mage",
+   "peau": "amber",
+   "coiffure": "ch_longue_raie",
+   "cheveux": "white",
+   "yeux": "yellow",
+   "barbe": "barbe_courte",
+   "tenue": "purple",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Distrait, curieux de tout, il parle vite et oublie de manger.",
+  "raison": "Distiller le remède qui guérira la fièvre des dunes.",
+  "quotidien": "Il distille, mélange et note tout dans des carnets couverts de sable.",
+  "salut": "Oh ! Un voyageur. Tu ne serais pas, par hasard, porteur de racines-de-mirage ?",
+  "secours": [
+   "Sans fioles, pas de potions. Et le verrier de Sablerive est parti.",
+   "Une racine-de-mirage, bien distillée, guérit la fièvre des dunes.",
+   "L'alchimie, c'est de la patience en bouteille."
+  ]
+ },
+ {
+  "id": "zahir",
+  "nom": "Zahir",
+  "role": "maître de l'Arène des Mirages",
+  "lieu": [
+   "souk",
+   6,
+   3
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "assassin",
+   "peau": "brown",
+   "coiffure": "ch_rase",
+   "cheveux": "black",
+   "yeux": "gray",
+   "barbe": "barbe_courte",
+   "tenue": "black",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Calme, mystérieux, il juge un voyageur d'un seul regard.",
+  "raison": "Que seuls les plus dignes reçoivent le Sceau des Marcheurs.",
+  "quotidien": "Il prépare les épreuves de l'Arène des Mirages et observe les voyageurs qui passent au souk.",
+  "salut": "Tu regardes mes yeux ou le sable derrière moi ? Les deux mentent, parfois.",
+  "secours": [
+   "L'Arène des Mirages éprouve les créatures autant que leur maître.",
+   "Celui qui gagne le Sceau des Marcheurs peut aller plus loin.",
+   "Reviens quand ton équipe sera prête."
+  ]
  }
 ]

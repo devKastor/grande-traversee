@@ -1,0 +1,26 @@
+# Dagna, mineuse des Dents Rouges.
+~ debut
+[si filon == 2] => fini
+[si filon == 1] => rendre
+Dagna: Ho ! Pas trop près, ça tombe ! Tu viens voir les Dents Rouges ?
+Dagna: Je suis Dagna, des Monts Khazdur. Ici, la roche est rouge parce qu'elle est pleine de fer.
+Dagna: Tu as fait le chemin jusqu'ici à pied : ça mérite un salut de mineuse.
+set filon = 1
+set dents_vues = 1
+=> rendre
+
+~ rendre
+set filon = 2
+set pieces += 10
+Dagna: Tiens, dix pièces. Pour la peine d'être venu jusqu'au bout de la route.
+Dagna: Quand le forgeron aura sa forge, il voudra du fer. Ce jour-là, je t'apprendrai à piocher.
+=> FIN
+
+~ fini
+Dagna: La roche chante aujourd'hui, {nom}. Écoute : tac, tac, tac.
+- Parle-moi des Monts Khazdur. => khazdur
+- Bon courage. => FIN
+
+~ khazdur
+Dagna: Des montagnes grises, des mines profondes, et des forges qui ne s'éteignent jamais. Le froid y mord, mais le fer y est honnête.
+=> FIN

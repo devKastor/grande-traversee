@@ -71,6 +71,13 @@ func _ready() -> void:
 				await get_tree().process_frame
 			for i in 30:
 				await get_tree().process_frame
+		if "--lieu" in args:
+			# Place l'aventurier à un lieu nommé de la région (souk, palmeraie, dents_rouges…).
+			for i in 10:
+				await get_tree().process_frame
+			m.joueur.position = m.ile.lieu(args[args.find("--lieu") + 1], 0, 3)
+			for i in 30:
+				await get_tree().process_frame
 		if "--rampe" in args:
 			# Place l'aventurier au pied de la rampe du volcan.
 			for i in m.ile.W * m.ile.H:

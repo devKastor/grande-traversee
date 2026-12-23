@@ -1,5 +1,5 @@
 extends RefCounted
-## Les quêtes de La Hurlante : ce que le journal (touche J) affiche selon l'état des quêtes.
+## Les quêtes de La Hurlante et de Sablerive : ce que le journal (touche J) affiche selon l'état des quêtes.
 ## L'état vit dans monde.quetes (sauvegardé) ; les dialogues le changent avec « set ».
 ## Valeur de chaque quête : 0 = inconnue, 1 = en cours, 2 = accomplie.
 
@@ -12,12 +12,26 @@ const QUETES := [
 		"but": "Aller voir la côte de sable noir, au sud.", "compte": "cote_sud_vue", "sur": 1},
 	{"id": "carte", "titre": "La carte de La Hurlante", "qui": "Anouk",
 		"but": "Voir le nord, le sud, l'ouest et le volcan.", "compte": "lieux_vus", "sur": 4},
+	# Sablerive
+	{"id": "eau", "titre": "L'eau d'abord", "qui": "Rahim", "region": "sablerive", "lieu": "puits",
+		"but": "Boire au puits, au milieu du souk.", "compte": "puits_bu", "sur": 1},
+	{"id": "epices", "titre": "Les épices de Nadia", "qui": "Saïna", "region": "sablerive", "vers": "Nadia",
+		"but": "Porter le paquet d'épices à Nadia, à la palmeraie.", "compte": "epices_livrees", "sur": 1},
+	{"id": "palmes", "titre": "Les palmes d'aube", "qui": "Nadia", "region": "sablerive",
+		"but": "Cueillir 4 palmes d'aube au cœur de la palmeraie.", "compte": "palmes_ramassees", "sur": 4},
+	{"id": "argile", "titre": "L'argile de l'oued", "qui": "Oumar", "region": "sablerive",
+		"but": "Rapporter 6 mottes d'argile de l'oued à sec, au sud.", "compte": "argile_ramassee", "sur": 6},
+	{"id": "racines", "titre": "Les racines-de-mirage", "qui": "Ilyas", "region": "sablerive",
+		"but": "Trouver 3 racines-de-mirage sous le sable des dunes, au nord.", "compte": "racines_ramassees", "sur": 3},
 ]
 
 ## Objets à ramasser : [compteur, nom affiché, zone, sol, nombre posé, couleur de la lueur, icône]
 const OBJETS := [
 	["bois_ramasse", "Branche de lande", "OUEST", "LANDE", 7, Color("e8c27a"), "branche"],
 	["mousses_ramassees", "Mousse lumineuse", "SUD", "JUNGLE", 9, Color("8dffb0"), "mousse"],
+	["palmes_ramassees", "Palme d'aube", "PALMERAIE", "JUNGLE", 7, Color("ffb38a"), "palme"],
+	["racines_ramassees", "Racine-de-mirage", "DUNES", "SABLE", 8, Color("ffd24a"), "racine"],
+	["argile_ramassee", "Argile de l'oued", "OUED", "TERRE_ARIDE", 12, Color("e0806a"), "argile"],
 ]
 
 
@@ -34,5 +48,5 @@ static func journal(etat: Dictionary) -> String:
 		elif v == 2:
 			faites += "[color=#9a8f78]✓ %s — %s[/color]\n" % [q["titre"], q["qui"]]
 	if en_cours == "" and faites == "":
-		return "Aucune quête pour l'instant. Parle aux Exilés d'Ambiosse : chacun a besoin d'un coup de main."
+		return "Aucune quête pour l'instant. Parle aux habitants : chacun a besoin d'un coup de main."
 	return en_cours + ("[b]Accomplies[/b]\n" + faites if faites != "" else "")

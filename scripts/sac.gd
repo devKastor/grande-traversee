@@ -7,7 +7,9 @@ const PLACES_DEPART := 6
 const PLACES_MAX := 12
 ## [clé dans l'état, nom, icône]
 const OBJETS := [["potions", "Potion de soin", "potion"], ["sac_branche", "Branche de lande", "branche"],
-	["sac_mousse", "Mousse lumineuse", "mousse"]]
+	["sac_mousse", "Mousse lumineuse", "mousse"], ["sac_palme", "Palme d'aube", "palme"],
+	["sac_racine", "Racine-de-mirage", "racine"], ["sac_argile", "Argile de l'oued", "argile"],
+	["sac_epices", "Paquet d'épices", "epices"]]
 
 
 static func places(etat: Dictionary) -> int:

@@ -1,0 +1,37 @@
+# Oumar, maçon : l'argile de l'oued, pour les briques de la forge de Kadir.
+~ debut
+[si argile == 2] => fini
+[si argile == 1] => attente
+Oumar: Attention, le mortier est frais. Tu cherches quelqu'un ?
+Oumar: Je suis Oumar, maçon. La dernière tempête a couché la forge de Kadir. Je dois la remonter, mais il me manque de l'argile.
+Oumar: La meilleure argile de la côte dort dans l'oued à sec, au sud. Il m'en faudrait six mottes.
+- Je t'en rapporte. => accepte
+- Pourquoi pas des pierres ? => pierres
+- Pas maintenant. => FIN
+
+~ pierres
+Oumar: La pierre garde le froid. La terre crue garde la fraîcheur le jour et la chaleur la nuit. Le désert nous l'a appris.
+- Je vais chercher ton argile. => accepte
+- Je retiens. => FIN
+
+~ accepte
+set argile = 1
+Oumar: Six mottes, de la rouge, pas de la grise. Tu la trouveras au fond de l'oued, en suivant le lit vers l'ouest.
+=> FIN
+
+~ attente
+[si sac_argile >= 6] => livrer
+Oumar: Six mottes d'argile rouge, au fond de l'oued, au sud. Kadir s'impatiente, et moi aussi.
+=> FIN
+
+~ livrer
+set argile = 2
+set sac_argile += -6
+set pieces += 25
+Oumar: Belle argile ! Avec ça, je moulerai les briques. Il faudra qu'elles sèchent au soleil.
+Oumar: Dis à Kadir que sa forge renaîtra. Et reviens me voir : on ne bâtit pas une forge tout seul.
+=> FIN
+
+~ fini
+Oumar: Les briques sèchent. Le soleil travaille pour nous, {nom}.
+=> FIN

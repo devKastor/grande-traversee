@@ -1,0 +1,17 @@
+# Kadir, forgeron sans forge.
+~ debut
+[si argile == 2] => espoir
+Kadir: Une forge sans feu, c'est un forgeron sans mains. Qu'est-ce que tu veux ?
+Kadir: La tempête a couché ma forge. Trois jours que je tourne en rond.
+- Je peux t'aider ? => aider
+- Courage. => FIN
+
+~ aider
+Kadir: Moi, je forge. Bâtir, c'est le métier d'Oumar. Va le voir : il te dira ce qu'il lui manque.
+Kadir: Et quand mon feu reprendra, je t'apprendrai à travailler le fer. Promis.
+=> FIN
+
+~ espoir
+Kadir: Oumar m'a dit que tu lui avais rapporté l'argile. Les briques sèchent !
+Kadir: Bientôt, mon feu reprendra. Et je n'oublie jamais ceux qui m'ont aidé, {nom}.
+=> FIN
