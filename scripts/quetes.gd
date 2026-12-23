@@ -35,6 +35,14 @@ const QUETES := [
 		"but": "Descendre à Tal-Ashir, au bout de la piste des dunes, et faire taire le Gardien ensablé.", "compte": "tal_ashir_boss", "sur": 1},
 	{"id": "sceau", "titre": "Le Sceau des Marcheurs", "qui": "Zahir", "region": "sablerive", "cap": "arene",
 		"but": "Vaincre Samira et Tarek, puis Zahir, dans l'Arène des Mirages (à l'ouest du souk).", "compte": "arenes_gagnees", "sur": 3},
+	{"id": "cristaux", "titre": "Le sel des cuvettes", "qui": "Baraka", "region": "nefra",
+		"but": "Ramasser 5 cristaux de sel dans les cuvettes de terre dure du Grand Erg.", "compte": "sel_ramasse", "sur": 5},
+	{"id": "gourde", "titre": "La gourde de Nour", "qui": "Nour", "region": "nefra", "vers": "Leïla",
+		"but": "Porter la gourde de Nour à Leïla, au bord du lac.", "compte": "gourde_livree", "sur": 1},
+	{"id": "rocs", "titre": "Les Rocs sur la carte", "qui": "Yasmina", "region": "nefra", "lieu": "rocs",
+		"but": "Aller jusqu'aux Rocs du Khamsin, au nord-est, pour que Yasmina les dessine.", "compte": "rocs_vus", "sur": 1},
+	{"id": "fer_nain", "titre": "Du fer pour Khazdur", "qui": "Orvald", "region": "nefra",
+		"but": "Rapporter 2 lingots de fer (forgés chez Kadir, à Sablerive) à Orvald, au caravansérail.", "compte": "sac_lingot_fer", "sur": 2},
 ]
 
 ## Objets à ramasser : [compteur, nom affiché, zone, sol, nombre posé, couleur de la lueur, icône]
@@ -44,6 +52,7 @@ const OBJETS := [
 	["palmes_ramassees", "Palme d'aube", "PALMERAIE", "JUNGLE", 7, Color("ffb38a"), "palme"],
 	["racines_ramassees", "Racine-de-mirage", "DUNES", "SABLE", 8, Color("ffd24a"), "racine"],
 	["argile_ramassee", "Argile de l'oued", "OUED", "TERRE_ARIDE", 12, Color("e0806a"), "argile"],
+	["sel_ramasse", "Cristal de sel", "GRAND_ERG", "TERRE_ARIDE", 10, Color("f4f4ff"), "sel"],
 ]
 
 

@@ -30,5 +30,197 @@
    "Les Rocs du Khamsin, au nord-est : n'y va pas seul.",
    "Le lac de Néfra ne s'assèche jamais. Personne ne sait pourquoi."
   ]
+ },
+ {
+  "id": "leila",
+  "nom": "Leïla",
+  "role": "gardienne du lac",
+  "lieu": [
+   "lac",
+   -3,
+   2
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "pretre",
+   "peau": "brown",
+   "coiffure": "ch_longue",
+   "cheveux": "black",
+   "yeux": "blue",
+   "barbe": "",
+   "tenue": "teal",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Douce et grave, elle parle bas, comme pour ne pas réveiller l'eau.",
+  "raison": "Que le lac de Néfra ne tarisse jamais.",
+  "quotidien": "Elle mesure l'eau chaque matin avec une corde à nœuds.",
+  "salut": "L'eau t'a vu arriver. Elle voit tout le monde.",
+  "secours": [
+   "Le lac ne baisse jamais. Jamais.",
+   "On dit qu'une source monte du fond du monde.",
+   "Bois, voyageur. Ici, l'eau est offerte."
+  ]
+ },
+ {
+  "id": "baraka",
+  "nom": "Baraka",
+  "role": "maître du sel",
+  "lieu": [
+   "marche",
+   3,
+   1
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barbare",
+   "peau": "taupe",
+   "coiffure": "ch_rase",
+   "cheveux": "black",
+   "yeux": "brown",
+   "barbe": "barbe_courte",
+   "tenue": "red",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Gros rire, grosses mains, il pèse tout et ne se trompe jamais.",
+  "raison": "Que le sel de Néfra se vende jusqu'aux Monts Khazdur.",
+  "quotidien": "Il pèse, troque et raconte des histoires de caravanes.",
+  "salut": "Du sel, du sel, du sel blanc comme la lune !",
+  "secours": [
+   "Le sel des cuvettes est le meilleur du désert.",
+   "Un caravanier sans sel, c'est un caravanier mort.",
+   "Reviens avec des pièces, je reviens avec des sourires."
+  ]
+ },
+ {
+  "id": "orvald",
+  "nom": "Orvald",
+  "role": "marchand nain de Khazdur",
+  "lieu": [
+   "capitainerie",
+   0,
+   0
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "paladin",
+   "peau": "light",
+   "coiffure": "ch_courte",
+   "cheveux": "chestnut",
+   "yeux": "gray",
+   "barbe": "barbe_hiver",
+   "tenue": "brown",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Bougon, frileux même au désert, mais d'une honnêteté de granit.",
+  "raison": "Rapporter du bon fer aux forges de Khazdur.",
+  "quotidien": "Il compte ses lingots au caravansérail et se plaint de la chaleur.",
+  "salut": "Trop chaud. Beaucoup trop chaud. Tu as du fer ?",
+  "secours": [
+   "Les forges de Khazdur ne s'éteignent jamais.",
+   "Le fer des Dents Rouges est honnête.",
+   "Un nain au désert, c'est comme un poisson sur une enclume."
+  ]
+ },
+ {
+  "id": "yasmina",
+  "nom": "Yasmina",
+  "role": "cartographe",
+  "lieu": [
+   "maison",
+   1,
+   0
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "mage",
+   "peau": "amber",
+   "coiffure": "ch_queue_haute",
+   "cheveux": "dark_brown",
+   "yeux": "green",
+   "barbe": "",
+   "tenue": "purple",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Précise, curieuse, toujours de l'encre sur les doigts.",
+  "raison": "Dessiner la carte complète de l'Illgarde.",
+  "quotidien": "Elle interroge chaque caravanier et corrige ses cartes à la lampe.",
+  "salut": "Tu viens d'où, exactement ? Montre-moi sur la carte.",
+  "secours": [
+   "Une carte, c'est une promesse de retour.",
+   "Les Rocs du Khamsin ne sont sur aucune carte fiable.",
+   "L'Illgarde est plus grande qu'on ne croit."
+  ]
+ },
+ {
+  "id": "nour",
+  "nom": "Nour",
+  "role": "conteuse",
+  "lieu": [
+   "maison",
+   3,
+   0
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "barde",
+   "peau": "olive",
+   "coiffure": "ch_chignon",
+   "cheveux": "white",
+   "yeux": "brown",
+   "barbe": "",
+   "tenue": "maroon",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Très vieille, très vive, elle rit de ses propres histoires avant la fin.",
+  "raison": "Que personne n'oublie d'où viennent les Marcheurs.",
+  "quotidien": "Elle raconte des histoires aux enfants et aux voyageurs, contre du thé.",
+  "salut": "Assieds-toi. Une histoire, ça ne se raconte pas debout.",
+  "secours": [
+   "Les dragons étaient les gardiens des sept mers.",
+   "Le sable se souvient de tout.",
+   "Du thé, et je te raconte la suite."
+  ]
+ },
+ {
+  "id": "selim",
+  "nom": "Selim",
+  "role": "enfant de Néfra",
+  "lieu": [
+   "lac",
+   5,
+   3
+  ],
+  "rayon": 3,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "archer",
+   "peau": "brown",
+   "coiffure": "ch_ebouriffee",
+   "cheveux": "black",
+   "yeux": "brown",
+   "barbe": "",
+   "tenue": "green",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Il court partout et pose dix questions à la minute.",
+  "raison": "Voir le dragon Khamsin, un jour, de près.",
+  "quotidien": "Il guette le ciel du nord-est depuis le bord du lac.",
+  "salut": "T'as déjà vu un dragon ? Moi presque !",
+  "secours": [
+   "Khamsin, il vole plus haut que les nuages !",
+   "Ma grand-mère Nour dit que les dragons sont tristes.",
+   "Un jour je serai caravanier."
+  ]
  }
 ]

@@ -1,0 +1,14 @@
+# Selim, enfant de Néfra : il guette Khamsin depuis le bord du lac.
+~ debut
+Selim: T'as déjà vu un dragon ? Moi presque ! Une fois, son ombre m'est passée dessus. C'était froid, d'un coup.
+- Tu n'as pas peur ? => peur
+- C'est qui, Khamsin ? => khamsin
+- Salut, Selim. => FIN
+
+~ peur
+Selim: Un peu. Ma grand-mère Nour dit que les dragons parias sont surtout tristes. Moi je crois qu'il a soif, c'est tout.
+=> FIN
+
+~ khamsin
+Selim: Le dragon des sables ! Il vit aux Rocs, là-bas. Il vole plus haut que les nuages. Un jour je serai caravanier et je le verrai de près.
+=> FIN

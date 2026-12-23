@@ -32,7 +32,7 @@ const Metiers = preload("res://scripts/metiers.gd")
 const Recolte = preload("res://scripts/recolte.gd")
 const PanneauAtelier = preload("res://scripts/panneau_atelier.gd")
 const SAC_DE := {"bois_ramasse": "sac_branche", "mousses_ramassees": "sac_mousse", "palmes_ramassees": "sac_palme",
-	"racines_ramassees": "sac_racine", "argile_ramassee": "sac_argile"}
+	"racines_ramassees": "sac_racine", "argile_ramassee": "sac_argile", "sel_ramasse": "sac_sel"}
 const EQUIPE_MAX := 6
 const LIEUX_CARTE := ["NORD", "SUD", "OUEST", "VOLCAN"]
 const PORTEE := 44.0
@@ -413,6 +413,9 @@ func _ouvrir_sac(boutique: bool) -> void:
 	p.ventes = preload("res://scripts/equipement.gd").SOUK if region == "sablerive" else [["dague", 25]]
 	if region == "sablerive":
 		p.nom_boutique = "Le souk de Saïna"
+	elif region == "nefra":
+		p.ventes = [["sandales", 30], ["bottes", 55], ["anneau", 70], ["cimeterre", 90], ["amulette", 120]]
+		p.nom_boutique = "Le marché du sel de Baraka"
 	p.ouvrir(quetes, boutique)
 	await p.ferme
 	combat = null
@@ -1112,7 +1115,7 @@ func _lister_portes() -> void:
 		if lieu == "halle":
 			nom = "la Halle des Exilés"
 		elif lieu == "capitainerie":
-			nom = "la capitainerie"
+			nom = "le caravansérail" if region == "nefra" else "la capitainerie"
 		_portes.append({"n": i, "genre": genre, "px": Vector2(case) * ile.T + Vector2(16, 14), "qui": qui, "nom": nom})
 
 

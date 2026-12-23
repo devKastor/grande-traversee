@@ -1,0 +1,34 @@
+# Yasmina, cartographe de Néfra : les Rocs du Khamsin, absents de toutes les cartes.
+~ debut
+[si rocs == 2] => fini
+[si rocs == 1] => attente
+Yasmina: Tu viens d'où, exactement ? Montre-moi sur la carte. Non, pas là, ça c'est une tache de thé.
+Yasmina: Je dessine l'Illgarde, morceau par morceau. Il me manque les Rocs du Khamsin, au nord-est. Personne n'ose y aller.
+- J'irai voir. => accepte
+- Pourquoi personne n'ose ? => peur
+- Plus tard. => FIN
+
+~ peur
+Yasmina: À cause de l'ombre. Une ombre immense qui passe sur le sable sans un nuage dans le ciel. Les caravaniers disent que c'est Khamsin.
+=> debut
+
+~ accepte
+Yasmina: Merveilleux ! Va jusqu'au pied des Rocs, regarde bien, et reviens me dire comment ils sont faits.
+set rocs = 1
+=> FIN
+
+~ attente
+[si rocs_vus >= 1] => rendre
+Yasmina: Les Rocs du Khamsin, au nord-est. Suis la piste qui part du lac.
+=> FIN
+
+~ rendre
+set rocs = 2
+set pieces += 30
+Yasmina: Des aiguilles rouges, des cuvettes de terre… et des griffures dans la roche ? Hm. Je note tout.
+Yasmina: Trente pièces. Et ton nom dans le coin de ma carte : « relevé par un voyageur courageux ».
+=> FIN
+
+~ fini
+Yasmina: Ma carte avance ! Il ne me manque plus que… tout le reste de l'Illgarde.
+=> FIN

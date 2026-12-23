@@ -1,0 +1,28 @@
+# Leïla, gardienne du lac de Néfra : la gourde de Nour, et le mystère de l'eau qui ne tarit pas.
+~ debut
+[si gourde == 1] => gourde
+=> normal
+
+~ gourde
+[si gourde_livree >= 1] => normal
+Leïla: Une gourde de Nour… Elle me l'envoie chaque saison, vide. Pour que je la remplisse au milieu du lac.
+Leïla: C'est notre façon de dire que l'eau est encore là. Merci, voyageur.
+set gourde_livree = 1
+set sac_gourde += -1
+=> normal
+
+~ normal
+Leïla: L'eau t'a vu arriver. Elle voit tout le monde.
+- Pourquoi le lac ne baisse jamais ? => source
+- Tu soignes les créatures ? => soin
+- Au revoir. => FIN
+
+~ source
+Leïla: Chaque matin je mesure l'eau, avec cette corde à nœuds. Depuis trente ans, pas un nœud de moins.
+Leïla: Les Marcheurs disent qu'une source monte du fond du monde. Les Arcanistes d'Azuréa disent que c'est le Fil, la magie qui court sous la terre.
+Leïla: Moi, je dis merci, et je mesure.
+=> normal
+
+~ soin
+Leïla: Ici, à Néfra, l'eau est offerte. Tes créatures boivent et se reposent dès que tu entres dans l'oasis.
+=> normal

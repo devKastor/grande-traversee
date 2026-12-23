@@ -1,0 +1,37 @@
+# Baraka, maître du sel de Néfra : le marché, et les cristaux des cuvettes.
+~ debut
+[si cristaux == 2] => fini
+[si cristaux == 1] => attente
+Baraka: Du sel, du sel, du sel blanc comme la lune ! Approche, voyageur, Baraka ne mord que le pain.
+Baraka: Le sel de Néfra part jusqu'aux Monts Khazdur. Mais mes cueilleurs ont la fièvre des dunes, et les cuvettes attendent.
+- Je peux ramasser du sel. => accepte
+- Montre-moi ton marché. => boutique
+- Plus tard. => FIN
+
+~ accepte
+Baraka: Ha ! Les cuvettes, ce sont les creux de terre dure au milieu des dunes. Le sel y brille au soleil, comme du verre.
+Baraka: Cinq cristaux, et Baraka te paie comme un prince. Enfin, comme un petit prince.
+set cristaux = 1
+=> FIN
+
+~ attente
+[si sel_ramasse >= 5] => rendre
+Baraka: Cinq cristaux de sel, dans les cuvettes du Grand Erg ! Ils brillent, tu ne peux pas les rater.
+- Montre-moi ton marché. => boutique
+- J'y retourne. => FIN
+
+~ rendre
+set cristaux = 2
+set sac_sel += -5
+set pieces += 35
+Baraka: Regarde-moi ça ! Pur comme une larme de chameau. Trente-cinq pièces, et l'amitié de Baraka, qui vaut le double.
+=> FIN
+
+~ fini
+Baraka: Mon ami du sel ! Tu veux voir le marché ?
+- Oui, montre-moi. => boutique
+- Juste passer dire bonjour. => FIN
+
+~ boutique
+set boutique = 1
+=> FIN

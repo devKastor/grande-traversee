@@ -1,0 +1,43 @@
+# Nour, conteuse de Néfra : les dragons des sept mers, et la gourde pour Leïla.
+~ debut
+[si gourde == 2] => fini
+[si gourde == 1] => attente
+Nour: Assieds-toi. Une histoire, ça ne se raconte pas debout.
+Nour: Il y a longtemps, les dragons gardaient les sept mers, et la matriarche les gardait tous.
+Nour: Puis la Brèche s'est ouverte. Certains dragons ont cessé d'écouter la matriarche. On les appelle les parias. Khamsin en est un.
+- Que sont devenus les parias ? => parias
+- Tu as besoin d'aide ? => aide
+- Merci, Nour. => FIN
+
+~ parias
+Nour: Ils errent. Ils ont gardé leur force, mais perdu leur chemin. Un dragon sans chemin, c'est un orage qui ne sait pas où tomber.
+Nour: Mais je crois qu'un paria peut retrouver une route. Il lui faut seulement quelqu'un qui marche à côté de lui.
+=> FIN
+
+~ aide
+Nour: Mes jambes ne vont plus au lac. Porte cette gourde à Leïla, veux-tu ? Elle saura quoi en faire.
+set gourde = 1
+set sac_gourde += 1
+=> FIN
+
+~ attente
+[si gourde_livree >= 1] => rendre
+Nour: La gourde, pour Leïla, au bord du lac. Elle a l'eau ; moi, j'ai les histoires.
+=> FIN
+
+~ rendre
+set gourde = 2
+set pieces += 15
+Nour: Elle l'a remplie ? Alors l'eau est encore là, et moi aussi. Tiens, quinze pièces, et une histoire de plus pour la route.
+Nour: On dit que Khamsin vient boire au lac, certaines nuits sans lune. Personne ne l'a vu boire. Mais le matin, il y a du sable sur l'eau.
+=> FIN
+
+~ fini
+Nour: Encore toi ! Du thé ? Je te raconte celle des sept mers, ou celle du chameau qui voulait voler ?
+- Les sept mers. => parias
+- Le chameau. => chameau
+- Une autre fois. => FIN
+
+~ chameau
+Nour: Il a grimpé sur la plus haute dune, il a battu des oreilles, et il a roulé jusqu'en bas. Depuis, les chameaux ne volent plus, mais ils ont l'air de toujours y penser.
+=> FIN

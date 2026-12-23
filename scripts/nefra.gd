@@ -96,8 +96,8 @@ func _ambiosse() -> void:
 		if dans(c[0], c[1]) and not _est_eau(c[0], c[1]):
 			deco[idx(c[0], c[1])] = Deco.TRONC
 			arbres.append([Deco.ARBRE_ROND, c[0], c[1]])
-	lieux = {"caravane": Vector2i(vx, vy + 31), "marche": Vector2i(vx, vy + 18), "caravanserail": Vector2i(vx, vy - 15),
-		"lac": Vector2i(vx, vy + 8), "rocs": Vector2i(int(W * 0.8), int(H * 0.25))}
+	lieux = {"caravane": Vector2i(vx, vy + 31), "marche": Vector2i(vx, vy + 18), "caravanserail": Vector2i(vx, vy - 15), "capitainerie": Vector2i(vx, vy - 15),
+		"lac": Vector2i(vx + 12, vy + 1), "rocs": Vector2i(int(W * 0.8), int(H * 0.25))}
 	depart = Vector2(vx * T + 16, (vy + 31) * T + 28)
 
 

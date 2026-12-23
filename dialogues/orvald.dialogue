@@ -1,0 +1,37 @@
+# Orvald, marchand nain de Khazdur, au caravansérail : du fer pour les forges de chez lui.
+~ debut
+[si fer_nain == 2] => fini
+[si fer_nain == 1] => attente
+Orvald: Trop chaud. Beaucoup trop chaud. Tu as du fer ?
+Orvald: Je suis Orvald, des Monts Khazdur. Je suis venu chercher du sel, et je repars avec un coup de soleil.
+Orvald: Les forges de chez moi ont faim de bon fer. Le fer des Dents Rouges, à Sablerive, est honnête. Si tu en fais des lingots…
+- Je t'en rapporte deux. => accepte
+- Parle-moi de Khazdur. => khazdur
+- Bon courage avec la chaleur. => FIN
+
+~ accepte
+Orvald: Deux lingots de fer. Le forgeron de Sablerive, Kadir, saura les couler si tu lui apportes le minerai.
+set fer_nain = 1
+=> FIN
+
+~ attente
+[si sac_lingot_fer >= 2] => rendre
+Orvald: Deux lingots de fer. Kadir, à Sablerive. Et vite, avant que je fonde.
+=> FIN
+
+~ rendre
+set fer_nain = 2
+set sac_lingot_fer += -2
+set pieces += 60
+Orvald: Ça, c'est du fer ! Soixante pièces, et le salut des forges de Khazdur. Si tu passes un jour par nos montagnes, dis mon nom au portier.
+=> FIN
+
+~ khazdur
+Orvald: Des montagnes grises, des mines profondes, et des forges qui ne s'éteignent jamais. Le froid y mord, mais le fer y est honnête.
+Orvald: Au nord, il y a le Nordhal. Des guerriers qui se battent pour se réchauffer. On s'entend bien.
+=> FIN
+
+~ fini
+Orvald: Mon fournisseur de fer ! Assieds-toi à l'ombre, si tu en trouves.
+- Parle-moi de Khazdur. => khazdur
+- Salut, Orvald. => FIN
