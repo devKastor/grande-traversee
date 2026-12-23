@@ -131,3 +131,9 @@ Licences des artistes ci-dessous (CC-BY-SA 3.0, GPL 3.0, OGA-BY, CC0…).
   https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
 - **shield/kite** — DarkwallLKE, Tuomo Untinen (reemax), Michael Whitlock (bigbeargames) — CC-BY-SA 3.0, GPL 2.0, GPL 3.0
   https://opengameart.org/content/lpc-kite-shield https://opengameart.org/content/lpc-shields-pack
+
+## Icônes et sons d'interface (CC0, domaine public)
+
+- Icônes d'objets (`assets/icones/` sauf les flèches) : « 496 pixel art icons for medieval/fantasy RPG », Henrique Lazarini (7Soul1), CC0 — https://opengameart.org/content/496-pixel-art-icons-for-medievalfantasy-rpg
+- Flèches (`assets/icones/fleche_*.png`) : « Game Icons », Kenney (www.kenney.nl), CC0 — https://opengameart.org/content/game-icons
+- Sons d'interface (`assets/sons/`) : « Interface Sounds », Kenney (www.kenney.nl), CC0 — https://opengameart.org/content/interface-sounds

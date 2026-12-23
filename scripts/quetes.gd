@@ -14,10 +14,10 @@ const QUETES := [
 		"but": "Voir le nord, le sud, l'ouest et le volcan.", "compte": "lieux_vus", "sur": 4},
 ]
 
-## Objets à ramasser : [compteur, nom affiché, zone, sol, nombre posé, couleur]
+## Objets à ramasser : [compteur, nom affiché, zone, sol, nombre posé, couleur de la lueur, icône]
 const OBJETS := [
-	["bois_ramasse", "Branche de lande", "OUEST", "LANDE", 7, Color("8a5a2e")],
-	["mousses_ramassees", "Mousse lumineuse", "SUD", "JUNGLE", 9, Color("8dffb0")],
+	["bois_ramasse", "Branche de lande", "OUEST", "LANDE", 7, Color("e8c27a"), "branche"],
+	["mousses_ramassees", "Mousse lumineuse", "SUD", "JUNGLE", 9, Color("8dffb0"), "mousse"],
 ]
 
 

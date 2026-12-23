@@ -6,18 +6,38 @@ signal termine(donnees: Dictionary)
 const Apparence = preload("res://scripts/apparence.gd")
 const Apercu = preload("res://scripts/apercu.gd")
 const PARCHEMIN := Color("f3e6c4")
+const ROLES := {
+	"mage": "Maîtrise les éléments. Fragile, mais frappe de loin.",
+	"pretre": "Soigne ses créatures et protège par la foi.",
+	"barde": "Ses chants renforcent l'équipe et troublent l'ennemi.",
+	"barbare": "Encaisse et frappe fort. Peut entrer en furie.",
+	"paladin": "Bouclier et épée : tient la ligne, soigne un peu.",
+	"assassin": "Rapide et précis. Frappe le premier, frappe juste.",
+	"archer": "Vise de loin, affaiblit avant le contact.",
+}
 
 var d: Dictionary = Apparence.defaut()
 var valeurs := {}
 var listes := {}
 var champ_nom: LineEdit
 var apercu
+var role: Label
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var fond := ColorRect.new()
-	fond.color = Color("2a2018")
+	# Fond : lueur chaude au centre, bords sombres.
+	var fond := TextureRect.new()
+	var g := GradientTexture2D.new()
+	g.fill = GradientTexture2D.FILL_RADIAL
+	g.fill_from = Vector2(0.5, 0.45)
+	g.fill_to = Vector2(1.1, 1.1)
+	g.gradient = Gradient.new()
+	g.gradient.set_color(0, Color("3d2c1e"))
+	g.gradient.set_color(1, Color("140e09"))
+	fond.texture = g
+	fond.stretch_mode = TextureRect.STRETCH_SCALE
+	fond.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(fond)
 
@@ -31,13 +51,21 @@ func _ready() -> void:
 	rangee.add_theme_constant_override("separation", 40)
 	marge.add_child(rangee)
 
+	var cadre := PanelContainer.new()
+	cadre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rangee.add_child(cadre)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 4)
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rangee.add_child(col)
+	col.add_theme_constant_override("separation", 3)
+	cadre.add_child(col)
 
-	col.add_child(_texte("Ajuste ton aventurier", 32))
-	col.add_child(_texte("Les Exilés de l'Illgarde t'attendent à Ambiosse, sur La Hurlante.", 17))
+	var titre := _texte("Ajuste ton aventurier", 32)
+	titre.add_theme_color_override("font_color", Color("f0cf7f"))
+	titre.add_theme_color_override("font_outline_color", Color("1a120b"))
+	titre.add_theme_constant_override("outline_size", 6)
+	col.add_child(titre)
+	var sous := _texte("Les Exilés de l'Illgarde t'attendent à Ambiosse, sur La Hurlante.", 16)
+	sous.add_theme_color_override("font_color", Color("c9b48a"))
+	col.add_child(sous)
 
 	var ligne_nom := HBoxContainer.new()
 	var lbl := _texte("Nom", 19)
@@ -70,10 +98,21 @@ func _ready() -> void:
 	partir.pressed.connect(_partir)
 	col.add_child(partir)
 
+	var droite := PanelContainer.new()
+	rangee.add_child(droite)
+	var dcol := VBoxContainer.new()
+	dcol.add_theme_constant_override("separation", 8)
+	droite.add_child(dcol)
 	apercu = Apercu.new()
-	apercu.custom_minimum_size = Vector2(460, 620)
-	rangee.add_child(apercu)
+	apercu.custom_minimum_size = Vector2(420, 520)
+	dcol.add_child(apercu)
 	apercu.montrer(d)
+	role = _texte("", 16)
+	role.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	role.custom_minimum_size = Vector2(420, 48)
+	role.add_theme_color_override("font_color", Color("c9b48a"))
+	dcol.add_child(role)
+	_role()
 
 	champ_nom.grab_focus()
 
@@ -94,18 +133,32 @@ func _choix(titre: String, cle: String, options: Array) -> HBoxContainer:
 	lbl.custom_minimum_size.x = 130
 	ligne.add_child(lbl)
 	var moins := Button.new()
-	moins.text = "<"
+	moins.icon = Style.icone("fleche_gauche")
+	moins.expand_icon = true
+	moins.add_theme_constant_override("icon_max_width", 16)
+	moins.add_theme_color_override("icon_normal_color", Color("f0cf7f"))
+	moins.add_theme_color_override("icon_hover_color", Color("fff4d6"))
 	moins.tooltip_text = titre + " : choix précédent"
 	moins.custom_minimum_size = Vector2(40, 34)
 	moins.pressed.connect(_changer.bind(cle, -1))
 	ligne.add_child(moins)
-	var val := _texte("", 19)
+	var val := _texte("", 18)
 	val.custom_minimum_size.x = 196
+	var creux := StyleBoxFlat.new()
+	creux.bg_color = Color(0, 0, 0, 0.28)
+	creux.set_corner_radius_all(4)
+	creux.content_margin_top = 3
+	creux.content_margin_bottom = 3
+	val.add_theme_stylebox_override("normal", creux)
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ligne.add_child(val)
 	valeurs[cle] = val
 	var plus := Button.new()
-	plus.text = ">"
+	plus.icon = Style.icone("fleche_droite")
+	plus.expand_icon = true
+	plus.add_theme_constant_override("icon_max_width", 16)
+	plus.add_theme_color_override("icon_normal_color", Color("f0cf7f"))
+	plus.add_theme_color_override("icon_hover_color", Color("fff4d6"))
 	plus.tooltip_text = titre + " : choix suivant"
 	plus.custom_minimum_size = Vector2(40, 34)
 	plus.pressed.connect(_changer.bind(cle, 1))
@@ -132,6 +185,13 @@ func _changer(cle: String, pas: int) -> void:
 			champ_nom.text = d["nom"]
 	_afficher(cle)
 	apercu.montrer(d)
+	_role()
+
+
+func _role() -> void:
+	for c in Apparence.CLASSES:
+		if c[0] == d["classe"]:
+			role.text = "%s — %s" % [c[1], ROLES.get(d["classe"], "")]
 
 
 func _afficher(cle: String) -> void:

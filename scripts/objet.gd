@@ -1,11 +1,19 @@
 extends Node2D
-## Un objet à ramasser sur la carte (branche, mousse). On le ramasse en marchant dessus.
+## Un objet à ramasser sur la carte (branche, mousse) : son icône, posée au sol, qui luit doucement.
+## On le ramasse en marchant dessus.
 
 var id := ""
 var compteur := ""
 var nom := ""
+var icone := ""
 var couleur := Color.WHITE
 var _t := 0.0
+var _tex: Texture2D
+
+
+func _ready() -> void:
+	_tex = Style.icone(icone)
+	_t = randf() * TAU
 
 
 func _process(delta: float) -> void:
@@ -14,12 +22,11 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var lueur := 0.35 + 0.25 * sin(_t * 3.0)
-	draw_circle(Vector2(0, -4), 9, Color(couleur, lueur * 0.5))
-	if compteur == "bois_ramasse":
-		draw_line(Vector2(-7, -1), Vector2(7, -7), Color("5a3a1c"), 4)
-		draw_line(Vector2(-7, -1), Vector2(7, -7), couleur, 2)
-		draw_line(Vector2(1, -4), Vector2(4, 1), couleur, 2)
-	else:
-		for p in [Vector2(-3, -3), Vector2(3, -4), Vector2(0, -1), Vector2(-1, -6)]:
-			draw_circle(p, 2.6, Color(couleur, 0.6 + lueur))
+	var lueur := 0.5 + 0.5 * sin(_t * 2.5)
+	draw_set_transform(Vector2(0, -2), 0, Vector2(1, 0.45))
+	draw_circle(Vector2.ZERO, 10, Color(0, 0, 0, 0.28))
+	draw_set_transform(Vector2.ZERO)
+	draw_circle(Vector2(0, -9), 9 + lueur * 2, Color(couleur, 0.12 + lueur * 0.16))
+	if _tex:
+		var flotte := -2.0 * lueur
+		draw_texture_rect(_tex, Rect2(-10, -20 + flotte, 20, 20), false)

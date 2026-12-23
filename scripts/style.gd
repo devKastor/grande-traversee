@@ -1,0 +1,135 @@
+extends Node
+## L'habillage du jeu : thème commun (bois sombre et or), icônes et petits sons d'interface.
+## Posé à la racine par main.gd : chaque bouton du jeu reçoit le thème et ses sons sans rien faire.
+
+const BOIS := Color("3a2a1c")
+const BOIS_CLAIR := Color("4d3824")
+const BOIS_SOMBRE := Color("241910")
+const OR := Color("b8924a")
+const OR_VIF := Color("f0cf7f")
+const PARCHEMIN := Color("f3e6c4")
+
+var _sons: Dictionary = {}
+var _lecteurs: Array = []
+var _icones: Dictionary = {}
+
+
+func _ready() -> void:
+	for n in ["survol", "clic", "ouvrir", "fermer", "quete", "avance", "ramasser", "lieu"]:
+		var s = AudioStreamOggVorbis.load_from_file(ProjectSettings.globalize_path("res://assets/sons/%s.ogg" % n))
+		if s:
+			_sons[n] = s
+	for i in 4:
+		var p := AudioStreamPlayer.new()
+		p.volume_db = -8.0
+		add_child(p)
+		_lecteurs.append(p)
+	# Le thème posé à la racine ne passe pas les CanvasLayer : on le fond dans le thème par défaut.
+	ThemeDB.get_default_theme().merge_with(theme())
+	get_tree().node_added.connect(_nouveau)
+
+
+func jouer(nom: String, volume_db := -8.0) -> void:
+	if not _sons.has(nom):
+		return
+	for p in _lecteurs:
+		if not p.playing:
+			p.stream = _sons[nom]
+			p.volume_db = volume_db
+			p.play()
+			return
+
+
+func icone(nom: String) -> Texture2D:
+	if not _icones.has(nom):
+		var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/icones/%s.png" % nom))
+		_icones[nom] = ImageTexture.create_from_image(img) if img else null
+	return _icones[nom]
+
+
+func _nouveau(n: Node) -> void:
+	if n is BaseButton:
+		n.mouse_entered.connect(func(): if not n.disabled: jouer("survol", -16.0))
+		n.focus_entered.connect(func(): if not n.is_hovered(): jouer("survol", -18.0))
+		n.pressed.connect(func(): jouer("clic", -6.0))
+
+
+static func boite(fond: Color, bord: Color, largeur := 2, rayon := 5) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = fond
+	s.border_color = bord
+	s.set_border_width_all(largeur)
+	s.set_corner_radius_all(rayon)
+	s.content_margin_left = 12
+	s.content_margin_right = 12
+	s.content_margin_top = 6
+	s.content_margin_bottom = 6
+	return s
+
+
+static func panneau() -> StyleBoxFlat:
+	var s := boite(Color(0.13, 0.1, 0.08, 0.95), OR, 2, 8)
+	s.set_content_margin_all(16)
+	s.shadow_color = Color(0, 0, 0, 0.45)
+	s.shadow_size = 10
+	s.shadow_offset = Vector2(0, 4)
+	return s
+
+
+static func theme() -> Theme:
+	var t := Theme.new()
+	t.default_font_size = 17
+	var normal := boite(BOIS, Color("7a5a32"))
+	normal.border_width_bottom = 4
+	normal.shadow_color = Color(0, 0, 0, 0.35)
+	normal.shadow_size = 3
+	normal.shadow_offset = Vector2(0, 2)
+	var survol := normal.duplicate()
+	survol.bg_color = BOIS_CLAIR
+	survol.border_color = OR_VIF
+	var appui := normal.duplicate()
+	appui.bg_color = BOIS_SOMBRE
+	appui.border_color = OR
+	appui.border_width_bottom = 2
+	appui.border_width_top = 4
+	var inactif := normal.duplicate()
+	inactif.bg_color = Color(BOIS, 0.5)
+	inactif.border_color = Color("4a3a28")
+	var focus := StyleBoxFlat.new()
+	focus.draw_center = false
+	focus.border_color = OR_VIF
+	focus.set_border_width_all(2)
+	focus.set_corner_radius_all(7)
+	focus.expand_margin_left = 3
+	focus.expand_margin_right = 3
+	focus.expand_margin_top = 3
+	focus.expand_margin_bottom = 3
+	for k in ["Button", "OptionButton"]:
+		t.set_stylebox("normal", k, normal)
+		t.set_stylebox("hover", k, survol)
+		t.set_stylebox("pressed", k, appui)
+		t.set_stylebox("hover_pressed", k, appui)
+		t.set_stylebox("disabled", k, inactif)
+		t.set_stylebox("focus", k, focus)
+		t.set_color("font_color", k, PARCHEMIN)
+		t.set_color("font_hover_color", k, Color("fff4d6"))
+		t.set_color("font_pressed_color", k, OR_VIF)
+		t.set_color("font_hover_pressed_color", k, OR_VIF)
+		t.set_color("font_focus_color", k, Color("fff4d6"))
+		t.set_color("font_disabled_color", k, Color("8a7a60"))
+		t.set_color("icon_normal_color", k, Color.WHITE)
+		t.set_color("font_outline_color", k, Color("1a120b"))
+		t.set_constant("outline_size", k, 3)
+		t.set_constant("h_separation", k, 8)
+	t.set_stylebox("panel", "PanelContainer", panneau())
+	t.set_stylebox("panel", "TooltipPanel", boite(BOIS_SOMBRE, OR, 1, 4))
+	t.set_color("font_color", "TooltipLabel", PARCHEMIN)
+	var champ := boite(BOIS_SOMBRE, Color("7a5a32"))
+	t.set_stylebox("normal", "LineEdit", champ)
+	var champ_focus := boite(BOIS_SOMBRE, OR_VIF)
+	t.set_stylebox("focus", "LineEdit", champ_focus)
+	t.set_color("font_color", "LineEdit", PARCHEMIN)
+	t.set_color("caret_color", "LineEdit", OR_VIF)
+	t.set_color("font_placeholder_color", "LineEdit", Color("9a8a6c"))
+	t.set_color("font_color", "Label", PARCHEMIN)
+	return t

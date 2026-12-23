@@ -20,6 +20,9 @@ var aide: Label
 var journal: PanelContainer
 var journal_texte: RichTextLabel
 var message: Label
+var message_boite: HBoxContainer
+var message_icone: TextureRect
+signal journal_demande
 
 
 func preparer(p_ile, titre: String) -> void:
@@ -48,21 +51,34 @@ func preparer(p_ile, titre: String) -> void:
 	moi.position = Vector2(DIAMETRE / 2 - 3, DIAMETRE / 2 - 3)
 	carte.add_child(moi)
 
-	# Bouton de menu, collé au bas gauche de la carte
-	var bouton := Button.new()
-	bouton.text = "Menu"
-	bouton.tooltip_text = "Menu d'options (Échap)"
-	bouton.position = Vector2(-6, DIAMETRE - 30)
-	bouton.custom_minimum_size = Vector2(64, 30)
-	bouton.pressed.connect(basculer_menu)
-	carte.add_child(bouton)
-	var bplan := Button.new()
-	bplan.text = "Plan"
-	bplan.tooltip_text = "Plan de l'île (M)"
-	bplan.position = Vector2(DIAMETRE - 58, DIAMETRE - 30)
-	bplan.custom_minimum_size = Vector2(64, 30)
-	bplan.pressed.connect(basculer_plan)
-	carte.add_child(bplan)
+	# Trois boutons à icône, accrochés au bas de la carte ronde : menu, journal, plan.
+	var rangee := HBoxContainer.new()
+	rangee.add_theme_constant_override("separation", 6)
+	rangee.position = Vector2(DIAMETRE / 2 - 81, DIAMETRE - 12)
+	carte.add_child(rangee)
+	for e in [["menu", "Menu d'options", "Échap", basculer_menu],
+			["journal", "Journal des quêtes", "J", func(): journal_demande.emit()],
+			["plan", "Plan de l'île", "M", basculer_plan]]:
+		var b := Button.new()
+		b.icon = Style.icone(e[0])
+		b.tooltip_text = "%s (%s)" % [e[1], e[2]]
+		b.custom_minimum_size = Vector2(50, 50)
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(e[3])
+		var touche := Label.new()
+		touche.text = e[2]
+		touche.add_theme_font_size_override("font_size", 11)
+		touche.add_theme_color_override("font_color", Style.OR_VIF)
+		touche.add_theme_color_override("font_outline_color", Color("1a120b"))
+		touche.add_theme_constant_override("outline_size", 4)
+		touche.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		touche.offset_left = -30
+		touche.offset_top = -17
+		touche.offset_right = -4
+		touche.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		b.add_child(touche)
+		rangee.add_child(b)
 
 	# Grand plan
 	plan = _panneau()
@@ -108,13 +124,22 @@ func preparer(p_ile, titre: String) -> void:
 	indice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(indice)
 
+	message_boite = HBoxContainer.new()
+	message_boite.alignment = BoxContainer.ALIGNMENT_CENTER
+	message_boite.add_theme_constant_override("separation", 8)
+	message_boite.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	message_boite.offset_left = -360
+	message_boite.offset_right = 360
+	message_boite.offset_top = 62
+	message_boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	message_boite.modulate.a = 0.0
+	add_child(message_boite)
+	message_icone = TextureRect.new()
+	message_icone.custom_minimum_size = Vector2(34, 34)
+	message_icone.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	message_boite.add_child(message_icone)
 	message = _etiquette(18)
-	message.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	message.offset_left = -300
-	message.offset_right = 300
-	message.offset_top = 64
-	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(message)
+	message_boite.add_child(message)
 
 	# Menu d'options
 	menu = _panneau()
@@ -125,10 +150,12 @@ func preparer(p_ile, titre: String) -> void:
 	t.text = "Menu"
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(t)
-	for e in [["Reprendre", basculer_menu], ["Sauvegarder", func(): sauvegarder.emit()],
-			["Quitter le jeu", func(): quitter.emit()]]:
+	for e in [["Reprendre", basculer_menu, "menu"], ["Sauvegarder", func(): sauvegarder.emit(), "sauver"],
+			["Quitter le jeu", func(): quitter.emit(), "quitter"]]:
 		var b := Button.new()
 		b.text = e[0]
+		b.icon = Style.icone(e[2])
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size = Vector2(240, 42)
 		b.pressed.connect(e[1])
 		col.add_child(b)
@@ -165,15 +192,7 @@ func _centre(c: Control) -> CenterContainer:
 
 
 func _panneau() -> PanelContainer:
-	var p := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.13, 0.1, 0.08, 0.95)
-	style.border_color = Color("b8924a")
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(16)
-	p.add_theme_stylebox_override("panel", style)
-	return p
+	return PanelContainer.new()
 
 
 func _etiquette(taille: int) -> Label:
@@ -187,6 +206,7 @@ func _etiquette(taille: int) -> Label:
 
 func basculer_menu() -> void:
 	menu.visible = not menu.visible
+	Style.jouer("ouvrir" if menu.visible else "fermer")
 	if menu.visible:
 		(menu.get_child(0).get_child(1) as Button).grab_focus()
 
@@ -194,10 +214,12 @@ func basculer_menu() -> void:
 func basculer_journal(texte: String) -> void:
 	journal.visible = not journal.visible
 	journal_texte.text = texte
+	Style.jouer("ouvrir" if journal.visible else "fermer")
 
 
 func basculer_plan() -> void:
 	plan.visible = not plan.visible
+	Style.jouer("ouvrir" if plan.visible else "fermer")
 
 
 func suivre(pos_px: Vector2) -> void:
@@ -214,12 +236,14 @@ func lieu(nom: String) -> void:
 	tw.tween_property(bandeau, "modulate:a", 0.0, 1.0)
 
 
-func dire(texte: String) -> void:
+func dire(texte: String, icone := "") -> void:
 	message.text = texte
-	message.modulate.a = 1.0
+	message_icone.texture = Style.icone(icone) if icone != "" else null
+	message_icone.visible = icone != ""
+	message_boite.modulate.a = 1.0
 	var tw := create_tween()
-	tw.tween_interval(2.0)
-	tw.tween_property(message, "modulate:a", 0.0, 0.8)
+	tw.tween_interval(2.4)
+	tw.tween_property(message_boite, "modulate:a", 0.0, 0.8)
 
 
 func ouvert() -> bool:

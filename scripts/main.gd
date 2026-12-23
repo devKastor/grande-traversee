@@ -28,6 +28,9 @@ func _ready() -> void:
 				var c = get_child(0)
 				c.d[cle] = args[n + 1]
 				c.apercu.montrer(c.d)
+				for k in c.valeurs:
+					c._afficher(k)
+				c._role()
 		await _capturer(args[args.find("--capture-creation") + 1])
 		return
 	if "--capture-menu" in args:

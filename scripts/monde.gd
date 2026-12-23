@@ -90,8 +90,9 @@ func _hud() -> void:
 	hud.quitter.connect(func():
 		sauver()
 		get_tree().quit())
+	hud.journal_demande.connect(func(): hud.basculer_journal(Quetes.journal(quetes)))
 	hud.sauvegarder.connect(func():
-		hud.dire("Partie sauvegardée." if sauver() else "La sauvegarde a échoué.")
+		hud.dire("Partie sauvegardée." if sauver() else "La sauvegarde a échoué.", "sauver")
 		hud.basculer_menu())
 	dialogue = Dialogue.new()
 	hud.add_child(dialogue)
@@ -120,6 +121,7 @@ func _poser_objets() -> void:
 			o.compteur = def[0]
 			o.nom = def[1]
 			o.couleur = def[5]
+			o.icone = def[6]
 			o.position = Vector2(c) * ile.T + Vector2(16, 20)
 			entites.add_child(o)
 			objets.append(o)
@@ -129,7 +131,8 @@ func _ramasser(o) -> void:
 	objets.erase(o)
 	quetes["pris_" + o.id] = 1
 	quetes[o.compteur] = int(quetes.get(o.compteur, 0)) + 1
-	hud.dire("%s ramassée (%d)" % [o.nom, quetes[o.compteur]])
+	hud.dire("%s ramassée (%d)" % [o.nom, quetes[o.compteur]], o.icone)
+	Style.jouer("ramasser", -4.0)
 	o.queue_free()
 
 
@@ -182,9 +185,10 @@ func _fin_dialogue() -> void:
 		var avant := int(_avant_dialogue.get(q["id"], 0))
 		var apres := int(quetes.get(q["id"], 0))
 		if apres != avant:
-			hud.dire(("Nouvelle quête : %s  (J : journal)" if apres == 1 else "Quête accomplie : %s") % q["titre"])
+			hud.dire(("Nouvelle quête : %s  (J : journal)" if apres == 1 else "Quête accomplie : %s") % q["titre"], "quete")
+			Style.jouer("quete", -4.0)
 	if int(quetes.get("potions", 0)) > int(_avant_dialogue.get("potions", 0)):
-		hud.dire("Tu reçois %d potions de soin." % (int(quetes["potions"]) - int(_avant_dialogue.get("potions", 0))))
+		hud.dire("Tu reçois %d potions de soin." % (int(quetes["potions"]) - int(_avant_dialogue.get("potions", 0))), "potion")
 	for h in habitants:
 		h.occupe = false
 
@@ -198,13 +202,17 @@ func _process(_delta: float) -> void:
 	if z != zone_actuelle:
 		zone_actuelle = z
 		hud.lieu(Ile.NOMS_ZONES[z])
+		if z != Ile.Zone.MER:
+			Style.jouer("lieu", -14.0)
 		var nom_zone: String = Ile.Zone.keys()[z]
 		if nom_zone in LIEUX_CARTE and not quetes.has("vu_" + nom_zone):
 			quetes["vu_" + nom_zone] = 1
 			quetes["lieux_vus"] = int(quetes.get("lieux_vus", 0)) + 1
+			if int(quetes.get("carte", 0)) == 1:
+				hud.dire("Anouk sera contente : %d coin(s) de l'île sur 4." % quetes["lieux_vus"], "lieu")
 	if not quetes.has("cote_sud_vue") and ile.sol_px(joueur.position) == Ile.Sol.SABLE_NOIR:
 		quetes["cote_sud_vue"] = 1
-		hud.dire("L'eau de la côte noire luit d'une lueur violette…")
+		hud.dire("L'eau de la côte noire luit d'une lueur violette…", "lieu")
 	for o in objets:
 		if is_instance_valid(o) and o.position.distance_to(joueur.position) < 18.0:
 			_ramasser(o)

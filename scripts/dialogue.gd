@@ -24,13 +24,6 @@ func _ready() -> void:
 	offset_left = 24
 	offset_right = -24
 	offset_bottom = -16
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.13, 0.1, 0.08, 0.93)
-	style.border_color = Color("b8924a")
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(14)
-	add_theme_stylebox_override("panel", style)
 	var col := VBoxContainer.new()
 	add_child(col)
 	titre = Label.new()
@@ -104,8 +97,10 @@ func _input(event: InputEvent) -> void:
 	if k == KEY_ESCAPE:
 		fermer()
 	elif etape.get("type") == "ligne" and k in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]:
+		Style.jouer("avance", -12.0)
 		_montrer(lecteur.suivant())
 	elif etape.get("type") == "choix" and k >= KEY_1 and k < KEY_1 + etape["options"].size():
+		Style.jouer("clic", -6.0)
 		_montrer_choix(k - KEY_1)
 	else:
 		return
