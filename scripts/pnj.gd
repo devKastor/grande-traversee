@@ -2,6 +2,7 @@ extends Node2D
 ## Un habitant : il flâne autour de son coin, s'arrête, et se tourne vers qui lui parle.
 
 const Personnage = preload("res://scripts/personnage.gd")
+const Centaure = preload("res://scripts/centaure.gd")
 const VITESSE := 38.0
 
 var donnees: Dictionary
@@ -19,12 +20,18 @@ func _ready() -> void:
 	perso = Personnage.new()
 	add_child(perso)
 	perso.appliquer(donnees["apparence"])
+	# Un centaure : le buste sur un corps de cheval, de la robe donnée.
+	var robe: String = donnees["apparence"].get("centaure", "")
+	if robe != "":
+		var c = Centaure.new()
+		add_child(c)
+		c.preparer(perso, robe)
 	rayon = int(donnees.get("rayon", 3))
 	cible = position
 	pause = randf_range(0.5, 3.0)
 	etiquette = Label.new()
 	etiquette.text = donnees["nom"]
-	etiquette.position = Vector2(-60, -78)
+	etiquette.position = Vector2(-60, -102 if donnees["apparence"].get("centaure", "") != "" else -78)
 	etiquette.size = Vector2(120, 20)
 	etiquette.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	etiquette.add_theme_font_size_override("font_size", 11)

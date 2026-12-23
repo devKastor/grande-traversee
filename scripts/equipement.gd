@@ -17,6 +17,8 @@ const PIECES := {
 		"Des veines violettes courent dans l'acier. Elle vibre quand une créature défaite approche."],
 	"cimeterre": ["Cimeterre ensablé", "arme", {"attaque": 7, "vitesse": 1}, "Ruines de Tal-Ashir",
 		"Une arme des gardes de Tal-Ashir, restée des siècles sous le sable. Le fil est intact."],
+	"lance_vents": ["Lance du clan des Vents", "arme", {"attaque": 5, "vitesse": 2}, "Steppes d'Orvent",
+		"Une lance de chasse légère, frêne et pierre taillée. Korrun la donne à qui a chassé avec le clan."],
 	"turban": ["Chapeau des sables", "tete", {"defense": 1, "vitesse": 1}, "souk",
 		"Large et pointu, il garde la tête à l'ombre. Les caravaniers jurent qu'il porte chance."],
 	"casque_cuivre": ["Casque de cuivre", "tete", {"defense": 2, "pv_max": 4}, "forge",

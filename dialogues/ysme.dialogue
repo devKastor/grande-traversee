@@ -1,0 +1,41 @@
+# Ysmé, chamane du vent : la sauge des collines, et ce que dit le vent.
+~ debut
+[si sauge == 2] => fini
+[si sauge == 1] => attente
+Ysmé: Le vent m'a dit ton nom avant toi. Il l'a mal prononcé.
+- Que dit le vent, aujourd'hui ? => vent
+- Je peux t'aider ? => aider
+- Au revoir. => FIN
+
+~ vent
+Ysmé: Il dit que la mer est loin, que le sable a soif, et qu'au nord les montagnes ont froid.
+Ysmé: Et il dit qu'il a peur. Depuis la Brèche, il siffle autrement, comme s'il passait au bord d'un trou.
+=> debut
+
+~ aider
+Ysmé: La sauge-du-vent. Elle pousse sur les collines, au nord-ouest, dans la lande. Ses feuilles sont presque bleues.
+Ysmé: J'en brûle aux mâts pour calmer le vent. Il m'en faut trois brins.
+- J'y vais. => oui
+- Une autre fois. => FIN
+
+~ oui
+set sauge = 1
+Ysmé: Prends-la avec la serpe, pas avec les dents. Les poulains font toujours l'erreur.
+=> FIN
+
+~ attente
+[si sac_sauge >= 3] => rendre
+Ysmé: Les collines du Vent, au nord-ouest. Des feuilles presque bleues.
+=> FIN
+
+~ rendre
+set sauge = 2
+set sac_sauge += -3
+set potions += 3
+Ysmé: Elle sent encore les collines. Merci.
+Ysmé: Écoute… Le vent se calme. Tiens, trois potions : de l'eau du gué et un peu de sauge, ça remet debout.
+=> FIN
+
+~ fini
+Ysmé: Le vent est plus doux depuis. Un peu. Il a encore peur, mais moins.
+=> FIN

@@ -185,6 +185,10 @@ func _ready() -> void:
 				await get_tree().process_frame
 			m.joueur.position = m.ile.lieu(args[args.find("--lieu") + 1], 0, 3 if not "--haut" in args else -1)
 			m._camera(true)
+			if "--pnj-dir" in args:
+				for h in m.habitants:
+					h.occupe = true
+					h.perso.direction = int(args[args.find("--pnj-dir") + 1])
 			if "--monture" in args:
 				m.quetes["monture"] = 1
 				m._basculer_monture()

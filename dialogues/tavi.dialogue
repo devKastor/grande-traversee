@@ -1,0 +1,15 @@
+# Tavi, jeune coureur du clan : il rêve de la mer.
+~ debut
+Tavi: Tu viens de la mer ? C'est vrai qu'elle ne finit jamais ?
+- Elle finit, mais loin. => mer
+- Pourquoi tu veux la voir ? => pourquoi
+- Au revoir. => FIN
+
+~ mer
+Tavi: Loin comment ? Plus loin que la rivière ? Plus loin que le sable ?
+Tavi: Un jour, je galoperai jusqu'au bord, et je mettrai un sabot dedans. Juste un.
+=> debut
+
+~ pourquoi
+Tavi: Parce qu'Ysmé dit que le vent vient de là-bas. Je veux voir d'où il part.
+=> debut

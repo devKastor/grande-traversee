@@ -16,6 +16,7 @@ const RESSOURCES := [
 	["sel", "Fleur de sel", "herbo", "GRAND_ERG", "TERRE_ARIDE", Color("fff6e0"), 8, 1, ""],
 	["fer", "Minerai de fer", "minage", "ROCS_KHAMSIN", "TERRE_ARIDE", Color("ff6a4a"), 9, 1, "roche"],
 	["arcanium", "Éclat d'arcanium", "minage", "ROCS_KHAMSIN", "TERRE_ARIDE", Color("c49aff"), 4, 2, "roche"],
+	["sauge", "Sauge-du-vent", "herbo", "COLLINES_ORVENT", "LANDE", Color("c8e8ff"), 9, 1, ""],
 	["obsidienne", "Obsidienne", "minage", "VOLCAN", "ROCHE_VOLC", Color("9a7aff"), 7, 1, ""],
 ]
 const METIERS := {"herbo": "Herboristerie", "minage": "Minage", "forge": "Forge", "alchimie": "Alchimie"}

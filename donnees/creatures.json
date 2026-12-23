@@ -1065,5 +1065,42 @@
   "texte": "Une bête de la Brèche, échappée des hautes herbes d'Orvent. Elle marche sur le sable sans y laisser une seule empreinte.",
   "region": "nefra",
   "capturable": false
+ },
+ {
+  "id": "rodeur_herbes",
+  "nom": "Rôdeur des herbes",
+  "famille": "Esprits",
+  "element": "esprit",
+  "image": "scorbrase_ia",
+  "cadre": [
+   52,
+   50
+  ],
+  "echelle": 1.15,
+  "teinte": [
+   0.55,
+   0.3,
+   0.45
+  ],
+  "lueur": "9a4cff",
+  "zone": "HAUTES_HERBES",
+  "sols": [
+   "PRAIRIE",
+   "HERBE_SECHE"
+  ],
+  "niveaux": [
+   14,
+   16
+  ],
+  "nombre": 6,
+  "stats": {
+   "pv": 54,
+   "attaque": 16,
+   "defense": 12,
+   "vitesse": 13
+  },
+  "texte": "Une bête de la Brèche tapie dans l'herbe haute. Elle ne laisse pas de traces ; seule l'herbe couchée la trahit.",
+  "region": "orvent",
+  "capturable": false
  }
 ]

@@ -30,5 +30,170 @@
    "L'herbe haute cache les bêtes : regarde où elle frémit.",
    "Quand tu voudras revoir le sable, je te ramène à Néfra."
   ]
+ },
+ {
+  "id": "aela",
+  "nom": "Aëla",
+  "role": "cheffe du clan des Vents",
+  "lieu": [
+   "conseil",
+   0,
+   1
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "paladin",
+   "peau": "bronze",
+   "coiffure": "ch_longue",
+   "cheveux": "white",
+   "yeux": "amber",
+   "barbe": "",
+   "tenue": "maroon",
+   "style": "normale",
+   "fantaisie": "",
+   "centaure": "gris"
+  },
+  "personnalite": "Grave et droite, elle pèse chaque mot comme on pèse une flèche avant de la tirer.",
+  "raison": "Que le clan des Vents survive à la Brèche sans devenir ce qu'il chasse.",
+  "quotidien": "Elle écoute les chasseurs au retour, puis le vent.",
+  "salut": "Un marcheur à deux jambes, chez nous. Elkan dit que tu as chassé pour le clan.",
+  "secours": [
+   "Le clan replie ses tentes à chaque lune.",
+   "Ici, on ne ment pas. Jamais.",
+   "La Brèche a semé des bêtes dans l'herbe ; nous les traquons."
+  ]
+ },
+ {
+  "id": "korrun",
+  "nom": "Korrun",
+  "role": "maître chasseur",
+  "lieu": [
+   "foyer",
+   -3,
+   1
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "archer",
+   "peau": "brown",
+   "coiffure": "ch_courte",
+   "cheveux": "black",
+   "yeux": "brown",
+   "barbe": "barbe_courte",
+   "tenue": "forest",
+   "style": "normale",
+   "fantaisie": "",
+   "centaure": "bai"
+  },
+  "personnalite": "Rieur au feu, muet à la chasse.",
+  "raison": "Que plus aucune bête de la Brèche ne dorme dans les hautes herbes.",
+  "quotidien": "Il redresse ses flèches au-dessus des braises.",
+  "salut": "Assieds-toi. Le feu est à tout le monde.",
+  "secours": [
+   "Regarde l'herbe, pas la bête.",
+   "Une bête de la Brèche ne laisse pas de traces, mais l'herbe se couche quand même.",
+   "Mes flèches volent droit. Mes jambes, plus vite encore."
+  ]
+ },
+ {
+  "id": "ysme",
+  "nom": "Ysmé",
+  "role": "chamane du vent",
+  "lieu": [
+   "foyer",
+   4,
+   -2
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "mage",
+   "peau": "olive",
+   "coiffure": "ch_longue",
+   "cheveux": "dark_brown",
+   "yeux": "green",
+   "barbe": "",
+   "tenue": "purple",
+   "style": "normale",
+   "fantaisie": "",
+   "centaure": "noir"
+  },
+  "personnalite": "Rêveuse, elle répond souvent à côté, puis tout juste.",
+  "raison": "Entendre ce que dit le vent avant qu'il ne tourne.",
+  "quotidien": "Elle fait sécher des herbes aux mâts de vent.",
+  "salut": "Le vent m'a dit ton nom avant toi. Il l'a mal prononcé.",
+  "secours": [
+   "Le vent porte les odeurs, les nouvelles et les mensonges.",
+   "La sauge-du-vent pousse sur les collines.",
+   "Écoute : là, il siffle. Il a peur de quelque chose."
+  ]
+ },
+ {
+  "id": "borag",
+  "nom": "Borag",
+  "role": "maître des courses",
+  "lieu": [
+   "camp",
+   6,
+   2
+  ],
+  "rayon": 3,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barbare",
+   "peau": "taupe",
+   "coiffure": "ch_rase",
+   "cheveux": "black",
+   "yeux": "brown",
+   "barbe": "barbe_hiver",
+   "tenue": "red",
+   "style": "normale",
+   "fantaisie": "",
+   "centaure": "alezan"
+  },
+  "personnalite": "Bruyant, fier, beau joueur.",
+  "raison": "Qu'un jour, quelqu'un le batte à la course. Pour voir.",
+  "quotidien": "Il trace des pistes dans l'herbe avec ses sabots.",
+  "salut": "Toi ! Tu cours vite, pour un deux-jambes ?",
+  "secours": [
+   "La Course des Vents ouvrira quand la saison sera bonne.",
+   "Je n'ai jamais perdu. Jamais.",
+   "Un chameau ? Ha ! Ce n'est pas une course, ça."
+  ]
+ },
+ {
+  "id": "tavi",
+  "nom": "Tavi",
+  "role": "jeune coureur",
+  "lieu": [
+   "camp",
+   -6,
+   3
+  ],
+  "rayon": 4,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "archer",
+   "peau": "light",
+   "coiffure": "ch_courte",
+   "cheveux": "blonde",
+   "yeux": "blue",
+   "barbe": "",
+   "tenue": "blue",
+   "style": "normale",
+   "fantaisie": "",
+   "centaure": "alezan"
+  },
+  "personnalite": "Curieux de tout, incapable de rester en place.",
+  "raison": "Voir la mer, une fois. Rien qu'une fois.",
+  "quotidien": "Il court autour du camp et pose des questions à tout le monde.",
+  "salut": "Tu viens de la mer ? C'est vrai qu'elle ne finit jamais ?",
+  "secours": [
+   "Un jour, j'irai voir la mer.",
+   "Borag dit que je cours comme un poulain. C'est un compliment ?",
+   "Ysmé parle au vent. Moi, il ne me répond pas."
+  ]
  }
 ]

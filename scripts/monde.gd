@@ -997,6 +997,14 @@ func _fin_dialogue() -> void:
 	elif int(quetes.get("voyage", 0)) == 1:
 		quetes["voyage"] = 0
 		_voyager("sablerive" if region == "hurlante" else "hurlante")
+	# Un habitant donne une pièce d'équipement : « set equipe_<pièce> = 1 » dans son dialogue.
+	for k in quetes.keys():
+		if str(k).begins_with("equipe_") and int(quetes[k]) == 1:
+			var piece := str(k).substr(7)
+			quetes.erase(k)
+			if Equipement.PIECES.has(piece):
+				Equipement.ajouter(aventurier_etat, piece)
+				hud.dire("Tu reçois : %s (C : Équipement)." % Equipement.PIECES[piece][0], "quete")
 	if int(quetes.get("boutique", 0)) == 1:
 		quetes["boutique"] = 0
 		_ouvrir_sac(true)

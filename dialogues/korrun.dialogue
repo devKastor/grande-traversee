@@ -1,0 +1,36 @@
+# Korrun, maître chasseur : la traque des Rôdeurs dans les hautes herbes.
+~ debut
+[si traque == 2] => fini
+[si traque == 1] => attente
+Korrun: Assieds-toi. Le feu est à tout le monde.
+- Comment chassez-vous ce qui ne laisse pas de traces ? => comment
+- Au revoir. => FIN
+
+~ comment
+Korrun: On ne regarde pas la bête. On regarde l'herbe. Quand elle se couche sans vent, il y a quelque chose dessous.
+Korrun: Dans les hautes herbes, tu ne verras une bête que de près. Avance doucement, et tiens ton équipe prête.
+Korrun: Il reste des Rôdeurs autour du camp. Quatre, au moins. Tu veux chasser avec nous ?
+- Oui. => oui
+- Pas maintenant. => FIN
+
+~ oui
+set traque = 1
+Korrun: Bien. Quatre Rôdeurs. Reviens au feu quand c'est fait : on se raconte toujours la chasse au feu.
+=> FIN
+
+~ attente
+[si vaincu_rodeur_herbes >= 4] => rendre
+Korrun: L'herbe qui se couche sans vent. Avance doucement.
+=> FIN
+
+~ rendre
+set traque = 2
+set pieces += 60
+Korrun: Quatre ! Le clan dormira mieux ce soir.
+Korrun: Tiens : une lance du clan. Frêne et pierre taillée, légère comme une plume. Elle est à toi, chasseur.
+set equipe_lance_vents = 1
+=> FIN
+
+~ fini
+Korrun: Chasseur ! Viens, le feu est à toi aussi maintenant.
+=> FIN

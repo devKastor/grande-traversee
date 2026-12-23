@@ -1,0 +1,22 @@
+# Aëla, cheffe du clan des Vents : l'accueil des Steppes, la Grande Chasse, la Brèche dans l'herbe.
+~ debut
+Aëla: Un marcheur à deux jambes, chez nous. Elkan dit que tu as chassé pour le clan.
+- Qui êtes-vous ? => clan
+- La Grande Chasse ? => chasse
+- Que puis-je faire ? => aider
+- Au revoir. => FIN
+
+~ clan
+Aëla: Le clan des Vents. Un des sept clans d'Orvent. Nous ne bâtissons rien qu'on ne puisse plier en une nuit.
+Aëla: Quand l'herbe est mangée, nous partons. Quand le vent tourne, nous partons. La terre se repose derrière nous.
+=> debut
+
+~ chasse
+Aëla: Une saison entière à traquer ce que la Brèche a lâché dans l'herbe. Des bêtes sans odeur, sans traces.
+Aëla: Nous en avons tué beaucoup. Pas toutes. Il en dort encore dans les hautes herbes, et l'herbe pousse vite.
+=> debut
+
+~ aider
+Aëla: Korrun, au feu, mène la traque. Ysmé, la chamane, a toujours besoin de mains pour ses herbes.
+Aëla: Et Borag voudra te faire courir. Méfie-toi : il ne sait pas perdre, mais il sait très bien gagner.
+=> debut

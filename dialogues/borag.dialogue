@@ -1,0 +1,16 @@
+# Borag, maître des courses : il annonce la Course des Vents.
+~ debut
+Borag: Toi ! Tu cours vite, pour un deux-jambes ?
+- La Course des Vents ? => course
+- Tu n'as jamais perdu ? => perdu
+- Au revoir. => FIN
+
+~ course
+Borag: Une piste dans l'herbe, des bannières, et tout le clan qui hurle. Les clans s'y mesurent depuis toujours.
+Borag: Ce n'est pas qu'une course : on y traque, on y saute la rivière, on y montre ce que valent tes bêtes.
+Borag: Elle ouvrira bientôt. Entraîne ton équipe d'ici là.
+=> debut
+
+~ perdu
+Borag: Jamais ! Bon. Une fois. Contre ma mère. Elle trichait : elle connaissait la piste.
+=> debut
