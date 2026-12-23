@@ -1,0 +1,16 @@
+# Loïc, pêcheur à pied des grèves.
+~ debut
+Loïc: Marée basse ! C'est le meilleur moment. Regarde où tu poses les pieds.
+- Que cherches-tu ? => perle
+- C'est dangereux, les grèves ? => danger
+- Bonne pêche. => FIN
+
+~ perle
+Loïc: Des coques, des couteaux, des crabes. Et la perle de la Houle, un jour. On dit qu'elle brille sous le sable, quand la lune est pleine.
+Loïc: Personne ne l'a jamais vue. C'est pour ça que je cherche : il faut bien que quelqu'un la trouve en premier.
+=> debut
+
+~ danger
+Loïc: Pas si tu reviens avant la marée. Et pas si tu laisses tranquilles les bêtes qui dorment dans les mares.
+Loïc: Les mares sont pleines de vie, cette année. Trop, peut-être.
+=> debut

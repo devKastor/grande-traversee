@@ -1,0 +1,20 @@
+# Morgane, gardienne du phare : la Matriarche aperçue au large.
+~ debut
+[si vu_matriarche == 1] => apres
+Morgane: Chut. Regarde la mer, pas moi. Là-bas, vers l'est. Tu vois ?
+- Je ne vois que des vagues. => vagues
+- Qu'est-ce que je dois voir ? => vagues
+- Je redescends. => FIN
+
+~ vagues
+Morgane: Attends. Ne cligne pas des yeux.
+Morgane: … Là. Trois arches qui sortent de l'eau, très loin, plus grandes que le port. Et la mer qui s'écarte autour.
+Morgane: C'est son dos. Thalassia, la Matriarche. Elle tourne au large depuis la fin de l'été. Elle ne vient jamais plus près.
+set vu_matriarche = 1
+Morgane: Tu es la première personne à qui je la montre qui ne s'enfuit pas en courant. C'est bien.
+=> FIN
+
+~ apres
+Morgane: Elle est encore là-bas. Elle regarde la côte, je crois. Ou elle regarde le rocher de Ressac.
+Morgane: Un dragon qui lui a dit non, à portée de vue. Je ne sais pas si elle attend qu'il revienne, ou qu'il tombe.
+=> FIN

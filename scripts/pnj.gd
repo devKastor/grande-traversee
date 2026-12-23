@@ -26,6 +26,9 @@ func _ready() -> void:
 		var c = Centaure.new()
 		add_child(c)
 		c.preparer(perso, robe)
+	# Une bête qui parle (le dragon paria) : son dessin est dans le décor, l'habitant n'a pas de corps.
+	if donnees.get("invisible", false):
+		perso.visible = false
 	rayon = int(donnees.get("rayon", 3))
 	cible = position
 	pause = randf_range(0.5, 3.0)

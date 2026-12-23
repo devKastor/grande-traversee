@@ -1,0 +1,23 @@
+# Nolwenn, Mère de la Houle, dans la Maison de la Houle : le peuple de la mer et ce qu'il garde.
+~ debut
+Nolwenn: Assieds-toi. Ici, on ne parle pas debout : la mer nous a appris la patience.
+- Qui êtes-vous, les Gens de la Houle ? => peuple
+- Pourquoi les bateaux restent-ils à quai ? => mer
+- Et le dragon des falaises ? => dragon
+- Je repasserai. => FIN
+
+~ peuple
+Nolwenn: Nos pères pêchaient ici bien avant Azuréa. Nous ne suivons ni roi ni tour. Nous suivons les marées.
+Nolwenn: Chaque famille garde un filet, une barque, et une promesse : rendre à la mer ce qu'on lui prend de trop.
+=> debut
+
+~ mer
+Nolwenn: Parce que les Sept Mers ne sont pas vides. Elles ont une gardienne.
+Nolwenn: Thalassia, la Matriarche des dragons. Cette saison, elle ne laisse personne passer les récifs. Personne ne sait pourquoi.
+Nolwenn: Nous attendons. Nous avons toujours su attendre.
+=> debut
+
+~ dragon
+Nolwenn: Ressac. Un dragon qui a dit non à la Matriarche. Il est venu se poser là-haut, il y a trois hivers, et il n'est jamais reparti.
+Nolwenn: Il ne nous fait aucun mal. Il ne nous parle pas non plus. Les dragons ne s'approchent pas de ceux qui débutent.
+=> debut

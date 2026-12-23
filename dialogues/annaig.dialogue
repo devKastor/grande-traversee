@@ -1,0 +1,16 @@
+# Annaig, ramendeuse de filets : la vie de Varech.
+~ debut
+Annaig: Attention où tu marches, ce filet m'a pris trois jours.
+- Qu'est-ce qui le troue ainsi ? => betes
+- Comment vit-on, à Varech ? => vie
+- Pardon. => FIN
+
+~ betes
+Annaig: Les bêtes des grèves. Des pinces, des dents, des choses qui collent. Elles se glissent dans les mailles la nuit.
+Annaig: Loïc dit qu'il y en a de plus en plus depuis que la Matriarche tourne au large. Moi, je dis qu'il faut des mailles plus serrées.
+=> debut
+
+~ vie
+Annaig: On pêche quand la mer veut, on sèche le poisson quand le vent veut, et on chante le reste du temps.
+Annaig: Le sel, on l'envoie à Azuréa par Erwan. En échange, ils nous envoient des lanternes qui ne s'éteignent jamais. Pratique, au phare.
+=> debut

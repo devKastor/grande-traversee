@@ -1,0 +1,250 @@
+[
+ {
+  "id": "erwan",
+  "nom": "Erwan",
+  "role": "passeur de la route du lac",
+  "lieu": [
+   "route",
+   2,
+   0
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "archer",
+   "peau": "olive",
+   "coiffure": "ch_courte",
+   "cheveux": "dark_brown",
+   "yeux": "gray",
+   "barbe": "barbe_courte",
+   "tenue": "teal",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Tranquille, il parle peu et sourit beaucoup.",
+  "raison": "Que personne ne se perde dans les landes salées.",
+  "quotidien": "Il fait la route du lac deux fois par semaine, avec le sel et les nouvelles.",
+  "salut": "Le sel te pique les yeux ? On s'y fait. Bienvenue sur la côte.",
+  "secours": [
+   "Varech est à l'est, au bout de la route.",
+   "Je repars vers Azuréa quand tu veux."
+  ]
+ },
+ {
+  "id": "nolwenn",
+  "nom": "Nolwenn",
+  "role": "Mère de la Houle",
+  "lieu": [
+   "capitainerie",
+   0,
+   2
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "pretre",
+   "peau": "light",
+   "coiffure": "ch_tresse",
+   "cheveux": "gray",
+   "yeux": "blue",
+   "barbe": "",
+   "tenue": "navy",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Calme, attentive, elle laisse les silences durer.",
+  "raison": "Que les Gens de la Houle restent libres, entre la terre et la mer.",
+  "quotidien": "Elle écoute les marins et tranche les partages de pêche, dans la Maison de la Houle.",
+  "salut": "Une voyageuse, un voyageur ? La mer t'a vu arriver avant nous.",
+  "secours": [
+   "La Maison de la Houle est ouverte à qui vient en paix.",
+   "La mer donne, la mer reprend. Nous comptons avec elle."
+  ]
+ },
+ {
+  "id": "gwenn",
+  "nom": "Gwenn",
+  "role": "capitaine du port",
+  "lieu": [
+   "quai",
+   -2,
+   -1
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "barbare",
+   "peau": "bronze",
+   "coiffure": "ch_queue",
+   "cheveux": "ginger",
+   "yeux": "green",
+   "barbe": "",
+   "tenue": "blue",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Franche, impatiente, elle rit de tout sauf de la mer.",
+  "raison": "Reprendre le large, un jour, vers les autres continents.",
+  "quotidien": "Elle répare sa coque, à quai, en jurant contre les vents.",
+  "salut": "Tu regardes mon bateau ? Il est beau. Il ne sort plus, c'est tout.",
+  "secours": [
+   "Au-delà des récifs, personne ne passe. Pas cette saison.",
+   "Un jour, je te mènerai de l'autre côté. Un jour."
+  ]
+ },
+ {
+  "id": "morgane",
+  "nom": "Morgane",
+  "role": "gardienne du phare",
+  "lieu": [
+   "phare",
+   2,
+   0
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "mage",
+   "peau": "taupe",
+   "coiffure": "ch_longue",
+   "cheveux": "black",
+   "yeux": "purple",
+   "barbe": "",
+   "tenue": "purple",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Rêveuse et précise, elle compte les vagues.",
+  "raison": "Que le feu du phare ne s'éteigne jamais.",
+  "quotidien": "Elle monte le bois au sommet de la tour et guette le large jusqu'à l'aube.",
+  "salut": "Chut. Regarde la mer, pas moi.",
+  "secours": [
+   "Le feu se voit à trois jours de mer.",
+   "Certaines nuits, la mer respire. Je l'entends d'ici."
+  ]
+ },
+ {
+  "id": "tanguy",
+  "nom": "Tanguy",
+  "role": "vieux conteur",
+  "lieu": [
+   "maison",
+   5,
+   0
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barde",
+   "peau": "light",
+   "coiffure": "ch_rase",
+   "cheveux": "white",
+   "yeux": "brown",
+   "barbe": "barbe_pleine",
+   "tenue": "brown",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Bavard, malicieux, il exagère toujours un peu.",
+  "raison": "Que les histoires de la côte ne meurent pas avec lui.",
+  "quotidien": "Il raconte, devant sa porte, à qui veut l'entendre.",
+  "salut": "Assieds-toi ! Tu connais l'histoire du dragon qui a dit non ?",
+  "secours": [
+   "Je l'ai vu de près, moi, le paria. De très près. Enfin, de près.",
+   "Une histoire vaut un repas. Je ne demande que l'écoute."
+  ]
+ },
+ {
+  "id": "annaig",
+  "nom": "Annaig",
+  "role": "ramendeuse de filets",
+  "lieu": [
+   "maison",
+   1,
+   0
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "barde",
+   "peau": "olive",
+   "coiffure": "ch_chignon",
+   "cheveux": "chestnut",
+   "yeux": "brown",
+   "barbe": "",
+   "tenue": "forest",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Patiente, adroite, elle chantonne en travaillant.",
+  "raison": "Que chaque filet de Varech revienne plein.",
+  "quotidien": "Elle répare les filets troués par les bêtes des grèves.",
+  "salut": "Attention où tu marches, ce filet m'a pris trois jours.",
+  "secours": [
+   "Un filet bien noué tient dix ans.",
+   "Les bêtes des grèves rongent tout. Même la patience."
+  ]
+ },
+ {
+  "id": "loic",
+  "nom": "Loïc",
+  "role": "pêcheur à pied",
+  "lieu": [
+   "greves",
+   0,
+   0
+  ],
+  "rayon": 3,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "assassin",
+   "peau": "brown",
+   "coiffure": "ch_ebouriffee",
+   "cheveux": "black",
+   "yeux": "orange",
+   "barbe": "",
+   "tenue": "yellow",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Vif, curieux, il ne tient pas en place.",
+  "raison": "Trouver un jour la perle qu'on dit cachée sous les grèves.",
+  "quotidien": "Il fouille les mares à marée basse, pieds nus.",
+  "salut": "Marée basse ! C'est le meilleur moment. Regarde où tu poses les pieds.",
+  "secours": [
+   "Les mares sont pleines de vie. Et de pinces.",
+   "À marée haute, tout ça disparaît."
+  ]
+ },
+ {
+  "id": "ressac",
+  "nom": "Ressac",
+  "role": "dragon paria",
+  "lieu": [
+   "dragon",
+   0,
+   0
+  ],
+  "rayon": 0,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barbare",
+   "peau": "light",
+   "coiffure": "ch_rase",
+   "cheveux": "black",
+   "yeux": "yellow",
+   "barbe": "",
+   "tenue": "black",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Fier, las, méfiant.",
+  "raison": "Vivre sans le chant de la Matriarche.",
+  "quotidien": "Il regarde la mer, du matin au soir, sans bouger.",
+  "salut": "…",
+  "secours": [
+   "Le dragon ne te regarde pas."
+  ],
+  "invisible": true
+ }
+]

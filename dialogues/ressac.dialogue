@@ -1,0 +1,30 @@
+# Ressac, le dragon paria, sur son rocher des falaises : il ne parle qu'à ceux qui ont vu du pays.
+~ debut
+[si sceaux >= 5] => parle
+Ressac: (Le dragon tourne à peine la tête. Un souffle chaud, salé. Il regarde de nouveau la mer.)
+Ressac: (Il ne veut pas de toi ici. Pas encore.)
+=> FIN
+
+~ parle
+[si vu_ressac == 1] => revoir
+Ressac: (Le dragon te regarde, longtemps. Ses yeux sont dorés, et très fatigués.)
+Ressac: Cinq peuples t'ont jugé. Le vent le dit. Alors je te parlerai, une fois.
+- Pourquoi as-tu quitté la Matriarche ? => pourquoi
+- Qu'est-ce que tu regardes ? => mer
+- Je te laisse. => FIN
+
+~ pourquoi
+Ressac: Je n'ai rien quitté. J'ai cessé d'entendre. Ou j'ai cessé de vouloir entendre. Ici, c'est pareil.
+Ressac: Son chant disait : garde la mer, ferme la mer. Je voulais voir les terres. On ne lui dit pas non deux fois.
+set vu_ressac = 1
+=> FIN
+
+~ mer
+Ressac: Elle. Au large. Elle me regarde aussi.
+Ressac: Tant qu'elle tourne, aucun bateau ne passera. Ne le dis pas aux Gens de la Houle : ils le savent déjà.
+set vu_ressac = 1
+=> FIN
+
+~ revoir
+Ressac: Tu reviens. Les humains reviennent toujours. C'est ce que j'aime le moins chez vous. Et le plus.
+=> FIN

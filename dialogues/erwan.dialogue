@@ -1,0 +1,16 @@
+# Erwan, au bout de la route du lac, côté côte : l'accueil, et le retour vers Azuréa.
+~ debut
+Erwan: Voilà la côte des Sept Mers. Varech est à l'est, au bout de la route. Tu verras les filets.
+- Que trouve-t-on ici ? => cote
+- Retournons à Azuréa. => retour
+- Merci. => FIN
+
+~ cote
+Erwan: Les landes salées, ici. Au nord, les falaises des embruns et le phare de Morgane. Au sud, les grèves : à marée basse, on y marche loin.
+Erwan: Et sur les falaises, un rocher où se tient un dragon. Ne t'approche pas trop. Il n'aime personne.
+=> debut
+
+~ retour
+set houle = 1
+Erwan: Bien. Trois jours de lande, et le lac.
+=> FIN

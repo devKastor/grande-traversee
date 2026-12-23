@@ -350,5 +350,36 @@
    "Quatre sceaux, c'est beaucoup. Six, c'est ce qu'il faut.",
    "Je ne dirai pas où les Gardiens se réunissent. La carte le dit déjà."
   ]
+ },
+ {
+  "id": "erwan_azur",
+  "nom": "Erwan",
+  "role": "passeur de la route du lac",
+  "lieu": [
+   "lac",
+   -3,
+   0
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "archer",
+   "peau": "olive",
+   "coiffure": "ch_courte",
+   "cheveux": "dark_brown",
+   "yeux": "gray",
+   "barbe": "barbe_courte",
+   "tenue": "teal",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Tranquille, il parle peu et sourit beaucoup.",
+  "raison": "Que personne ne se perde dans les landes salées.",
+  "quotidien": "Il attend au bord du lac les voyageurs pour la côte.",
+  "salut": "Tu sens ? Le vent vient de l'est. Il sent le sel.",
+  "secours": [
+   "La côte est à trois jours, par la route du lac.",
+   "Je n'emmène que ceux que la mer veut bien voir."
+  ]
  }
 ]

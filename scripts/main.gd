@@ -219,10 +219,10 @@ func _ready() -> void:
 				if m.ile.rampe[i] == 1 and m.ile.niveau[i] == 0:
 					m.joueur.position = Vector2(i % m.ile.W - 3, i / m.ile.W) * m.ile.T + Vector2(16, 28)
 					break
-		if "--voyage" in args or "--caravane" in args or "--passage" in args or "--sentier" in args or "--montee" in args or "--crete" in args or "--nord" in args:
+		if "--voyage" in args or "--caravane" in args or "--passage" in args or "--sentier" in args or "--montee" in args or "--crete" in args or "--nord" in args or "--houle" in args:
 			# Bastien ramène l'aventurier (ou Hamid l'emmène) : le monde renaît sur l'autre région.
 			m.quetes["traversee"] = 2
-			m.quetes["nord" if "--nord" in args else "crete" if "--crete" in args else "montee" if "--montee" in args else "sentier" if "--sentier" in args else ("passage" if "--passage" in args else ("caravane" if "--caravane" in args else "voyage"))] = 1
+			m.quetes["houle" if "--houle" in args else "nord" if "--nord" in args else "crete" if "--crete" in args else "montee" if "--montee" in args else "sentier" if "--sentier" in args else ("passage" if "--passage" in args else ("caravane" if "--caravane" in args else "voyage"))] = 1
 			m._fin_dialogue()
 			for i in 10:
 				await get_tree().process_frame

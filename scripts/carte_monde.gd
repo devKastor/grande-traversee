@@ -13,10 +13,11 @@ const BLOCS := [
 	["khazdur", "Monts Khazdur", "Nains, Guerriers du Nord", Vector2(282, 112)],
 	["azurea", "Azuréa", "Arcanistes", Vector2(470, 112)],
 	["nordhal", "Nordhal", "Guerriers du Nord", Vector2(214, 40)],
+	["septmers", "Côte des Sept Mers", "Gens de la Houle", Vector2(528, 176)],
 ]
 ## Le Conclave des Gardiens, là où se touchent les Steppes, les Dunes et Azuréa.
 const CONCLAVE := Vector2(372, 150)
-const OUVERTS := ["hurlante", "sablerive", "nefra", "orvent", "elenwe", "khazdur", "azurea", "nordhal"]
+const OUVERTS := ["hurlante", "sablerive", "nefra", "orvent", "elenwe", "khazdur", "azurea", "nordhal", "septmers"]
 const ECHELLE := 1.25
 
 
@@ -90,6 +91,15 @@ func preparer(region: String) -> void:
 		pointille.default_color = Color(0.36, 0.34, 0.4, 0.6)
 		for t in [t0, t0 + 0.09]:
 			pointille.add_point((BLOCS[5][3].lerp(BLOCS[7][3], t) + Vector2(-10, -16).lerp(Vector2(10, 18), t)) * ECHELLE)
+		add_child(pointille)
+	# La route du lac, d'Azuréa vers la côte : des pointillés bleu-vert, vers la mer.
+	for k in 6:
+		var t0 := k / 6.0
+		var pointille := Line2D.new()
+		pointille.width = 2.0
+		pointille.default_color = Color(0.2, 0.46, 0.5, 0.6)
+		for t in [t0, t0 + 0.09]:
+			pointille.add_point((BLOCS[6][3].lerp(BLOCS[8][3], t) + Vector2(10, 16).lerp(Vector2(-14, -16), t)) * ECHELLE)
 		add_child(pointille)
 	for b in BLOCS:
 		var ouvert: bool = b[0] in OUVERTS

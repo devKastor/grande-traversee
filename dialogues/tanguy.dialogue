@@ -1,0 +1,17 @@
+# Tanguy, vieux conteur de Varech : l'histoire du dragon qui a dit non.
+~ debut
+Tanguy: Assieds-toi ! Tu connais l'histoire du dragon qui a dit non ?
+- Raconte. => histoire
+- Pas maintenant. => FIN
+
+~ histoire
+Tanguy: Tous les dragons d'Héréga entendent un chant. Le chant de la Matriarche. Il leur dit où voler, quand dormir, qui craindre.
+Tanguy: Un jour, un jeune dragon des Sept Mers a cessé de l'écouter. On ne sait pas pourquoi. Il a fermé son cœur, comme on ferme une porte.
+Tanguy: Alors le chant l'a quitté. Et avec le chant, la force. Un dragon sans chant, c'est un paria : il vole bas, il se fatigue vite, les autres l'évitent.
+- Et ensuite ? => suite
+- Merci, Tanguy. => FIN
+
+~ suite
+Tanguy: Ensuite ? Il s'est posé sur nos falaises. Ressac, on l'appelle. Il réapprend à vivre seul, et peut-être qu'un jour sa force reviendra autrement.
+Tanguy: On dit que les parias finissent par suivre quelqu'un. Quelqu'un de patient. Quelqu'un qui a vu du pays.
+=> FIN

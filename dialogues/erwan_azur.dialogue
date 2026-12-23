@@ -1,0 +1,26 @@
+# Erwan, au bord du lac d'Azuréa : la route du lac mène à la côte des Sept Mers.
+~ debut
+Erwan: Bonjour. Je suis Erwan, des Gens de la Houle. Je fais la route du lac, vers la côte.
+- La côte ? => cote
+- Qui sont les Gens de la Houle ? => houle
+- Au revoir. => FIN
+
+~ houle
+Erwan: Ceux qui vivent au bord des Sept Mers. Des pêcheurs, des marins, des gardiens de phare. Ni tout à fait de la terre, ni tout à fait de la mer.
+=> debut
+
+~ cote
+[si sceaux >= 4] => partir
+Erwan: Trois jours vers l'est, par les landes salées. Au bout, Varech, notre port.
+Erwan: Mais la côte n'est pas tranquille, cette saison. Je n'y mène que ceux qui portent au moins quatre sceaux des peuples.
+=> FIN
+
+~ partir
+Erwan: Quatre sceaux. Les Gens de la Houle voudront te voir. La Mère surtout.
+- Prenons la route du lac. => aller
+- Pas encore. => FIN
+
+~ aller
+set houle = 1
+Erwan: Prends de l'eau douce. Là-bas, tout est salé, même la pluie.
+=> FIN

@@ -19,7 +19,8 @@ enum Zone { MER, AMBIOSSE, NORD, SUD, OUEST, VOLCAN, EST,
 	ELENWE, SYLVE_PROFONDE, CLAIRIERES,
 	KHAZDUR, CONTREFORTS, PENTES_KHAZDUR, NEIGES_KHAZDUR,
 	AZUREA, LAC_MANA, JARDINS_AZUR, RUINES_FIL,
-	NORDHAL, TOUNDRA, TAIGA, GLACES }
+	NORDHAL, TOUNDRA, TAIGA, GLACES,
+	SEPTMERS, GREVES, LANDES_SALEES, FALAISES_EMBRUNS }
 
 const NOMS_ZONES := {
 	Zone.MER: "Le large",
@@ -56,6 +57,10 @@ const NOMS_ZONES := {
 	Zone.TOUNDRA: "La toundra du Nordhal",
 	Zone.TAIGA: "La taïga",
 	Zone.GLACES: "Les glaces du Nordhal",
+	Zone.SEPTMERS: "Varech — le port des Gens de la Houle",
+	Zone.GREVES: "Les grèves des Sept Mers",
+	Zone.LANDES_SALEES: "Les landes salées",
+	Zone.FALAISES_EMBRUNS: "Les falaises des embruns",
 }
 
 const BLOQUANTS := [Sol.EAU_PROFONDE, Sol.EAU, Sol.FALAISE, Sol.LAVE]

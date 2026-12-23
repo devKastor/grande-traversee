@@ -1,0 +1,16 @@
+# Gwenn, capitaine du port de Varech : la mer fermée, le rêve des autres continents.
+~ debut
+Gwenn: C'est ma cogue, la plus rapide de la côte. Enfin, elle l'était quand elle sortait.
+- Où irais-tu, si tu pouvais ? => loin
+- Qu'est-ce qui t'en empêche ? => recifs
+- Bon vent. => FIN
+
+~ loin
+Gwenn: De l'autre côté. Il y a d'autres terres que l'Illgarde, tu sais. Mon grand-père en revenait avec des épices qui piquaient la langue pendant trois jours.
+Gwenn: Un jour, je t'y mènerai. Le jour où la mer voudra bien.
+=> debut
+
+~ recifs
+Gwenn: Au-delà des récifs, la mer se lève sans vent. Les barques qui ont essayé sont revenues sans rames. Ou ne sont pas revenues.
+Gwenn: La Mère dit que c'est la Matriarche. Morgane, au phare, dit qu'elle l'a vue. Moi, je dis qu'il faut attendre. Et ça m'énerve.
+=> debut
