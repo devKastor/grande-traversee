@@ -62,6 +62,12 @@ const PIECES := {
 		"Des bottes de mineur à semelle de fer. On ne glisse ni sur la glace ni sur le gravier."],
 	"torche_galeries": ["Torche des galeries", "bijou", {"pv_max": 6, "vitesse": 2}, "mine de l'est",
 		"Une torche de mineur qui brûle sans fumée. Les Nains disent qu'elle éclaire aussi le courage."],
+	"chapeau_azur": ["Chapeau d'azur", "tete", {"defense": 3, "pv_max": 6, "vitesse": 1}, "Voûtes du Fil",
+		"Un chapeau d'arcaniste brodé de runes. Il ne protège pas beaucoup la tête, mais il éclaircit les idées."],
+	"robe_trame": ["Robe de la trame", "torse", {"defense": 6, "pv_max": 8}, "Voûtes du Fil",
+		"Une robe tissée d'un fil qui luit à peine. Les coups glissent dessus comme sur de l'eau."],
+	"grimoire_azur": ["Grimoire d'azur", "arme", {"attaque": 11, "vitesse": 2}, "Voûtes du Fil",
+		"Le livre du Tisserand, couvert de runes qui se remettent en ordre quand on le tient. Il frappe comme une lame."],
 	"medaille": ["Médaille des Mirages", "bijou", {"attaque": 3, "defense": 3}, "Arène des Mirages",
 		"La médaille de ceux qui ont vaincu l'Arène des Mirages."],
 }

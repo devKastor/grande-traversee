@@ -2155,5 +2155,109 @@
   },
   "texte": "Un insecte qui tisse avec la lumière du Fil. Ses toiles brillent une nuit, puis s'éteignent.",
   "region": "azurea"
+ },
+ {
+  "id": "trame_noire",
+  "nom": "Trame noire",
+  "famille": "Gelées",
+  "element": "poison",
+  "image": "mirajelle_ia",
+  "cadre": [
+   59,
+   44
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.05,
+   1.4,
+   0.55
+  ],
+  "lueur": "9a4cff",
+  "zone": "VOUTES",
+  "sols": [],
+  "niveaux": [
+   26,
+   28
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 60,
+   "attaque": 18,
+   "defense": 17,
+   "vitesse": 11
+  },
+  "texte": "Un bout de Fil défait, retombé en flaque. Il colle, il serre, il ne lâche plus ce qu'il a touché.",
+  "region": "azurea",
+  "donjon": true
+ },
+ {
+  "id": "glyphe_defait",
+  "nom": "Glyphe défait",
+  "famille": "Esprits",
+  "element": "esprit",
+  "image": "veilbrume_ia",
+  "cadre": [
+   40,
+   50
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.25,
+   1.3,
+   0.9
+  ],
+  "lueur": "b07aff",
+  "zone": "VOUTES",
+  "sols": [],
+  "niveaux": [
+   26,
+   28
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 54,
+   "attaque": 21,
+   "defense": 13,
+   "vitesse": 18
+  },
+  "texte": "Une rune dont le sens s'est effacé. Elle répète un mot que personne ne comprend, de plus en plus fort.",
+  "region": "azurea",
+  "donjon": true
+ },
+ {
+  "id": "tisserand",
+  "nom": "Le Tisserand défait",
+  "famille": "Esprits",
+  "element": "lumiere",
+  "image": "vitrogarde_ia",
+  "cadre": [
+   62,
+   68
+  ],
+  "echelle": 1.45,
+  "teinte": [
+   -0.18,
+   0.35,
+   1.45
+  ],
+  "lueur": "8ad0ff",
+  "zone": "VOUTES",
+  "sols": [],
+  "niveaux": [
+   29,
+   29
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 160,
+   "attaque": 23,
+   "defense": 21,
+   "vitesse": 12
+  },
+  "texte": "Le gardien que les bâtisseurs des arches avaient laissé pour retisser le Fil. La Brèche a déchiré son métier ; il tisse encore, mais à l'envers.",
+  "region": "azurea",
+  "donjon": true,
+  "boss": true,
+  "capturable": false
  }
 ]

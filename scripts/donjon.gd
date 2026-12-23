@@ -92,6 +92,27 @@ const MINE := [
 		"colonnes": [[2, 4], [11, 4], [2, 8], [11, 8]], "rochers": []},
 ]
 const TRESORS_MINE := {1: "torche_galeries", 2: "bottes_ferrees"}
+
+## Les Voûtes du Fil, sous les ruines d'Azuréa : les salles des bâtisseurs des arches, où le Fil se défait.
+const VOUTES := [
+	{"nom": "Voûtes du Fil — l'escalier des runes", "etage": 1,
+		"texte": "Des marches blanches, des runes à chaque palier. Plus bas, certaines ne luisent plus : elles saignent violet.",
+		"gardiens": [["glyphe_defait", 26, 7, 5]], "coffre": null,
+		"colonnes": [[2, 4], [11, 4], [3, 8], [10, 8]], "rochers": [[5, 7], [9, 6]]},
+	{"nom": "Voûtes du Fil — la salle des inscriptions", "etage": 1,
+		"texte": "Les murs sont couverts d'écriture. Aubin donnerait tout pour la lire ; toi, tu entends quelque chose qui colle au sol.",
+		"gardiens": [["trame_noire", 26, 4, 5], ["glyphe_defait", 27, 10, 6]], "coffre": [12, 8],
+		"colonnes": [[3, 4], [10, 4]], "rochers": [[1, 7], [7, 8]]},
+	{"nom": "Voûtes du Fil — la trame déchirée", "etage": 2,
+		"texte": "Le Fil court au sol en grandes lignes bleues, comme les fils d'un métier à tisser. Plusieurs sont rompus.",
+		"gardiens": [["trame_noire", 27, 3, 6], ["glyphe_defait", 27, 10, 6], ["trame_noire", 28, 7, 4]], "coffre": [1, 8],
+		"colonnes": [[4, 4], [9, 4]], "rochers": [[12, 6]]},
+	{"nom": "Voûtes du Fil — le métier brisé", "etage": 2,
+		"texte": "Au fond, un grand métier de pierre et de lumière. Celui qui le tient tisse à l'envers, et la fissure grandit à chaque passe.",
+		"gardiens": [["tisserand", 29, 7, 4]], "coffre": null, "boss": true,
+		"colonnes": [[2, 4], [11, 4], [2, 8], [11, 8]], "rochers": []},
+]
+const TRESORS_VOUTES := {1: "chapeau_azur", 2: "robe_trame"}
 ## Ce que chaque donjon dit de lui-même : son nom, le premier butin du cœur, les coffres, la chute.
 const RECITS := {
 	"tal_ashir": {"nom": "les Ruines de Tal-Ashir", "butin": "masque", "coffre": "Le coffre d'un scribe de Tal-Ashir : %s.",
@@ -106,9 +127,12 @@ const RECITS := {
 	"mine_est": {"nom": "la mine de l'est", "butin": "marteau_fil", "coffre": "Une caisse de mineur, oubliée : %s.",
 		"boss": "Le Fendu s'effondre en éboulis ; la veine du Fil se referme, bleue. +%d pièces", "tombe": "%s se tait dans la roche.",
 		"sortie": "Tu remontes au jour. Le vent des pentes sent la neige ; derrière toi, plus rien ne gratte."},
+	"voutes": {"nom": "les Voûtes du Fil", "butin": "grimoire_azur", "coffre": "Une niche des bâtisseurs, scellée d'une rune : %s.",
+		"boss": "Le Tisserand s'immobilise ; les fils bleus se renouent un à un. +%d pièces", "tombe": "%s se défait en poussière de lumière.",
+		"sortie": "Tu remontes entre les arches. Le lac luit au loin ; sous tes pieds, le Fil chante de nouveau juste."},
 }
 ## Teinte de la pierre de chaque donjon (le grès doré de Tal-Ashir, la pierre bleue des citernes).
-const PIERRE := {"tal_ashir": [0.085, 0.4, 0.28], "citernes": [0.57, 0.22, 0.12], "racines": [0.075, 0.62, 0.22, 0.62], "mine_est": [0.6, 0.12, 0.04, 0.7]}   # [teinte, saturation, ajout, clarté]
+const PIERRE := {"tal_ashir": [0.085, 0.4, 0.28], "citernes": [0.57, 0.22, 0.12], "racines": [0.075, 0.62, 0.22, 0.62], "mine_est": [0.6, 0.12, 0.04, 0.7], "voutes": [0.6, 0.1, 0.3, 1.15]}   # [teinte, saturation, ajout, clarté]
 
 
 static func salles(id: String) -> Array:
@@ -116,6 +140,7 @@ static func salles(id: String) -> Array:
 		"citernes": return CITERNES
 		"racines": return RACINES
 		"mine_est": return MINE
+		"voutes": return VOUTES
 	return SALLES
 
 
@@ -124,6 +149,7 @@ static func tresors(id: String) -> Dictionary:
 		"citernes": return TRESORS_CITERNES
 		"racines": return TRESORS_RACINES
 		"mine_est": return TRESORS_MINE
+		"voutes": return TRESORS_VOUTES
 	return TRESORS
 
 var n := 0
@@ -176,6 +202,8 @@ func construire_salle(num: int, p_origine: Vector2, p_donjon := "tal_ashir") -> 
 		_racines(rng)
 	elif donjon == "mine_est":
 		_galerie(rng)
+	elif donjon == "voutes":
+		_trame(rng)
 	# La porte du fond : une arche de grès, noire dedans.
 	if haut.x >= 0:
 		var px := haut.x * T
@@ -273,6 +301,13 @@ func _congere(c: Vector2, rx: float, ry: float) -> void:
 			var d := pow((x - c.x) / rx, 2) + pow((y - c.y) / ry, 2)
 			if d < 1.0:
 				var fond := image.get_pixel(x, y)
+				if donjon == "voutes":
+					# Des éclats de pierre blanche tombés des voûtes, quelques-uns encore runés.
+					var eclat := Color("d8dce8") if d < 0.6 else Color("b8bccc")
+					image.set_pixel(x, y, fond.lerp(eclat, 0.6 * (1.0 - d * 0.5)))
+					if (x * 11 + y * 5) % 53 == 0:
+						image.set_pixel(x, y, Color("8ad0ff"))
+					continue
 				if donjon == "mine_est":
 					# Du minerai répandu : du gravier sombre, et des éclats qui luisent.
 					var gravier := Color("3a363c") if d < 0.6 else Color("4a4650")
@@ -341,6 +376,29 @@ func _galerie(rng: RandomNumberGenerator) -> void:
 		image.fill_rect(Rect2i(rx, 3 * T, 4, (lh - 3) * T), Color("6a6a74"))
 	for ry in range(3 * T + 6, lh * T, 12):
 		image.fill_rect(Rect2i(lw / 2 * T - 26, ry, 86, 4), Color("4a3020"))
+
+
+## Les Voûtes : des frises de runes bleues sur le mur, et la trame du Fil au sol, en longues lignes
+## comme les fils d'un métier ; au second étage, des fils rompus, ourlés de violet.
+func _trame(rng: RandomNumberGenerator) -> void:
+	for x in range(8, lw * T - 8, 14):
+		var y := 30 + (x / 14) % 2 * 4
+		image.fill_rect(Rect2i(x, y, 2, 8), Color("6ec8ff"))
+		image.fill_rect(Rect2i(x + 2, y + 3, 4, 2), Color("6ec8ff"))
+	image.fill_rect(Rect2i(0, 26, lw * T, 2), Color("9adcff"))
+	image.fill_rect(Rect2i(0, 44, lw * T, 2), Color("9adcff"))
+	for k in 5:
+		var y0 := 3 * T + 16 + k * ((lh - 3) * T - 32) / 4
+		var rompu := n >= 2 and rng.randf() < 0.6
+		var coupe := rng.randf_range(0.3, 0.7) * lw * T
+		for x in lw * T:
+			if rompu and absf(x - coupe) < 18:
+				if absf(x - coupe) > 14:
+					image.fill_rect(Rect2i(x, y0 - 1, 1, 4), Color("8a4ad8"))
+				continue
+			var fond := image.get_pixel(x, y0)
+			image.set_pixel(x, y0, fond.lerp(Color("4ab0ff"), 0.8))
+			image.set_pixel(x, y0 + 1, fond.lerp(Color("c8f0ff"), 0.6))
 
 
 ## La fissure de la Brèche : une fente sombre, ourlée de violet.

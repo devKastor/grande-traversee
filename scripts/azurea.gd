@@ -101,7 +101,12 @@ func _ambiosse() -> void:
 		_occuper(r.x, r.y, 3, 2)
 		batiments.append(["sprite", r.x, r.y, "azurea_ruine", 3, 2])
 		_abords.append(Rect2i(r.x - 3, r.y - 4, 9, 9))
-	lieux = {"borne": Vector2i(borne.x + 1, borne.y + 2), "village": Vector2i(vx, vy + 2), "tour": Vector2i(vx, vy - 9),
+	# L'entrée des Voûtes du Fil : une arche entière, au milieu des ruines.
+	var voutes := Vector2i(int(W * 0.26), int(H * 0.9))
+	_occuper(voutes.x, voutes.y, 4, 2)
+	batiments.append(["sprite", voutes.x, voutes.y, "voutes", 4, 2])
+	_abords.append(Rect2i(voutes.x - 4, voutes.y - 5, 12, 12))
+	lieux = {"voutes": Vector2i(voutes.x + 2, voutes.y + 2), "borne": Vector2i(borne.x + 1, borne.y + 2), "village": Vector2i(vx, vy + 2), "tour": Vector2i(vx, vy - 9),
 		"capitainerie": Vector2i(vx, vy - 8), "ruines": ruines[1] + Vector2i(1, 2), "jardins": Vector2i(int(W * 0.3), int(H * 0.15)),
 		"lac": Vector2i(vx + 22, vy)}
 
@@ -109,6 +114,7 @@ func _ambiosse() -> void:
 func _chemins() -> void:
 	var traces := [[Vector2(lieux["borne"]) + Vector2(1, 1), Vector2(vx - 21, vy + 1)],
 		[Vector2(vx, vy + 12), Vector2(lieux["ruines"]) + Vector2(0, 1)],
+		[Vector2(lieux["ruines"]) + Vector2(-1, 1), Vector2(lieux["voutes"]) + Vector2(0, -1)],
 		[Vector2(vx - 4, vy - 15), Vector2(lieux["jardins"])]]
 	for t in traces:
 		var a: Vector2 = t[0]
@@ -119,6 +125,9 @@ func _chemins() -> void:
 			var x := int(p.x + sin(k * 0.2) * 2.0 * minf(1.0, k / 6.0) * minf(1.0, (pas - k) / 6.0))
 			_sentier(x, int(p.y))
 			_sentier(x + 1, int(p.y))
+	# Le parvis des Voûtes, centré sous les marches de l'arche.
+	for dy in [-1, 0]:
+		_sentier(lieux["voutes"].x - 1, lieux["voutes"].y + dy)
 	for b in batiments:
 		if not str(b[3]).begins_with("azurea_maison"):
 			continue

@@ -1,9 +1,39 @@
 # Aubin, archiviste des ruines : l'histoire des arches et où trouver les éclats du Fil.
 ~ debut
+[si voutes == 2] => apres
+[si voutes == 1] => attente
 Aubin: Attention où tu poses le pied : ces pierres sont plus vieilles qu'Azuréa.
 - Qui a bâti ces ruines ? => qui
 - Où trouver les éclats du Fil ? => eclats
+- Pourquoi la grande arche est-elle fermée ? => arche
 - Je ne fais que passer. => FIN
+
+~ arche
+Aubin: Elle ne l'est pas. Personne n'ose y descendre, c'est tout. Des marches, puis des salles couvertes d'écriture. Je n'ai lu que la première.
+Aubin: Depuis quelques lunes, les runes du bas saignent violet, et les éclats du Fil que je ramasse sont plus froids. Quelque chose, en bas, défait le Fil.
+- J'y descends. => quete
+- Pas aujourd'hui. => FIN
+
+~ quete
+set voutes = 1
+Aubin: Vrai ? Alors note tout. Les murs, les runes, ce qui t'attaque. Et reviens. Surtout, reviens.
+=> FIN
+
+~ attente
+[si voutes_boss >= 1] => rendre
+Aubin: La grande arche, au sud-ouest des ruines. Des marches blanches. Prends des potions, et un peu de courage.
+=> FIN
+
+~ rendre
+set voutes = 2
+set pieces += 120
+Aubin: Un métier à tisser ? Les bâtisseurs des arches retissaient le Fil… Tout s'explique, et tout se complique. Tiens, pour ta peine. Et raconte-moi tout, depuis le début.
+=> FIN
+
+~ apres
+Aubin: J'ai recopié trois murs de la salle des inscriptions. Je ne sais toujours pas les lire. Mais je sais que quelqu'un, un jour, savait.
+- Qui a bâti ces ruines ? => qui
+- Au revoir. => FIN
 
 ~ qui
 Aubin: Personne ne le sait. Les inscriptions ne ressemblent à aucune langue connue. Les arches suivent les veines du Fil, ça, j'en suis sûr.
