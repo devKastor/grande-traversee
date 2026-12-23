@@ -1,0 +1,178 @@
+extends CanvasLayer
+## Le bestiaire (touche B) : chaque espèce de l'île, vue ou apprivoisée.
+## Une espèce jamais vue reste une silhouette. Ovox n'ouvre le cratère qu'à ceux qui l'ont presque rempli.
+
+signal ferme
+
+const TEINTE = preload("res://scripts/teinte.gdshader")
+const ELEMENTS := {"feu": "Feu", "air": "Air", "lumiere": "Lumière", "plante": "Plante", "terre": "Terre",
+	"poison": "Poison", "esprit": "Esprit"}
+const ZONES := {"AMBIOSSE": "Ambiosse", "NORD": "le nord aride", "SUD": "la jungle du sud", "OUEST": "les landes de l'ouest",
+	"VOLCAN": "le volcan", "EST": "la côte est"}
+
+var fiches: Array = []
+var etat: Dictionary
+var _grille: GridContainer
+var _detail: VBoxContainer
+var _compte: Label
+
+
+func ouvrir(p_fiches: Dictionary, p_etat: Dictionary) -> void:
+	etat = p_etat
+	fiches = p_fiches.values()
+	layer = 6
+	var voile := ColorRect.new()
+	voile.color = Color(0, 0, 0, 0.45)
+	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(voile)
+	var cc := CenterContainer.new()
+	cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(cc)
+	var p := PanelContainer.new()
+	cc.add_child(p)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	p.add_child(col)
+	var tete := HBoxContainer.new()
+	col.add_child(tete)
+	var titre := Label.new()
+	titre.text = "Bestiaire de La Hurlante"
+	titre.add_theme_font_size_override("font_size", 26)
+	titre.add_theme_color_override("font_color", Style.OR_VIF)
+	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tete.add_child(titre)
+	_compte = Label.new()
+	_compte.add_theme_font_size_override("font_size", 16)
+	_compte.add_theme_color_override("font_color", Color("c9b48a"))
+	tete.add_child(_compte)
+
+	var corps := HBoxContainer.new()
+	corps.add_theme_constant_override("separation", 20)
+	col.add_child(corps)
+	_grille = GridContainer.new()
+	_grille.columns = 4
+	_grille.add_theme_constant_override("h_separation", 8)
+	_grille.add_theme_constant_override("v_separation", 8)
+	corps.add_child(_grille)
+	_detail = VBoxContainer.new()
+	_detail.custom_minimum_size = Vector2(280, 0)
+	_detail.add_theme_constant_override("separation", 6)
+	corps.add_child(_detail)
+
+	var aide := Label.new()
+	aide.text = "Flèches ou souris : choisir · B ou Échap : fermer"
+	aide.add_theme_font_size_override("font_size", 13)
+	aide.add_theme_color_override("font_color", Color("9a8a6c"))
+	col.add_child(aide)
+
+	var vues := 0
+	var prises := 0
+	var premier: Button = null
+	for f in fiches:
+		var vue := _vue(f)
+		var prise := _prise(f)
+		vues += 1 if vue else 0
+		prises += 1 if prise else 0
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(84, 84)
+		b.tooltip_text = f["nom"] if vue else "Espèce inconnue"
+		b.focus_entered.connect(_montrer.bind(f))
+		b.mouse_entered.connect(_montrer.bind(f))
+		var visage := _visage(f, vue)
+		visage.position = (b.custom_minimum_size - visage.size) / 2.0
+		b.add_child(visage)
+		if prise:
+			var marque := TextureRect.new()
+			marque.texture = Style.icone("quete")
+			marque.scale = Vector2(0.6, 0.6)
+			marque.position = Vector2(60, 60)
+			marque.tooltip_text = "Apprivoisée"
+			b.add_child(marque)
+		_grille.add_child(b)
+		if premier == null:
+			premier = b
+	_compte.text = "%d / %d vues · %d apprivoisées" % [vues, fiches.size(), prises]
+	Style.jouer("ouvrir")
+	p.modulate.a = 0.0
+	create_tween().tween_property(p, "modulate:a", 1.0, 0.15)
+	if premier:
+		premier.grab_focus.call_deferred()
+
+
+func _vue(f: Dictionary) -> bool:
+	return etat.has("vu_" + f["id"]) or _prise(f)
+
+
+func _prise(f: Dictionary) -> bool:
+	return etat.has("pris_creature_" + f["id"])
+
+
+## Le visage de face, recoloré comme dans le monde ; une silhouette sombre si l'espèce n'a jamais été vue.
+func _visage(f: Dictionary, vue: bool) -> TextureRect:
+	var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/creatures/%s.png" % f["image"]))
+	var c: Array = f["cadre"]
+	var a := AtlasTexture.new()
+	a.atlas = ImageTexture.create_from_image(img)
+	var cadre := Rect2i(c[0], c[1] * 2, c[0], c[1])
+	# On resserre sur les pixels utilisés : une petite bête dans un grand cadre reste lisible.
+	var utile := img.get_region(cadre).get_used_rect()
+	a.region = Rect2(cadre.position + utile.position, utile.size) if utile.size.x > 0 else Rect2(cadre)
+	var t := TextureRect.new()
+	t.texture = a
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.size = Vector2(64, 64) if maxi(utile.size.x, utile.size.y) > 20 else Vector2(48, 48)
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := ShaderMaterial.new()
+	m.shader = TEINTE
+	m.set_shader_parameter("dh", f["teinte"][0])
+	m.set_shader_parameter("sat", f["teinte"][1])
+	m.set_shader_parameter("val", f["teinte"][2] if vue else 0.0)
+	t.material = m
+	if not vue:
+		t.modulate = Color(1, 1, 1, 0.55)
+	return t
+
+
+func _montrer(f: Dictionary) -> void:
+	for n in _detail.get_children():
+		n.queue_free()
+	var vue := _vue(f)
+	var nom := Label.new()
+	nom.text = f["nom"] if vue else "???"
+	nom.add_theme_font_size_override("font_size", 22)
+	nom.add_theme_color_override("font_color", Style.OR_VIF)
+	_detail.add_child(nom)
+	if not vue:
+		_ligne("Approche-toi d'une créature pour la noter ici.", Color("9a8a6c"))
+		return
+	_ligne("%s · %s" % [f["famille"], ELEMENTS.get(f["element"], f["element"])], Color("c9b48a"))
+	_ligne("Vit dans %s, niveaux %d à %d." % [ZONES.get(f["zone"], f["zone"]), f["niveaux"][0], f["niveaux"][1]], Style.PARCHEMIN)
+	var texte := Label.new()
+	texte.text = f["texte"]
+	texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	texte.custom_minimum_size = Vector2(280, 0)
+	texte.add_theme_font_size_override("font_size", 15)
+	texte.add_theme_color_override("font_color", Style.PARCHEMIN)
+	_detail.add_child(texte)
+	_ligne("Apprivoisée" if _prise(f) else "Pas encore apprivoisée", Color("8fd47a") if _prise(f) else Color("9a8a6c"))
+
+
+func _ligne(txt: String, couleur: Color) -> void:
+	var l := Label.new()
+	l.text = txt
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(280, 0)
+	l.add_theme_font_size_override("font_size", 14)
+	l.add_theme_color_override("font_color", couleur)
+	_detail.add_child(l)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.is_pressed() and not event.is_echo() \
+			and event.physical_keycode in [KEY_ESCAPE, KEY_B]:
+		get_viewport().set_input_as_handled()
+		Style.jouer("fermer")
+		ferme.emit()
+		queue_free()

@@ -1,34 +1,419 @@
 [
-	{"id": "braisille", "nom": "Braisille", "famille": "Gelées", "element": "feu", "image": "slime", "cadre": [32, 32], "echelle": 1.1,
-	 "teinte": [-0.31, 1.35, 1.2], "lueur": "ff7a2a", "zone": "VOLCAN", "sols": ["ROCHE", "ROCHE_VOLC"], "niveaux": [4, 7], "nombre": 6,
-	 "stats": {"pv": 34, "attaque": 9, "defense": 7, "vitesse": 5},
-	 "texte": "Une goutte de lave qui a appris à ramper. Elle se nourrit de chaleur et s'éteint loin du volcan."},
-	{"id": "cendraile", "nom": "Cendraile", "famille": "Ailés", "element": "air", "image": "bat", "cadre": [32, 32], "echelle": 1.15,
-	 "teinte": [0.25, 0.25, 0.8], "lueur": "ffb347", "zone": "VOLCAN", "sols": ["ROCHE", "ROCHE_VOLC"], "niveaux": [4, 7], "nombre": 5,
-	 "stats": {"pv": 26, "attaque": 8, "defense": 4, "vitesse": 11},
-	 "texte": "Elle plane dans les fumées du cratère. Ses yeux de braise voient à travers la cendre."},
-	{"id": "lucibee", "nom": "Lucibée", "famille": "Insectes", "element": "lumiere", "image": "bee", "cadre": [32, 32], "echelle": 1.1,
-	 "teinte": [0.45, 0.9, 1.15], "lueur": "6ff7ff", "zone": "SUD", "sols": ["JUNGLE"], "niveaux": [2, 4], "nombre": 7,
-	 "stats": {"pv": 22, "attaque": 6, "defense": 4, "vitesse": 10},
-	 "texte": "Son abdomen luit comme une lanterne. Les nuits de la jungle en sont pleines d'étoiles basses."},
-	{"id": "gueulombre", "nom": "Gueulombre", "famille": "Flores", "element": "plante", "image": "man_eater_flower", "cadre": [60, 76], "echelle": 0.75,
-	 "teinte": [0.72, 1.1, 0.95], "lueur": "c56bff", "zone": "SUD", "sols": ["JUNGLE"], "niveaux": [3, 5], "nombre": 4,
-	 "stats": {"pv": 38, "attaque": 8, "defense": 8, "vitesse": 3},
-	 "texte": "Une fleur qui se déplace la nuit sur ses racines. Sa corolle violette attire les imprudents."},
-	{"id": "sablovore", "nom": "Sablovore", "famille": "Vers", "element": "terre", "image": "big_worm", "cadre": [35, 50], "echelle": 0.85,
-	 "teinte": [0.04, 0.7, 1.05], "lueur": "", "zone": "NORD", "sols": ["SABLE", "TERRE_ARIDE", "HERBE_SECHE"], "niveaux": [2, 4], "nombre": 5,
-	 "stats": {"pv": 36, "attaque": 7, "defense": 9, "vitesse": 3},
-	 "texte": "Il nage sous le sable chaud et jaillit sous les pas. Le vent du désert l'a poussé jusqu'ici."},
-	{"id": "sinuane", "nom": "Sinuane", "famille": "Reptiles", "element": "poison", "image": "snake", "cadre": [32, 32], "echelle": 1.1,
-	 "teinte": [-0.12, 1.25, 1.2], "lueur": "d7ff4a", "zone": "NORD", "sols": ["SABLE", "TERRE_ARIDE", "HERBE_SECHE"], "niveaux": [2, 4], "nombre": 6,
-	 "stats": {"pv": 24, "attaque": 8, "defense": 5, "vitesse": 9},
-	 "texte": "Ses écailles dorées brillent au soleil. Son venin endort plus qu'il ne tue."},
-	{"id": "veilbrume", "nom": "Veilbrume", "famille": "Esprits", "element": "esprit", "image": "eyeball", "cadre": [32, 38], "echelle": 1.0,
-	 "teinte": [0.55, 0.5, 1.1], "lueur": "a9d8ff", "zone": "OUEST", "sols": ["LANDE"], "niveaux": [3, 5], "nombre": 5,
-	 "stats": {"pv": 25, "attaque": 7, "defense": 5, "vitesse": 8},
-	 "texte": "Un œil qui flotte dans la brume des landes. On dit qu'il garde la mémoire de ce qu'il a vu."},
-	{"id": "hurlevent", "nom": "Hurlevent", "famille": "Esprits", "element": "air", "image": "ghost", "cadre": [40, 46], "echelle": 0.9,
-	 "teinte": [0.38, 0.45, 1.05], "lueur": "dff8ff", "zone": "OUEST", "sols": ["LANDE"], "niveaux": [3, 6], "nombre": 5,
-	 "stats": {"pv": 28, "attaque": 9, "defense": 4, "vitesse": 9},
-	 "texte": "C'est lui qui fait hurler l'île. Il se lève avec les grands vents de l'ouest et se couche avec eux."}
+ {
+  "id": "braisille",
+  "nom": "Braisille",
+  "famille": "Gelées",
+  "element": "feu",
+  "image": "slime",
+  "cadre": [
+   32,
+   32
+  ],
+  "echelle": 1.1,
+  "teinte": [
+   -0.31,
+   1.35,
+   1.2
+  ],
+  "lueur": "ff7a2a",
+  "zone": "VOLCAN",
+  "sols": [
+   "ROCHE",
+   "ROCHE_VOLC"
+  ],
+  "niveaux": [
+   4,
+   7
+  ],
+  "nombre": 6,
+  "stats": {
+   "pv": 34,
+   "attaque": 9,
+   "defense": 7,
+   "vitesse": 5
+  },
+  "texte": "Une goutte de lave qui a appris à ramper. Elle se nourrit de chaleur et s'éteint loin du volcan."
+ },
+ {
+  "id": "cendraile",
+  "nom": "Cendraile",
+  "famille": "Ailés",
+  "element": "air",
+  "image": "bat",
+  "cadre": [
+   32,
+   32
+  ],
+  "echelle": 1.15,
+  "teinte": [
+   0.25,
+   0.25,
+   0.8
+  ],
+  "lueur": "ffb347",
+  "zone": "VOLCAN",
+  "sols": [
+   "ROCHE",
+   "ROCHE_VOLC"
+  ],
+  "niveaux": [
+   4,
+   7
+  ],
+  "nombre": 5,
+  "stats": {
+   "pv": 26,
+   "attaque": 8,
+   "defense": 4,
+   "vitesse": 11
+  },
+  "texte": "Elle plane dans les fumées du cratère. Ses yeux de braise voient à travers la cendre."
+ },
+ {
+  "id": "lucibee",
+  "nom": "Lucibée",
+  "famille": "Insectes",
+  "element": "lumiere",
+  "image": "bee",
+  "cadre": [
+   32,
+   32
+  ],
+  "echelle": 1.1,
+  "teinte": [
+   0.45,
+   0.9,
+   1.15
+  ],
+  "lueur": "6ff7ff",
+  "zone": "SUD",
+  "sols": [
+   "JUNGLE"
+  ],
+  "niveaux": [
+   2,
+   4
+  ],
+  "nombre": 7,
+  "stats": {
+   "pv": 22,
+   "attaque": 6,
+   "defense": 4,
+   "vitesse": 10
+  },
+  "texte": "Son abdomen luit comme une lanterne. Les nuits de la jungle en sont pleines d'étoiles basses."
+ },
+ {
+  "id": "gueulombre",
+  "nom": "Gueulombre",
+  "famille": "Flores",
+  "element": "plante",
+  "image": "man_eater_flower",
+  "cadre": [
+   60,
+   76
+  ],
+  "echelle": 0.75,
+  "teinte": [
+   0.72,
+   1.1,
+   0.95
+  ],
+  "lueur": "c56bff",
+  "zone": "SUD",
+  "sols": [
+   "JUNGLE"
+  ],
+  "niveaux": [
+   3,
+   5
+  ],
+  "nombre": 4,
+  "stats": {
+   "pv": 38,
+   "attaque": 8,
+   "defense": 8,
+   "vitesse": 3
+  },
+  "texte": "Une fleur qui se déplace la nuit sur ses racines. Sa corolle violette attire les imprudents."
+ },
+ {
+  "id": "sablovore",
+  "nom": "Sablovore",
+  "famille": "Vers",
+  "element": "terre",
+  "image": "big_worm",
+  "cadre": [
+   35,
+   50
+  ],
+  "echelle": 0.85,
+  "teinte": [
+   0.04,
+   0.7,
+   1.05
+  ],
+  "lueur": "",
+  "zone": "NORD",
+  "sols": [
+   "SABLE",
+   "TERRE_ARIDE",
+   "HERBE_SECHE"
+  ],
+  "niveaux": [
+   2,
+   4
+  ],
+  "nombre": 5,
+  "stats": {
+   "pv": 36,
+   "attaque": 7,
+   "defense": 9,
+   "vitesse": 3
+  },
+  "texte": "Il nage sous le sable chaud et jaillit sous les pas. Le vent du désert l'a poussé jusqu'ici."
+ },
+ {
+  "id": "sinuane",
+  "nom": "Sinuane",
+  "famille": "Reptiles",
+  "element": "poison",
+  "image": "snake",
+  "cadre": [
+   32,
+   32
+  ],
+  "echelle": 1.1,
+  "teinte": [
+   -0.12,
+   1.25,
+   1.2
+  ],
+  "lueur": "d7ff4a",
+  "zone": "NORD",
+  "sols": [
+   "SABLE",
+   "TERRE_ARIDE",
+   "HERBE_SECHE"
+  ],
+  "niveaux": [
+   2,
+   4
+  ],
+  "nombre": 6,
+  "stats": {
+   "pv": 24,
+   "attaque": 8,
+   "defense": 5,
+   "vitesse": 9
+  },
+  "texte": "Ses écailles dorées brillent au soleil. Son venin endort plus qu'il ne tue."
+ },
+ {
+  "id": "veilbrume",
+  "nom": "Veilbrume",
+  "famille": "Esprits",
+  "element": "esprit",
+  "image": "eyeball",
+  "cadre": [
+   32,
+   38
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.55,
+   0.5,
+   1.1
+  ],
+  "lueur": "a9d8ff",
+  "zone": "OUEST",
+  "sols": [
+   "LANDE"
+  ],
+  "niveaux": [
+   3,
+   5
+  ],
+  "nombre": 5,
+  "stats": {
+   "pv": 25,
+   "attaque": 7,
+   "defense": 5,
+   "vitesse": 8
+  },
+  "texte": "Un œil qui flotte dans la brume des landes. On dit qu'il garde la mémoire de ce qu'il a vu."
+ },
+ {
+  "id": "hurlevent",
+  "nom": "Hurlevent",
+  "famille": "Esprits",
+  "element": "air",
+  "image": "ghost",
+  "cadre": [
+   40,
+   46
+  ],
+  "echelle": 0.9,
+  "teinte": [
+   0.38,
+   0.45,
+   1.05
+  ],
+  "lueur": "dff8ff",
+  "zone": "OUEST",
+  "sols": [
+   "LANDE"
+  ],
+  "niveaux": [
+   3,
+   6
+  ],
+  "nombre": 5,
+  "stats": {
+   "pv": 28,
+   "attaque": 9,
+   "defense": 4,
+   "vitesse": 9
+  },
+  "texte": "C'est lui qui fait hurler l'île. Il se lève avec les grands vents de l'ouest et se couche avec eux."
+ },
+ {
+  "id": "vitrogarde",
+  "nom": "Vitrogarde",
+  "famille": "Esprits",
+  "element": "terre",
+  "image": "golem",
+  "cadre": [
+   64,
+   64
+  ],
+  "echelle": 0.85,
+  "teinte": [
+   0.22,
+   3.0,
+   0.95
+  ],
+  "lueur": "b07cff",
+  "zone": "VOLCAN",
+  "sols": [
+   "ROCHE",
+   "ROCHE_VOLC"
+  ],
+  "niveaux": [
+   6,
+   9
+  ],
+  "nombre": 2,
+  "stats": {
+   "pv": 48,
+   "attaque": 10,
+   "defense": 12,
+   "vitesse": 3
+  },
+  "texte": "Un éclat de verre du volcan que le mana a dressé debout. Des veines violettes battent sous sa peau de cristal, au rythme de la montagne."
+ },
+ {
+  "id": "plumaube",
+  "nom": "Plumaube",
+  "famille": "Ailés",
+  "element": "lumiere",
+  "image": "oiseau_aigle",
+  "cadre": [
+   32,
+   32
+  ],
+  "echelle": 1.2,
+  "teinte": [
+   0.4,
+   1.2,
+   1.1
+  ],
+  "lueur": "7cf5d8",
+  "zone": "SUD",
+  "sols": [
+   "JUNGLE"
+  ],
+  "niveaux": [
+   3,
+   5
+  ],
+  "nombre": 4,
+  "stats": {
+   "pv": 26,
+   "attaque": 8,
+   "defense": 5,
+   "vitesse": 11
+  },
+  "texte": "Ses plumes boivent le soleil le jour et le rendent la nuit. Dans la jungle sombre, on suit son vol comme une étoile filante."
+ },
+ {
+  "id": "brumaile",
+  "nom": "Brumaile",
+  "famille": "Ailés",
+  "element": "air",
+  "image": "oiseau_huppe",
+  "cadre": [
+   32,
+   32
+  ],
+  "echelle": 1.15,
+  "teinte": [
+   0.0,
+   1.0,
+   1.05
+  ],
+  "lueur": "cfe8ff",
+  "zone": "OUEST",
+  "sols": [
+   "LANDE"
+  ],
+  "niveaux": [
+   3,
+   5
+  ],
+  "nombre": 4,
+  "stats": {
+   "pv": 24,
+   "attaque": 7,
+   "defense": 5,
+   "vitesse": 12
+  },
+  "texte": "Elle niche dans les falaises venteuses et plane sans un battement d'aile. Sa huppe s'allume quand le vent tourne."
+ },
+ {
+  "id": "sabluisant",
+  "nom": "Sabluisant",
+  "famille": "Vers",
+  "element": "lumiere",
+  "image": "petit_ver",
+  "cadre": [
+   64,
+   64
+  ],
+  "echelle": 0.9,
+  "teinte": [
+   0.05,
+   1.3,
+   1.1
+  ],
+  "lueur": "ffd36a",
+  "zone": "NORD",
+  "sols": [
+   "SABLE",
+   "TERRE_ARIDE",
+   "HERBE_SECHE"
+  ],
+  "niveaux": [
+   2,
+   4
+  ],
+  "nombre": 5,
+  "stats": {
+   "pv": 22,
+   "attaque": 6,
+   "defense": 6,
+   "vitesse": 6
+  },
+  "texte": "Un ver des sables qui sort la tête au crépuscule. Ses antennes luisent pour attirer les insectes égarés par le vent chaud."
+ }
 ]

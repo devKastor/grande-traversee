@@ -45,8 +45,15 @@ func _ready() -> void:
 		d["fantaisie"] = "oreilles_elfiques"
 		var m = _lancer_monde(d)
 		if "--creatures" in args:
-			# Trois compagnes de test, et l'aventurier au milieu des Lucibées.
+			# Trois compagnes de test, et l'aventurier au milieu des Lucibées (sans rencontre).
+			for i in 10:
+				await get_tree().process_frame
+			m._repit = 9999.0
 			m.equipe = [{"id": "braisille", "niveau": 5}, {"id": "hurlevent", "niveau": 4}, {"id": "sinuane", "niveau": 3}]
+			if "--equipe" in args:
+				m.equipe = []
+				for id in args[args.find("--equipe") + 1].split(","):
+					m.equipe.append({"id": id, "niveau": 5})
 			m._former_equipe()
 			for c in m.sauvages:
 				if c.fiche["id"] == "lucibee":
@@ -173,6 +180,18 @@ func _ready() -> void:
 		m._ouvrir_fiche()
 		await get_tree().create_timer(1.0).timeout
 		await _capturer(args[args.find("--capture-fiche") + 1])
+		return
+	if "--capture-bestiaire" in args:
+		var m = _lancer_monde(Apparence.defaut())
+		for i in 10:
+			await get_tree().process_frame
+		for id in ["braisille", "lucibee", "plumaube", "vitrogarde", "sinuane", "brumaile", "sabluisant"]:
+			m.quetes["vu_" + id] = 1
+		m.quetes["pris_creature_lucibee"] = 1
+		m.quetes["pris_creature_braisille"] = 1
+		m._ouvrir_bestiaire()
+		await get_tree().create_timer(1.0).timeout
+		await _capturer(args[args.find("--capture-bestiaire") + 1])
 		return
 	if "--capture-titre" in args:
 		_accueil()
