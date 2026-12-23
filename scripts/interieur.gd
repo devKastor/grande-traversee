@@ -59,7 +59,7 @@ func construire(genre: String, p_origine: Vector2, desert_: bool) -> void:
 	for y in range(3, lh):
 		for x in lw:
 			image.blit_rect(sol_tuile, Rect2i(0, 128, T, T), Vector2i(x * T, y * T))
-	var mur := _ocre(_planche("inside")) if desert_ else _planche("inside")
+	var mur := _ocre(_planche("inside")) if desert_ else (_ocre(_planche("inside"), 0.09, 0.45, 0.62) if sylve else _planche("inside"))
 	for x in lw:
 		var sx := 0 if x == 0 else (64 if x == lw - 1 else 32)
 		image.blend_rect(mur, Rect2i(sx, 0, T, 104), Vector2i(x * T, 0))
@@ -81,13 +81,14 @@ func construire(genre: String, p_origine: Vector2, desert_: bool) -> void:
 
 
 ## Le mur bleu-gris devient de la terre crue ocre ; les moulures crème restent crème.
-static func _ocre(src: Image) -> Image:
+## Le mur bleu recoloré : ocre au désert, bois de tronc dans la Sylve (teinte, saturation max., luminosité).
+static func _ocre(src: Image, teinte := 0.07, sat := 0.6, clarte := 1.0) -> Image:
 	var img: Image = src.duplicate()
 	for y in 104:
 		for x in 96:
 			var c := img.get_pixel(x, y)
 			if c.a > 0.0 and c.h > 0.4 and c.h < 0.75:
-				img.set_pixel(x, y, Color.from_hsv(0.07, clampf(c.s * 3.5, 0.0, 0.6), c.v, c.a))
+				img.set_pixel(x, y, Color.from_hsv(teinte, clampf(c.s * 3.5, 0.0, sat), c.v * clarte, c.a))
 	return img
 
 

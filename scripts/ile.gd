@@ -15,7 +15,8 @@ enum Deco { RIEN, ARBRE_ROND, SAPIN, BUISSON_SEC, ROCHER, OCCUPE, TRONC }
 enum Zone { MER, AMBIOSSE, NORD, SUD, OUEST, VOLCAN, EST,
 	SABLERIVE, DUNES, PALMERAIE, DENTS_ROUGES, OUED,
 	NEFRA, GRAND_ERG, ROCS_KHAMSIN,
-	ORVENT, HAUTES_HERBES, COLLINES_ORVENT, LISIERE_ELENWE }
+	ORVENT, HAUTES_HERBES, COLLINES_ORVENT, LISIERE_ELENWE,
+	ELENWE, SYLVE_PROFONDE, CLAIRIERES }
 
 const NOMS_ZONES := {
 	Zone.MER: "Le large",
@@ -37,6 +38,9 @@ const NOMS_ZONES := {
 	Zone.HAUTES_HERBES: "Les hautes herbes d'Orvent",
 	Zone.COLLINES_ORVENT: "Les collines du Vent",
 	Zone.LISIERE_ELENWE: "La lisière de la Sylve d'Elenwë",
+	Zone.ELENWE: "Elenwë — le village des Sylvains",
+	Zone.SYLVE_PROFONDE: "Le sous-bois de la Sylve",
+	Zone.CLAIRIERES: "Les clairières de lumière",
 }
 
 const BLOQUANTS := [Sol.EAU_PROFONDE, Sol.EAU, Sol.FALAISE, Sol.LAVE]
@@ -82,6 +86,7 @@ var teintes := {}
 ## Décor du désert : palmiers au lieu des arbres ronds, buissons épineux.
 var desert := false
 var steppe := false   # les Steppes : les buissons deviennent de l'herbe haute
+var sylve := false    # la Sylve : les buissons deviennent des fougères
 ## Lieux nommés de la région (nom -> case), en plus de ceux d'Ambiosse.
 var lieux := {}
 
@@ -795,6 +800,11 @@ func _objets(image: Image) -> void:
 				Deco.ROCHER:
 					var v := (x + y) % 2
 					image.blend_rect(roc, Rect2i(v * T, 0, T, T), Vector2i(x * T, y * T))
+				Deco.BUISSON_SEC when sylve:
+					var p := _tuile("elenwe_fougere")
+					if (x * 5 + y) % 2 == 1:
+						p = _miroir(p)
+					image.blend_rect(p, Rect2i(Vector2i.ZERO, p.get_size()), Vector2i(x * T + 16 - p.get_width() / 2, y * T + 30 - p.get_height()))
 				Deco.BUISSON_SEC when steppe:
 					var p := _tuile("orvent_herbe")
 					if (x * 5 + y) % 2 == 1:

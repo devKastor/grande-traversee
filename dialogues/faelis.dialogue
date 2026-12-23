@@ -33,9 +33,15 @@ Faëlis: La feuille, pour Aëla. Elle est au camp du clan des Vents, devant la g
 set lisiere = 2
 set elenwe_invite = 1
 Faëlis: Aëla a répondu ? Je le sens : les lanternes brillent plus fort.
-Faëlis: La Sylve a entendu ton pas. Quand ses chemins s'ouvriront, ils s'ouvriront pour toi. Reviens me voir.
+Faëlis: La Sylve a entendu ton pas. Ses chemins s'ouvriront pour toi : quand tu veux, je te fais entrer.
 => FIN
 
 ~ fini
-Faëlis: Les chemins bougent encore. Bientôt, ils te laisseront passer.
+Faëlis: Les chemins se sont arrêtés de bouger. La Sylve te laisse passer.
+- Entrons. => entrer
+- Pas encore. => FIN
+
+~ entrer
+set sentier = 1
+Faëlis: Suis-moi, et ne quitte pas les lanternes. Le sous-bois est profond.
 => FIN

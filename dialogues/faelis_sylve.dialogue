@@ -1,0 +1,16 @@
+# Faëlis, côté Sylve : elle veille l'arche et raccompagne aux Steppes.
+~ debut
+Faëlis: Bienvenue sous les arbres. Parle bas : ils écoutent.
+- Où aller ? => ou
+- Ramène-moi aux Steppes. => retour
+- Au revoir. => FIN
+
+~ ou
+Faëlis: À l'ouest, au bout des lanternes, le village d'Elenwë et le Grand Arbre du conseil. Ilwen, son gardien, voudra te voir.
+Faëlis: Au nord, le plus vieil arbre de la Sylve. Au sud-ouest, les clairières de lumière.
+=> debut
+
+~ retour
+set sentier = 1
+Faëlis: Suis-moi jusqu'à l'arche. L'herbe des Steppes t'attend.
+=> FIN

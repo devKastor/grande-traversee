@@ -1,0 +1,66 @@
+[
+ {
+  "id": "faelis_sylve",
+  "nom": "Faëlis",
+  "role": "messagère sylvaine",
+  "lieu": [
+   "arche",
+   -4,
+   0
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "mage",
+   "peau": "light",
+   "coiffure": "ch_longue",
+   "cheveux": "blonde",
+   "yeux": "green",
+   "barbe": "",
+   "tenue": "green",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Lente, précise, elle parle comme on marche dans une forêt : sans casser une branche.",
+  "raison": "Porter les paroles entre la Sylve et les clans.",
+  "quotidien": "Elle veille l'arche, côté Sylve.",
+  "salut": "Bienvenue sous les arbres. Parle bas : ils écoutent.",
+  "secours": [
+   "Le village est à l'ouest, au bout des lanternes.",
+   "Au nord, le plus vieil arbre. N'y va pas seul.",
+   "Je te raccompagne aux Steppes quand tu veux."
+  ]
+ },
+ {
+  "id": "ilwen",
+  "nom": "Ilwen",
+  "role": "gardien du Grand Arbre",
+  "lieu": [
+   "capitainerie",
+   0,
+   0
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "pretre",
+   "peau": "light",
+   "coiffure": "ch_longue",
+   "cheveux": "white",
+   "yeux": "blue",
+   "barbe": "barbe_hiver",
+   "tenue": "teal",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Très vieux, très doux, il compte en siècles.",
+  "raison": "Que le Grand Arbre tienne debout un siècle de plus.",
+  "quotidien": "Il écoute la sève monter dans le tronc.",
+  "salut": "Un voyageur des Steppes. Le Grand Arbre t'a vu venir de loin.",
+  "secours": [
+   "Le Grand Arbre a mille ans. Le vieil arbre du nord en a bien plus.",
+   "La sève du vieil arbre a un goût de fer, depuis peu.",
+   "Assieds-toi. Ici, personne n'est pressé."
+  ]
+ }
+]

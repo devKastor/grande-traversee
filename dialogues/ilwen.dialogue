@@ -1,0 +1,17 @@
+# Ilwen, gardien du Grand Arbre : l'histoire de la Sylve et l'inquiétude du vieil arbre.
+~ debut
+Ilwen: Un voyageur des Steppes. Le Grand Arbre t'a vu venir de loin.
+- Qui sont les Sylvains ? => sylvains
+- Le vieil arbre du nord ? => vieil
+- Au revoir. => FIN
+
+~ sylvains
+Ilwen: Nous vivons dans les arbres et avec eux. Nous ne coupons rien de vivant ; nous ramassons ce qui tombe.
+Ilwen: Nos herboristes connaissent mille plantes. Les Arcanistes d'Azuréa viennent parfois apprendre, et repartent en disant qu'ils ont tout compris. Ils reviennent toujours.
+=> debut
+
+~ vieil
+Ilwen: L'Aïeul. Le plus vieil arbre de la Sylve, peut-être de toute l'Illgarde. Ses racines vont plus loin que nos mémoires.
+Ilwen: Depuis peu, sa sève a un goût de fer, et ses feuilles tombent violettes. La Brèche l'a touché, je le crains.
+Ilwen: Ne descends pas dans ses racines. Pas encore. Nos herboristes cherchent un remède.
+=> debut

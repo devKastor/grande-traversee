@@ -9,10 +9,10 @@ const TableauElements = preload("res://scripts/tableau_elements.gd")
 const R = preload("res://scripts/regles_combat.gd")
 const ELEMENTS := {"feu": "Feu", "air": "Air", "lumiere": "Lumière", "plante": "Plante", "terre": "Terre",
 	"poison": "Poison", "esprit": "Esprit"}
-const ZONES := {"TAL_ASHIR": "les Ruines de Tal-Ashir", "CITERNES": "les Citernes englouties", "ORVENT": "le camp du clan des Vents", "HAUTES_HERBES": "les hautes herbes d'Orvent", "COLLINES_ORVENT": "les collines du Vent", "LISIERE_ELENWE": "la lisière de la Sylve", "NEFRA": "l'oasis de Néfra", "GRAND_ERG": "le Grand Erg", "ROCS_KHAMSIN": "les Rocs du Khamsin", "AMBIOSSE": "Ambiosse", "NORD": "le nord aride", "SUD": "la jungle du sud", "OUEST": "les landes de l'ouest",
+const ZONES := {"TAL_ASHIR": "les Ruines de Tal-Ashir", "CITERNES": "les Citernes englouties", "ORVENT": "le camp du clan des Vents", "HAUTES_HERBES": "les hautes herbes d'Orvent", "COLLINES_ORVENT": "les collines du Vent", "LISIERE_ELENWE": "la lisière de la Sylve", "ELENWE": "le village d'Elenwë", "SYLVE_PROFONDE": "le sous-bois de la Sylve", "CLAIRIERES": "les clairières de lumière", "NEFRA": "l'oasis de Néfra", "GRAND_ERG": "le Grand Erg", "ROCS_KHAMSIN": "les Rocs du Khamsin", "AMBIOSSE": "Ambiosse", "NORD": "le nord aride", "SUD": "la jungle du sud", "OUEST": "les landes de l'ouest",
 	"VOLCAN": "le volcan", "EST": "la côte est", "DUNES": "les dunes", "PALMERAIE": "la palmeraie",
 	"DENTS_ROUGES": "les Dents Rouges", "OUED": "l'oued à sec", "SABLERIVE": "Sablerive"}
-const REGIONS := {"hurlante": "La Hurlante", "sablerive": "Sablerive", "nefra": "Néfra", "orvent": "Orvent"}
+const REGIONS := {"hurlante": "La Hurlante", "sablerive": "Sablerive", "nefra": "Néfra", "orvent": "Orvent", "elenwe": "Elenwë"}
 
 var fiches: Array = []
 var etat: Dictionary
