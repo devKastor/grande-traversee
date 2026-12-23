@@ -10,6 +10,8 @@ const R = preload("res://scripts/regles_combat.gd")
 const EQUIPE_MAX := 6
 const Creature = preload("res://scripts/creature.gd")
 const Personnage = preload("res://scripts/personnage.gd")
+const ELEMENTS := {"feu": "Feu", "air": "Air", "lumiere": "Lumière", "plante": "Plante", "terre": "Terre",
+	"poison": "Poison", "esprit": "Esprit", "neutre": "Neutre", "soin": "Soin"}
 const ICONES_ELEMENT := {"feu": "🔥", "air": "≈", "lumiere": "✦", "plante": "❦", "terre": "▲", "poison": "☠", "esprit": "◎", "neutre": "•", "soin": "✚"}
 
 var monde
@@ -146,7 +148,7 @@ func _interface() -> void:
 	droite.custom_minimum_size.x = 560
 	rangee.add_child(droite)
 	actions = GridContainer.new()
-	actions.columns = 3
+	actions.columns = 4    # première rangée : les quatre attaques ; ensuite les actions
 	actions.add_theme_constant_override("h_separation", 8)
 	actions.add_theme_constant_override("v_separation", 8)
 	droite.add_child(actions)
@@ -187,7 +189,8 @@ func _fiche_vie(pos: Vector2) -> Dictionary:
 func _maj_vie(info: Dictionary, c: Dictionary, anime := true) -> void:
 	var elem: String = ICONES_ELEMENT.get(c["element"], "•")
 	var etats: Array = []
-	for e in [["furie", "furie"], ["bouclier", "bouclier"], ["garde", "garde"], ["sommeil", "endormi"]]:
+	for e in [["furie", "furie"], ["bouclier", "bouclier"], ["garde", "garde"], ["sommeil", "endormi"],
+			["brulure", "brûlé"], ["poison", "empoisonné"], ["affaibli", "affaibli"], ["etourdi", "étourdi"]]:
 		if int(c.get(e[0], 0)) > 0:
 			etats.append(e[1])
 	info["nom"].text = "%s %s   niv. %d" % [elem, c["nom"], c["niveau"]] + ("   (%s)" % ", ".join(etats) if etats else "")
@@ -249,7 +252,7 @@ func _bouton(parent: Control, txt: String, f: Callable, actif_ := true, icone :=
 	var b := Button.new()
 	b.text = txt
 	b.disabled = not actif_
-	b.custom_minimum_size = Vector2(180, 44)
+	b.custom_minimum_size = Vector2(176, 40)
 	if icone != "":
 		b.icon = Style.icone(icone)
 		b.expand_icon = true
@@ -266,7 +269,8 @@ func _menu() -> void:
 		texte.text += "\n[color=#9a8a6c][font_size=15]Équipe complète : laisse une créature au ranch pour en apprivoiser une autre.[/font_size][/color]"
 	for att in actif["attaques"]:
 		var a: Array = att
-		_bouton(actions, "%s %s" % [ICONES_ELEMENT.get(a[1], "•"), a[0]], func(): _tour({"type": "attaque", "attaque": a}))
+		var ba := _bouton(actions, "%s %s" % [ICONES_ELEMENT.get(a[1], "•"), a[0]], func(): _tour({"type": "attaque", "attaque": a}))
+		ba.tooltip_text = _decrire(a)
 	var comp := R.competence(str(heros.get("classe", "")), int(heros["niveau"])) if actif == heros else {}
 	if not comp.is_empty():
 		var libre: bool = not heros.get("competence_faite", false) and not (comp["effet"] == "furie" and heros["furie"] > 0)
@@ -334,7 +338,38 @@ func _tour(action: Dictionary) -> void:
 		_menu()
 
 
+## « Feu · puissance 30 · brûlure (40 %) » : ce que fait une attaque, au survol de son bouton.
+func _decrire(a: Array) -> String:
+	if a[1] == "soin":
+		return "Soin · rend 35 % des points de vie"
+	var t := "%s · puissance %d" % [ELEMENTS.get(a[1], a[1]), a[2]]
+	var effet: String = a[3] if a.size() > 3 else ""
+	if effet != "":
+		t += " · " + str(R.NOMS_EFFETS.get(effet, effet))
+		if R.CHANCE_EFFET.has(effet):
+			t += " (%d %%)" % int(R.CHANCE_EFFET[effet] * 100)
+	return t
+
+
+## Un combattant endormi ou étourdi perd son tour. Renvoie vrai s'il ne peut pas agir.
+func _empeche(c: Dictionary) -> bool:
+	var info: Dictionary = info_actif if c == actif else info_ennemi
+	if int(c.get("sommeil", 0)) > 0:
+		c["sommeil"] -= 1
+		_maj_vie(info, c, false)
+		await _dire("%s dort profondément." % c["nom"] if c["sommeil"] > 0 else "%s se réveille en sursaut." % c["nom"])
+		return true
+	if int(c.get("etourdi", 0)) > 0:
+		c["etourdi"] = 0
+		_maj_vie(info, c, false)
+		await _dire("%s est étourdi et ne peut pas agir." % c["nom"])
+		return true
+	return false
+
+
 func _agir(action: Dictionary) -> void:
+	if action["type"] in ["attaque", "competence"] and await _empeche(actif):
+		return
 	match action["type"]:
 		"attaque":
 			await _attaquer(actif, ennemi, action["attaque"], true)
@@ -363,10 +398,7 @@ func _agir(action: Dictionary) -> void:
 
 ## L'adversaire endormi perd son tour ; il se réveille quand le sommeil s'épuise.
 func _riposter(riposte: Array) -> void:
-	if int(ennemi.get("sommeil", 0)) > 0:
-		ennemi["sommeil"] -= 1
-		_maj_vie(info_ennemi, ennemi, false)
-		await _dire("%s dort profondément." % ennemi["nom"] if ennemi["sommeil"] > 0 else "%s se réveille en sursaut." % ennemi["nom"])
+	if await _empeche(ennemi):
 		return
 	await _attaquer(ennemi, actif, riposte, false)
 
@@ -469,6 +501,47 @@ func _attaquer(att: Dictionary, def: Dictionary, attaque: Array, de_mon_cote: bo
 		await _dire("%s est à terre." % def["nom"])
 		if def == ennemi:
 			_fin = "victoire"
+		return
+	await _effet(att, def, attaque, n, de_mon_cote)
+
+
+## L'effet d'une attaque, après les dégâts : il ne se cumule pas avec lui-même.
+func _effet(att: Dictionary, def: Dictionary, attaque: Array, n: int, de_mon_cote: bool) -> void:
+	var effet: String = attaque[3] if attaque.size() > 3 else ""
+	if effet == "" or effet in ["perce", "critique"]:
+		return
+	if R.CHANCE_EFFET.has(effet) and randf() >= float(R.CHANCE_EFFET[effet]):
+		return
+	var info_def: Dictionary = info_ennemi if de_mon_cote else info_actif
+	match effet:
+		"brulure":
+			if int(def.get("brulure", 0)) > 0:
+				return
+			def["brulure"] = 3
+			await _dire("%s est brûlé !" % def["nom"])
+		"poison":
+			if int(def.get("poison", 0)) > 0:
+				return
+			def["poison"] = 4
+			await _dire("%s est empoisonné !" % def["nom"])
+		"sommeil":
+			if int(def.get("sommeil", 0)) > 0:
+				return
+			def["sommeil"] = 2
+			await _dire("%s s'endort." % def["nom"])
+		"etourdi":
+			def["etourdi"] = 1
+			await _dire("%s est étourdi." % def["nom"])
+		"affaiblir":
+			var deja := int(def.get("affaibli", 0)) > 0
+			def["affaibli"] = 3
+			if not deja:
+				await _dire("La défense de %s faiblit." % def["nom"])
+		"drain":
+			att["pv"] = mini(att["pv_max"], att["pv"] + maxi(1, n / 2))
+			_maj_vie(info_actif if de_mon_cote else info_ennemi, att)
+			await _dire("%s reprend des forces." % att["nom"])
+	_maj_vie(info_def, def, false)
 
 
 func _toucher(vue: Node2D, n: int) -> void:
@@ -501,6 +574,28 @@ func _apres_tour() -> void:
 		if int(actif.get(etat, 0)) > 0:
 			actif[etat] -= 1
 			_maj_vie(info_actif, actif, false)
+	# Brûlure et poison blessent à la fin du tour ; l'affaiblissement s'use.
+	for c in [actif, ennemi]:
+		if c["pv"] <= 0:
+			continue
+		var info: Dictionary = info_actif if c == actif else info_ennemi
+		for b in [["brulure", 12, "%s souffre de sa brûlure."], ["poison", 10, "Le poison ronge %s."]]:
+			if int(c.get(b[0], 0)) > 0 and c["pv"] > 0:
+				c[b[0]] -= 1
+				c["pv"] = maxi(0, c["pv"] - maxi(1, int(c["pv_max"]) / int(b[1])))
+				_maj_vie(info, c)
+				await _dire(b[2] % c["nom"])
+		if int(c.get("affaibli", 0)) > 0:
+			c["affaibli"] -= 1
+			_maj_vie(info, c, false)
+	if ennemi["pv"] <= 0:
+		Style.jouer("ko", -8.0)
+		var t2 := create_tween()
+		t2.tween_property(vue_ennemi, "modulate:a", 0.0, 0.5)
+		await t2.finished
+		await _dire("%s est à terre." % ennemi["nom"])
+		_fin = "victoire"
+		return
 	if actif["pv"] > 0:
 		return
 	if not _debout().is_empty():
@@ -559,8 +654,8 @@ func _terminer() -> void:
 				entree["xp"] = int(entree["xp"]) - R.seuil(int(entree["niveau"]))
 				entree["niveau"] = int(entree["niveau"]) + 1
 				monte.append("%s passe au niveau %d !" % [c["nom"], entree["niveau"]])
-				if c != heros and int(entree["niveau"]) == R.NIVEAU_AVANCEE and R.AVANCEES.has(c["element"]):
-					monte.append("%s apprend [b]%s[/b] !" % [c["nom"], R.AVANCEES[c["element"]][0]])
+				for nouvelle in R.nouvelles_attaques(c, int(entree["niveau"])):
+					monte.append("%s apprend [b]%s[/b] !" % [c["nom"], nouvelle[0]])
 				if c == heros:
 					entree["points"] = int(entree.get("points", 0)) + R.POINTS_PAR_NIVEAU
 					monte.append(Touches.texte("%d points d'attribut à répartir : touche {aventurier}.") % R.POINTS_PAR_NIVEAU)

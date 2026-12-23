@@ -133,12 +133,20 @@ func _ready() -> void:
 			if c.fiche["id"] == "lucibee":
 				cible = c
 				break
+		if "--effet" in args:
+			m.equipe.assign([{"id": "braisille", "niveau": 8}])
+			m._former_equipe()
+			cible.niveau = 9
 		m.joueur.position = cible.position
 		m._rencontre(cible)
 		await get_tree().create_timer(3.5).timeout
 		if "--competence" in args:
 			m.combat._tour({"type": "competence"})
 			await get_tree().create_timer(2.6).timeout
+		if "--effet" in args:
+			m.combat._tour({"type": "attaque", "attaque": m.combat.actif["attaques"][3]})
+			await get_tree().create_timer(7.0).timeout
+			print("EFFET ennemi=", m.combat.ennemi.get("affaibli", 0), " pv=", m.combat.ennemi["pv"], " attaques=", m.combat.actif["attaques"].map(func(x): return x[0]))
 		if "--tour" in args:
 			m.combat._tour({"type": "attaque", "attaque": m.combat.actif["attaques"][1]})
 			await get_tree().create_timer(2.2).timeout

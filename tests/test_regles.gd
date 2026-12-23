@@ -126,12 +126,22 @@ func _equilibre() -> void:
 
 
 func _attaques() -> void:
-	var avant := R.attaques_apprises("feu", R.NIVEAU_AVANCEE - 1)
-	var apres := R.attaques_apprises("feu", R.NIVEAU_AVANCEE)
-	verifier(apres.size() == avant.size() + 1, "une attaque de plus au niveau %d" % R.NIVEAU_AVANCEE)
-	verifier(apres.size() <= R.MAX_ATTAQUES, "jamais plus de %d attaques" % R.MAX_ATTAQUES)
+	for el in R.ATTAQUES:
+		verifier(R.attaques_apprises(el, 1).size() == 2, "deux attaques au niveau 1 (%s)" % el)
+		verifier(R.attaques_apprises(el, 30).size() == R.MAX_ATTAQUES, "quatre attaques au plus (%s)" % el)
+		verifier(R.attaques_apprises(el, 8).size() == 4, "quatre attaques au niveau 8 (%s)" % el)
+		for a in R.APPRISES[el]:
+			if int(a[0]) <= 10:
+				verifier(int(a[1][2]) <= 45, "attaque du niveau %d sous 45 de puissance (%s)" % [a[0], el])
 	verifier(not R.prochaine_attaque("feu", 1).is_empty(), "la prochaine attaque est annoncée")
-	verifier(R.prochaine_attaque("feu", R.NIVEAU_AVANCEE).is_empty(), "rien à annoncer une fois apprise")
+	verifier(R.prochaine_attaque("feu", 12).is_empty(), "rien à annoncer une fois tout appris")
+	for c in R.CLASSES:
+		verifier(R.attaques_classe(c, 10).size() == 4, "quatre attaques au niveau 10 (%s)" % c)
+	var cible := R.creature(fiches["sablovore"], 5)
+	var av := R.aventurier("T", "mage", 5)
+	var normal := R.degats(av, cible, R.COUP)
+	cible["affaibli"] = 3
+	verifier(R.degats(av, cible, R.COUP) > normal, "une cible affaiblie prend plus de dégâts")
 
 
 func _competences() -> void:

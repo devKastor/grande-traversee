@@ -25,33 +25,54 @@ const ATTAQUES := {
 }
 const COUP := ["Coup", "neutre", 35]
 
-## Attaques apprises en grandissant : [niveau, attaque]. Une créature en connaît 4 au plus.
-## À venir : choisir laquelle oublier, et des parchemins ou des maîtres pour en apprendre d'autres.
+## Attaques apprises en grandissant. Une attaque : [nom, élément, puissance, effet].
+## Effets : brulure et poison (blessure à chaque tour), sommeil (perd ses tours), etourdi (perd un tour),
+## affaiblir (défense ×0,75 trois tours), drain (rend la moitié des dégâts), perce et critique (compétences).
+## Une créature en connaît quatre au plus : la plus ancienne s'oublie (le Coup d'abord).
+## Les attaques du niveau 8 restent sous 45 de puissance : au-delà, les tests d'équilibre cassent.
+## À venir : choisir laquelle oublier, des parchemins et des maîtres pour en apprendre d'autres.
 const MAX_ATTAQUES := 4
-const NIVEAU_AVANCEE := 12
-const AVANCEES := {
-	"feu": ["Souffle ardent", "feu", 55],
-	"air": ["Bourrasque", "air", 55],
-	"lumiere": ["Rayon d'aube", "lumiere", 55],
-	"plante": ["Fouet épineux", "plante", 55],
-	"terre": ["Séisme", "terre", 55],
-	"poison": ["Brume toxique", "poison", 55],
-	"esprit": ["Murmure hanté", "esprit", 55],
+const APPRISES := {
+	"feu": [[4, ["Cendres brûlantes", "feu", 30, "brulure"]], [8, ["Lave collante", "terre", 40, "affaiblir"]], [12, ["Souffle ardent", "feu", 55, ""]]],
+	"air": [[4, ["Sifflement aigu", "air", 30, "affaiblir"]], [8, ["Lame de vent", "air", 45, ""]], [12, ["Bourrasque", "air", 55, ""]]],
+	"lumiere": [[4, ["Éclat apaisant", "soin", 0, ""]], [8, ["Rayon vif", "lumiere", 40, "etourdi"]], [12, ["Rayon d'aube", "lumiere", 55, ""]]],
+	"plante": [[4, ["Spores dormantes", "plante", 25, "sommeil"]], [8, ["Racines voraces", "plante", 40, "drain"]], [12, ["Fouet épineux", "plante", 55, ""]]],
+	"terre": [[4, ["Jet de sable", "terre", 30, "affaiblir"]], [8, ["Éboulis", "terre", 45, ""]], [12, ["Séisme", "terre", 55, ""]]],
+	"poison": [[4, ["Dard", "poison", 30, "poison"]], [8, ["Nuée acide", "poison", 40, "affaiblir"]], [12, ["Brume toxique", "poison", 55, ""]]],
+	"esprit": [[4, ["Cri hanté", "esprit", 30, "etourdi"]], [8, ["Drain d'âme", "esprit", 40, "drain"]], [12, ["Murmure hanté", "esprit", 55, ""]]],
 }
+## Chance qu'un effet prenne (affaiblir et drain : toujours).
+const CHANCE_EFFET := {"brulure": 0.4, "poison": 0.5, "sommeil": 0.3, "etourdi": 0.3}
+const NOMS_EFFETS := {"brulure": "brûlure", "poison": "poison", "sommeil": "sommeil", "etourdi": "étourdit",
+	"affaiblir": "affaiblit", "drain": "draine la vie", "perce": "perce la défense", "critique": "coup double"}
 
 
-## Les attaques qu'une créature connaît à ce niveau, et la prochaine qu'elle apprendra ([niveau, attaque] ou []).
 static func attaques_apprises(element: String, niveau: int) -> Array:
 	var l: Array = [COUP, ATTAQUES[element]]
-	if niveau >= NIVEAU_AVANCEE and AVANCEES.has(element):
-		l.append(AVANCEES[element])
-	return l.slice(0, MAX_ATTAQUES)
+	for a in APPRISES.get(element, []):
+		if niveau >= int(a[0]):
+			l.append(a[1])
+	return l.slice(maxi(0, l.size() - MAX_ATTAQUES))
 
 
+## La prochaine attaque qu'une créature apprendra : [niveau, attaque], ou [] s'il n'y en a plus.
 static func prochaine_attaque(element: String, niveau: int) -> Array:
-	if niveau < NIVEAU_AVANCEE and AVANCEES.has(element):
-		return [NIVEAU_AVANCEE, AVANCEES[element]]
+	for a in APPRISES.get(element, []):
+		if niveau < int(a[0]):
+			return a
 	return []
+
+
+## Les attaques apprises exactement à ce niveau (pour l'annoncer en fin de combat).
+static func nouvelles_attaques(c: Dictionary, niveau: int) -> Array:
+	var source: Array = CLASSES_APPRISES.get(str(c.get("classe", "")), []) if c.get("aventurier", false) \
+		else APPRISES.get(str(c["element"]), [])
+	var l: Array = []
+	for a in source:
+		if int(a[0]) == niveau:
+			l.append(a[1])
+	return l
+
 
 ## L'aventurier selon sa classe : statistiques de base et deux attaques.
 const CLASSES := {
@@ -64,6 +85,16 @@ const CLASSES := {
 	"archer": {"pv": 36, "attaque": 9, "defense": 5, "vitesse": 10, "attaques": [["Flèche", "neutre", 50], ["Tir du vent", "air", 40]]},
 }
 
+## Attaques que chaque classe apprend en montant de niveau (quatre en tout au niveau 10).
+const CLASSES_APPRISES := {
+	"mage": [[5, ["Éclair d'arcane", "esprit", 40, ""]], [10, ["Boule de feu", "feu", 55, "brulure"]]],
+	"pretre": [[5, ["Châtiment", "lumiere", 40, "etourdi"]], [10, ["Rayon de Numara", "lumiere", 55, ""]]],
+	"barde": [[5, ["Ballade lancinante", "esprit", 30, "affaiblir"]], [10, ["Accord brisé", "air", 50, ""]]],
+	"barbare": [[5, ["Hurlement", "neutre", 30, "affaiblir"]], [10, ["Fendoir", "terre", 50, ""]]],
+	"paladin": [[5, ["Coup de bouclier", "neutre", 35, "etourdi"]], [10, ["Jugement", "lumiere", 55, ""]]],
+	"assassin": [[5, ["Fiole de poison", "poison", 25, "poison"]], [10, ["Égorgeur", "neutre", 50, ""]]],
+	"archer": [[5, ["Flèche enflammée", "feu", 40, "brulure"]], [10, ["Pluie de flèches", "air", 50, ""]]],
+}
 
 ## Compétence de chaque classe, débloquée au niveau 3, une fois par combat.
 ## effet : bouclier (dégâts reçus ×0,5), garde (défense ×2), sommeil (l'adversaire perd ses tours),
@@ -115,12 +146,20 @@ static func aventurier(nom: String, classe: String, niveau: int, pv := -1, attri
 		"nom": nom, "id": "aventurier", "classe": classe, "niveau": niveau, "element": "neutre",
 		"pv_max": int(s["pv"]) + niveau * 5,
 		"attaque": int(s["attaque"]) + niveau, "defense": int(s["defense"]) + niveau, "vitesse": int(s["vitesse"]) + niveau,
-		"attaques": s["attaques"], "aventurier": true, "furie": 0,
+		"attaques": attaques_classe(classe, niveau), "aventurier": true, "furie": 0,
 	}
 	for a in ATTRIBUTS:
 		c[a[3]] += int(attributs.get(a[0], 0)) * int(a[4])
 	c["pv"] = c["pv_max"] if pv < 0 else mini(pv, c["pv_max"])
 	return c
+
+
+static func attaques_classe(classe: String, niveau: int) -> Array:
+	var l: Array = CLASSES.get(classe, CLASSES["mage"])["attaques"].duplicate()
+	for a in CLASSES_APPRISES.get(classe, []):
+		if niveau >= int(a[0]):
+			l.append(a[1])
+	return l
 
 
 static func efficacite(element: String, cible: String) -> float:
@@ -135,7 +174,8 @@ static func efficacite(element: String, cible: String) -> float:
 static func degats(att: Dictionary, def: Dictionary, attaque: Array, alea := 1.0) -> int:
 	var puissance := float(attaque[2])
 	var force := float(att["attaque"]) * (1.5 if att["furie"] > 0 else 1.0)
-	var defense := float(def["defense"]) * (2.0 if int(def.get("garde", 0)) > 0 else 1.0)
+	var defense := float(def["defense"]) * (2.0 if int(def.get("garde", 0)) > 0 else 1.0) \
+		* (0.75 if int(def.get("affaibli", 0)) > 0 else 1.0)
 	var special: String = attaque[3] if attaque.size() > 3 else ""
 	if special == "perce":
 		defense /= 2.0

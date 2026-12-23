@@ -180,6 +180,11 @@ func _maj() -> void:
 	for att in a["attaques"]:
 		var detail := "soigne" if att[1] == "soin" else "%s · %d" % [ELEMENTS.get(att[1], att[1]), att[2]]
 		_ligne(_stats, att[0], detail)
+	for suite in R.CLASSES_APPRISES.get(str(donnees.get("classe", "")), []):
+		if niv < int(suite[0]):
+			var l := _ligne(_stats, "Niveau %d : %s" % [suite[0], suite[1][0]], "%s · %d" % [ELEMENTS.get(suite[1][1], suite[1][1]), suite[1][2]])
+			l.modulate = Color(1, 1, 1, 0.5)
+			break
 	var comp: Dictionary = R.COMPETENCES.get(str(donnees.get("classe", "")), {})
 	if not comp.is_empty():
 		_titre(_stats, "Compétence")
@@ -255,7 +260,7 @@ func _titre(ou: VBoxContainer, txt: String) -> void:
 	ou.add_child(t)
 
 
-func _ligne(ou: VBoxContainer, gauche: String, droite: String) -> void:
+func _ligne(ou: VBoxContainer, gauche: String, droite: String) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	var g := Label.new()
 	g.text = gauche
@@ -266,6 +271,7 @@ func _ligne(ou: VBoxContainer, gauche: String, droite: String) -> void:
 	d.add_theme_color_override("font_color", Style.PARCHEMIN)
 	h.add_child(d)
 	ou.add_child(h)
+	return h
 
 
 func _input(event: InputEvent) -> void:
