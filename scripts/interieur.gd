@@ -56,15 +56,28 @@ func construire(genre: String, p_origine: Vector2, desert_: bool) -> void:
 	image.fill(Color("120d0a"))
 	# Le plancher (une terre cuite claire dans le désert), puis le mur du fond, puis le seuil.
 	var sol_tuile := _teinter(_planche("inside"), [0.0, 0.7, 1.2] if desert_ else [])
+	var dalles := _teinter(_planche("castlefloors"), [0.02, 0.28, 1.05]) if pierre else null
 	for y in range(3, lh):
 		for x in lw:
-			image.blit_rect(sol_tuile, Rect2i(0, 128, T, T), Vector2i(x * T, y * T))
-	var mur := _ocre(_planche("inside")) if desert_ else (_ocre(_planche("inside"), 0.09, 0.45, 0.62) if sylve else _planche("inside"))
-	for x in lw:
-		var sx := 0 if x == 0 else (64 if x == lw - 1 else 32)
-		image.blend_rect(mur, Rect2i(sx, 0, T, 104), Vector2i(x * T, 0))
+			if pierre:
+				# Chez les Nains : un dallage de pierre, des dalles gravées au milieu.
+				image.blit_rect(dalles, Rect2i(224 if (x * 7 + y * 3) % 5 else 160, 160, T, T), Vector2i(x * T, y * T))
+			else:
+				image.blit_rect(sol_tuile, Rect2i(0, 128, T, T), Vector2i(x * T, y * T))
+	if pierre:
+		# Des murs de blocs taillés dans la montagne.
+		image.fill_rect(Rect2i(0, 0, lw * T, 8), Color("2a2628"))
+		var blocs := _teinter(_planche("dungeon"), [0.0, 0.25, 1.2])
+		for x in lw:
+			var sx := 0 if x == 0 else (64 if x == lw - 1 else 32)
+			image.blend_rect(blocs, Rect2i(sx, 0, T, 96), Vector2i(x * T, 8))
+	else:
+		var mur := _ocre(_planche("inside")) if desert_ else (_ocre(_planche("inside"), 0.09, 0.45, 0.62) if sylve else _planche("inside"))
+		for x in lw:
+			var sx := 0 if x == 0 else (64 if x == lw - 1 else 32)
+			image.blend_rect(mur, Rect2i(sx, 0, T, 104), Vector2i(x * T, 0))
 	image.fill_rect(Rect2i(porte.x * T - 4, lh * T, T + 8, 24), Color("3a2a1c"))
-	image.fill_rect(Rect2i(porte.x * T, lh * T, T, 24), Color("c8a46a") if desert_ else Color("6b8f4a"))
+	image.fill_rect(Rect2i(porte.x * T, lh * T, T, 24), Color("c8a46a") if desert_ else (Color("8a8690") if pierre else Color("6b8f4a")))
 	for m in def[1]:
 		var meuble: Array = MEUBLES[m[0]]
 		var r: Rect2i = meuble[1]

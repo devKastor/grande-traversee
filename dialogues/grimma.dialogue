@@ -43,4 +43,11 @@ Grimma: Tiens, cinquante pièces, de bon or de Khazdur. Et une promesse : quand 
 => FIN
 
 ~ fini
-Grimma: La neige tasse. Bientôt, la piste. Va, en attendant : les Steppes ont encore besoin de toi.
+Grimma: La neige a tassé. La piste tient. On monte ?
+- Montons aux Monts. => monter
+- Pas encore. => FIN
+
+~ monter
+set montee = 1
+Grimma: Serre ta cape. Deux jours de lacets, et là-haut, le vent ne pardonne pas les mains nues.
+=> FIN

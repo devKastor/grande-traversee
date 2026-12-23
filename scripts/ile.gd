@@ -16,7 +16,8 @@ enum Zone { MER, AMBIOSSE, NORD, SUD, OUEST, VOLCAN, EST,
 	SABLERIVE, DUNES, PALMERAIE, DENTS_ROUGES, OUED,
 	NEFRA, GRAND_ERG, ROCS_KHAMSIN,
 	ORVENT, HAUTES_HERBES, COLLINES_ORVENT, LISIERE_ELENWE,
-	ELENWE, SYLVE_PROFONDE, CLAIRIERES }
+	ELENWE, SYLVE_PROFONDE, CLAIRIERES,
+	KHAZDUR, CONTREFORTS, PENTES_KHAZDUR, NEIGES_KHAZDUR }
 
 const NOMS_ZONES := {
 	Zone.MER: "Le large",
@@ -41,6 +42,10 @@ const NOMS_ZONES := {
 	Zone.ELENWE: "Elenwë — le village des Sylvains",
 	Zone.SYLVE_PROFONDE: "Le sous-bois de la Sylve",
 	Zone.CLAIRIERES: "Les clairières de lumière",
+	Zone.KHAZDUR: "Khazdur — la cité des Nains",
+	Zone.CONTREFORTS: "Les contreforts de Khazdur",
+	Zone.PENTES_KHAZDUR: "Les pentes de Khazdur",
+	Zone.NEIGES_KHAZDUR: "Les neiges de Khazdur",
 }
 
 const BLOQUANTS := [Sol.EAU_PROFONDE, Sol.EAU, Sol.FALAISE, Sol.LAVE]
@@ -87,6 +92,7 @@ var teintes := {}
 var desert := false
 var steppe := false   # les Steppes : les buissons deviennent de l'herbe haute
 var sylve := false    # la Sylve : les buissons deviennent des fougères
+var pierre := false   # les Monts : les maisons sont de pierre, dedans comme dehors
 ## Lieux nommés de la région (nom -> case), en plus de ceux d'Ambiosse.
 var lieux := {}
 

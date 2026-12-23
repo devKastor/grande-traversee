@@ -1,0 +1,16 @@
+# Grimma, au col côté Monts : l'accueil à Khazdur, et la descente vers les Steppes.
+~ debut
+Grimma: Bienvenue chez nous ! Ferme la bouche, le vent rentre.
+- Que trouve-t-on ici ? => monts
+- Redescendons aux Steppes. => descendre
+- À plus tard. => FIN
+
+~ monts
+Grimma: La cité, droit au nord, au pied de la falaise : le Grand Hall y est taillé depuis mille hivers.
+Grimma: Les mines, à l'ouest et à l'est. Et tout au nord, dans les neiges, le cairn du Nordhal. Après lui, on ne passe pas.
+=> debut
+
+~ descendre
+set montee = 1
+Grimma: Déjà ? Bah. La pente est plus douce dans ce sens-là.
+=> FIN

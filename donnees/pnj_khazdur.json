@@ -1,0 +1,34 @@
+[
+ {
+  "id": "grimma_monts",
+  "nom": "Grimma",
+  "role": "messagère naine de Khazdur",
+  "lieu": [
+   "col",
+   3,
+   1
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "paladin",
+   "peau": "light",
+   "coiffure": "ch_tresse",
+   "cheveux": "ginger",
+   "yeux": "gray",
+   "barbe": "",
+   "tenue": "brown",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Franche, têtue, elle rit fort et compte ses pas.",
+  "raison": "Que la route du col reste ouverte.",
+  "quotidien": "Elle souffle sur ses doigts et frotte les runes du col.",
+  "salut": "Bienvenue chez nous ! Ferme la bouche, le vent rentre.",
+  "secours": [
+   "La cité est droit au nord, au pied de la falaise.",
+   "Les mines, à l'ouest et à l'est. On n'y descend pas sans lanterne.",
+   "Le cairn du Nordhal, tout au nord, dans les neiges. Au-delà, ce sont les Guerriers du Nord."
+  ]
+ }
+]
