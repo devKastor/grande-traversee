@@ -55,6 +55,8 @@ const QUETES := [
 		"but": "Cueillir 3 brins de sauge-du-vent sur les collines du Vent, au nord-ouest, pour Ysmé.", "compte": "sac_sauge", "sur": 3},
 	{"id": "vents", "titre": "La Course des Vents", "qui": "Aëla", "region": "orvent", "cap": "foyer",
 		"but": "Battre Borag, puis Korrun, puis Aëla à la Course des Vents, au camp du clan.", "compte": "courses_gagnees", "sur": 3},
+	{"id": "lisiere", "titre": "La parole de la Sylve", "qui": "Faëlis", "region": "orvent", "vers": "Aëla",
+		"but": "Porter la feuille scellée de Faëlis à Aëla, au camp, puis rapporter sa réponse sous l'arche de la lisière.", "compte": "feuille_livree", "sur": 1},
 	{"id": "chameau", "titre": "Un chameau pour la route", "qui": "Hamid", "region": "nefra",
 		"but": "Rapporter à Hamid 3 palmes d'aube de la palmeraie de Sablerive (et 80 pièces pour Dune).", "compte": "sac_palme", "sur": 3},
 	{"id": "fer_nain", "titre": "Du fer pour Khazdur", "qui": "Orvald", "region": "nefra",

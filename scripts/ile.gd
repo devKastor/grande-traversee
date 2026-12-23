@@ -15,7 +15,7 @@ enum Deco { RIEN, ARBRE_ROND, SAPIN, BUISSON_SEC, ROCHER, OCCUPE, TRONC }
 enum Zone { MER, AMBIOSSE, NORD, SUD, OUEST, VOLCAN, EST,
 	SABLERIVE, DUNES, PALMERAIE, DENTS_ROUGES, OUED,
 	NEFRA, GRAND_ERG, ROCS_KHAMSIN,
-	ORVENT, HAUTES_HERBES, COLLINES_ORVENT }
+	ORVENT, HAUTES_HERBES, COLLINES_ORVENT, LISIERE_ELENWE }
 
 const NOMS_ZONES := {
 	Zone.MER: "Le large",
@@ -36,6 +36,7 @@ const NOMS_ZONES := {
 	Zone.ORVENT: "Le camp du clan des Vents",
 	Zone.HAUTES_HERBES: "Les hautes herbes d'Orvent",
 	Zone.COLLINES_ORVENT: "Les collines du Vent",
+	Zone.LISIERE_ELENWE: "La lisière de la Sylve d'Elenwë",
 }
 
 const BLOQUANTS := [Sol.EAU_PROFONDE, Sol.EAU, Sol.FALAISE, Sol.LAVE]

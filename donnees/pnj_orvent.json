@@ -327,5 +327,37 @@
    "Accroche-toi à la ceinture, pas à la crinière.",
    "Les relais longent les pistes des clans."
   ]
+ },
+ {
+  "id": "faelis",
+  "nom": "Faëlis",
+  "role": "messagère sylvaine",
+  "lieu": [
+   "lisiere",
+   3,
+   1
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "mage",
+   "peau": "light",
+   "coiffure": "ch_longue",
+   "cheveux": "blonde",
+   "yeux": "green",
+   "barbe": "",
+   "tenue": "green",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Lente, précise, elle parle comme on marche dans une forêt : sans casser une branche.",
+  "raison": "Porter aux clans des Steppes la parole de la Sylve, et la rapporter.",
+  "quotidien": "Elle attend sous l'arche, et compte les feuilles qui tombent.",
+  "salut": "Tu sens la résine ? C'est la Sylve qui respire.",
+  "secours": [
+   "La Sylve d'Elenwë est plus vieille que les clans.",
+   "Mes chemins ne s'ouvrent pas à tout le monde.",
+   "Les lanternes de l'arche ne s'éteignent jamais."
+  ]
  }
 ]

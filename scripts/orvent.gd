@@ -48,6 +48,10 @@ func _terrain(graine: int) -> void:
 				s = Sol.EAU_PROFONDE if dr < 0.6 and y % 7 != 0 else Sol.EAU
 			elif dr < 3.2:
 				s = Sol.PRAIRIE      # les berges, vertes même en été
+			elif x < 9.0 + b * 6.0 + f * 2.0:
+				# La lisière de la Sylve d'Elenwë : l'herbe s'arrête net au pied des grands arbres.
+				z = Zone.LISIERE_ELENWE
+				s = Sol.JUNGLE
 			elif x < W * 0.4 + b * 14.0 and y < H * 0.42 + b * 12.0:
 				# Les collines du Vent : des buttes de roche dans la lande, le vent y siffle.
 				z = Zone.COLLINES_ORVENT
@@ -138,6 +142,28 @@ func _chemins() -> void:
 		if not _sentier(vx + int(sin(y * 0.12) * 3.0), y):
 			break
 	_relais()
+	_lisiere()
+
+
+var _clairiere := Rect2i()   # l'abord de l'arche, que les arbres de la lisière laissent libre
+
+
+## Au bout de la piste de l'ouest, l'arche des Sylvains : la porte de la Sylve d'Elenwë.
+func _lisiere() -> void:
+	var ax := 9
+	var ay := vy - 2
+	for y in range(ay - 2, ay + 8):
+		for x in range(ax - 1, ax + 9):
+			if dans(x, y):
+				deco[idx(x, y)] = Deco.RIEN
+				_poser(x, y, Sol.PRAIRIE if x > ax + 3 else Sol.JUNGLE, Zone.LISIERE_ELENWE)
+	for x in range(ax + 1, vx - 19):
+		if not _sentier(x, ay + 3 + (int(sin(x * 0.1) * 2.0) if x > ax + 8 else 0)):
+			break
+	_occuper(ax, ay, 4, 3)
+	batiments.append(["sprite", ax, ay, "elenwe_arche", 4, 3])
+	lieux["lisiere"] = Vector2i(ax + 2, ay + 1)
+	_clairiere = Rect2i(ax - 2, ay - 4, 14, 13)
 
 
 ## Les relais de poste des centaures : un abri, un mât, un abreuvoir et un relayeur. D'un relais
@@ -167,11 +193,15 @@ func _decor() -> void:
 	for y in range(5, H):
 		for x in range(1, W - 1):
 			var i := idx(x, y)
-			if deco[i] != Deco.RIEN or zone[i] == Zone.AMBIOSSE or _pres_paroi(x, y):
+			if deco[i] != Deco.RIEN or zone[i] == Zone.AMBIOSSE or _pres_paroi(x, y) or _clairiere.has_point(Vector2i(x, y)):
 				continue
 			var r := rng.randf()
 			var dd: int = Deco.RIEN
 			match sol[i]:
+				Sol.JUNGLE:
+					# La lisière : de grands arbres serrés, quelques sapins.
+					if r < 0.3: dd = Deco.ARBRE_ROND
+					elif r < 0.36: dd = Deco.SAPIN
 				Sol.PRAIRIE:
 					if r < 0.006: dd = Deco.ARBRE_ROND
 					elif r < 0.06: dd = Deco.BUISSON_SEC

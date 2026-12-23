@@ -52,6 +52,15 @@ func preparer(region: String) -> void:
 		for t in [t0, t1]:
 			pointille.add_point((BLOCS[2][3].lerp(BLOCS[3][3], t) + Vector2(-40, 0).lerp(Vector2(60, 0), t) + Vector2(0, sin(t * PI) * -10)) * ECHELLE)
 		add_child(pointille)
+	# Le sentier de l'arche des Sylvains, des Steppes vers la Sylve d'Elenwë.
+	for k in 8:
+		var t0 := k / 8.0
+		var pointille := Line2D.new()
+		pointille.width = 2.0
+		pointille.default_color = Color(0.25, 0.32, 0.16, 0.55)
+		for t in [t0, t0 + 0.07]:
+			pointille.add_point((BLOCS[3][3].lerp(BLOCS[4][3], t) + Vector2(-40, 0).lerp(Vector2(40, 0), t) + Vector2(0, sin(t * PI) * 8)) * ECHELLE)
+		add_child(pointille)
 	for b in BLOCS:
 		var ouvert: bool = b[0] in OUVERTS
 		var ici: bool = b[0] == region
@@ -62,7 +71,8 @@ func preparer(region: String) -> void:
 		if ici:
 			sous = "Tu es ici"
 		elif not ouvert:
-			sous = {"nefra": "Bientôt, par la caravane", "orvent": "Bientôt, par la Porte d'Orvent"}.get(b[0], "Terres à venir")
+			sous = {"nefra": "Bientôt, par la caravane", "orvent": "Bientôt, par la Porte d'Orvent",
+				"elenwe": "Bientôt, par l'arche des Sylvains"}.get(b[0], "Terres à venir")
 		var detail := _texte(sous, 12, Color("a01818") if ici else (Color("4a3018") if ouvert else Color(0.3, 0.2, 0.12, 0.45)))
 		detail.position = centre + Vector2(-110, 4)
 		if ici:

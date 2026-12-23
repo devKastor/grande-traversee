@@ -748,7 +748,7 @@ func _piste_zone(z: int) -> String:
 		Ile.Zone.AMBIOSSE, Ile.Zone.ORVENT: return "village"
 		Ile.Zone.SABLERIVE, Ile.Zone.PALMERAIE, Ile.Zone.NEFRA: return "desert"
 		Ile.Zone.DUNES, Ile.Zone.DENTS_ROUGES, Ile.Zone.OUED, Ile.Zone.GRAND_ERG, Ile.Zone.ROCS_KHAMSIN: return "dunes"
-		Ile.Zone.SUD: return "jungle"
+		Ile.Zone.SUD, Ile.Zone.LISIERE_ELENWE: return "jungle"
 		Ile.Zone.VOLCAN: return "volcan"
 		Ile.Zone.MER: return ""
 	return "aventure"

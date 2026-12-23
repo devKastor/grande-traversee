@@ -1,0 +1,41 @@
+# Faëlis, messagère sylvaine, sous l'arche de la lisière : la parole de la Sylve pour le clan des Vents.
+~ debut
+[si lisiere == 2] => fini
+[si lisiere == 1] => attente
+Faëlis: Tu sens la résine ? C'est la Sylve qui respire.
+- Qui es-tu ? => qui
+- Qu'y a-t-il derrière l'arche ? => sylve
+- Au revoir. => FIN
+
+~ qui
+Faëlis: Faëlis, des Sylvains d'Elenwë. Je porte des paroles. Celles de la Sylve aux clans, celles des clans à la Sylve.
+Faëlis: Mais la cheffe des Vents ne vient plus jusqu'ici, et moi, je ne marche pas dans l'herbe haute. Les bêtes de la Brèche y dorment.
+- Je peux porter ta parole. => porter
+- Bonne chance. => FIN
+
+~ sylve
+Faëlis: Des arbres si vieux qu'ils se souviennent d'avant les hommes. Des clairières où la lumière tombe comme de l'eau.
+Faëlis: Et des chemins qui bougent. On n'entre dans la Sylve que si elle le veut.
+=> debut
+
+~ porter
+set lisiere = 1
+set sac_feuille += 1
+Faëlis: Alors prends cette feuille scellée, pour Aëla, au camp. Ne la plie pas : les mots glisseraient.
+=> FIN
+
+~ attente
+[si feuille_livree >= 1] => retour
+Faëlis: La feuille, pour Aëla. Elle est au camp du clan des Vents, devant la grande tente.
+=> FIN
+
+~ retour
+set lisiere = 2
+set elenwe_invite = 1
+Faëlis: Aëla a répondu ? Je le sens : les lanternes brillent plus fort.
+Faëlis: La Sylve a entendu ton pas. Quand ses chemins s'ouvriront, ils s'ouvriront pour toi. Reviens me voir.
+=> FIN
+
+~ fini
+Faëlis: Les chemins bougent encore. Bientôt, ils te laisseront passer.
+=> FIN

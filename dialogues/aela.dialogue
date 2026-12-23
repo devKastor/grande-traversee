@@ -1,5 +1,6 @@
 # Aëla, cheffe du clan des Vents : l'accueil des Steppes, la Grande Chasse, la Brèche dans l'herbe.
 ~ debut
+[si lisiere == 1] => feuille
 Aëla: Un marcheur à deux jambes, chez nous. Elkan dit que tu as chassé pour le clan.
 - Qui êtes-vous ? => clan
 - La Grande Chasse ? => chasse
@@ -42,3 +43,16 @@ Aëla: Le clan regarde. Ne lui donne pas de raison de mentir sur toi.
 ~ vents_fini
 Aëla: Tu portes notre tresse. Les six autres clans la reconnaîtront.
 => debut
+
+~ feuille
+[si feuille_livree >= 1] => feuille_dite
+set feuille_livree = 1
+set sac_feuille += -1
+Aëla: Une feuille de la Sylve ? Il y a des années qu'ils ne nous ont rien envoyé.
+Aëla: Ils écrivent que la Brèche a touché la sève du plus vieil arbre. Ils demandent si le clan a vu des bêtes sortir de la forêt.
+Aëla: Dis à Faëlis que oui. Et que le clan des Vents se souvient de l'ancien pacte : l'herbe pour nous, les arbres pour eux, et la Brèche contre nous tous.
+=> FIN
+
+~ feuille_dite
+Aëla: Porte ma réponse à Faëlis, sous l'arche de la lisière.
+=> FIN
