@@ -32,7 +32,8 @@
    "defense": 7,
    "vitesse": 5
   },
-  "texte": "Une goutte de lave qui a appris à ramper. Elle se nourrit de chaleur et s'éteint loin du volcan."
+  "texte": "Une goutte de lave qui a appris à ramper. Elle se nourrit de chaleur et s'éteint loin du volcan.",
+  "region": "hurlante"
  },
  {
   "id": "cendraile",
@@ -67,7 +68,8 @@
    "defense": 4,
    "vitesse": 11
   },
-  "texte": "Elle plane dans les fumées du cratère. Ses yeux de braise voient à travers la cendre."
+  "texte": "Elle plane dans les fumées du cratère. Ses yeux de braise voient à travers la cendre.",
+  "region": "hurlante"
  },
  {
   "id": "lucibee",
@@ -101,7 +103,8 @@
    "defense": 4,
    "vitesse": 10
   },
-  "texte": "Son abdomen luit comme une lanterne. Les nuits de la jungle en sont pleines d'étoiles basses."
+  "texte": "Son abdomen luit comme une lanterne. Les nuits de la jungle en sont pleines d'étoiles basses.",
+  "region": "hurlante"
  },
  {
   "id": "gueulombre",
@@ -135,7 +138,8 @@
    "defense": 8,
    "vitesse": 3
   },
-  "texte": "Une fleur qui se déplace la nuit sur ses racines. Sa corolle violette attire les imprudents."
+  "texte": "Une fleur qui se déplace la nuit sur ses racines. Sa corolle violette attire les imprudents.",
+  "region": "hurlante"
  },
  {
   "id": "sablovore",
@@ -171,7 +175,8 @@
    "defense": 9,
    "vitesse": 3
   },
-  "texte": "Il nage sous le sable chaud et jaillit sous les pas. Le vent du désert l'a poussé jusqu'ici."
+  "texte": "Il nage sous le sable chaud et jaillit sous les pas. Le vent du désert l'a poussé jusqu'ici.",
+  "region": "hurlante"
  },
  {
   "id": "sinuane",
@@ -207,7 +212,8 @@
    "defense": 5,
    "vitesse": 9
   },
-  "texte": "Ses écailles dorées brillent au soleil. Son venin endort plus qu'il ne tue."
+  "texte": "Ses écailles dorées brillent au soleil. Son venin endort plus qu'il ne tue.",
+  "region": "hurlante"
  },
  {
   "id": "veilbrume",
@@ -241,7 +247,8 @@
    "defense": 5,
    "vitesse": 8
   },
-  "texte": "Un œil qui flotte dans la brume des landes. On dit qu'il garde la mémoire de ce qu'il a vu."
+  "texte": "Un œil qui flotte dans la brume des landes. On dit qu'il garde la mémoire de ce qu'il a vu.",
+  "region": "hurlante"
  },
  {
   "id": "hurlevent",
@@ -275,7 +282,8 @@
    "defense": 4,
    "vitesse": 9
   },
-  "texte": "C'est lui qui fait hurler l'île. Il se lève avec les grands vents de l'ouest et se couche avec eux."
+  "texte": "C'est lui qui fait hurler l'île. Il se lève avec les grands vents de l'ouest et se couche avec eux.",
+  "region": "hurlante"
  },
  {
   "id": "vitrogarde",
@@ -310,7 +318,8 @@
    "defense": 12,
    "vitesse": 3
   },
-  "texte": "Un éclat de verre du volcan que le mana a dressé debout. Des veines violettes battent sous sa peau de cristal, au rythme de la montagne."
+  "texte": "Un éclat de verre du volcan que le mana a dressé debout. Des veines violettes battent sous sa peau de cristal, au rythme de la montagne.",
+  "region": "hurlante"
  },
  {
   "id": "plumaube",
@@ -344,7 +353,8 @@
    "defense": 5,
    "vitesse": 11
   },
-  "texte": "Ses plumes boivent le soleil le jour et le rendent la nuit. Dans la jungle sombre, on suit son vol comme une étoile filante."
+  "texte": "Ses plumes boivent le soleil le jour et le rendent la nuit. Dans la jungle sombre, on suit son vol comme une étoile filante.",
+  "region": "hurlante"
  },
  {
   "id": "brumaile",
@@ -378,7 +388,8 @@
    "defense": 5,
    "vitesse": 12
   },
-  "texte": "Elle niche dans les falaises venteuses et plane sans un battement d'aile. Sa huppe s'allume quand le vent tourne."
+  "texte": "Elle niche dans les falaises venteuses et plane sans un battement d'aile. Sa huppe s'allume quand le vent tourne.",
+  "region": "hurlante"
  },
  {
   "id": "sabluisant",
@@ -414,6 +425,221 @@
    "defense": 6,
    "vitesse": 6
   },
-  "texte": "Un ver des sables qui sort la tête au crépuscule. Ses antennes luisent pour attirer les insectes égarés par le vent chaud."
+  "texte": "Un ver des sables qui sort la tête au crépuscule. Ses antennes luisent pour attirer les insectes égarés par le vent chaud.",
+  "region": "hurlante"
+ },
+ {
+  "id": "dunerale",
+  "nom": "Dunérale",
+  "famille": "Reptiles",
+  "element": "terre",
+  "image": "dunerale_ia",
+  "cadre": [
+   61,
+   54
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.0,
+   1.0,
+   1.0
+  ],
+  "lueur": "ffb040",
+  "zone": "DUNES",
+  "sols": [
+   "SABLE"
+  ],
+  "niveaux": [
+   6,
+   9
+  ],
+  "nombre": 6,
+  "stats": {
+   "pv": 46,
+   "attaque": 11,
+   "defense": 11,
+   "vitesse": 6
+  },
+  "texte": "Elle nage sous le sable comme un poisson dans l'eau. Sa collerette s'allume quand elle a chaud, c'est-à-dire tout le temps.",
+  "region": "sablerive"
+ },
+ {
+  "id": "mirajelle",
+  "nom": "Mirajelle",
+  "famille": "Gelées",
+  "element": "lumiere",
+  "image": "mirajelle_ia",
+  "cadre": [
+   59,
+   44
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.0,
+   1.0,
+   1.0
+  ],
+  "lueur": "f0e8ff",
+  "zone": "DUNES",
+  "sols": [
+   "SABLE"
+  ],
+  "niveaux": [
+   5,
+   8
+  ],
+  "nombre": 5,
+  "stats": {
+   "pv": 38,
+   "attaque": 10,
+   "defense": 8,
+   "vitesse": 9
+  },
+  "texte": "On la prend pour une flaque d'eau fraîche. C'est l'air chaud qui tremble, et elle tremble avec lui.",
+  "region": "sablerive"
+ },
+ {
+  "id": "scorbrase",
+  "nom": "Scorbrase",
+  "famille": "Insectes",
+  "element": "feu",
+  "image": "scorbrase_ia",
+  "cadre": [
+   52,
+   50
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.0,
+   1.0,
+   1.0
+  ],
+  "lueur": "ff6a2a",
+  "zone": "DENTS_ROUGES",
+  "sols": [
+   "TERRE_ARIDE",
+   "ROCHE"
+  ],
+  "niveaux": [
+   7,
+   10
+  ],
+  "nombre": 6,
+  "stats": {
+   "pv": 40,
+   "attaque": 14,
+   "defense": 10,
+   "vitesse": 8
+  },
+  "texte": "Sa queue garde une braise qui ne s'éteint jamais. Les mineurs des Dents Rouges s'en servent pour allumer leurs lampes, de loin.",
+  "region": "sablerive"
+ },
+ {
+  "id": "palmisseau",
+  "nom": "Palmisseau",
+  "famille": "Ailés",
+  "element": "air",
+  "image": "palmisseau_ia",
+  "cadre": [
+   48,
+   42
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.0,
+   1.0,
+   1.0
+  ],
+  "lueur": "c8ff70",
+  "zone": "PALMERAIE",
+  "sols": [
+   "JUNGLE",
+   "PRAIRIE"
+  ],
+  "niveaux": [
+   5,
+   8
+  ],
+  "nombre": 5,
+  "stats": {
+   "pv": 34,
+   "attaque": 10,
+   "defense": 7,
+   "vitesse": 13
+  },
+  "texte": "Il niche dans les palmes et chante au lever du soleil. Les caravaniers disent qu'il annonce l'eau.",
+  "region": "sablerive"
+ },
+ {
+  "id": "oaselia",
+  "nom": "Oasélia",
+  "famille": "Flores",
+  "element": "plante",
+  "image": "oaselia_ia",
+  "cadre": [
+   56,
+   54
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.0,
+   1.0,
+   1.0
+  ],
+  "lueur": "60fff0",
+  "zone": "PALMERAIE",
+  "sols": [
+   "JUNGLE",
+   "PRAIRIE"
+  ],
+  "niveaux": [
+   6,
+   9
+  ],
+  "nombre": 4,
+  "stats": {
+   "pv": 44,
+   "attaque": 10,
+   "defense": 10,
+   "vitesse": 6
+  },
+  "texte": "Une fleur d'eau qui se promène au bord de l'oasis. Là où elle s'arrête, l'herbe repousse.",
+  "region": "sablerive"
+ },
+ {
+  "id": "sirocombre",
+  "nom": "Sirocombre",
+  "famille": "Esprits",
+  "element": "esprit",
+  "image": "sirocombre_ia",
+  "cadre": [
+   40,
+   58
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.0,
+   1.0,
+   1.0
+  ],
+  "lueur": "c070ff",
+  "zone": "OUED",
+  "sols": [
+   "TERRE_ARIDE",
+   "HERBE_SECHE"
+  ],
+  "niveaux": [
+   7,
+   10
+  ],
+  "nombre": 5,
+  "stats": {
+   "pv": 40,
+   "attaque": 13,
+   "defense": 8,
+   "vitesse": 11
+  },
+  "texte": "Un tourbillon de poussière qui porte un masque de pierre. Personne ne sait qui l'a sculpté.",
+  "region": "sablerive"
  }
 ]

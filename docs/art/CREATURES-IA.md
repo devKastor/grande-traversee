@@ -34,6 +34,17 @@ Ne jamais nommer un autre jeu ou un film dans le texte : la créature doit reste
 | `brumaile.png` | Ailés · air | landes | Un oiseau planeur blanc aux ailes très longues, huppe lumineuse bleu pâle sur la tête, plumes effilées comme de la brume. |
 | `sabluisant.png` | Vers · lumière | nord aride | Un petit ver des sables qui sort la tête du sol, corps annelé ocre, deux longues antennes terminées par des boules lumineuses jaunes. |
 
+## Les six créatures de Sablerive (tâche 22)
+
+| Fichier | Famille · élément | Lieu | Description à coller après le style |
+|---|---|---|---|
+| `dunerale.png` | Reptiles · terre | dunes | Un lézard des sables trapu qui nage dans le sable, écailles ocre, collerette dépliée de plaques ambrées lumineuses autour du cou, six pattes larges en pelles. |
+| `mirajelle.png` | Gelées · lumière | dunes | Une gelée transparente qui ondule comme l'air chaud du désert, reflets irisés arc-en-ciel, petit noyau doré qui brille au centre, deux yeux blancs. |
+| `scorbrase.png` | Insectes · feu | Dents Rouges | Un scarabée-scorpion rouge sombre à carapace de roche, queue recourbée terminée par une braise incandescente, pinces épaisses, fentes orange lumineuses. |
+| `palmisseau.png` | Ailés · air | palmeraie | Un petit oiseau dodu aux ailes en palmes vertes et dorées, longue queue en éventail, ventre crème, yeux noirs vifs, plumes du front lumineuses. |
+| `oaselia.png` | Flores · plante | palmeraie | Une fleur d'eau qui marche sur des racines fines, grande corolle turquoise et blanche, cœur lumineux, gouttes d'eau scintillantes sur ses pétales, feuilles rondes en bras. |
+| `sirocombre.png` | Esprits · esprit | oued | Un esprit de tourbillon de poussière en forme d'entonnoir, très large en haut et pointu en bas, spirales de sable ocre et violet, petits cailloux qui tournent autour, un masque de pierre blanc avec deux yeux lumineux mauves au centre. |
+
 ## Ce que je vérifie avant d'intégrer
 
 - La créature ressemble à sa description et ne ressemble à aucune créature connue d'un autre jeu ou film.

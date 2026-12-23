@@ -228,7 +228,7 @@ func _ready() -> void:
 		var m = _lancer_monde(Apparence.defaut())
 		for i in 10:
 			await get_tree().process_frame
-		for id in ["braisille", "lucibee", "plumaube", "vitrogarde", "sinuane", "brumaile", "sabluisant"]:
+		for id in ["braisille", "lucibee", "plumaube", "vitrogarde", "sinuane", "brumaile", "sabluisant", "dunerale", "scorbrase", "oaselia", "mirajelle"]:
 			m.quetes["vu_" + id] = 1
 		m.quetes["pris_creature_lucibee"] = 1
 		m.quetes["pris_creature_braisille"] = 1

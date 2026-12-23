@@ -10,7 +10,9 @@ const R = preload("res://scripts/regles_combat.gd")
 const ELEMENTS := {"feu": "Feu", "air": "Air", "lumiere": "Lumière", "plante": "Plante", "terre": "Terre",
 	"poison": "Poison", "esprit": "Esprit"}
 const ZONES := {"AMBIOSSE": "Ambiosse", "NORD": "le nord aride", "SUD": "la jungle du sud", "OUEST": "les landes de l'ouest",
-	"VOLCAN": "le volcan", "EST": "la côte est"}
+	"VOLCAN": "le volcan", "EST": "la côte est", "DUNES": "les dunes", "PALMERAIE": "la palmeraie",
+	"DENTS_ROUGES": "les Dents Rouges", "OUED": "l'oued à sec", "SABLERIVE": "Sablerive"}
+const REGIONS := {"hurlante": "La Hurlante", "sablerive": "Sablerive"}
 
 var fiches: Array = []
 var etat: Dictionary
@@ -24,6 +26,9 @@ var _onglets: Array = []
 func ouvrir(p_fiches: Dictionary, p_etat: Dictionary, onglet := 0) -> void:
 	etat = p_etat
 	fiches = p_fiches.values()
+	# Rangées par région, dans l'ordre du voyage.
+	var ordre := REGIONS.keys()
+	fiches.sort_custom(func(a, b): return ordre.find(a.get("region", "hurlante")) < ordre.find(b.get("region", "hurlante")))
 	layer = 6
 	var voile := ColorRect.new()
 	voile.color = Color(0, 0, 0, 0.45)
@@ -40,7 +45,7 @@ func ouvrir(p_fiches: Dictionary, p_etat: Dictionary, onglet := 0) -> void:
 	var tete := HBoxContainer.new()
 	col.add_child(tete)
 	var titre := Label.new()
-	titre.text = "Bestiaire de La Hurlante"
+	titre.text = "Bestiaire d'Héréga"
 	titre.add_theme_font_size_override("font_size", 26)
 	titre.add_theme_color_override("font_color", Style.OR_VIF)
 	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -113,7 +118,16 @@ func ouvrir(p_fiches: Dictionary, p_etat: Dictionary, onglet := 0) -> void:
 		_grille.add_child(b)
 		if premier == null:
 			premier = b
-	_compte.text = "%d / %d vues · %d apprivoisées" % [vues, fiches.size(), prises]
+	var par_region: Array = []
+	for r in REGIONS:
+		var n := 0
+		var v := 0
+		for f in fiches:
+			if f.get("region", "hurlante") == r:
+				n += 1
+				v += 1 if _vue(f) else 0
+		par_region.append("%s %d/%d" % [REGIONS[r], v, n])
+	_compte.text = "%d / %d vues · %d apprivoisées   (%s)" % [vues, fiches.size(), prises, " · ".join(par_region)]
 	Style.jouer("ouvrir")
 	p.modulate.a = 0.0
 	create_tween().tween_property(p, "modulate:a", 1.0, 0.15)
@@ -181,7 +195,8 @@ func _montrer(f: Dictionary) -> void:
 		_ligne("Fort contre : " + ", ".join(forts), Color("8fd47a"))
 	if not craint.is_empty():
 		_ligne("Craint : " + ", ".join(craint), Color("e08a6a"))
-	_ligne("Vit dans %s, niveaux %d à %d." % [ZONES.get(f["zone"], f["zone"]), f["niveaux"][0], f["niveaux"][1]], Style.PARCHEMIN)
+	_ligne("Vit dans %s (%s), niveaux %d à %d." % [ZONES.get(f["zone"], f["zone"]), REGIONS.get(f.get("region", "hurlante"), ""),
+		f["niveaux"][0], f["niveaux"][1]], Style.PARCHEMIN)
 	var texte := Label.new()
 	texte.text = f["texte"]
 	texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
