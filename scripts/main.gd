@@ -224,6 +224,26 @@ func _ready() -> void:
 		await get_tree().create_timer(0.5).timeout
 		await _capturer(args[args.find("--capture-suivi") + 1])
 		return
+	if "--capture-coupe" in args:
+		var m = _lancer_monde(Apparence.defaut())
+		for i in 10:
+			await get_tree().process_frame
+		m._repit = 9999.0
+		m.quetes.merge({"tuto_fait": 1, "bois": 1}, true)
+		# Au pied du premier sapin des landes accessible.
+		for a in m.ile.arbres:
+			if a[0] == m.ile.Deco.SAPIN and m.ile.zone[m.ile.idx(a[1], a[2])] == m.ile.Zone.OUEST:
+				var p := Vector2(int(a[1]) * m.ile.T + 16, int(a[2]) * m.ile.T + 28 + 26)
+				if m.joueur._libre(p):
+					m.joueur.position = p
+					break
+		await get_tree().create_timer(0.5).timeout
+		if "--couper" in args:
+			m._couper()
+			await get_tree().create_timer(1.4).timeout
+			print("COUPE bois=", m.quetes.get("bois_ramasse", 0), " sac=", m.quetes.get("sac_branche", 0))
+		await _capturer(args[args.find("--capture-coupe") + 1])
+		return
 	if "--capture-titre" in args:
 		_accueil()
 		await _capturer(args[args.find("--capture-titre") + 1])

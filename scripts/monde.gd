@@ -63,6 +63,10 @@ var _cible_auto := Vector2.INF
 var _essais_auto := 0
 var _sable_noir: Array = []    # cases de la côte noire, pour la quête de Corentin
 var _coins: Dictionary = {}    # un point de chaque coin de l'île à voir, pour celle d'Anouk
+var _arbre_proche := Vector2i(-1, -1)  # sapin des landes à portée de hache
+var _arbres_coupes: Dictionary = {}    # case du tronc -> heure où la branche a repoussé
+var _coupe := 0.0                      # l'aventurier coupe : il ne bouge pas pendant ce temps
+const REPOUSSE := 120.0
 
 
 func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
@@ -659,6 +663,70 @@ func _soigner_tous(message: String) -> void:
 		hud.dire(message, "potion")
 
 
+## Ce que E ferait ici, ou ce qu'on voit à ses pieds.
+func _indice() -> String:
+	if proche:
+		return "E : parler à %s" % proche.donnees["nom"]
+	if _pres_du_ranch:
+		return "E : t'occuper de ton ranch"
+	if _arbre_proche.x >= 0:
+		if _arbres_coupes.get(_arbre_proche, 0.0) > Time.get_ticks_msec() / 1000.0:
+			return "Ce sapin a déjà donné une branche. Elle repoussera."
+		return "E : couper une branche"
+	for o in objets:
+		if is_instance_valid(o) and o.position.distance_to(joueur.position) < 70.0:
+			return "%s : marche dessus pour la ramasser" % o.nom
+	return ""
+
+
+## Un sapin des landes (les arbres penchés par le vent) au pied duquel se tient l'aventurier.
+func _chercher_arbre() -> Vector2i:
+	if ile.zone_px(joueur.position) != Ile.Zone.OUEST:
+		return Vector2i(-1, -1)
+	var meilleur := Vector2i(-1, -1)
+	var dist := 46.0
+	for a in ile.arbres:
+		if a[0] != Ile.Deco.SAPIN:
+			continue
+		var pied_arbre := Vector2(int(a[1]) * ile.T + 16, int(a[2]) * ile.T + 28)
+		var d: float = pied_arbre.distance_to(joueur.position)
+		if d < dist:
+			dist = d
+			meilleur = Vector2i(int(a[1]), int(a[2]))
+	return meilleur
+
+
+## Couper une branche : deux coups de hache, puis la branche va au sac. Le sapin repousse en deux minutes.
+func _couper() -> void:
+	var maintenant := Time.get_ticks_msec() / 1000.0
+	var arbre := _arbre_proche
+	if _arbres_coupes.get(arbre, 0.0) > maintenant:
+		hud.dire("Ce sapin a déjà donné une branche. Elle repoussera.", "branche")
+		return
+	if not Sac.peut_ajouter(quetes, "sac_branche"):
+		hud.dire("Ton sac est plein. La Halle d'Ambiosse vend des places en plus.", "sac")
+		Style.jouer("rate", -8.0)
+		return
+	_coupe = 0.9
+	var vers: Vector2 = Vector2(arbre.x * ile.T + 16, arbre.y * ile.T + 28) - joueur.position
+	joueur.perso.direction = (3 if vers.x > 0 else 1) if absf(vers.x) > absf(vers.y) else (2 if vers.y > 0 else 0)
+	for k in 2:
+		var tw := create_tween()
+		tw.tween_property(joueur.perso, "position", vers.normalized() * 5.0, 0.08)
+		tw.tween_property(joueur.perso, "position", Vector2.ZERO, 0.14)
+		Style.jouer("coup", -8.0)
+		await tw.finished
+		await get_tree().create_timer(0.15).timeout
+	_arbres_coupes[arbre] = maintenant + REPOUSSE
+	quetes["sac_branche"] = int(quetes.get("sac_branche", 0)) + 1
+	quetes["bois_ramasse"] = int(quetes.get("bois_ramasse", 0)) + 1
+	if lien() == "Gelées" and randf() < 0.3 and Sac.peut_ajouter(quetes, "sac_branche"):
+		quetes["sac_branche"] = int(quetes["sac_branche"]) + 1
+		quetes["bois_ramasse"] = int(quetes["bois_ramasse"]) + 1
+	hud.dire("Branche de lande coupée (%d)" % quetes["bois_ramasse"], "branche")
+	Style.jouer("ramasser", -4.0)
+
+
 func _ramasser(o) -> void:
 	var cle: String = SAC_DE.get(o.compteur, "")
 	if cle != "" and not Sac.peut_ajouter(quetes, cle):
@@ -732,6 +800,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				parler(proche)
 			elif _pres_du_ranch and not hud.ouvert() and combat == null:
 				_ouvrir_ranch()
+			elif _arbre_proche.x >= 0 and not hud.ouvert() and combat == null and _coupe <= 0.0:
+				_couper()
 
 
 func parler(h) -> void:
@@ -774,7 +844,8 @@ func _fin_dialogue() -> void:
 func _process(_delta: float) -> void:
 	if joueur == null:
 		return
-	joueur.bloque = dialogue.visible or hud.ouvert() or combat != null
+	_coupe = maxf(0.0, _coupe - _delta)
+	joueur.bloque = dialogue.visible or hud.ouvert() or combat != null or _coupe > 0.0
 	if combat != null:
 		return
 	_repit = maxf(0.0, _repit - _delta)
@@ -830,5 +901,6 @@ func _process(_delta: float) -> void:
 			meilleur = dist
 			proche = h
 	_pres_du_ranch = ranch_lieu != null and proche == null and joueur.position.distance_to(ranch_lieu.porte_px()) < 48.0
+	_arbre_proche = _chercher_arbre() if proche == null and not _pres_du_ranch else Vector2i(-1, -1)
 	if not dialogue.visible:
-		hud.indice.text = ("E : parler à %s" % proche.donnees["nom"]) if proche else ("E : t'occuper de ton ranch" if _pres_du_ranch else "")
+		hud.indice.text = _indice()
