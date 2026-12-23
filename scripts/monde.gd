@@ -1495,7 +1495,8 @@ func _fin_epreuve(resultat: String, n: int, premier) -> void:
 		var gain: int = int(e["gain"]) if premiere else int(e["gain"]) / 4
 		quetes["pieces"] = int(quetes.get("pieces", 0)) + gain
 		if premiere:
-			quetes["arenes_gagnees"] = int(quetes.get("arenes_gagnees", 0)) + 1
+			var compte := "courses_gagnees" if n > 3 else "arenes_gagnees"
+			quetes[compte] = int(quetes.get(compte, 0)) + 1
 		Style.jouer("quete", -2.0)
 		if n == 3 and premiere:
 			quetes["sceaux"] = int(quetes.get("sceaux", 0)) + 1
@@ -1505,8 +1506,21 @@ func _fin_epreuve(resultat: String, n: int, premier) -> void:
 			await _cinematique_sceau()
 			hud.dire("Sceau des Marcheurs ! Niveau max. des créatures : %d. +%d pièces, une médaille."
 				% [Regles.niveau_max(int(quetes["sceaux"])), gain], "quete")
+		elif n == 6 and premiere:
+			quetes["sceaux"] = int(quetes.get("sceaux", 0)) + 1
+			quetes["sceau_vents"] = 1
+			quetes["vents"] = 2
+			await _cinematique_sceau(["Aëla s'incline, les deux genoux avant pliés dans l'herbe.",
+				"« Le clan des Vents court avec toi, %s. »" % donnees["nom"],
+				"Elle noue à ton poignet une tresse de crins des sept robes :\nle Sceau des Vents."])
+			hud.dire("Sceau des Vents ! Niveau max. des créatures : %d. +%d pièces."
+				% [Regles.niveau_max(int(quetes["sceaux"])), gain], "quete")
+		elif n > 3:
+			hud.dire("Le clan martèle le sol : %s s'incline. +%d pièces." % [e["dresseur"], gain], "piece")
 		else:
-			hud.dire("La foule se lève : %s est vaincu%s. +%d pièces." % [e["dresseur"], "e" if e["dresseur"] == "Samira" else "", gain], "piece")
+			hud.dire("La foule se lève : %s est vaincu%s. +%d pièces." % [e["dresseur"], "e" if e.get("f", false) or e["dresseur"] == "Samira" else "", gain], "piece")
+	elif n > 3:
+		hud.dire("Ysmé relève tes créatures avec de l'eau du gué. %s t'attend quand tu voudras." % e["dresseur"], "potion")
 	else:
 		hud.dire("Les soigneurs de l'arène relèvent tes créatures. %s t'attend quand tu voudras." % e["dresseur"], "potion")
 	_soigner_tous("")
@@ -1514,7 +1528,7 @@ func _fin_epreuve(resultat: String, n: int, premier) -> void:
 
 
 ## Le sceau remis devant la foule : un court moment, en mots.
-func _cinematique_sceau() -> void:
+func _cinematique_sceau(lignes: Array = []) -> void:
 	var voile := ColorRect.new()
 	voile.color = Color(0, 0, 0, 0)
 	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1534,10 +1548,11 @@ func _cinematique_sceau() -> void:
 	var tw := create_tween()
 	tw.tween_property(voile, "color:a", 0.85, 0.6)
 	await tw.finished
-	for ligne in ["Zahir pose un genou dans le sable.",
+	if lignes.is_empty():
+		lignes = ["Zahir pose un genou dans le sable.",
 			"« Les Marcheurs du désert te reconnaissent, %s. »" % donnees["nom"],
-			"Il te remet un disque de bronze frappé du soleil des caravanes :
-le Sceau des Marcheurs."]:
+			"Il te remet un disque de bronze frappé du soleil des caravanes :\nle Sceau des Marcheurs."]
+	for ligne in lignes:
 		t.text = ligne
 		var a := create_tween()
 		a.tween_property(t, "modulate:a", 1.0, 0.5)

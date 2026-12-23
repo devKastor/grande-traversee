@@ -12,6 +12,14 @@ const EPREUVES := [
 	{"dresseur": "Zahir", "gain": 100, "equipe": [["mirajelle", 12], ["sirocombre", 12], ["dunerale", 13]],
 		"regles": {"trois": true, "interdit": "lumiere",
 			"texte": "L'épreuve des mirages : trois créatures, et pas de lumière. La lumière nourrit les mirages."}},
+	# La Course des Vents, à ciel ouvert dans les Steppes d'Orvent : la dernière donne le Sceau des Vents.
+	{"dresseur": "Borag", "gain": 60, "equipe": [["sautegrillon", 15], ["venturne", 16]],
+		"regles": {"sans_potion": true, "texte": "La course du gué : on ne s'arrête pas pour boire. Ni potion ni remède."}},
+	{"dresseur": "Korrun", "gain": 70, "equipe": [["sinuherbe", 16], ["herbeline", 16], ["sautegrillon", 17]],
+		"regles": {"trois": true, "texte": "La traque : trois créatures, comme trois chasseurs. Pas une de plus."}},
+	{"dresseur": "Aëla", "f": true, "gain": 120, "equipe": [["venturne", 17], ["brumeval", 18], ["pierrebise", 18]],
+		"regles": {"trois": true, "interdit": "terre",
+			"texte": "L'épreuve des Vents : trois créatures, et rien qui pèse. Pas d'attaque de terre."}},
 ]
 const TEINTES_FOULE := ["b03a2e", "2e5fa8", "d9a23a", "4f8a3a", "7a3a8a", "e0d2b0", "3a2a22", "c86a2a"]
 const PEAUX := ["f1c9a0", "d9a77a", "a8744a", "7a4a2a"]

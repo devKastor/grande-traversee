@@ -1,5 +1,6 @@
 # Korrun, maître chasseur : la traque des Rôdeurs dans les hautes herbes.
 ~ debut
+[si arene_4 >= 1] => course
 [si traque == 2] => fini
 [si traque == 1] => attente
 Korrun: Assieds-toi. Le feu est à tout le monde.
@@ -32,5 +33,17 @@ set equipe_lance_vents = 1
 => FIN
 
 ~ fini
+[si arene_4 >= 1] => course
 Korrun: Chasseur ! Viens, le feu est à toi aussi maintenant.
+=> FIN
+
+~ course
+Korrun: Tu as battu Borag ? Il doit bouder derrière sa tente. La deuxième épreuve, c'est la mienne : la traque.
+Korrun: Trois créatures, comme trois chasseurs. Pas une de plus.
+- En chasse. => defi
+- Pas ce soir. => FIN
+
+~ defi
+set defi = 5
+Korrun: Alors cours, et ne regarde pas la bête : regarde l'herbe.
 => FIN

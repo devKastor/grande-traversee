@@ -225,6 +225,22 @@ func _ready() -> void:
 			for e in get_children():
 				if e.get("region") != null and is_instance_valid(e) and not e.is_queued_for_deletion():
 					print("REGION=", e.region, " POS=", e.joueur.position, " PNJ=", e.habitants.size())
+		if "--course" in args:
+			# Lance l'épreuve n de la Course des Vents, en plein air ; --gagner la donne gagnée.
+			m.equipe = [{"id": "venturne", "niveau": 18}, {"id": "brumeval", "niveau": 18}, {"id": "herbeline", "niveau": 17}, {"id": "sinuherbe", "niveau": 17}]
+			m.quetes["sceaux"] = 1
+			m._former_equipe()
+			var n := int(args[args.find("--course") + 1])
+			m._epreuve(n)
+			await get_tree().create_timer(6.0).timeout
+			print("COURSE EQUIPE_COMBAT=", m.combat.equipe.size(), " ENNEMI=", m.combat.ennemi["nom"])
+			if "--gagner" in args:
+				var cb = m.combat
+				cb._fin = "victoire"
+				cb.fini.emit("victoire")
+				cb.queue_free()
+				await get_tree().create_timer(10.5).timeout
+				print("SCEAUX=", m.quetes.get("sceaux"), " COURSES=", m.quetes.get("courses_gagnees"), " VENTS=", m.quetes.get("sceau_vents"))
 		await _capturer(args[args.find("--capture-monde") + 1])
 		return
 	if "--capture-dialogue" in args:

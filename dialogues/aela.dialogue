@@ -4,6 +4,7 @@ Aëla: Un marcheur à deux jambes, chez nous. Elkan dit que tu as chassé pour l
 - Qui êtes-vous ? => clan
 - La Grande Chasse ? => chasse
 - Que puis-je faire ? => aider
+- L'épreuve des Vents ? => vents
 - Au revoir. => FIN
 
 ~ clan
@@ -19,4 +20,25 @@ Aëla: Nous en avons tué beaucoup. Pas toutes. Il en dort encore dans les haute
 ~ aider
 Aëla: Korrun, au feu, mène la traque. Ysmé, la chamane, a toujours besoin de mains pour ses herbes.
 Aëla: Et Borag voudra te faire courir. Méfie-toi : il ne sait pas perdre, mais il sait très bien gagner.
+=> debut
+
+~ vents
+[si sceau_vents >= 1] => vents_fini
+[si arene_5 >= 1] => vents_prete
+Aëla: La dernière épreuve de la Course. On ne me défie qu'après avoir battu Borag, puis Korrun.
+=> debut
+
+~ vents_prete
+Aëla: Borag et Korrun sont tombés. Alors à moi. Trois créatures, et rien qui pèse : pas d'attaque de terre.
+Aëla: Le vent ne porte que ce qui est léger.
+- Je suis prêt. => defi
+- Pas encore. => debut
+
+~ defi
+set defi = 6
+Aëla: Le clan regarde. Ne lui donne pas de raison de mentir sur toi.
+=> FIN
+
+~ vents_fini
+Aëla: Tu portes notre tresse. Les six autres clans la reconnaîtront.
 => debut

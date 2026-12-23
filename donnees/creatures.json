@@ -1102,5 +1102,216 @@
   "texte": "Une bête de la Brèche tapie dans l'herbe haute. Elle ne laisse pas de traces ; seule l'herbe couchée la trahit.",
   "region": "orvent",
   "capturable": false
+ },
+ {
+  "id": "herbeline",
+  "nom": "Herbeline",
+  "famille": "Flores",
+  "element": "plante",
+  "image": "gueulombre_ia",
+  "cadre": [
+   68,
+   66
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.3,
+   0.85,
+   1.1
+  ],
+  "lueur": "",
+  "zone": "HAUTES_HERBES",
+  "sols": [
+   "HERBE_SECHE"
+  ],
+  "niveaux": [
+   14,
+   17
+  ],
+  "nombre": 6,
+  "stats": {
+   "pv": 48,
+   "attaque": 14,
+   "defense": 11,
+   "vitesse": 9
+  },
+  "texte": "Une fleur dorée qui se fond dans l'herbe sèche. Elle ne mord que ceux qui marchent dessus ; ils sont nombreux.",
+  "region": "orvent"
+ },
+ {
+  "id": "sautegrillon",
+  "nom": "Faucherbe",
+  "famille": "Insectes",
+  "element": "air",
+  "image": "scorbrase_ia",
+  "cadre": [
+   52,
+   50
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.3,
+   0.7,
+   1.15
+  ],
+  "lueur": "",
+  "zone": "HAUTES_HERBES",
+  "sols": [
+   "PRAIRIE"
+  ],
+  "niveaux": [
+   14,
+   17
+  ],
+  "nombre": 6,
+  "stats": {
+   "pv": 40,
+   "attaque": 13,
+   "defense": 10,
+   "vitesse": 15
+  },
+  "texte": "Un insecte à queue de faux qui tond l'herbe haute en zigzag. Les poulains du clan apprennent à sauter par-dessus.",
+  "region": "orvent"
+ },
+ {
+  "id": "sinuherbe",
+  "nom": "Sinuherbe",
+  "famille": "Reptiles",
+  "element": "plante",
+  "image": "sinuane_ia",
+  "cadre": [
+   38,
+   42
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.2,
+   0.8,
+   0.95
+  ],
+  "lueur": "",
+  "zone": "HAUTES_HERBES",
+  "sols": [
+   "PRAIRIE"
+  ],
+  "niveaux": [
+   15,
+   17
+  ],
+  "nombre": 5,
+  "stats": {
+   "pv": 46,
+   "attaque": 15,
+   "defense": 12,
+   "vitesse": 11
+  },
+  "texte": "Un serpent couleur d'herbe, qui chasse au bord de la rivière. On ne le voit que lorsqu'il bouge.",
+  "region": "orvent"
+ },
+ {
+  "id": "venturne",
+  "nom": "Venturne",
+  "famille": "Ailés",
+  "element": "air",
+  "image": "cendraile_ia",
+  "cadre": [
+   48,
+   42
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.8,
+   0.35,
+   1.05
+  ],
+  "lueur": "d8ecff",
+  "zone": "COLLINES_ORVENT",
+  "sols": [
+   "LANDE",
+   "HERBE_SECHE"
+  ],
+  "niveaux": [
+   15,
+   18
+  ],
+  "nombre": 5,
+  "stats": {
+   "pv": 42,
+   "attaque": 15,
+   "defense": 10,
+   "vitesse": 14
+  },
+  "texte": "Un rapace des collines du Vent. Il plane des heures sans un battement d'aile, porté par le souffle des Steppes.",
+  "region": "orvent"
+ },
+ {
+  "id": "pierrebise",
+  "nom": "Pierrebise",
+  "famille": "Gelées",
+  "element": "terre",
+  "image": "mirajelle_ia",
+  "cadre": [
+   59,
+   44
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.45,
+   0.2,
+   0.85
+  ],
+  "lueur": "",
+  "zone": "COLLINES_ORVENT",
+  "sols": [
+   "LANDE"
+  ],
+  "niveaux": [
+   15,
+   18
+  ],
+  "nombre": 4,
+  "stats": {
+   "pv": 56,
+   "attaque": 12,
+   "defense": 16,
+   "vitesse": 6
+  },
+  "texte": "Une gelée grise, lisse comme un galet. Le vent des collines l'a polie pendant mille ans ; elle ne s'en est pas aperçue.",
+  "region": "orvent"
+ },
+ {
+  "id": "brumeval",
+  "nom": "Brumeval",
+  "famille": "Esprits",
+  "element": "lumiere",
+  "image": "veilbrume_ia",
+  "cadre": [
+   40,
+   50
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.48,
+   0.25,
+   1.2
+  ],
+  "lueur": "fff4d0",
+  "zone": "HAUTES_HERBES",
+  "sols": [
+   "PRAIRIE"
+  ],
+  "niveaux": [
+   16,
+   18
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 44,
+   "attaque": 14,
+   "defense": 12,
+   "vitesse": 12
+  },
+  "texte": "La brume du matin sur la rivière d'Orvent, qui a décidé un jour de suivre les centaures. Elle se lève avec le soleil.",
+  "region": "orvent"
  }
 ]

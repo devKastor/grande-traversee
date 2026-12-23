@@ -8,8 +8,21 @@ Borag: Toi ! Tu cours vite, pour un deux-jambes ?
 ~ course
 Borag: Une piste dans l'herbe, des bannières, et tout le clan qui hurle. Les clans s'y mesurent depuis toujours.
 Borag: Ce n'est pas qu'une course : on y traque, on y saute la rivière, on y montre ce que valent tes bêtes.
-Borag: Elle ouvrira bientôt. Entraîne ton équipe d'ici là.
+[si sceaux >= 1] => course_ouverte
+Borag: Mais on n'y court pas sans sceau. Va d'abord gagner celui des Marcheurs, dans le désert, et reviens.
 => debut
+
+~ course_ouverte
+set vents = 1
+Borag: Tu as un sceau des Marcheurs ? Alors tu peux courir. Trois épreuves : moi, Korrun, puis Aëla.
+Borag: La mienne, c'est la course du gué : on ne s'arrête pas pour boire. Ni potion ni remède.
+- Je suis prêt. => defi
+- Plus tard. => debut
+
+~ defi
+set defi = 4
+Borag: HA ! Que le clan se rassemble !
+=> FIN
 
 ~ perdu
 Borag: Jamais ! Bon. Une fois. Contre ma mère. Elle trichait : elle connaissait la piste.
