@@ -39,6 +39,24 @@ Outils : vérifier licence (MIT/Apache/Unlicense/CC0/CC-BY-SA) ; addons dans `ad
 - [x] 15. Commandes modifiables (demande de l'auteur) : touches par emplacement physique (AZERTY jouable d'office), menu « Commandes » qui les montre et les change, plus d'aide écrite au bas de l'écran.
 - [x] 8h2. GROS CHANTIER (2/2) — art sur mesure des créatures par images IA générées par l'auteur (méthode et textes : `docs/art/CREATURES-IA.md`). Dès qu'une image arrive dans le dossier de dépôt de l'auteur : détourer, réduire en pixel art, accorder les couleurs à LPC, animer (face, dos, profils, 3 images), remplacer l'image libre, capture. Sans nouvelle image : ne rien faire.
 
+### Phase 2 — l'Illgarde (demande de l'auteur du 2026-12-23, plan : `docs/gdd/01-illgarde-et-suite.md`)
+Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : noter le nombre d'images au journal.
+
+- [ ] 16. Règles d'équipe : équipe pleine (6) = plus d'apprivoisement (bouton grisé, message) ; plus d'envoi automatique au ranch. Le ranch devient aussi le dépôt : coffre au ranch, panneau sac ↔ coffre sans limite.
+- [ ] 17. Combat : quatre attaques par créature (jeux d'attaques par élément, apprises aux niveaux), quatre par classe, attaques à effet (brûlure, poison, sommeil, baisse de défense, soin). Tests d'équilibre au vert.
+- [ ] 18. Tableau des éléments : onglet « Éléments » dans le bestiaire (grille des forces et faiblesses, classes comprises) ; en combat, « très efficace » / « peu efficace » et un rappel au survol.
+- [ ] 19. Régions : la région courante dans la sauvegarde ; un générateur par région (base commune avec La Hurlante) ; la traversée change de région ; retour possible par la cogue.
+- [ ] 20. Sablerive, la carte : port, souk, palmeraie et oued, dunes, Dents Rouges ; décor du désert (palmiers, tentes, maisons de terre crue, étals) généré par Gemini puis passé en pixel art ; musique du désert.
+- [ ] 21. Sablerive, les gens et les quêtes : maître du port, princesse marchande, maçon, forgeron sans forge, herboriste, mineuse, alchimiste, maître de l'arène ; dialogues ; quêtes d'arrivée.
+- [ ] 22. Faune du désert : six créatures nouvelles (Gemini), apparitions par terrain, bestiaire par région.
+- [ ] 23. Intérieurs : entrer dans les maisons par la porte ; pièces meublées (tuiles d'intérieur LPC) ; habitants et coffres dedans ; à La Hurlante aussi.
+- [ ] 24. Métiers (1) : herboristerie et minage, plantes et filons sur la carte, outils, rangs ; quêtes d'apprentissage.
+- [ ] 25. Métiers (2) : le maçon bâtit la forge (quête), puis forge et alchimie : recettes, atelier, fabrication.
+- [ ] 26. Équipement de l'aventurier : six emplacements, statistiques, onglet dans la fiche, butin.
+- [ ] 27. Donjon : les Ruines de Tal-Ashir (salles, étages, gardiens, boss, butin d'équipement).
+- [ ] 28. Arène des Mirages : dresseurs, champion, règles imposées, Sceau des peuples, limite de niveau des créatures.
+- [ ] 29. Vers la suite : passage vers les Dunes de Khar-Ashan (bloc 2) annoncé, carte du continent avec les blocs.
+
 ## Journal
 - 2026-12-22 : feuille créée. État : île LPC, création de perso, 6 PNJ (IA locale), carte.
 - 2026-12-22 : tâche 1 faite (grands arbres espacés sur 5 rangées : plus de feuillage sur le tronc d'un autre).
