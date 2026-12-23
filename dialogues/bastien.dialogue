@@ -22,6 +22,9 @@ Bastien: Alors, ce bois des landes ? Trois branches, pas une de moins.
 ~ livrer
 Bastien: Ça, c'est du bois ! Regarde-moi ce grain.
 set bois = 2
+set sac_branche += -3
+set pieces += 20
+Bastien: Tiens, vingt pièces. Le bois des landes, ça se paie.
 Bastien: Avec ça, la cogue tiendra la mer. Quand tu seras prêt, l'Illgarde t'attend.
 => FIN
 

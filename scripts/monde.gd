@@ -17,6 +17,9 @@ const ScenesOvox = preload("res://scripts/scenes_ovox.gd")
 const ChoixLien = preload("res://scripts/choix_lien.gd")
 const Liens = preload("res://scripts/liens.gd")
 const Regles = preload("res://scripts/regles_combat.gd")
+const Sac = preload("res://scripts/sac.gd")
+const PanneauSac = preload("res://scripts/panneau_sac.gd")
+const SAC_DE := {"bois_ramasse": "sac_branche", "mousses_ramassees": "sac_mousse"}
 const EQUIPE_MAX := 6
 const LIEUX_CARTE := ["NORD", "SUD", "OUEST", "VOLCAN"]
 const PORTEE := 44.0
@@ -41,6 +44,7 @@ var aventurier_etat: Dictionary = {"niveau": 1, "xp": 0}
 var combat = null
 var _repit := 0.0             # quelques secondes sans rencontre après un combat
 var _seve := 0.0
+var _sac_plein_dit := 0.0
 var _trace: Array = []        # positions passées de l'aventurier, pour la file des compagnes
 var _avant_dialogue: Dictionary = {}
 
@@ -114,6 +118,7 @@ func _hud() -> void:
 		sauver()
 		get_tree().quit())
 	hud.journal_demande.connect(func(): hud.basculer_journal(Quetes.journal(quetes)))
+	hud.sac_demande.connect(func(): if combat == null and not dialogue.visible: _ouvrir_sac(false))
 	hud.sauvegarder.connect(func():
 		hud.dire("Partie sauvegardée." if sauver() else "La sauvegarde a échoué.", "sauver")
 		hud.basculer_menu())
@@ -234,6 +239,10 @@ func _fin_combat(resultat: String, c) -> void:
 	match resultat:
 		"victoire", "capture":
 			quetes["victoires_lien"] = int(quetes.get("victoires_lien", 0)) + 1
+			if resultat == "victoire":
+				var gain: int = 2 + int(c.niveau) * 3
+				quetes["pieces"] = int(quetes.get("pieces", 0)) + gain
+				hud.dire("+%d pièces" % gain, "piece")
 			sauvages.erase(c)
 			var fiche: Dictionary = c.fiche
 			var gite: Vector2 = c.gite
@@ -266,6 +275,16 @@ func _repeupler(fiche: Dictionary, gite: Vector2) -> void:
 	c.gite = gite
 	entites.add_child(c)
 	sauvages.append(c)
+
+
+func _ouvrir_sac(boutique: bool) -> void:
+	var p = PanneauSac.new()
+	combat = p
+	add_child(p)
+	p.ouvrir(quetes, boutique)
+	await p.ferme
+	combat = null
+	_repit = 0.5
 
 
 func _choisir_lien() -> void:
@@ -342,12 +361,21 @@ func _soigner_tous(message: String) -> void:
 
 
 func _ramasser(o) -> void:
+	var cle: String = SAC_DE.get(o.compteur, "")
+	if cle != "" and not Sac.peut_ajouter(quetes, cle):
+		if _sac_plein_dit <= 0.0:
+			hud.dire("Ton sac est plein. La Halle d'Ambiosse vend des places en plus.", "sac")
+			Style.jouer("rate", -8.0)
+			_sac_plein_dit = 3.0
+		return
+	if cle != "":
+		quetes[cle] = int(quetes.get(cle, 0)) + 1
 	objets.erase(o)
 	quetes["pris_" + o.id] = 1
 	quetes[o.compteur] = int(quetes.get(o.compteur, 0)) + 1
 	if lien() == "Gelées" and randf() < 0.3:
 		quetes[o.compteur] = int(quetes[o.compteur]) + 1
-	if lien() == "Insectes" and randf() < 0.2:
+	if lien() == "Insectes" and randf() < 0.2 and Sac.peut_ajouter(quetes, "potions"):
 		quetes["potions"] = int(quetes.get("potions", 0)) + 1
 		hud.dire("%s ramassée… et une potion cachée dessous !" % o.nom, "potion")
 	else:
@@ -385,6 +413,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.basculer_plan()
 		KEY_J:
 			hud.basculer_journal(Quetes.journal(quetes))
+		KEY_I:
+			if not hud.ouvert():
+				_ouvrir_sac(false)
 		KEY_E:
 			if proche != null and not hud.ouvert():
 				parler(proche)
@@ -411,6 +442,9 @@ func _fin_dialogue() -> void:
 		_rite()
 	if int(quetes.get("lien_choix", 0)) == 1:
 		_choisir_lien()
+	if int(quetes.get("boutique", 0)) == 1:
+		quetes["boutique"] = 0
+		_ouvrir_sac(true)
 	if int(quetes.get("potions", 0)) > int(_avant_dialogue.get("potions", 0)):
 		hud.dire("Tu reçois %d potions de soin." % (int(quetes["potions"]) - int(_avant_dialogue.get("potions", 0))), "potion")
 	for h in habitants:
@@ -424,6 +458,7 @@ func _process(_delta: float) -> void:
 	if combat != null:
 		return
 	_repit = maxf(0.0, _repit - _delta)
+	_sac_plein_dit = maxf(0.0, _sac_plein_dit - _delta)
 	hud.aide.visible = not dialogue.visible
 	var z: int = ile.zone_px(joueur.position)
 	if z != zone_actuelle:

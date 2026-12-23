@@ -148,6 +148,15 @@ func _ready() -> void:
 		await get_tree().create_timer(1.0).timeout
 		await _capturer(args[args.find("--capture-lien") + 1])
 		return
+	if "--capture-sac" in args:
+		var m = _lancer_monde(Apparence.defaut())
+		for i in 10:
+			await get_tree().process_frame
+		m.quetes.merge({"potions": 3, "sac_branche": 7, "sac_mousse": 2, "pieces": 52})
+		m._ouvrir_sac("--boutique" in args)
+		await get_tree().create_timer(1.0).timeout
+		await _capturer(args[args.find("--capture-sac") + 1])
+		return
 	if "--capture-titre" in args:
 		_accueil()
 		await _capturer(args[args.find("--capture-titre") + 1])

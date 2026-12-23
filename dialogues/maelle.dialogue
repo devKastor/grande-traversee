@@ -40,10 +40,16 @@ Maëlle: Ysolde soigne dans la maison du sud, Frère Aldric garde la chapelle, e
 
 ~ retour
 Maëlle: Te revoilà, {nom}. Comment se passe ton séjour ?
+- Je voudrais acheter quelque chose à la Halle. => boutique
 - Rappelle-moi les commandes. => bouger_court
 - Qui a besoin d'aide ? => qui
 - Parle-moi de la Brèche. => breche_court
 - Tout va bien. => FIN
+
+~ boutique
+Maëlle: Bien sûr. Les Exilés partagent ce qu'ils ont, mais rien ne pousse sans effort : tout se paie en pièces.
+set boutique = 1
+=> FIN
 
 ~ bouger_court
 Maëlle: WASD ou flèches pour marcher, E pour parler, M pour le plan, Échap pour le menu.

@@ -27,6 +27,7 @@ Corentin: Tu es allé voir la côte de sable noir ? Au sud, après la jungle.
 ~ rapport
 Corentin: De l'eau qui brille d'une lueur violette, tu dis ? Par les sept mers…
 set poissons = 2
+set pieces += 15
 Corentin: Ce n'est pas encore la Brèche, mais ça lui ressemble. Merci, {nom}. Je ne pêcherai plus là-bas.
 => FIN
 

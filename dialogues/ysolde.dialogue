@@ -35,6 +35,7 @@ Ysolde: Les mousses lumineuses poussent dans la forêt du sud. Il m'en faut cinq
 ~ livrer
 Ysolde: Oh, elles sont superbes. Merci, {nom}.
 set mousses = 2
+set sac_mousse += -5
 set potions += 2
 Ysolde: Tiens, deux potions de soin. Garde-les toujours sur toi.
 => FIN

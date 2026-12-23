@@ -23,6 +23,7 @@ var message: Label
 var message_boite: HBoxContainer
 var message_icone: TextureRect
 signal journal_demande
+signal sac_demande
 
 
 func preparer(p_ile, titre: String) -> void:
@@ -54,16 +55,19 @@ func preparer(p_ile, titre: String) -> void:
 	# Trois boutons à icône, accrochés au bas de la carte ronde : menu, journal, plan.
 	var rangee := HBoxContainer.new()
 	rangee.add_theme_constant_override("separation", 6)
-	rangee.position = Vector2(DIAMETRE / 2 - 81, DIAMETRE - 12)
+	rangee.position = Vector2(DIAMETRE / 2 - 117, DIAMETRE - 10)
 	carte.add_child(rangee)
 	for e in [["menu", "Menu d'options", "Échap", basculer_menu],
 			["journal", "Journal des quêtes", "J", func(): journal_demande.emit()],
+			["sac", "Sac", "I", func(): sac_demande.emit()],
 			["plan", "Plan de l'île", "M", basculer_plan]]:
 		var b := Button.new()
 		b.icon = Style.icone(e[0])
 		b.tooltip_text = "%s (%s)" % [e[1], e[2]]
-		b.custom_minimum_size = Vector2(50, 50)
+		b.custom_minimum_size = Vector2(44, 44)
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", 28)
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(e[3])
 		var touche := Label.new()
@@ -113,7 +117,7 @@ func preparer(p_ile, titre: String) -> void:
 	aide.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	aide.offset_left = 16
 	aide.offset_top = -32
-	aide.text = "WASD ou flèches : se déplacer · E : parler · J : journal · M : plan · Échap : menu"
+	aide.text = "WASD ou flèches : se déplacer · E : parler · J : journal · I : sac · M : plan · Échap : menu"
 	add_child(aide)
 
 	indice = _etiquette(18)
