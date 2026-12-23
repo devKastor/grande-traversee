@@ -1,0 +1,38 @@
+# Varn, au relais des collines : les relais de poste des centaures, d'une traite.
+~ debut
+set relais_collines = 1
+Varn: Relais des collines ! Tu montes ? Je connais toutes les pistes, mais je ne t'emmène qu'aux relais que tu as déjà vus.
+- Au relais du camp. => vers_camp
+- Au relais du gué. => vers_gue
+- Au relais du sud. => vers_sud
+- Pas maintenant. => FIN
+
+~ vers_camp
+[si relais_camp >= 1] => aller_camp
+Varn: Le relais du camp ? Tu n'y es jamais passé. Va le voir une fois, et je saurai t'y mener.
+=> FIN
+
+~ aller_camp
+set relais_aller = 1
+Varn: Accroche-toi à la ceinture, pas à la crinière !
+=> FIN
+
+~ vers_gue
+[si relais_gue >= 1] => aller_gue
+Varn: Le relais du gué ? Tu n'y es jamais passé. Va le voir une fois, et je saurai t'y mener.
+=> FIN
+
+~ aller_gue
+set relais_aller = 2
+Varn: Accroche-toi à la ceinture, pas à la crinière !
+=> FIN
+
+~ vers_sud
+[si relais_sud >= 1] => aller_sud
+Varn: Le relais du sud ? Tu n'y es jamais passé. Va le voir une fois, et je saurai t'y mener.
+=> FIN
+
+~ aller_sud
+set relais_aller = 4
+Varn: Accroche-toi à la ceinture, pas à la crinière !
+=> FIN

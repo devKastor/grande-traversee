@@ -61,6 +61,20 @@ func _terrain(graine: int) -> void:
 			var i := idx(x, y)
 			sol[i] = s
 			zone[i] = z
+	# Les buttes trop petites (moins de quatre voisines rocheuses) redeviennent lande :
+	# une falaise d'une case se dessine mal et ne ressemble à rien.
+	for passe in 3:
+		for y in range(1, H - 1):
+			for x in range(1, W - 1):
+				if sol[idx(x, y)] != Sol.ROCHE:
+					continue
+				var n := 0
+				for dy in range(-1, 2):
+					for dx in range(-1, 2):
+						if (dx != 0 or dy != 0) and sol[idx(x + dx, y + dy)] == Sol.ROCHE:
+							n += 1
+				if n < 4:
+					sol[idx(x, y)] = Sol.LANDE
 
 
 ## Le camp du clan des Vents : des tentes de feutre en couronne autour du foyer, la grande tente du
@@ -123,6 +137,28 @@ func _chemins() -> void:
 	for y in range(vy + 14, H - 2):
 		if not _sentier(vx + int(sin(y * 0.12) * 3.0), y):
 			break
+	_relais()
+
+
+## Les relais de poste des centaures : un abri, un mât, un abreuvoir et un relayeur. D'un relais
+## connu à l'autre, on voyage d'une traite. Ils se posent au bord des pistes, jamais dessus.
+const RELAIS := ["camp", "gue", "collines", "sud"]
+
+
+func _relais() -> void:
+	var places := {"camp": Vector2i(vx + 16, vy + 8), "gue": Vector2i(int(_riviere(vy - 6)) + 6, vy - 7),
+		"collines": Vector2i(int(W * 0.24) + 3, int(H * 0.26) + 2), "sud": Vector2i(vx + 4, H - 12)}
+	for nom in RELAIS:
+		var p: Vector2i = places[nom]
+		for y in range(p.y - 1, p.y + 4):
+			for x in range(p.x - 1, p.x + 5):
+				if dans(x, y) and not _est_eau(x, y):
+					deco[idx(x, y)] = Deco.RIEN
+					if sol[idx(x, y)] == Sol.ROCHE:
+						sol[idx(x, y)] = Sol.LANDE
+		_occuper(p.x, p.y, 3, 2)
+		batiments.append(["sprite", p.x, p.y, "orvent_relais", 3, 2])
+		lieux["relais_" + nom] = Vector2i(p.x + 1, p.y + 1)
 
 
 ## Une steppe : presque pas d'arbres, de l'herbe haute en touffes (on la contourne), quelques

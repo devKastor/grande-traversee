@@ -225,6 +225,12 @@ func _ready() -> void:
 			for e in get_children():
 				if e.get("region") != null and is_instance_valid(e) and not e.is_queued_for_deletion():
 					print("REGION=", e.region, " POS=", e.joueur.position, " PNJ=", e.habitants.size())
+		if "--relais" in args:
+			# Un relayeur emmène l'aventurier au relais n (1 camp, 2 gué, 3 collines, 4 sud).
+			m.quetes["relais_aller"] = int(args[args.find("--relais") + 1])
+			m._fin_dialogue()
+			await get_tree().create_timer(0.5).timeout
+			print("RELAIS POS=", m.joueur.position / 32.0)
 		if "--course" in args:
 			# Lance l'épreuve n de la Course des Vents, en plein air ; --gagner la donne gagnée.
 			m.equipe = [{"id": "venturne", "niveau": 18}, {"id": "brumeval", "niveau": 18}, {"id": "herbeline", "niveau": 17}, {"id": "sinuherbe", "niveau": 17}]

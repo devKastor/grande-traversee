@@ -1,0 +1,38 @@
+# Oden, au relais du gué : les relais de poste des centaures, d'une traite.
+~ debut
+set relais_gue = 1
+Oden: Relais du gué ! Tu montes ? Je connais toutes les pistes, mais je ne t'emmène qu'aux relais que tu as déjà vus.
+- Au relais du camp. => vers_camp
+- Au relais des collines. => vers_collines
+- Au relais du sud. => vers_sud
+- Pas maintenant. => FIN
+
+~ vers_camp
+[si relais_camp >= 1] => aller_camp
+Oden: Le relais du camp ? Tu n'y es jamais passé. Va le voir une fois, et je saurai t'y mener.
+=> FIN
+
+~ aller_camp
+set relais_aller = 1
+Oden: Accroche-toi à la ceinture, pas à la crinière !
+=> FIN
+
+~ vers_collines
+[si relais_collines >= 1] => aller_collines
+Oden: Le relais des collines ? Tu n'y es jamais passé. Va le voir une fois, et je saurai t'y mener.
+=> FIN
+
+~ aller_collines
+set relais_aller = 3
+Oden: Accroche-toi à la ceinture, pas à la crinière !
+=> FIN
+
+~ vers_sud
+[si relais_sud >= 1] => aller_sud
+Oden: Le relais du sud ? Tu n'y es jamais passé. Va le voir une fois, et je saurai t'y mener.
+=> FIN
+
+~ aller_sud
+set relais_aller = 4
+Oden: Accroche-toi à la ceinture, pas à la crinière !
+=> FIN

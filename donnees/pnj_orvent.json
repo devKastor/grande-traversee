@@ -195,5 +195,137 @@
    "Borag dit que je cours comme un poulain. C'est un compliment ?",
    "Ysmé parle au vent. Moi, il ne me répond pas."
   ]
+ },
+ {
+  "id": "relayeur_camp",
+  "nom": "Lirà",
+  "role": "relayeuse de poste",
+  "lieu": [
+   "relais_camp",
+   2,
+   1
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "archer",
+   "peau": "bronze",
+   "coiffure": "ch_longue",
+   "cheveux": "black",
+   "yeux": "brown",
+   "barbe": "",
+   "tenue": "navy",
+   "style": "normale",
+   "fantaisie": "",
+   "centaure": "alezan"
+  },
+  "personnalite": "Pressé, toujours prêt à repartir.",
+  "raison": "Que les nouvelles courent plus vite que le vent.",
+  "quotidien": "Il abreuve, il attend, il repart.",
+  "salut": "Relais du camp ! Tu montes ?",
+  "secours": [
+   "Un relais connu, c'est un relais où je peux t'emmener.",
+   "Accroche-toi à la ceinture, pas à la crinière.",
+   "Les relais longent les pistes des clans."
+  ]
+ },
+ {
+  "id": "relayeur_gue",
+  "nom": "Oden",
+  "role": "relayeur de poste",
+  "lieu": [
+   "relais_gue",
+   2,
+   1
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "archer",
+   "peau": "olive",
+   "coiffure": "ch_courte",
+   "cheveux": "black",
+   "yeux": "brown",
+   "barbe": "barbe_courte",
+   "tenue": "navy",
+   "style": "normale",
+   "fantaisie": "",
+   "centaure": "bai"
+  },
+  "personnalite": "Pressé, toujours prêt à repartir.",
+  "raison": "Que les nouvelles courent plus vite que le vent.",
+  "quotidien": "Il abreuve, il attend, il repart.",
+  "salut": "Relais du gué ! Tu montes ?",
+  "secours": [
+   "Un relais connu, c'est un relais où je peux t'emmener.",
+   "Accroche-toi à la ceinture, pas à la crinière.",
+   "Les relais longent les pistes des clans."
+  ]
+ },
+ {
+  "id": "relayeur_collines",
+  "nom": "Varn",
+  "role": "relayeur de poste",
+  "lieu": [
+   "relais_collines",
+   2,
+   1
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "archer",
+   "peau": "bronze",
+   "coiffure": "ch_courte",
+   "cheveux": "black",
+   "yeux": "brown",
+   "barbe": "barbe_courte",
+   "tenue": "navy",
+   "style": "normale",
+   "fantaisie": "",
+   "centaure": "gris"
+  },
+  "personnalite": "Pressé, toujours prêt à repartir.",
+  "raison": "Que les nouvelles courent plus vite que le vent.",
+  "quotidien": "Il abreuve, il attend, il repart.",
+  "salut": "Relais des collines ! Tu montes ?",
+  "secours": [
+   "Un relais connu, c'est un relais où je peux t'emmener.",
+   "Accroche-toi à la ceinture, pas à la crinière.",
+   "Les relais longent les pistes des clans."
+  ]
+ },
+ {
+  "id": "relayeur_sud",
+  "nom": "Siomé",
+  "role": "relayeuse de poste",
+  "lieu": [
+   "relais_sud",
+   2,
+   1
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "archer",
+   "peau": "olive",
+   "coiffure": "ch_longue",
+   "cheveux": "black",
+   "yeux": "brown",
+   "barbe": "",
+   "tenue": "navy",
+   "style": "normale",
+   "fantaisie": "",
+   "centaure": "noir"
+  },
+  "personnalite": "Pressé, toujours prêt à repartir.",
+  "raison": "Que les nouvelles courent plus vite que le vent.",
+  "quotidien": "Il abreuve, il attend, il repart.",
+  "salut": "Relais du sud ! Tu montes ?",
+  "secours": [
+   "Un relais connu, c'est un relais où je peux t'emmener.",
+   "Accroche-toi à la ceinture, pas à la crinière.",
+   "Les relais longent les pistes des clans."
+  ]
  }
 ]

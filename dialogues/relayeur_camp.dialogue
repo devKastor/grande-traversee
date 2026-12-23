@@ -1,0 +1,38 @@
+# Lirà, au relais du camp : les relais de poste des centaures, d'une traite.
+~ debut
+set relais_camp = 1
+Lirà: Relais du camp ! Tu montes ? Je connais toutes les pistes, mais je ne t'emmène qu'aux relais que tu as déjà vus.
+- Au relais du gué. => vers_gue
+- Au relais des collines. => vers_collines
+- Au relais du sud. => vers_sud
+- Pas maintenant. => FIN
+
+~ vers_gue
+[si relais_gue >= 1] => aller_gue
+Lirà: Le relais du gué ? Tu n'y es jamais passé. Va le voir une fois, et je saurai t'y mener.
+=> FIN
+
+~ aller_gue
+set relais_aller = 2
+Lirà: Accroche-toi à la ceinture, pas à la crinière !
+=> FIN
+
+~ vers_collines
+[si relais_collines >= 1] => aller_collines
+Lirà: Le relais des collines ? Tu n'y es jamais passé. Va le voir une fois, et je saurai t'y mener.
+=> FIN
+
+~ aller_collines
+set relais_aller = 3
+Lirà: Accroche-toi à la ceinture, pas à la crinière !
+=> FIN
+
+~ vers_sud
+[si relais_sud >= 1] => aller_sud
+Lirà: Le relais du sud ? Tu n'y es jamais passé. Va le voir une fois, et je saurai t'y mener.
+=> FIN
+
+~ aller_sud
+set relais_aller = 4
+Lirà: Accroche-toi à la ceinture, pas à la crinière !
+=> FIN

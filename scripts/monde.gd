@@ -1005,6 +1005,13 @@ func _fin_dialogue() -> void:
 			if Equipement.PIECES.has(piece):
 				Equipement.ajouter(aventurier_etat, piece)
 				hud.dire("Tu reçois : %s (C : Équipement)." % Equipement.PIECES[piece][0], "quete")
+	# Un relayeur centaure t'emmène d'un relais de poste à l'autre.
+	if quetes.has("relais_aller"):
+		var dest: String = ["camp", "gue", "collines", "sud"][clampi(int(quetes["relais_aller"]) - 1, 0, 3)]
+		quetes.erase("relais_aller")
+		joueur.position = ile.lieu("relais_" + dest, 0, 2)
+		_camera(true)
+		hud.dire("Un galop d'une traite, cramponné à la ceinture : relais %s." % {"camp": "du camp", "gue": "du gué", "collines": "des collines", "sud": "du sud"}.get(dest, dest), "lieu")
 	if int(quetes.get("boutique", 0)) == 1:
 		quetes["boutique"] = 0
 		_ouvrir_sac(true)
@@ -1364,6 +1371,9 @@ func _vitesse(tempete: bool) -> float:
 	var v := 1.2 if lien() == "Ailés" else 1.0
 	if joueur.monture != null:
 		v *= 1.7
+		# Dans l'herbe des Steppes, Dune allonge le pas : elle galope enfin.
+		if ile.steppe:
+			v *= 1.2
 	return v * (0.6 if tempete else 1.0)
 
 
