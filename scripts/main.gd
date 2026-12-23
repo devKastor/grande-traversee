@@ -29,6 +29,12 @@ func _ready() -> void:
 				c.apercu.montrer(c.d)
 		await _capturer(args[args.find("--capture-creation") + 1])
 		return
+	if "--capture-menu" in args:
+		var mm = _lancer_monde(Apparence.defaut())
+		get_window().size = Vector2i(1600, 900)
+		mm.hud.basculer_menu()
+		await _capturer(args[args.find("--capture-menu") + 1])
+		return
 	if "--capture-monde" in args:
 		var d: Dictionary = Apparence.defaut()
 		d["classe"] = "archer"
