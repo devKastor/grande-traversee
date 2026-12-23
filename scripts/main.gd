@@ -316,6 +316,10 @@ func _ready() -> void:
 		if "--gardien" in args:
 			cible.fiche = m.fiches_creatures["gardien_ensable"]
 			cible.niveau = 11
+		if "--fiche" in args:
+			# N'importe quelle bête du bestiaire, à son niveau le plus bas.
+			cible.fiche = m.fiches_creatures[args[args.find("--fiche") + 1]]
+			cible.niveau = int(cible.fiche["niveaux"][0])
 		m.joueur.position = cible.position
 		m._rencontre(cible)
 		await get_tree().create_timer(3.5).timeout

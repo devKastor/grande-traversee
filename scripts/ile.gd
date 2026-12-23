@@ -99,6 +99,7 @@ var teintes := {}
 var desert := false
 var steppe := false   # les Steppes : les buissons deviennent de l'herbe haute
 var sylve := false    # la Sylve : les buissons deviennent des fougères
+var buisson := ""     # une image de tuiles/ qui remplace les buissons (Azuréa : des fleurs d'azur)
 var pierre := false   # les Monts : les maisons sont de pierre, dedans comme dehors
 var arcane := false   # Azuréa : des dalles blanches et des cristaux qui luisent dans les maisons
 var couleurs_carte := {}   # les couleurs propres à une région sur la carte du coin (la neige des Monts)
@@ -815,6 +816,11 @@ func _objets(image: Image) -> void:
 				Deco.ROCHER:
 					var v := (x + y) % 2
 					image.blend_rect(roc, Rect2i(v * T, 0, T, T), Vector2i(x * T, y * T))
+				Deco.BUISSON_SEC when buisson != "":
+					var p := _tuile(buisson)
+					if (x * 5 + y) % 2 == 1:
+						p = _miroir(p)
+					image.blend_rect(p, Rect2i(Vector2i.ZERO, p.get_size()), Vector2i(x * T + 16 - p.get_width() / 2, y * T + 30 - p.get_height()))
 				Deco.BUISSON_SEC when sylve:
 					var p := _tuile("elenwe_fougere")
 					if (x * 5 + y) % 2 == 1:

@@ -11,6 +11,7 @@ var _abords: Array = []   # les abords de la borne et des ruines, laissés libre
 func _init() -> void:
 	region = "azurea"
 	arcane = true
+	buisson = "azurea_fleurs"
 	# Une herbe bleutée, la pierre blanche des allées, la terre pâle des ruines.
 	teintes = {Sol.PRAIRIE: [0.06, 0.85, 1.05], Sol.LANDE: [0.08, 0.6, 1.0], 
 		Sol.CHEMIN: [0.0, 0.25, 1.25], Sol.TERRE_ARIDE: [0.0, 0.55, 0.92],
@@ -152,7 +153,7 @@ func _decor() -> void:
 					elif r < 0.2: dd = Deco.BUISSON_SEC
 				Sol.PRAIRIE:
 					if r < 0.02: dd = Deco.ARBRE_ROND
-					elif r < 0.05: dd = Deco.BUISSON_SEC
+					elif r < 0.1: dd = Deco.BUISSON_SEC   # des touffes de fleurs d'azur
 				Sol.LANDE, Sol.TERRE_ARIDE:
 					if r < 0.03: dd = Deco.ROCHER
 					elif r < 0.04: dd = Deco.SAPIN

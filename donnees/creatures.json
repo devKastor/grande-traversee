@@ -1943,5 +1943,217 @@
   "donjon": true,
   "boss": true,
   "capturable": false
+ },
+ {
+  "id": "azurine",
+  "nom": "Azurine",
+  "famille": "Ailés",
+  "element": "air",
+  "image": "plumaube_ia",
+  "cadre": [
+   49,
+   44
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   -0.08,
+   1.1,
+   1.15
+  ],
+  "lueur": "9ad8ff",
+  "zone": "JARDINS_AZUR",
+  "sols": [
+   "PRAIRIE"
+  ],
+  "niveaux": [
+   23,
+   25
+  ],
+  "nombre": 4,
+  "stats": {
+   "pv": 48,
+   "attaque": 17,
+   "defense": 12,
+   "vitesse": 21
+  },
+  "texte": "Un petit oiseau couleur de ciel qui niche dans les terrasses flottantes. Il chante faux exprès, pour qu'on le remarque.",
+  "region": "azurea"
+ },
+ {
+  "id": "petalune",
+  "nom": "Pétalune",
+  "famille": "Flores",
+  "element": "plante",
+  "image": "oaselia_ia",
+  "cadre": [
+   56,
+   54
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.1,
+   1.1,
+   1.1
+  ],
+  "lueur": "b8d8ff",
+  "zone": "JARDINS_AZUR",
+  "sols": [
+   "PRAIRIE",
+   "JUNGLE"
+  ],
+  "niveaux": [
+   23,
+   25
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 58,
+   "attaque": 15,
+   "defense": 16,
+   "vitesse": 13
+  },
+  "texte": "Une fleur d'azur qui a appris à marcher. Elle s'enracine la nuit, au même endroit, et repart au lever du jour.",
+  "region": "azurea"
+ },
+ {
+  "id": "lacrimel",
+  "nom": "Lacrimel",
+  "famille": "Gelées",
+  "element": "esprit",
+  "image": "mirajelle_ia",
+  "cadre": [
+   59,
+   44
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   -0.15,
+   2.5,
+   1.1
+  ],
+  "lueur": "6ee0ff",
+  "zone": "LAC_MANA",
+  "sols": [
+   "SABLE"
+  ],
+  "niveaux": [
+   24,
+   26
+  ],
+  "nombre": 4,
+  "stats": {
+   "pv": 62,
+   "attaque": 16,
+   "defense": 15,
+   "vitesse": 12
+  },
+  "texte": "Une goutte du lac de mana qui n'a pas voulu retomber. Elle luit plus fort quand quelqu'un est triste près d'elle.",
+  "region": "azurea"
+ },
+ {
+  "id": "mantelac",
+  "nom": "Mantelac",
+  "famille": "Reptiles",
+  "element": "lumiere",
+  "image": "sinuane_ia",
+  "cadre": [
+   38,
+   42
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.38,
+   0.7,
+   1.1
+  ],
+  "lueur": "8af0e8",
+  "zone": "LAC_MANA",
+  "sols": [
+   "SABLE"
+  ],
+  "niveaux": [
+   24,
+   26
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 60,
+   "attaque": 19,
+   "defense": 14,
+   "vitesse": 16
+  },
+  "texte": "Un long serpent d'eau aux écailles nacrées. Il dort sous la grève et se dresse quand le lac s'illumine.",
+  "region": "azurea"
+ },
+ {
+  "id": "glyphelin",
+  "nom": "Glyphelin",
+  "famille": "Esprits",
+  "element": "esprit",
+  "image": "veilbrume_ia",
+  "cadre": [
+   40,
+   50
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   -0.12,
+   1.2,
+   1.15
+  ],
+  "lueur": "6ec8ff",
+  "zone": "RUINES_FIL",
+  "sols": [
+   "TERRE_ARIDE",
+   "LANDE"
+  ],
+  "niveaux": [
+   24,
+   26
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 52,
+   "attaque": 20,
+   "defense": 13,
+   "vitesse": 17
+  },
+  "texte": "Une rune qui s'est détachée d'une arche. Elle cherche encore la pierre où on l'avait gravée.",
+  "region": "azurea"
+ },
+ {
+  "id": "filandre",
+  "nom": "Filandre",
+  "famille": "Insectes",
+  "element": "lumiere",
+  "image": "lucibee_ia",
+  "cadre": [
+   50,
+   40
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   -0.23,
+   1.0,
+   1.15
+  ],
+  "lueur": "7ad8ff",
+  "zone": "RUINES_FIL",
+  "sols": [
+   "LANDE"
+  ],
+  "niveaux": [
+   23,
+   25
+  ],
+  "nombre": 4,
+  "stats": {
+   "pv": 44,
+   "attaque": 18,
+   "defense": 11,
+   "vitesse": 22
+  },
+  "texte": "Un insecte qui tisse avec la lumière du Fil. Ses toiles brillent une nuit, puis s'éteignent.",
+  "region": "azurea"
  }
 ]
