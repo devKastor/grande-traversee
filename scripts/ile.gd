@@ -13,7 +13,8 @@ enum Sol { EAU_PROFONDE, EAU, SABLE, SABLE_NOIR, HERBE_SECHE, TERRE_ARIDE, JUNGL
 	LANDE, FALAISE, ROCHE, ROCHE_VOLC, LAVE, CHEMIN, PAVE, PONTON }
 enum Deco { RIEN, ARBRE_ROND, SAPIN, BUISSON_SEC, ROCHER, OCCUPE, TRONC }
 enum Zone { MER, AMBIOSSE, NORD, SUD, OUEST, VOLCAN, EST,
-	SABLERIVE, DUNES, PALMERAIE, DENTS_ROUGES, OUED }
+	SABLERIVE, DUNES, PALMERAIE, DENTS_ROUGES, OUED,
+	NEFRA, GRAND_ERG, ROCS_KHAMSIN }
 
 const NOMS_ZONES := {
 	Zone.MER: "Le large",
@@ -28,6 +29,9 @@ const NOMS_ZONES := {
 	Zone.PALMERAIE: "La palmeraie",
 	Zone.DENTS_ROUGES: "Les Dents Rouges",
 	Zone.OUED: "L'oued à sec",
+	Zone.NEFRA: "Néfra — l'oasis des caravanes",
+	Zone.GRAND_ERG: "Le Grand Erg de Khar-Ashan",
+	Zone.ROCS_KHAMSIN: "Les Rocs du Khamsin",
 }
 
 const BLOQUANTS := [Sol.EAU_PROFONDE, Sol.EAU, Sol.FALAISE, Sol.LAVE]

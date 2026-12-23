@@ -40,6 +40,7 @@ const PORTEE := 44.0
 const REGIONS := {
 	"hurlante": ["res://scripts/ile.gd", "res://donnees/pnj.json"],
 	"sablerive": ["res://scripts/sablerive.gd", "res://donnees/pnj_sablerive.json"],
+	"nefra": ["res://scripts/nefra.gd", "res://donnees/pnj_nefra.json"],
 }
 
 var region := "hurlante"
@@ -137,8 +138,8 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 		var pos := Vector2(float(p[0]), float(p[1]))
 		if ile.marchable_px(pos):
 			joueur.position = pos
-	elif partie.get("arrivee", "") == "quai":
-		joueur.position = ile.lieu("quai", -1, 1)
+	elif partie.get("arrivee", "") != "":
+		joueur.position = ile.lieu(partie["arrivee"], -1, 1)
 	entites.add_child(joueur)
 
 	var fiches = JSON.parse_string(FileAccess.get_file_as_string(REGIONS[region][1]))
@@ -678,15 +679,22 @@ func _traversee() -> void:
 
 ## Change de région : la partie est sauvée sans position, et le monde renaît au quai d'arrivée.
 func _voyager(dest: String) -> void:
+	var region_avant := region
 	region = dest
 	var partie := _partie()
 	partie.erase("position")
-	partie["arrivee"] = "quai"
+	# On arrive par où l'on voyage : au quai par la cogue, au camp des caravanes par la piste.
+	partie["arrivee"] = "caravane" if dest == "nefra" else ("relais" if region_avant == "nefra" else "quai")
 	Sauvegarde.ecrire(partie)
 	var m = get_script().new()
 	get_parent().add_child(m)
 	m.preparer(partie["apparence"], partie)
-	m.hud.dire("La cogue accoste. Bienvenue à %s." % ("Sablerive" if dest == "sablerive" else "Ambiosse"), "lieu")
+	const ACCUEIL := {"sablerive": "La cogue accoste. Bienvenue à Sablerive.", "hurlante": "La cogue accoste. Bienvenue à Ambiosse.",
+		"nefra": "Six jours de piste. Les palmes de Néfra se lèvent sur l'horizon."}
+	if dest == "sablerive" and region_avant == "nefra":
+		m.hud.dire("La caravane de Hamid entre dans Sablerive, chargée de sel.", "lieu")
+	else:
+		m.hud.dire(ACCUEIL[dest], "lieu")
 	queue_free()
 
 
@@ -716,8 +724,8 @@ func _cinematique(etapes: Array, piste := "rite") -> void:
 func _piste_zone(z: int) -> String:
 	match z:
 		Ile.Zone.AMBIOSSE: return "village"
-		Ile.Zone.SABLERIVE, Ile.Zone.PALMERAIE: return "desert"
-		Ile.Zone.DUNES, Ile.Zone.DENTS_ROUGES, Ile.Zone.OUED: return "dunes"
+		Ile.Zone.SABLERIVE, Ile.Zone.PALMERAIE, Ile.Zone.NEFRA: return "desert"
+		Ile.Zone.DUNES, Ile.Zone.DENTS_ROUGES, Ile.Zone.OUED, Ile.Zone.GRAND_ERG, Ile.Zone.ROCS_KHAMSIN: return "dunes"
 		Ile.Zone.SUD: return "jungle"
 		Ile.Zone.VOLCAN: return "volcan"
 		Ile.Zone.MER: return ""
@@ -955,6 +963,9 @@ func _fin_dialogue() -> void:
 		_batir_forge()
 	if int(quetes.get("traversee", 0)) == 1:
 		_traversee()
+	elif int(quetes.get("caravane", 0)) == 1:
+		quetes["caravane"] = 0
+		_voyager("nefra" if region == "sablerive" else "sablerive")
 	elif int(quetes.get("voyage", 0)) == 1:
 		quetes["voyage"] = 0
 		_voyager("sablerive" if region == "hurlante" else "hurlante")
@@ -993,7 +1004,7 @@ func _process(_delta: float) -> void:
 			Style.jouer("lieu", -14.0)
 		if z == Ile.Zone.AMBIOSSE:
 			_soigner_tous("Les Exilés soignent ton équipe.")
-		elif z == Ile.Zone.SABLERIVE:
+		elif z == Ile.Zone.SABLERIVE or z == Ile.Zone.NEFRA:
 			_soigner_tous("Les Marcheurs du désert offrent l'eau et l'ombre à ton équipe.")
 		var nom_zone: String = Ile.Zone.keys()[z]
 		if nom_zone in LIEUX_CARTE and not quetes.has("vu_" + nom_zone):

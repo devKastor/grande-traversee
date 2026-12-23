@@ -1,0 +1,19 @@
+# Hamid à Néfra, au camp des caravanes : il ramène à Sablerive quand on le veut.
+~ debut
+[si nefra_arrivee == 1] => retour
+Hamid: Néfra ! Tu sens l'eau ? Six jours qu'on la rêve.
+Hamid: Le lac ne s'assèche jamais, même quand le désert brûle. Les Marcheurs disent qu'une source monte du fond du monde.
+Hamid: La ville est au nord du camp, autour du lac. Le caravansérail, tout en haut : c'est là que dorment les voyageurs de tous les peuples.
+Hamid: Et au nord-est, les Rocs du Khamsin. Si tu vois une ombre passer sur le sable sans nuage dans le ciel… ne lève pas les yeux trop longtemps.
+set nefra_arrivee = 1
+=> FIN
+
+~ retour
+Hamid: La caravane repart pour Sablerive quand tu veux. Les chameaux, eux, préféreraient rester.
+- Retournons à Sablerive. => partir
+- Je reste encore. => FIN
+
+~ partir
+Hamid: En route ! Six jours, et la mer au bout.
+set caravane = 1
+=> FIN

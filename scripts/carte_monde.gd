@@ -13,7 +13,7 @@ const BLOCS := [
 	["khazdur", "Monts Khazdur", "Nains, Guerriers du Nord", Vector2(282, 112)],
 	["azurea", "Azuréa", "Arcanistes", Vector2(470, 112)],
 ]
-const OUVERTS := ["hurlante", "sablerive"]
+const OUVERTS := ["hurlante", "sablerive", "nefra"]
 const ECHELLE := 1.25
 
 
@@ -26,6 +26,14 @@ func preparer(region: String) -> void:
 	fond.stretch_mode = TextureRect.STRETCH_SCALE
 	fond.size = custom_minimum_size
 	add_child(fond)
+	# La piste des caravanes, de Sablerive à Néfra.
+	var piste := Line2D.new()
+	piste.width = 2.0
+	piste.default_color = Color(0.42, 0.28, 0.16, 0.8)
+	for k in 9:
+		var t := k / 8.0
+		piste.add_point(BLOCS[1][3].lerp(BLOCS[2][3], t) * ECHELLE + Vector2(70 + sin(t * PI) * 14, 0).lerp(Vector2(64, 0), t))
+	add_child(piste)
 	# La route de la cogue, de La Hurlante à Sablerive.
 	var route := Line2D.new()
 	route.width = 2.0

@@ -12,7 +12,7 @@ const ELEMENTS := {"feu": "Feu", "air": "Air", "lumiere": "Lumière", "plante": 
 const ZONES := {"TAL_ASHIR": "les Ruines de Tal-Ashir", "AMBIOSSE": "Ambiosse", "NORD": "le nord aride", "SUD": "la jungle du sud", "OUEST": "les landes de l'ouest",
 	"VOLCAN": "le volcan", "EST": "la côte est", "DUNES": "les dunes", "PALMERAIE": "la palmeraie",
 	"DENTS_ROUGES": "les Dents Rouges", "OUED": "l'oued à sec", "SABLERIVE": "Sablerive"}
-const REGIONS := {"hurlante": "La Hurlante", "sablerive": "Sablerive"}
+const REGIONS := {"hurlante": "La Hurlante", "sablerive": "Sablerive", "nefra": "Néfra"}
 
 var fiches: Array = []
 var etat: Dictionary

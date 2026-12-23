@@ -1,0 +1,34 @@
+[
+ {
+  "id": "hamid_nefra",
+  "nom": "Hamid",
+  "role": "chef de la caravane du sel",
+  "lieu": [
+   "caravane",
+   2,
+   1
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "paladin",
+   "peau": "brown",
+   "coiffure": "ch_courte",
+   "cheveux": "gray",
+   "yeux": "brown",
+   "barbe": "barbe_hiver",
+   "tenue": "navy",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Patient comme un chameau, il compte en jours de marche et en gorgées d'eau.",
+  "raison": "Ramener la caravane du sel à bon port, et tout le monde avec.",
+  "quotidien": "Il fait boire les chameaux et regarde le ciel du nord.",
+  "salut": "Néfra ! Tu sens l'eau ? Six jours qu'on la rêve.",
+  "secours": [
+   "La caravane repart pour Sablerive quand tu veux.",
+   "Les Rocs du Khamsin, au nord-est : n'y va pas seul.",
+   "Le lac de Néfra ne s'assèche jamais. Personne ne sait pourquoi."
+  ]
+ }
+]

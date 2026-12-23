@@ -30,6 +30,11 @@ Hamid: Les vieux disent qu'il n'obéit plus à la matriarche des sept mers. Un p
 
 ~ sceau
 Hamid: Le Sceau des Marcheurs ! Montre… Oui, c'est bien celui de Zahir.
-Hamid: Alors c'est dit : quand la tempête tombera, tu montes avec nous. Néfra t'attend, voyageur.
-Hamid: Reviens me voir de temps en temps. Le ciel du nord finira bien par se calmer.
-=> questions
+Hamid: Et tu as de la chance : la tempête est tombée cette nuit. La piste de Néfra est ouverte, pour quelques jours au moins.
+- Partons pour Néfra. => partir
+- Pas encore. => questions
+
+~ partir
+Hamid: Remplis tes outres, voyageur. Six jours de sable, et pas un arbre pour s'abriter.
+set caravane = 1
+=> FIN
