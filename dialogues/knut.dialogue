@@ -1,0 +1,21 @@
+# Knut, skald du Nordhal : les chants du froid, de la Brèche et des dragons seuls.
+~ debut
+Knut: Un nouveau visage ! Il me faut une rime en « -euse ». Voyageuse ? Voyageur ? Peu importe, ça viendra.
+- Chante-moi le Nordhal. => nordhal
+- Chante-moi la Brèche. => breche
+- Tu as vu des dragons ? => dragons
+- Une autre fois. => FIN
+
+~ nordhal
+Knut: « Au nord du nord, où la neige ment, / brûle un feu que nul vent ne prend. / Les Guerriers veillent, la hache au poing, / sur ce qui dort et ne s'éveille point. »
+=> debut
+
+~ breche
+Knut: « Un jour le ciel s'est déchiré, / le froid du dessous est remonté. / Ce qu'il touche ne bouge plus, / ni bête, ni homme, ni pierre fendue. »
+Knut: C'est un vieux chant. Personne ne sait qui l'a écrit. Moi, je le chante, c'est tout.
+=> debut
+
+~ dragons
+Knut: Très haut, parfois. Toujours seuls. Les anciens disent qu'avant, ils volaient en cortège derrière leur Matriarche. Plus maintenant.
+Knut: Un dragon seul, c'est un dragon perdu. Ou un dragon libre. Je n'ai pas encore trouvé la rime.
+=> debut

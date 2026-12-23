@@ -1,0 +1,50 @@
+# Sigrun, chasseresse du Nordhal : la chasse au grand gibier.
+~ debut
+[si chasse == 2] => fini
+[si chasse == 1] => attente
+Sigrun: Doucement, tu fais fuir le gibier. Enfin, tu le ferais, s'il y en avait.
+- Il n'y a plus de gibier ? => gibier
+- Au revoir. => FIN
+
+~ gibier
+Sigrun: Il y en a, mais il se cache. Les Cornebises se sont enfoncées dans la taïga depuis que les glaces avancent. Il nous faut de la viande pour l'hiver, et des peaux.
+- Je chasserai avec toi. => quete
+- Bonne chasse. => FIN
+
+~ quete
+set chasse = 1
+Sigrun: Trois Cornebises. Dans la taïga, autour du village : de grosses boules blanches sous les sapins. Frappe dur : la carapace est épaisse.
+=> FIN
+
+~ attente
+[si vaincu_cornebise >= 3] => rendre
+Sigrun: Trois Cornebises, dans la taïga. Elles dorment le jour, sous les sapins les plus serrés.
+=> FIN
+
+~ rendre
+set chasse = 2
+set equipe_cape_fourrure = 1
+Sigrun: Trois ! Le village mangera tout l'hiver. Tiens : une cape cousue de leur toison. Tu n'auras plus jamais froid.
+=> FIN
+
+~ fini
+Sigrun: Quand tu veux, on chasse encore. Tu tires mieux que Ari, c'est déjà ça.
+- Tu as un arc à vendre ? => arc
+- À plus tard. => FIN
+
+~ arc
+[si arc_vendu == 1] => deja
+[si pieces < 150] => pauvre
+set pieces += -150
+set arc_vendu = 1
+set equipe_arc_nordhal = 1
+Sigrun: Cent cinquante pièces. Il est tendu d'un nerf de Cornebise, la pointe est un dard de Scorgivre. Prends-en soin.
+=> FIN
+
+~ pauvre
+Sigrun: Cent cinquante pièces. Reviens quand tu les auras.
+=> FIN
+
+~ deja
+Sigrun: Je n'en avais qu'un. Il est à toi.
+=> FIN

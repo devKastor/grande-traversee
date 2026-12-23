@@ -1,0 +1,32 @@
+# Halvard, premier champion de l'Épreuve du Nordhal : l'épreuve du froid.
+~ debut
+[si arene_13 == 1] => fini
+Halvard: Hm.
+- Qu'est-ce que l'Épreuve du Nordhal ? => quoi
+- Je te défie. => defier
+- Au revoir. => FIN
+
+~ quoi
+Halvard: Trois champions. Moi, Brynja, le jarl. Qui bat le jarl porte le Sceau du Nord. Il faut quatre sceaux pour essayer.
+=> debut
+
+~ defier
+set epreuve_nord = 1
+[si sceaux < 4] => trop_tot
+Halvard: L'épreuve du froid. Ni potion ni remède.
+- Au combat. => defi
+- Pas encore. => FIN
+
+~ trop_tot
+Halvard: Quatre sceaux. Pas un de moins.
+=> FIN
+
+~ defi
+set defi = 13
+Halvard: Viens.
+=> FIN
+
+~ fini
+Halvard: Bien. Brynja, maintenant. Tu ne la verras pas venir.
+- Une revanche ? => defi
+- À plus tard. => FIN

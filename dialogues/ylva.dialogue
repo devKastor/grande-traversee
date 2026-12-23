@@ -1,0 +1,33 @@
+# Ylva, guérisseuse du Nordhal : le lichen de la toundra, et la recette de l'infusion.
+~ debut
+[si lichen == 2] => fini
+[si lichen == 1] => attente
+Ylva: Approche du feu. Tu trembles. Assieds-toi.
+- Tu soignes, ici ? => soin
+- Merci. => FIN
+
+~ soin
+Ylva: Le froid, surtout. Il entre par les mains, puis il monte au cœur. Il me faudrait du lichen de givre, mais mes genoux ne descendent plus à la toundra.
+- J'irai t'en chercher. => quete
+- Une autre fois. => FIN
+
+~ quete
+set lichen = 1
+Ylva: Quatre lichens de givre. Au sud, dans les touffes d'herbe gelée de la toundra. Il te faut une serpe.
+=> FIN
+
+~ attente
+[si sac_lichen_givre >= 4] => rendre
+Ylva: Quatre lichens, dans la toundra, au sud. Les Mousseneiges savent où ils poussent : suis-les.
+=> FIN
+
+~ rendre
+set sac_lichen_givre += -4
+set lichen = 2
+set potions += 4
+Ylva: Merci. Voici quatre infusions déjà faites. Et retiens la recette : une fiole, deux lichens, et beaucoup de patience. Un alambic suffit.
+=> FIN
+
+~ fini
+Ylva: Tu as meilleure mine. Le froid te connaît, maintenant ; il te laissera tranquille.
+=> FIN

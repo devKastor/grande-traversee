@@ -68,6 +68,10 @@ const PIECES := {
 		"Une robe tissée d'un fil qui luit à peine. Les coups glissent dessus comme sur de l'eau."],
 	"grimoire_azur": ["Grimoire d'azur", "arme", {"attaque": 11, "vitesse": 2}, "Voûtes du Fil",
 		"Le livre du Tisserand, couvert de runes qui se remettent en ordre quand on le tient. Il frappe comme une lame."],
+	"cape_fourrure": ["Cape de fourrure", "torse", {"defense": 6, "pv_max": 10}, "Nordhal",
+		"Une cape cousue de la toison d'une Cornebise. Sigrun dit qu'on n'a plus jamais froid, même dans les glaces."],
+	"arc_nordhal": ["Arc du Nordhal", "arme", {"attaque": 12, "vitesse": 3}, "Nordhal",
+		"Un arc de bois de sapin et de corne, tendu d'un nerf de Cornebise. Ses flèches portent une pointe de dard de Scorgivre."],
 	"medaille": ["Médaille des Mirages", "bijou", {"attaque": 3, "defense": 3}, "Arène des Mirages",
 		"La médaille de ceux qui ont vaincu l'Arène des Mirages."],
 }

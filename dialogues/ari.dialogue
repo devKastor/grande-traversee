@@ -1,0 +1,15 @@
+# Ari, enfant du Nordhal.
+~ debut
+Ari: Tu viens d'où ? Du sud ? Il fait chaud, au sud ? Combien chaud ?
+- Assez pour ne pas porter de cape. => chaud
+- Que fais-tu ? => quoi
+- Salut, Ari. => FIN
+
+~ chaud
+Ari: Pas de cape ! Je n'y crois pas. Un jour j'irai voir. Avec Sigrun. Quand je saurai tirer.
+=> FIN
+
+~ quoi
+Ari: Je suis les Mousseneiges. Elles roulent vers le meilleur lichen. Ylva me donne un gâteau quand j'en rapporte.
+Ari: Et je regarde les glaces, de loin. C'est interdit d'y aller. Mais regarder, ce n'est pas interdit.
+=> FIN

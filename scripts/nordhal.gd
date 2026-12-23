@@ -14,7 +14,7 @@ func _init() -> void:
 	buisson = "nordhal_givre"
 	# La neige, la glace des lacs (la lave refroidie, blanchie de bleu), la taïga sombre, l'herbe rase.
 	teintes = {Sol.SABLE: [0.0, 0.06, 1.55], Sol.LANDE: [0.1, 0.5, 0.72],
-		Sol.JUNGLE: [0.08, 0.6, 0.62], Sol.HERBE_SECHE: [-0.05, 0.35, 1.1], Sol.CHEMIN: [0.0, 0.3, 1.1],
+		Sol.JUNGLE: [0.08, 0.6, 0.62], Sol.HERBE_SECHE: [-0.05, 0.35, 1.1], Sol.CHEMIN: [0.05, 0.18, 1.3],
 		Sol.TERRE_ARIDE: [0.0, 0.35, 0.9]}
 	# La glace des lacs prend la couche la plus basse : aucune autre ne la laisse déborder.
 	fichiers = {Sol.SABLE_NOIR: "glace"}

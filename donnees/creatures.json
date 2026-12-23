@@ -2259,5 +2259,218 @@
   "donjon": true,
   "boss": true,
   "capturable": false
+ },
+ {
+  "id": "cornebise",
+  "nom": "Cornebise",
+  "famille": "Reptiles",
+  "element": "terre",
+  "image": "sablovore_ia",
+  "cadre": [
+   62,
+   58
+  ],
+  "echelle": 1.35,
+  "teinte": [
+   0.5,
+   0.4,
+   1.1
+  ],
+  "lueur": "e8f0ff",
+  "zone": "TAIGA",
+  "sols": [
+   "LANDE",
+   "JUNGLE"
+  ],
+  "niveaux": [
+   28,
+   30
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 78,
+   "attaque": 20,
+   "defense": 22,
+   "vitesse": 10
+  },
+  "texte": "Le grand gibier du Nordhal : une bête ronde sous une carapace de givre. Un seul nourrit un village une semaine ; il faut trois chasseurs pour l'approcher.",
+  "region": "nordhal"
+ },
+ {
+  "id": "sapinelle",
+  "nom": "Sapinelle",
+  "famille": "Flores",
+  "element": "plante",
+  "image": "gueulombre_ia",
+  "cadre": [
+   68,
+   66
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.48,
+   0.6,
+   0.65
+  ],
+  "lueur": "a8d8b8",
+  "zone": "TAIGA",
+  "sols": [
+   "JUNGLE"
+  ],
+  "niveaux": [
+   28,
+   30
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 64,
+   "attaque": 18,
+   "defense": 18,
+   "vitesse": 11
+  },
+  "texte": "Une jeune pousse de la taïga qui a appris à mordre. Elle se cache entre les sapins et ne bouge qu'à la nuit tombée.",
+  "region": "nordhal"
+ },
+ {
+  "id": "harfroid",
+  "nom": "Harfroid",
+  "famille": "Ailés",
+  "element": "air",
+  "image": "brumaile_ia",
+  "cadre": [
+   65,
+   44
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.0,
+   0.4,
+   1.1
+  ],
+  "lueur": "f0f6ff",
+  "zone": "TOUNDRA",
+  "sols": [
+   "SABLE",
+   "HERBE_SECHE"
+  ],
+  "niveaux": [
+   27,
+   29
+  ],
+  "nombre": 4,
+  "stats": {
+   "pv": 52,
+   "attaque": 19,
+   "defense": 13,
+   "vitesse": 24
+  },
+  "texte": "Un grand oiseau blanc qui chasse au ras de la neige. On ne le voit qu'au dernier moment, quand il ouvre les yeux.",
+  "region": "nordhal"
+ },
+ {
+  "id": "mousseneige",
+  "nom": "Mousseneige",
+  "famille": "Gelées",
+  "element": "plante",
+  "image": "dunerale_ia",
+  "cadre": [
+   61,
+   54
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.3,
+   0.25,
+   1.25
+  ],
+  "lueur": "d8f0c8",
+  "zone": "TOUNDRA",
+  "sols": [
+   "HERBE_SECHE"
+  ],
+  "niveaux": [
+   27,
+   29
+  ],
+  "nombre": 4,
+  "stats": {
+   "pv": 66,
+   "attaque": 15,
+   "defense": 19,
+   "vitesse": 10
+  },
+  "texte": "Une boule de lichen et de neige qui roule au gré du vent. Les enfants du Nordhal la suivent pour trouver les meilleures touffes.",
+  "region": "nordhal"
+ },
+ {
+  "id": "brumelaine",
+  "nom": "Brumelaine",
+  "famille": "Esprits",
+  "element": "air",
+  "image": "hurlevent_ia",
+  "cadre": [
+   47,
+   54
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.1,
+   0.5,
+   1.2
+  ],
+  "lueur": "e8e0ff",
+  "zone": "GLACES",
+  "sols": [
+   "SABLE"
+  ],
+  "niveaux": [
+   29,
+   31
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 56,
+   "attaque": 21,
+   "defense": 14,
+   "vitesse": 20
+  },
+  "texte": "Le brouillard des glaces, quand il se lève d'un coup. Il enveloppe les voyageurs et leur souffle des noms oubliés.",
+  "region": "nordhal"
+ },
+ {
+  "id": "scorgivre",
+  "nom": "Scorgivre",
+  "famille": "Insectes",
+  "element": "poison",
+  "image": "scorbrase_ia",
+  "cadre": [
+   52,
+   50
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   -0.4,
+   0.8,
+   1.3
+  ],
+  "lueur": "a0f0ff",
+  "zone": "GLACES",
+  "sols": [
+   "SABLE_NOIR",
+   "SABLE"
+  ],
+  "niveaux": [
+   29,
+   31
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 58,
+   "attaque": 23,
+   "defense": 16,
+   "vitesse": 15
+  },
+  "texte": "Une bête de la glace qui vit sous les lacs gelés. Son dard brûle de froid ; les Guerriers en font des pointes de flèche.",
+  "region": "nordhal"
  }
 ]

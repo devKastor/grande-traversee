@@ -30,5 +30,229 @@
    "Les glaces sont plus haut. N'y va pas seul la première fois.",
    "Le grand feu ne s'éteint jamais. Jamais."
   ]
+ },
+ {
+  "id": "hrolf",
+  "nom": "Hrolf",
+  "role": "jarl du Nordhal",
+  "lieu": [
+   "hall",
+   0,
+   2
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barbare",
+   "peau": "light",
+   "coiffure": "ch_longue",
+   "cheveux": "ginger",
+   "yeux": "blue",
+   "barbe": "barbe_pleine",
+   "tenue": "maroon",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Rude, juste, il rit fort et décide vite.",
+  "raison": "Que le Nordhal tienne, quoi qu'il arrive au sud.",
+  "quotidien": "Il juge les querelles devant le Grand Hall, assis sur un tonneau.",
+  "salut": "Un voyageur du sud ! Tu as l'air gelé. C'est bon signe : tu as marché.",
+  "secours": [
+   "Le grand feu ne s'éteint jamais.",
+   "Mes champions t'attendent autour du feu.",
+   "Ce que nous gardons ? Les glaces le savent. Pas toi. Pas encore."
+  ]
+ },
+ {
+  "id": "sigrun",
+  "nom": "Sigrun",
+  "role": "chasseresse",
+  "lieu": [
+   "village",
+   -12,
+   -2
+  ],
+  "rayon": 3,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "archer",
+   "peau": "light",
+   "coiffure": "ch_tresse",
+   "cheveux": "blonde",
+   "yeux": "gray",
+   "barbe": "",
+   "tenue": "forest",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Vive, moqueuse, elle ne rate jamais une flèche ni une réplique.",
+  "raison": "Que le village ait de la viande tout l'hiver.",
+  "quotidien": "Elle tend des peaux à sécher et affûte ses pointes.",
+  "salut": "Doucement, tu fais fuir le gibier. Enfin, tu le ferais, s'il y en avait.",
+  "secours": [
+   "La Cornebise se chasse à trois. Ou à un, si on est têtu.",
+   "La taïga commence au bord du village.",
+   "Les dards de Scorgivre font les meilleures pointes."
+  ]
+ },
+ {
+  "id": "ylva",
+  "nom": "Ylva",
+  "role": "guérisseuse",
+  "lieu": [
+   "feu",
+   -3,
+   1
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "pretre",
+   "peau": "light",
+   "coiffure": "ch_chignon",
+   "cheveux": "white",
+   "yeux": "blue",
+   "barbe": "",
+   "tenue": "teal",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Douce, patiente, elle parle aux malades comme à des enfants.",
+  "raison": "Que personne ne meure de froid au Nordhal.",
+  "quotidien": "Elle fait chauffer des infusions au bord du grand feu.",
+  "salut": "Approche du feu. Tu trembles. Assieds-toi.",
+  "secours": [
+   "Le lichen de la toundra soigne le froid.",
+   "Je relève les créatures après l'épreuve.",
+   "Le froid tue plus que les bêtes."
+  ]
+ },
+ {
+  "id": "knut",
+  "nom": "Knut",
+  "role": "skald",
+  "lieu": [
+   "feu",
+   3,
+   1
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barde",
+   "peau": "light",
+   "coiffure": "ch_ebouriffee",
+   "cheveux": "chestnut",
+   "yeux": "green",
+   "barbe": "barbe_courte",
+   "tenue": "red",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Joyeux, intarissable, il invente une chanson pour chaque visiteur.",
+  "raison": "Qu'on se souvienne de tout, longtemps.",
+  "quotidien": "Il chante près du feu, une corne à la main.",
+  "salut": "Un nouveau visage ! Il me faut une rime en « -euse ». Voyageuse ? Voyageur ? Peu importe, ça viendra.",
+  "secours": [
+   "Je chante la Brèche, et le froid qu'elle a apporté.",
+   "Les dragons ? On en voit passer, très haut. Seuls.",
+   "Hrolf a perdu une seule fois. Il n'aime pas que je le chante."
+  ]
+ },
+ {
+  "id": "halvard",
+  "nom": "Halvard",
+  "role": "premier champion de l'Épreuve du Nordhal",
+  "lieu": [
+   "feu",
+   -5,
+   -3
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barbare",
+   "peau": "bronze",
+   "coiffure": "ch_rase",
+   "cheveux": "dark_brown",
+   "yeux": "brown",
+   "barbe": "barbe_courte",
+   "tenue": "brown",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Calme, massif, il ne parle qu'avant et après le combat.",
+  "raison": "Prouver que le froid est une arme.",
+  "quotidien": "Il fend du bois pour le grand feu, toute la journée.",
+  "salut": "Hm.",
+  "secours": [
+   "Le froid est une arme.",
+   "Brynja frappe dans le noir.",
+   "Le jarl ne perd pas."
+  ]
+ },
+ {
+  "id": "brynja",
+  "nom": "Brynja",
+  "role": "deuxième championne de l'Épreuve du Nordhal",
+  "lieu": [
+   "feu",
+   5,
+   -3
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "assassin",
+   "peau": "light",
+   "coiffure": "ch_queue_haute",
+   "cheveux": "black",
+   "yeux": "gray",
+   "barbe": "",
+   "tenue": "black",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Silencieuse, rapide, elle apparaît où on ne l'attend pas.",
+  "raison": "Que la nuit polaire reste son alliée.",
+  "quotidien": "Elle surveille les lisières de la taïga, la nuit.",
+  "salut": "Tu ne m'as pas entendue arriver. Personne ne m'entend.",
+  "secours": [
+   "L'hiver, le soleil ne se lève pas.",
+   "Halvard est fort. Moi, je suis là avant lui.",
+   "Hrolf, c'est autre chose."
+  ]
+ },
+ {
+  "id": "ari",
+  "nom": "Ari",
+  "role": "enfant du Nordhal",
+  "lieu": [
+   "village",
+   6,
+   6
+  ],
+  "rayon": 4,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "archer",
+   "peau": "light",
+   "coiffure": "ch_courte",
+   "cheveux": "blonde",
+   "yeux": "blue",
+   "barbe": "",
+   "tenue": "forest",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Curieux, intrépide, il veut tout voir.",
+  "raison": "Devenir chasseur comme Sigrun.",
+  "quotidien": "Il suit les Mousseneiges dans la toundra.",
+  "salut": "Tu viens d'où ? Du sud ? Il fait chaud, au sud ? Combien chaud ?",
+  "secours": [
+   "Les Mousseneiges trouvent le meilleur lichen.",
+   "Sigrun m'apprend à tirer. Je rate encore.",
+   "Les glaces, c'est interdit. Mais je regarde de loin."
+  ]
  }
 ]

@@ -1,0 +1,33 @@
+# Brynja, deuxième championne de l'Épreuve du Nordhal : l'épreuve de la nuit polaire.
+~ debut
+[si arene_14 == 1] => fini
+Brynja: Tu ne m'as pas entendue arriver. Personne ne m'entend.
+- Je te défie. => defier
+- Tu chasses la nuit ? => nuit
+- Au revoir. => FIN
+
+~ nuit
+Brynja: L'hiver, ici, la nuit dure des semaines. On apprend à voir sans lumière. Ou on n'apprend rien du tout.
+=> debut
+
+~ defier
+[si arene_13 < 1] => trop_tot
+set epreuve_nord = 1
+Brynja: L'épreuve de la nuit polaire : trois créatures, et pas de lumière.
+- Au combat. => defi
+- Pas encore. => FIN
+
+~ trop_tot
+set epreuve_nord = 1
+Brynja: Halvard d'abord. Il fend du bois, près du feu. Tu ne peux pas le manquer.
+=> FIN
+
+~ defi
+set defi = 14
+Brynja: Ferme les yeux. Ça ne changera rien.
+=> FIN
+
+~ fini
+Brynja: Tu m'as vue. Rares sont ceux qui le peuvent. Le jarl t'attend devant le Grand Hall.
+- Une revanche ? => defi
+- À plus tard. => FIN

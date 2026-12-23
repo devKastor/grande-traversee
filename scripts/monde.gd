@@ -1557,7 +1557,7 @@ func _fin_epreuve(resultat: String, n: int, premier) -> void:
 		var gain: int = int(e["gain"]) if premiere else int(e["gain"]) / 4
 		quetes["pieces"] = int(quetes.get("pieces", 0)) + gain
 		if premiere:
-			var compte := "fils_gagnes" if n > 9 else ("enclumes_gagnees" if n > 6 else ("courses_gagnees" if n > 3 else "arenes_gagnees"))
+			var compte := "nords_gagnes" if n > 12 else "fils_gagnes" if n > 9 else ("enclumes_gagnees" if n > 6 else ("courses_gagnees" if n > 3 else "arenes_gagnees"))
 			quetes[compte] = int(quetes.get(compte, 0)) + 1
 		Style.jouer("quete", -2.0)
 		if n == 3 and premiere:
@@ -1595,6 +1595,17 @@ func _fin_epreuve(resultat: String, n: int, premier) -> void:
 				"Elle trace une rune dans l'air ; elle descend, bleue, et se pose sur ta main :\nle Sceau de la Tour."])
 			hud.dire("Sceau de la Tour ! Niveau max. des créatures : %d. +%d pièces."
 				% [Regles.niveau_max(int(quetes["sceaux"])), gain], "quete")
+		elif n == 15 and premiere:
+			quetes["sceaux"] = int(quetes.get("sceaux", 0)) + 1
+			quetes["sceau_nord"] = 1
+			quetes["epreuve_nord"] = 2
+			await _cinematique_sceau(["Hrolf plante sa hache dans la neige, près du grand feu. Tout le village se lève.",
+				"« Le Nordhal se battra à tes côtés, %s, le jour où il le faudra. »" % donnees["nom"],
+				"Il te passe au cou un croc de Cornebise, lié d'un lacet de cuir :\nle Sceau du Nord."])
+			hud.dire("Sceau du Nord ! Niveau max. des créatures : %d. +%d pièces."
+				% [Regles.niveau_max(int(quetes["sceaux"])), gain], "quete")
+		elif n > 12:
+			hud.dire("Les Guerriers frappent leurs boucliers : %s s'incline. +%d pièces." % [e["dresseur"], gain], "piece")
 		elif n > 9:
 			hud.dire("Les arcanistes applaudissent du bout des doigts : %s s'incline. +%d pièces." % [e["dresseur"], gain], "piece")
 		elif n > 6:
@@ -1603,6 +1614,8 @@ func _fin_epreuve(resultat: String, n: int, premier) -> void:
 			hud.dire("Le clan martèle le sol : %s s'incline. +%d pièces." % [e["dresseur"], gain], "piece")
 		else:
 			hud.dire("La foule se lève : %s est vaincu%s. +%d pièces." % [e["dresseur"], "e" if e.get("f", false) or e["dresseur"] == "Samira" else "", gain], "piece")
+	elif n > 12:
+		hud.dire("Ylva relève tes créatures près du grand feu. %s t'attend quand tu voudras." % e["dresseur"], "potion")
 	elif n > 9:
 		hud.dire("Mirelle relève tes créatures d'une goutte d'élixir. %s t'attend quand tu voudras." % e["dresseur"], "potion")
 	elif n > 6:

@@ -1,0 +1,34 @@
+# Hrolf, jarl du Nordhal : l'accueil du village, ce que les Guerriers gardent, et la dernière épreuve.
+~ debut
+[si sceau_nord == 1] => fini
+Hrolf: Un voyageur du sud ! Tu as l'air gelé. C'est bon signe : tu as marché.
+- Je viens pour l'Épreuve du Nordhal. => defier
+- Que gardez-vous, ici ? => garde
+- Au revoir. => FIN
+
+~ garde
+Hrolf: Les glaces, au nord. Quand la Brèche s'est ouverte, le froid est venu avec elle. Pas le froid d'ici : un froid qui fige ce qu'il touche, et ne le rend jamais.
+Hrolf: Il dort dans une caverne, sous les glaces. Nous veillons pour qu'il ne descende pas. C'est tout. C'est beaucoup.
+=> debut
+
+~ defier
+[si arene_14 < 1] => trop_tot
+set epreuve_nord = 1
+Hrolf: L'épreuve du Nordhal : trois créatures, ni potion ni remède. Le froid et le nombre, comme dans une vraie bataille.
+- Au combat. => defi
+- Pas encore. => FIN
+
+~ trop_tot
+set epreuve_nord = 1
+Hrolf: Halvard, puis Brynja. Puis moi. Ils sont autour du feu. Et prends des forces : on ne bat pas le jarl le ventre vide.
+=> FIN
+
+~ defi
+set defi = 15
+Hrolf: Ha ! Enfin !
+=> FIN
+
+~ fini
+Hrolf: Le croc te va bien. Il en manque un au Conclave, de sceau, hein ? Va. Mais reviens nous voir : les glaces ne dorment jamais longtemps.
+- Une revanche ? => defi
+- À plus tard. => FIN
