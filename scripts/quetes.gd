@@ -33,6 +33,8 @@ const QUETES := [
 		"but": "Piocher 3 filons (fer au pied des Dents Rouges, cuivre dans l'oued).", "compte": "filons_pioches", "sur": 3},
 	{"id": "ruines", "titre": "Les Ruines de Tal-Ashir", "qui": "Dagna", "region": "sablerive", "cap": "tal_ashir",
 		"but": "Descendre à Tal-Ashir, au bout de la piste des dunes, et faire taire le Gardien ensablé.", "compte": "tal_ashir_boss", "sur": 1},
+	{"id": "source", "titre": "La source du fond du monde", "qui": "Leïla", "region": "nefra", "cap": "citernes",
+		"but": "Descendre l'escalier des fontainiers, sur la rive est du lac, et apaiser ce qui trouble la source.", "compte": "citernes_boss", "sur": 1},
 	{"id": "sceau", "titre": "Le Sceau des Marcheurs", "qui": "Zahir", "region": "sablerive", "cap": "arene",
 		"but": "Vaincre Samira et Tarek, puis Zahir, dans l'Arène des Mirages (à l'ouest du souk).", "compte": "arenes_gagnees", "sur": 3},
 	{"id": "cristaux", "titre": "Le sel des cuvettes", "qui": "Baraka", "region": "nefra",

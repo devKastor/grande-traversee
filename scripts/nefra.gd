@@ -83,6 +83,8 @@ func _ambiosse() -> void:
 		["desert_etal", vx + 2, vy + 15, 3, 2], ["desert_etal2", vx + 6, vy + 15, 3, 2],
 		["desert_puits", vx - 1, vy + 19, 2, 1], ["desert_jarres", vx - 8, vy + 20, 1, 1],
 		["desert_jarres", vx + 8, vy + 20, 1, 1],
+		# L'escalier des fontainiers, sur la rive est : il descend sous le lac, vers les citernes.
+		["citernes", vx + 18, vy + 2, 5, 3],
 		# Le camp des caravanes, au sud.
 		["desert_tente", vx - 7, vy + 30, 4, 2], ["desert_tente", vx + 4, vy + 30, 4, 2],
 		["desert_chameau", vx + 7, vy + 36, 2, 1], ["desert_chameau", vx + 3, vy + 34, 2, 1],
@@ -97,7 +99,7 @@ func _ambiosse() -> void:
 			deco[idx(c[0], c[1])] = Deco.TRONC
 			arbres.append([Deco.ARBRE_ROND, c[0], c[1]])
 	lieux = {"caravane": Vector2i(vx, vy + 31), "marche": Vector2i(vx, vy + 18), "caravanserail": Vector2i(vx, vy - 15), "capitainerie": Vector2i(vx, vy - 15),
-		"lac": Vector2i(vx + 12, vy + 1), "rocs": Vector2i(int(W * 0.8), int(H * 0.25))}
+		"lac": Vector2i(vx + 12, vy + 1), "citernes": Vector2i(vx + 20, vy + 3), "rocs": Vector2i(int(W * 0.8), int(H * 0.25))}
 	depart = Vector2(vx * T + 16, (vy + 31) * T + 28)
 
 

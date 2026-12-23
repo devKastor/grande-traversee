@@ -128,7 +128,8 @@ func _ready() -> void:
 				await get_tree().process_frame
 			m.equipe = [{"id": "braisille", "niveau": 9}]
 			m._former_equipe()
-			var porte: Dictionary = m._portes.filter(func(p): return p["genre"] == "donjon")[0]
+			var quel := "citernes" if "--citernes" in args else "tal_ashir"
+			var porte: Dictionary = m._portes.filter(func(p): return p["genre"] == "donjon" and p.get("donjon", "") == quel)[0]
 			m._entrer(porte)
 			m._entrer_salle(int(args[args.find("--donjon") + 1]))
 			for i in 30:
@@ -138,7 +139,7 @@ func _ready() -> void:
 				for g in m.gardiens.duplicate():
 					m._fin_combat("victoire", g)
 				await get_tree().create_timer(1.5).timeout
-				print("APRES=", m.gardiens.size(), " BOSS=", m.quetes.get("tal_ashir_boss"), " EQ=", m.aventurier_etat.get("equipements"))
+				print("APRES=", m.gardiens.size(), " BOSS=", m.quetes.get(m._donjon + "_boss"), " EQ=", m.aventurier_etat.get("equipements"))
 				if m.dedans.coffre.x >= 0:
 					m._fouiller()
 				if m.dedans.haut.x >= 0:

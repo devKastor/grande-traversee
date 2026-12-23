@@ -40,6 +40,8 @@ const PIECES := {
 		"Un soleil de cuivre, symbole de Numara. Les Adorateurs disent qu'il réchauffe le cœur des blessés."],
 	"anneau": ["Anneau ensablé", "bijou", {"attaque": 2, "vitesse": 2}, "Ruines de Tal-Ashir",
 		"Un anneau d'argent terni, gravé d'un mot que plus personne ne sait lire."],
+	"perle_source": ["Perle de la source", "bijou", {"pv_max": 10, "defense": 2}, "Citernes englouties",
+		"Une perle d'eau qui ne sèche jamais. Elle bat doucement, comme un cœur."],
 	"medaille": ["Médaille des Mirages", "bijou", {"attaque": 3, "defense": 3}, "Arène des Mirages",
 		"La médaille de ceux qui ont vaincu l'Arène des Mirages."],
 }

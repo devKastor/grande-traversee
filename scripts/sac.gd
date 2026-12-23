@@ -10,8 +10,8 @@ const OBJETS := [["potions", "Potion de soin", "potion"], ["sac_branche", "Branc
 	["sac_mousse", "Mousse lumineuse", "mousse"], ["sac_palme", "Palme d'aube", "palme"],
 	["sac_racine", "Racine-de-mirage", "racine"], ["sac_argile", "Argile de l'oued", "argile"],
 	["sac_epices", "Paquet d'épices", "epices"], ["sac_gourde", "Gourde de Nour", "fiole"], ["sac_sel", "Fleur de sel", "sel"],
-	["sac_armoise", "Armoise des dunes", "armoise"], ["sac_trefle", "Trèfle des landes", "trefle"],
-	["sac_cuivre", "Cuivre", "cuivre"], ["sac_fer", "Fer des Dents Rouges", "fer"],
+	["sac_armoise", "Armoise des dunes", "armoise"], ["sac_trefle", "Trèfle des landes", "trefle"], ["sac_lotus", "Lotus du lac", "lotus"],
+	["sac_cuivre", "Cuivre", "cuivre"], ["sac_fer", "Minerai de fer", "fer"],
 	["sac_arcanium", "Éclat d'arcanium", "arcanium"], ["sac_obsidienne", "Obsidienne", "obsidienne"],
 	["sac_fiole", "Fiole de verre", "fiole"], ["sac_lingot_cuivre", "Lingot de cuivre", "lingot_cuivre"],
 	["sac_lingot_fer", "Lingot de fer", "lingot_fer"], ["sac_lingot_arcanium", "Lingot d'arcanium", "lingot_arcanium"]]

@@ -18,9 +18,36 @@ Leïla: L'eau t'a vu arriver. Elle voit tout le monde.
 - Au revoir. => FIN
 
 ~ source
+[si source == 2] => source_fini
+[si source == 1] => source_attente
 Leïla: Chaque matin je mesure l'eau, avec cette corde à nœuds. Depuis trente ans, pas un nœud de moins.
 Leïla: Les Marcheurs disent qu'une source monte du fond du monde. Les Arcanistes d'Azuréa disent que c'est le Fil, la magie qui court sous la terre.
-Leïla: Moi, je dis merci, et je mesure.
+Leïla: Mais ce matin, l'eau du fond avait une couleur. Violette. Juste un instant.
+Leïla: Sur la rive est, un vieil escalier descend sous le lac : les citernes des premiers fontainiers. Personne n'y va plus.
+- J'y descendrai. => source_oui
+- Pas aujourd'hui. => normal
+
+~ source_oui
+set source = 1
+Leïla: Alors écoute l'eau. Là où elle se tait, c'est la fissure.
+Leïla: Ce qui garde la source n'est pas méchant. Elle a peur, comme nous. Mais la Brèche lui parle.
+=> FIN
+
+~ source_attente
+[si citernes_boss >= 1] => source_rendre
+Leïla: L'escalier des fontainiers, sur la rive est. Prends de quoi soigner : en bas, l'eau ne guérit plus.
+=> FIN
+
+~ source_rendre
+set source = 2
+set pieces += 60
+Leïla: L'eau est claire ce matin. Claire jusqu'au fond, pour la première fois depuis des lunes.
+Leïla: Tu l'as apaisée, la Gardienne ? Elle reviendra peut-être. Mais la source sait maintenant que quelqu'un l'écoute.
+Leïla: Soixante pièces, de la part des fontaines de Néfra. Et un nœud de plus à ma corde : celui de ton nom.
+=> normal
+
+~ source_fini
+Leïla: Pas un nœud de moins. La source va bien, grâce à toi.
 => normal
 
 ~ soin

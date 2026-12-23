@@ -10,8 +10,12 @@ const RESSOURCES := [
 	["armoise", "Armoise des dunes", "herbo", "DUNES", "SABLE", Color("b8e07a"), 10, 1, ""],
 	["trefle", "Trèfle des landes", "herbo", "OUEST", "LANDE", Color("7aff8a"), 9, 1, ""],
 	["cuivre", "Cuivre", "minage", "OUED", "TERRE_ARIDE", Color("ff9a4a"), 8, 1, ""],
-	["fer", "Fer des Dents Rouges", "minage", "DENTS_ROUGES", "TERRE_ARIDE", Color("ff5a4a"), 10, 1, "roche"],
+	["fer", "Minerai de fer", "minage", "DENTS_ROUGES", "TERRE_ARIDE", Color("ff5a4a"), 10, 1, "roche"],
 	["arcanium", "Éclat d'arcanium", "minage", "DENTS_ROUGES", "TERRE_ARIDE", Color("b48aff"), 4, 2, "roche"],
+	["lotus", "Lotus du lac", "herbo", "NEFRA", "JUNGLE", Color("ff9ad8"), 8, 1, "eau"],
+	["sel", "Fleur de sel", "herbo", "GRAND_ERG", "TERRE_ARIDE", Color("fff6e0"), 8, 1, ""],
+	["fer", "Minerai de fer", "minage", "ROCS_KHAMSIN", "TERRE_ARIDE", Color("ff6a4a"), 9, 1, "roche"],
+	["arcanium", "Éclat d'arcanium", "minage", "ROCS_KHAMSIN", "TERRE_ARIDE", Color("c49aff"), 4, 2, "roche"],
 	["obsidienne", "Obsidienne", "minage", "VOLCAN", "ROCHE_VOLC", Color("9a7aff"), 7, 1, ""],
 ]
 const METIERS := {"herbo": "Herboristerie", "minage": "Minage", "forge": "Forge", "alchimie": "Alchimie"}
@@ -35,6 +39,8 @@ const RECETTES := {
 		["potions", "Élixir de palme", 2, {"sac_fiole": 1, "sac_palme": 1}, 1, "La palme d'aube, cueillie au lever du soleil : deux doses."],
 		["potions", "Remède des dunes", 3, {"sac_fiole": 1, "sac_racine": 1, "sac_sel": 1}, 2,
 			"Le remède d'Ilyas contre la fièvre des dunes. Trois doses ; rang compagnon."],
+		["potions", "Eau de lotus", 3, {"sac_fiole": 1, "sac_lotus": 2}, 2,
+			"Le lotus du lac de Néfra, qui ne fane qu'au soleil : trois doses ; rang compagnon."],
 	],
 }
 const ATELIERS := {"forge": "La forge de Kadir", "alchimie": "L'alambic d'Ilyas"}

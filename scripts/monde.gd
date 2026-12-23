@@ -55,6 +55,7 @@ var _pres_coffre := false
 var _salle := -1               # la salle du donjon où l'on se trouve (-1 : pas dans un donjon)
 var gardiens: Array = []       # les gardiens de cette salle
 var _grille: Sprite2D = null
+var _donjon := "tal_ashir"     # quel donjon : tal_ashir ou citernes
 var _tempete := 0.0              # secondes avant la prochaine tempête (positif) ou restantes (négatif)
 var _voile_tempete: CanvasLayer = null
 var _khamsin := 0.0             # secondes avant que l'ombre du dragon repasse
@@ -779,7 +780,7 @@ func _indice() -> String:
 			return Touches.texte("{parler} : ouvrir le coffre" + ("" if _salle >= 0 else " du voyageur"))
 		if _salle >= 0:
 			if not gardiens.is_empty():
-				return "Les gardiens barrent le passage. Le seuil, en bas : pour remonter"
+				return "Les gardiens barrent le passage. Le seuil, en bas, ramène à l'air libre"
 			if dedans.haut.x >= 0:
 				return "La grille est levée : l'arche du fond mène plus loin"
 			return "Le seuil, en bas : pour remonter à l'air libre"
@@ -1088,7 +1089,7 @@ func _process(_delta: float) -> void:
 
 ## Les portes qui s'ouvrent : chaque maison, la Halle d'Ambiosse, la capitainerie de Sablerive.
 func _lister_portes() -> void:
-	const DESERT := {"desert_maison": "maison", "desert_maison2": "maison2", "desert_capitainerie": "halle", "tal_ashir": "donjon", "desert_arene": "arene"}
+	const DESERT := {"desert_maison": "maison", "desert_maison2": "maison2", "desert_capitainerie": "halle", "tal_ashir": "donjon", "citernes": "donjon", "desert_arene": "arene"}
 	for i in ile.batiments.size():
 		var b: Array = ile.batiments[i]
 		var genre := ""
@@ -1110,8 +1111,9 @@ func _lister_portes() -> void:
 				if genre == "halle":
 					lieu = "capitainerie"
 				elif genre == "donjon" or genre == "arene":
-					_portes.append({"n": i, "genre": genre, "px": Vector2(case) * ile.T + Vector2(16, 14), "qui": null,
-						"nom": "les Ruines de Tal-Ashir" if genre == "donjon" else "l'Arène des Mirages"})
+					var quel := str(b[3])
+					_portes.append({"n": i, "genre": genre, "px": Vector2(case) * ile.T + Vector2(16, 14), "qui": null, "donjon": quel,
+						"nom": {"tal_ashir": "les Ruines de Tal-Ashir", "citernes": "les Citernes englouties"}.get(quel, "l'Arène des Mirages")})
 					continue
 			_:
 				continue
@@ -1136,6 +1138,7 @@ func _entrer(p: Dictionary) -> void:
 	_porte_active = p
 	_retour = joueur.position
 	if p["genre"] == "donjon":
+		_donjon = p.get("donjon", "tal_ashir")
 		_entrer_salle(0)
 		return
 	dedans = Arene.new() if p["genre"] == "arene" else Interieur.new()
@@ -1530,8 +1533,8 @@ func _entrer_salle(num: int) -> void:
 		_piece.queue_free()
 	_salle = num
 	dedans = Donjon.new()
-	dedans.construire_salle(num, Vector2(-8000, -8000))
-	var def: Dictionary = Donjon.SALLES[num]
+	dedans.construire_salle(num, Vector2(-8000, -8000), _donjon)
+	var def: Dictionary = Donjon.salles(_donjon)[num]
 	_piece = Node2D.new()
 	var fond := ColorRect.new()
 	fond.color = Color("070504")
@@ -1622,7 +1625,7 @@ func _vivre_salle() -> void:
 	if gardiens.is_empty() and dedans.haut.x >= 0 and joueur.position.distance_to(dedans.seuil_haut()) < 22.0:
 		_entrer_salle(_salle + 1)
 		return
-	_pres_coffre = dedans.coffre.x >= 0 and not quetes.has("tal_ashir_coffre_%d" % _salle) \
+	_pres_coffre = dedans.coffre.x >= 0 and not quetes.has("%s_coffre_%d" % [_donjon, _salle]) \
 		and joueur.position.distance_to(dedans.case_px(dedans.coffre)) < 48.0
 	if not dialogue.visible:
 		hud.indice.text = "" if hud.ouvert() else _indice()
@@ -1645,19 +1648,20 @@ func _gardien_tombe(fiche: Dictionary) -> void:
 
 
 func _boss_vaincu() -> void:
-	var fois := int(quetes.get("tal_ashir_boss", 0))
-	quetes["tal_ashir_boss"] = fois + 1
+	var fois := int(quetes.get(_donjon + "_boss", 0))
+	quetes[_donjon + "_boss"] = fois + 1
 	var pieces := 60 if fois == 0 else 30
 	quetes["pieces"] = int(quetes.get("pieces", 0)) + pieces
 	var butin := ""
 	if fois == 0:
-		butin = "masque"
+		butin = "perle_source" if _donjon == "citernes" else "masque"
 	elif randf() < 0.35:
 		butin = ["cimeterre", "anneau", "bottes", "turban", "gants_cuir"][randi() % 5]
 	if butin != "":
 		Equipement.ajouter(aventurier_etat, butin)
 	Style.jouer("quete", -2.0)
-	var texte := "Le Gardien s'effondre, la fissure se tait. +%d pièces" % pieces
+	var texte := ("La Gardienne s'apaise, l'eau s'éclaircit. +%d pièces" if _donjon == "citernes"
+		else "Le Gardien s'effondre, la fissure se tait. +%d pièces") % pieces
 	if butin != "":
 		texte += ", %s (C : Équipement)" % Equipement.PIECES[butin][0]
 	hud.dire(texte, "piece")
@@ -1665,15 +1669,15 @@ func _boss_vaincu() -> void:
 
 ## Les coffres des ruines : un trésor la première fois, puis plus rien (on les a vidés).
 func _fouiller_ruines() -> void:
-	quetes["tal_ashir_coffre_%d" % _salle] = 1
-	var id: String = Donjon.TRESORS.get(_salle, "")
+	quetes["%s_coffre_%d" % [_donjon, _salle]] = 1
+	var id: String = Donjon.tresors(_donjon).get(_salle, "")
 	var pieces := 20 + _salle * 5
 	quetes["pieces"] = int(quetes.get("pieces", 0)) + pieces
 	var texte := "%d pièces anciennes" % pieces
 	if id != "":
 		Equipement.ajouter(aventurier_etat, id)
 		texte += " et %s" % Equipement.PIECES[id][0]
-	hud.dire("Le coffre d'un scribe de Tal-Ashir : %s." % texte, "piece")
+	hud.dire(("Le coffre d'un fontainier de Néfra : %s." if _donjon == "citernes" else "Le coffre d'un scribe de Tal-Ashir : %s.") % texte, "piece")
 	Style.jouer("ramasser", -4.0)
 	sauver()
 

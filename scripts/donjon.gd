@@ -30,7 +30,39 @@ const SALLES := [
 ## Ce que chaque coffre garde, la première fois.
 const TRESORS := {1: "cimeterre", 3: "bottes"}
 
+## Les Citernes englouties, sous le lac de Néfra : la source du fond du monde.
+const CITERNES := [
+	{"nom": "Citernes — l'escalier des fontainiers", "etage": 1,
+		"texte": "Des marches usées descendent sous le lac. L'air sent la pierre mouillée ; l'eau chante quelque part.",
+		"gardiens": [["fontainier", 13, 7, 5]], "coffre": null,
+		"colonnes": [[2, 4], [11, 4], [2, 8], [11, 8]], "rochers": [[5, 7]]},
+	{"nom": "Citernes — la salle des vannes", "etage": 1,
+		"texte": "De grandes vannes de bronze, fermées depuis des siècles. Derrière, l'eau gronde.",
+		"gardiens": [["ombre_citerne", 13, 4, 5], ["fontainier", 14, 10, 6]], "coffre": [12, 8],
+		"colonnes": [[3, 4], [10, 4]], "rochers": [[1, 7], [7, 8]]},
+	{"nom": "Citernes — le bassin noir", "etage": 2,
+		"texte": "Un bassin sans fond, noir comme l'encre. Une lueur violette y dort, très loin dessous.",
+		"gardiens": [["ombre_citerne", 14, 3, 6], ["scarabee_defait", 14, 10, 6], ["fontainier", 15, 7, 4]], "coffre": [1, 8],
+		"colonnes": [[4, 4], [9, 4]], "rochers": [[12, 6]]},
+	{"nom": "Citernes — la source du fond du monde", "etage": 2,
+		"texte": "L'eau monte d'une fente dans la roche, claire et froide. Mais au bord de la fente, la lumière est violette.",
+		"gardiens": [["gardienne_source", 17, 7, 4]], "coffre": null, "boss": true,
+		"colonnes": [[2, 4], [11, 4], [2, 8], [11, 8]], "rochers": []},
+]
+const TRESORS_CITERNES := {1: "anneau", 2: "casque_cuivre"}
+## Teinte de la pierre de chaque donjon (le grès doré de Tal-Ashir, la pierre bleue des citernes).
+const PIERRE := {"tal_ashir": [0.085, 0.4, 0.28], "citernes": [0.57, 0.22, 0.12]}
+
+
+static func salles(id: String) -> Array:
+	return CITERNES if id == "citernes" else SALLES
+
+
+static func tresors(id: String) -> Dictionary:
+	return TRESORS_CITERNES if id == "citernes" else TRESORS
+
 var n := 0
+var donjon := "tal_ashir"
 var haut := Vector2i(-1, -1)        # la première des deux cases de la porte du fond (-1 : cul-de-sac)
 var torches: Array = []             # points des flambeaux, pour leur lueur
 var fissure := Vector2.ZERO         # centre de la fissure (salle du cœur)
@@ -40,10 +72,11 @@ static func nombre() -> int:
 	return SALLES.size()
 
 
-func construire_salle(num: int, p_origine: Vector2) -> void:
+func construire_salle(num: int, p_origine: Vector2, p_donjon := "tal_ashir") -> void:
 	n = num
+	donjon = p_donjon
 	origine = p_origine
-	var def: Dictionary = SALLES[num]
+	var def: Dictionary = salles(donjon)[num]
 	lw = 14
 	lh = 10
 	bloque.resize(lw * lh)
@@ -52,7 +85,7 @@ func construire_salle(num: int, p_origine: Vector2) -> void:
 		for y in 3:
 			bloque[y * lw + x] = 1
 	porte = Vector2i(lw / 2, lh - 1)
-	haut = Vector2i(lw / 2 - 1, 2) if num < SALLES.size() - 1 else Vector2i(-1, -1)
+	haut = Vector2i(lw / 2 - 1, 2) if num < salles(donjon).size() - 1 else Vector2i(-1, -1)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 700 + num
 	image = Image.create(lw * T, lh * T + 24, false, Image.FORMAT_RGBA8)
@@ -157,7 +190,8 @@ func _gres(src: Image, clarte: float) -> Image:
 			var c := img.get_pixel(x, y)
 			if c.a == 0.0:
 				continue
-			img.set_pixel(x, y, Color.from_hsv(0.085, clampf(c.s * 0.4 + 0.28, 0.0, 0.62), clampf(c.v * clarte * 1.15, 0.0, 1.0), c.a))
+			var t: Array = PIERRE.get(donjon, PIERRE["tal_ashir"])
+			img.set_pixel(x, y, Color.from_hsv(t[0], clampf(c.s * t[1] + t[2], 0.0, 0.62), clampf(c.v * clarte * 1.15, 0.0, 1.0), c.a))
 	return img
 
 
@@ -169,6 +203,13 @@ func _congere(c: Vector2, rx: float, ry: float) -> void:
 			var d := pow((x - c.x) / rx, 2) + pow((y - c.y) / ry, 2)
 			if d < 1.0:
 				var fond := image.get_pixel(x, y)
+				if donjon == "citernes":
+					# Des flaques d'eau dormante, un reflet clair sur le bord haut.
+					var eau := Color("2a4a66") if d < 0.7 else Color("3c6280")
+					if d > 0.55 and d < 0.8 and y < c.y:
+						eau = Color("8fc4e0")
+					image.set_pixel(x, y, fond.lerp(eau, 0.8))
+					continue
 				var sable := Color("e8cf98") if d < 0.5 else Color("d8bb80")
 				image.set_pixel(x, y, fond.lerp(sable, 0.75 * (1.0 - d * 0.6)))
 
