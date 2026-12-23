@@ -222,5 +222,37 @@
    "Ma grand-mère Nour dit que les dragons sont tristes.",
    "Un jour je serai caravanier."
   ]
+ },
+ {
+  "id": "elkan",
+  "nom": "Elkan",
+  "role": "passeur des Steppes",
+  "lieu": [
+   "porte_orvent",
+   3,
+   2
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "archer",
+   "peau": "olive",
+   "coiffure": "ch_longue",
+   "cheveux": "chestnut",
+   "yeux": "green",
+   "barbe": "barbe_courte",
+   "tenue": "forest",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Taiseux, il écoute le vent avant de répondre, comme les centaures qui l'ont élevé.",
+  "raison": "Faire passer les voyageurs dans les Steppes d'Orvent, quand les centaures le permettent.",
+  "quotidien": "Il veille la Porte et lit l'herbe qui ondule à l'ouest.",
+  "salut": "Le vent tourne. Les Steppes ne sont plus très loin.",
+  "secours": [
+   "La Porte reste fermée tant que dure la Grande Chasse.",
+   "Les centaures comptent en lunes, pas en jours.",
+   "Au-delà de la Porte, l'herbe monte jusqu'au poitrail d'un cheval."
+  ]
  }
 ]

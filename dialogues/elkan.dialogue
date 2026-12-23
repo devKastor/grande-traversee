@@ -1,0 +1,24 @@
+# Elkan, passeur des Steppes, à la Porte d'Orvent : le bloc suivant, annoncé mais encore fermé.
+~ debut
+Elkan: Le vent tourne. Les Steppes ne sont plus très loin.
+- Qu'y a-t-il derrière la Porte ? => steppes
+- Je peux passer ? => passer
+- Qui a dressé ces pierres ? => pierres
+- Au revoir. => FIN
+
+~ steppes
+Elkan: Les Steppes d'Orvent. De l'herbe à perte de vue, jusqu'au poitrail d'un cheval. Le cœur de l'Illgarde.
+Elkan: Les centaures y vivent en clans. Ils chassent, ils courent, ils ne bâtissent rien qu'on ne puisse plier en une nuit.
+Elkan: Ils m'ont trouvé dans l'herbe quand j'étais petit. J'ai appris à courir avant de savoir parler. Pas aussi vite qu'eux.
+=> debut
+
+~ passer
+Elkan: Pas encore. Les clans ont levé la Grande Chasse : tant qu'elle dure, personne ne traverse.
+Elkan: Ils chassent ce que la Brèche a lâché dans les hautes herbes. Des bêtes qui ne laissent pas de traces.
+Elkan: Quand la chasse finira, je te ferai signe. Les centaures aiment ceux qui ont déjà marché longtemps.
+=> debut
+
+~ pierres
+Elkan: Les centaures. Deux pierres, un linteau, un galop gravé dessus. Ça veut dire : ici commence l'herbe.
+Elkan: Les bannières, c'est pour le vent. Tant qu'elles claquent vers l'est, la chasse continue.
+=> debut

@@ -101,6 +101,7 @@ func _ambiosse() -> void:
 	lieux = {"caravane": Vector2i(vx, vy + 31), "marche": Vector2i(vx, vy + 18), "caravanserail": Vector2i(vx, vy - 15), "capitainerie": Vector2i(vx, vy - 15),
 		"lac": Vector2i(vx + 12, vy + 1), "citernes": Vector2i(vx + 20, vy + 3), "rocs": Vector2i(int(W * 0.8), int(H * 0.25))}
 	_nid_khamsin()
+	_porte_orvent()
 	depart = Vector2(vx * T + 16, (vy + 31) * T + 28)
 
 
@@ -112,6 +113,23 @@ func _chemins() -> void:
 	for x in range(vx + 13, int(W * 0.8)):
 		if not _sentier(x, vy - int((x - vx - 13) * 0.55) + int(sin(x * 0.2) * 2.0)):
 			break
+
+
+## À l'ouest, au bout de la piste : la Porte d'Orvent, deux pierres levées par les centaures, aux
+## confins du Grand Erg. Le passage est fermé tant que dure la Grande Chasse.
+func _porte_orvent() -> void:
+	var px := 5
+	var py := vy - 1
+	for y in range(py - 3, py + 7):
+		for x in range(1, px + 8):
+			if dans(x, y) and deco[idx(x, y)] != Deco.OCCUPE:
+				deco[idx(x, y)] = Deco.RIEN
+	for x in range(px + 2, vx - 12):
+		if not _sentier(x, vy + int(sin(x * 0.12) * 2.0)):
+			break
+	_occuper(px, py, 4, 3)
+	batiments.append(["sprite", px, py, "porte_orvent", 4, 3])
+	lieux["porte_orvent"] = Vector2i(px + 2, py + 1)
 
 
 ## Aux Rocs du Khamsin : le nid abandonné du dragon paria, sur le plateau, et des griffures tout autour
