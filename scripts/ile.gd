@@ -57,7 +57,83 @@ var batiments: Array = []  # [type, x tuile, y tuile, variante]
 var arbres: Array = []     # [type, x tuile, y tuile]
 
 
+## Cache de la carte : la génération prend plusieurs secondes, la relecture beaucoup moins.
+## La clé change dès que le générateur ou une tuile change : le cache ne ment jamais.
+const CACHE := "user://carte_cache"
+
+
 func generer(graine: int) -> void:
+	var cle := _cle_cache(graine)
+	if _lire_cache(cle):
+		return
+	_generer(graine)
+	_ecrire_cache(cle)
+
+
+func _cle_cache(graine: int) -> String:
+	var empreinte := "%d|%s" % [graine, FileAccess.get_md5("res://scripts/ile.gd")]
+	var dossier := DirAccess.open("res://assets/tuiles")
+	if dossier:
+		var noms := Array(dossier.get_files())
+		noms.sort()
+		for n in noms:
+			if n.ends_with(".png"):
+				empreinte += "|" + FileAccess.get_md5("res://assets/tuiles/" + n)
+	return empreinte.md5_text()
+
+
+func _lire_cache(cle: String) -> bool:
+	var chemin := "%s/%s" % [CACHE, cle]
+	var f := FileAccess.open(chemin + "/donnees.bin", FileAccess.READ)
+	if f == null:
+		return false
+	var d = f.get_var()
+	f.close()
+	if not d is Dictionary or not d.has("morceaux"):
+		return false
+	var images: Array = []
+	for k in d["morceaux"].size():
+		var img := Image.load_from_file(ProjectSettings.globalize_path("%s/morceau_%d.png" % [chemin, k]))
+		if img == null:
+			return false
+		images.append([img, d["morceaux"][k]])
+	sol = d["sol"]; deco = d["deco"]; zone = d["zone"]; niveau = d["niveau"]; rampe = d["rampe"]; pied = d["pied"]
+	depart = d["depart"]; batiments = d["batiments"]; arbres = d["arbres"]
+	vx = d["vx"]; vy = d["vy"]; cote = d["cote"]
+	morceaux = images
+	return true
+
+
+func _ecrire_cache(cle: String) -> void:
+	# Un seul cache gardé : les anciens (autre générateur, autres tuiles) sont effacés.
+	var racine := DirAccess.open("user://")
+	if racine == null:
+		return
+	if racine.dir_exists("carte_cache"):
+		var vieux := DirAccess.open(CACHE)
+		for n in vieux.get_directories():
+			if n != cle:
+				var d := DirAccess.open("%s/%s" % [CACHE, n])
+				for fichier in d.get_files():
+					d.remove(fichier)
+				vieux.remove(n)
+	var chemin := "%s/%s" % [CACHE, cle]
+	DirAccess.make_dir_recursive_absolute(chemin)
+	var positions: Array = []
+	for k in morceaux.size():
+		(morceaux[k][0] as Image).save_png("%s/morceau_%d.png" % [chemin, k])
+		positions.append(morceaux[k][1])
+	# Le fichier de données est écrit en dernier : s'il existe, les images sont complètes.
+	var f := FileAccess.open(chemin + "/donnees.bin", FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_var({"sol": sol, "deco": deco, "zone": zone, "niveau": niveau, "rampe": rampe, "pied": pied,
+		"depart": depart, "batiments": batiments, "arbres": arbres, "vx": vx, "vy": vy, "cote": cote,
+		"morceaux": positions})
+	f.close()
+
+
+func _generer(graine: int) -> void:
 	rng.seed = graine
 	sol.resize(W * H)
 	deco.resize(W * H)
