@@ -101,6 +101,9 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 72. Les centaures dans les cinématiques : un corps de cheval sous le buste (comme dans le monde), pour qu'Iselde siège enfin au conseil et que les cinématiques d'Orvent montrent les centaures tels qu'ils sont.
 - [x] 73. La Maison de la Houle sur mesure : filets tendus, cartes marines, maquettes de bateaux, la cloche des tempêtes ; et une maison de Varech qui sent le sel (séchoir à poissons, rames, coquillages).
 - [x] 74. La chapelle d'Aldric, à Ambiosse : un vrai lieu du repentir (autel, bougies, le registre des aveux) où l'on entre pour avouer, au lieu d'une simple conversation dehors.
+- [ ] 75. Ménage des tests : quatre erreurs « 'eau' » s'affichent pendant `tests/test_regles.gd` (un élément qui n'existe plus) ; les trouver et les corriger, pour que les tests tournent sans aucune erreur.
+- [ ] 76. Le Grand Hall du Nordhal sur mesure : le long feu au milieu, les trophées de la Grande Chasse aux murs, les boucliers des familles, les bancs des Guerriers.
+- [ ] 77. Le Grand Hall de Khazdur et la Tour d'Azur sur mesure : l'enclume des ancêtres et les runes de la forge chez les Nains ; les rayonnages de grimoires et le métier du Fil chez les Arcanistes.
 
 ## Journal
 - 2026-12-22 : feuille créée. État : île LPC, création de perso, 6 PNJ (IA locale), carte.
