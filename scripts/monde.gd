@@ -1224,7 +1224,7 @@ func _a_suivre() -> Array:
 			l.append({"id": q["id"], "titre": q["titre"], "but": "C'est fait : retourne voir %s." % q["qui"], "qui": q["qui"]})
 		else:
 			l.append({"id": q["id"], "titre": q["titre"], "but": "%s %s" % [q["but"], Quetes.progres(q, quetes)],
-				"qui": q.get("vers", ""), "def": q})
+				"qui": Quetes.vers(q, quetes), "def": q})
 	return l
 
 
@@ -1998,6 +1998,15 @@ func _fin_dialogue() -> void:
 			if Equipement.PIECES.has(piece):
 				Equipement.ajouter(aventurier_etat, piece)
 				hud.dire("Tu reçois : %s (C : Équipement)." % Equipement.PIECES[piece][0], "quete")
+	# La bourse de filet d'Annaig : une place de plus dans le sac (ou, s'il les a déjà toutes, les pièces cachées au fond).
+	if int(quetes.get("bourse_annaig", 0)) == 1:
+		quetes["bourse_annaig"] = 2
+		if Sac.places(quetes, "sac") < Sac.PLACES_MAX:
+			quetes["places_sac"] = Sac.places(quetes, "sac") + 1
+			hud.dire("La bourse de filet d'Annaig : une place de plus dans ton sac.", "sac")
+		else:
+			quetes["pieces"] = int(quetes.get("pieces", 0)) + 100
+			hud.dire("La bourse de filet d'Annaig : ton sac avait déjà toutes ses places, mais cent pièces de Varech dormaient au fond.", "sac")
 	# Un relayeur centaure t'emmène d'un relais de poste à l'autre.
 	if quetes.has("relais_aller"):
 		var dest: String = ["camp", "gue", "collines", "sud"][clampi(int(quetes["relais_aller"]) - 1, 0, 3)]

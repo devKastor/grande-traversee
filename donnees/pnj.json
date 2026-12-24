@@ -21,7 +21,7 @@
    "style": "normale",
    "fantaisie": ""
   },
-  "personnalite": "Calme, maternelle, un brin malicieuse. Elle a mené les Exilés jusqu'ici il y a vingt hivers.",
+  "personnalite": "Calme, maternelle, un brin malicieuse. Enfant, elle a fait la traversée sur l'Aube-Têtue ; elle mène les Exilés depuis vingt hivers.",
   "raison": "Que chaque voyageur reparte d'Ambiosse mieux préparé qu'il n'est arrivé, et que le village reste un refuge.",
   "quotidien": "Elle accueille les nouveaux venus devant la Halle et leur explique le monde : les créatures, le lien fort, la Brèche, le premier voyage.",
   "salut": "Bienvenue à Ambiosse, voyageur. Approche, je ne mords pas. Qu'est-ce qui t'amène sur La Hurlante ?",
@@ -250,6 +250,10 @@
   ],
   "si": [
    "annaig_traversee",
+   1
+  ],
+  "sauf": [
+   "annaig_rentree",
    1
   ]
  }

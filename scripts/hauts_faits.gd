@@ -10,10 +10,10 @@ const ZONES := {"hurlante": "La Hurlante", "sablerive": "Sablerive", "nefra": "N
 	"elenwe": "Elenwë", "khazdur": "Khazdur", "azurea": "Azuréa", "nordhal": "le Nordhal",
 	"septmers": "les Sept Mers", "conclave": "le Conclave", "marches": "les marches de la Brèche"}
 ## Les objets à lire de chaque zone (leurs id, comme dans donnees/lectures.json).
-const LECTURES_ZONE := {"hurlante": ["carte_exil", "registre_familles", "registre_aveux", "cogue_journal"], "sablerive": ["livre_caravane", "conte_fadil", "empreintes_khamsin", "cogue_registre"],
+const LECTURES_ZONE := {"hurlante": ["carte_exil", "registre_familles", "registre_aveux", "cogue_journal", "lettre_maelle"], "sablerive": ["livre_caravane", "conte_fadil", "empreintes_khamsin", "cogue_registre"],
 	"orvent": ["cogue_borne"],
 	"elenwe": ["cernes_aieul"], "khazdur": ["enclume_ancetres"], "azurea": ["metier_fil"], "nordhal": ["boucliers"],
-	"septmers": ["carte_marine", "cloche_tempetes", "cogue_epave"], "conclave": ["six_pierres"], "marches": ["liste_disparus", "croquis_tilda", "plans_merrick", "frise_porteurs", "borne_quatre"]}
+	"septmers": ["carte_marine", "cloche_tempetes", "cogue_epave", "lettre_annaig_1", "lettre_annaig_2"], "conclave": ["six_pierres"], "marches": ["liste_disparus", "croquis_tilda", "plans_merrick", "frise_porteurs", "borne_quatre"]}
 ## Le titre que donne chaque zone complétée.
 const TITRES_ZONE := {"hurlante": "Ami des Exilés", "sablerive": "Marcheur des dunes", "nefra": "Gardien de l'oasis",
 	"orvent": "Frère des Vents", "elenwe": "Ami de la Sylve", "khazdur": "Ami de l'Enclume", "azurea": "Lecteur du Fil",
@@ -61,6 +61,7 @@ const LISTE := [
 	["quatre_cogues", "journal", "Les quatre cogues", "Lire l'histoire des quatre cogues des Exilés, et l'entendre finir chez Maëlle.", "cogues_recit", 1, ""],
 	["souffles", "journal", "Lecteur de souffles", "Reconnaître le souffle des trois flammes de port.", "souffles", 3, ""],
 	["sans_retour", "journal", "Veilleur de la Sans-Retour", "Déposer une poignée d'herbe à la borne des bergers, une nuit de veillée du clan.", "herbe_sans_retour", 1, ""],
+	["deux_rives", "journal", "Entre deux rives", "Porter les trois lettres d'Annaig et de Maëlle, entre Varech et Ambiosse.", "lettres_portees", 3, ""],
 	["noctambule", "lune", "Noctambule", "Apprivoiser toutes les créatures qui ne sortent que la nuit.", "noctambule", 1, "le Noctambule"],
 	["temoin_paria", "ecaille", "Témoin du paria", "Voir passer trois fois l'ombre de Khamsin.", "ombres_khamsin", 3, "Témoin du paria"],
 	["pied_caravanier", "equipement/sandales", "Pied de caravanier", "Faire 2 000 pas sur des sentiers appris.", "pas_sentiers", 2000, "Pied de caravanier"],

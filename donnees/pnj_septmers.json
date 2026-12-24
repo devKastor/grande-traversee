@@ -190,6 +190,41 @@
   ]
  },
  {
+  "id": "annaig_varech",
+  "nom": "Annaig",
+  "role": "ramendeuse de filets, revenue d'Ambiosse",
+  "lieu": [
+   "maison",
+   1,
+   0
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "barde",
+   "peau": "olive",
+   "coiffure": "ch_chignon",
+   "cheveux": "chestnut",
+   "yeux": "brown",
+   "barbe": "",
+   "tenue": "forest",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Patiente, plus légère qu'avant : elle chante la chanson des Monts en entier, en ramendant.",
+  "raison": "Que Varech et Ambiosse ne s'oublient plus.",
+  "quotidien": "Elle répare les filets de Varech le jour et écrit à Maëlle le soir, à la lanterne.",
+  "salut": "Tu vois, je suis rentrée. Les filets m'attendaient : ils n'avaient pas bougé d'un nœud.",
+  "secours": [
+   "Écrire, c'est comme ramender : un nœud après l'autre, et on ne saute pas de maille.",
+   "Le soir, je tourne ma lanterne vers le sud. Vers la Hurlante."
+  ],
+  "si": [
+   "annaig_rentree",
+   1
+  ]
+ },
+ {
   "id": "loic",
   "nom": "Loïc",
   "role": "pêcheur à pied",

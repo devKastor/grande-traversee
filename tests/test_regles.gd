@@ -46,6 +46,12 @@ func _signes() -> void:
 	verifier(Q.signe("bastien", "Bastien", {}) == "!", "Bastien offre le bois dès le début")
 	verifier(Q.signe("bastien", "Bastien", {"bois": 1}) == "", "rien pendant la quête du bois")
 	verifier(Q.signe("bastien", "Bastien", {"bois": 1, "bois_ramasse": 3}) == "?", "« ? » quand le bois est prêt")
+	# Les lettres d'Annaig : le « ? » et le suivi vont au destinataire de la lettre en main.
+	var lettres := {"lettres_annaig": 1, "lettre_en_main": 1}
+	verifier(Q.signe("maelle", "Maëlle", lettres) == "?" and Q.signe("annaig_varech", "Annaig", lettres) == "", "la lettre d'Annaig attend Maëlle")
+	lettres["lettre_en_main"] = 2
+	var ql: Dictionary = Q.QUETES.filter(func(q): return q["id"] == "lettres_annaig")[0]
+	verifier(Q.vers(ql, lettres) == "Annaig" and Q.signe("annaig_varech", "Annaig", lettres) == "?", "la réponse de Maëlle attend Annaig")
 	verifier(Q.signe("hesper", "Hesper", {}) != "!", "Hesper n'offre pas le récit de la Faille avant l'heure")
 	verifier(Q.signe("garance", "Garance", {"faille": 1, "faille_envers_boss": 1}) == "?", "Garance attend le récit des disparus")
 
@@ -171,11 +177,20 @@ func _hauts_faits() -> void:
 	var n: Array = H.verifier(e, {}, 0)
 	verifier(e.has("hf_sceau3") and e.has("hf_sceau1") and not e.has("hf_sceau6"), "sceaux 1 et 3, pas 6")
 	verifier(H.verifier(e, {}, 0).is_empty(), "un haut fait ne se débloque qu'une fois")
-	var z := {"repentir": 2, "lanternes_loig": 2, "chanson_monts": 2, "bois": 2, "mousses": 2, "poissons": 2, "carte": 2, "commis": 2, "lu_carte_exil": 1, "lu_registre_familles": 1, "lu_registre_aveux": 1, "lu_cogue_journal": 1, "vu_x": 1}
+	var z := {"repentir": 2, "lanternes_loig": 2, "chanson_monts": 2, "bois": 2, "mousses": 2, "poissons": 2, "carte": 2, "commis": 2, "lu_carte_exil": 1, "lu_registre_familles": 1, "lu_registre_aveux": 1, "lu_cogue_journal": 1, "lu_lettre_maelle": 1, "vu_x": 1}
 	H.verifier(z, {"x": {"id": "x", "region": "hurlante"}}, 0)
 	verifier(z.has("hf_zone_hurlante"), "La Hurlante complétée")
 	verifier("Ami des Exilés" in H.titres(z), "le titre de la zone")
 	verifier(not e.has("hf_zone_hurlante"), "zone incomplète sans ses récits")
+	# Chaque objet à lire d'une zone est connu de donnees/lectures.json (son nom, le lien du journal) et a son texte.
+	var lect: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://donnees/lectures.json"))
+	var connues := {}
+	for g in lect:
+		for l in lect[g]:
+			connues[str(l[2])] = true
+	for zl in H.LECTURES_ZONE:
+		for l in H.LECTURES_ZONE[zl]:
+			verifier(connues.has(l) and FileAccess.file_exists("res://dialogues/lire_%s.dialogue" % l), "lecture connue et écrite : " + l)
 	# Noctambule : toutes les bêtes de nuit des fiches, apprivoisées ; une seule manquante suffit à le refuser.
 	var nuit := {}
 	for id in fiches:

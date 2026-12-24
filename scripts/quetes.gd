@@ -139,6 +139,9 @@ const QUETES := [
 	{"id": "chanson_monts", "titre": "La chanson des Monts", "qui": "Annaig", "region": "hurlante",
 		"but": "Retrouver les trois couplets perdus de la chanson des Monts auprès des anciens d'Ambiosse : Maëlle, frère Aldric, et Loïg, la nuit au quai. Puis revenir voir Annaig, devant la halle.",
 		"compte": "couplets_monts", "sur": 3, "nom_compte": "couplets"},
+	{"id": "lettres_annaig", "titre": "Les lettres d'Annaig", "qui": "Annaig", "region": "septmers",
+		"but": "Porter les lettres entre Annaig, aux filets de Varech, et Maëlle, devant la halle d'Ambiosse : trois lettres, dans un sens puis dans l'autre.",
+		"compte": "lettres_portees", "sur": 3, "nom_compte": "lettres"},
 	{"id": "chant_dunes", "titre": "Le chant des dunes", "qui": "Anwar", "region": "sablerive",
 		"but": "Par grand vent, monter sur les trois crêtes des dunes du nord où les caravaniers ont planté un roseau, et s'y tenir immobile pour écouter le sable.", "compte": "cretes_ecoutees", "sur": 3, "nom_compte": "crêtes"},
 	{"id": "empreintes", "titre": "Les empreintes de Khamsin", "qui": "", "region": "sablerive",
@@ -266,7 +269,20 @@ static func progres(q: Dictionary, etat: Dictionary) -> String:
 
 
 ## Le signe au-dessus d'un habitant : « ? » s'il attend une quête finie, « ! » s'il en offre une, sinon "".
+## Les lettres d'Annaig : qui attend la lettre en main (1 et 3 : celles d'Annaig ; 2 : celle de Maëlle).
+const LETTRES_POUR := {1: "Maëlle", 2: "Annaig", 3: "Maëlle"}
+
+
+## Vers qui mène le suivi d'une quête en cours : son « vers », ou le destinataire de la lettre en main.
+static func vers(q: Dictionary, etat: Dictionary) -> String:
+	if q["id"] == "lettres_annaig":
+		return LETTRES_POUR.get(int(etat.get("lettre_en_main", 0)), q["qui"])
+	return q.get("vers", "")
+
+
 static func signe(pnj_id: String, nom: String, etat: Dictionary) -> String:
+	if int(etat.get("lettres_annaig", 0)) == 1 and LETTRES_POUR.get(int(etat.get("lettre_en_main", 0)), "") == nom:
+		return "?"    # une lettre attend son destinataire
 	for q in QUETES:
 		if q["qui"] == nom and int(etat.get(q["id"], 0)) == 1 and finie(q, etat):
 			return "?"

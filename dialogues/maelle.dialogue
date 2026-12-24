@@ -1,6 +1,9 @@
 # Maëlle, doyenne des Exilés : le tutoriel d'Ambiosse.
 ~ debut
 [si marque == 1] Maëlle: Je vois la marque sur toi. Ici, on ne juge personne : c'est entre toi et frère Aldric. Les Exilés restent neutres, même avec ceux qui ont volé.
+[si lettre_en_main == 1] => lettre_annaig
+[si lettre_en_main == 3] => lettre_annaig_fin
+[si lettre_en_main == 2] Maëlle: Ma lettre est bien au chaud dans ton sac ? Annaig l'attend aux filets de Varech.
 [si cogues_lues >= 4] => cogues_test
 [si tuto_fait] => retour
 Maëlle: Bienvenue à Ambiosse, {nom}. Tu as fait bonne traversée ?
@@ -113,4 +116,28 @@ set couplets_monts += 1
 
 ~ couplet_deja
 Maëlle: Je t'ai donné celui de ma mère. Les autres, demande à ceux qui veillent : Loïg, la nuit, et frère Aldric.
+=> FIN
+
+~ lettre_annaig
+Maëlle: Une lettre ? De Varech ? ... C'est l'écriture d'Annaig. Elle penche, comme celle des familles sur le registre.
+set lettre_en_main = 0
+set lettres_portees += 1
+Maëlle: Une baleine dans la chanson des Monts... Ce Tanguy ! Il faudra que je le rencontre, celui-là.
+Maëlle: Je lui réponds tout de suite. Les vieilles mains écrivent lentement, mais elles écrivent.
+Maëlle: Voilà. Elle n'est pas cachetée non plus : chez les Exilés, on n'a rien à cacher à ceux qui portent.
+set lettre_en_main = 2
+set lu_lettre_maelle = 1
+set lectures += 1
+Maëlle: Porte-la à Annaig, aux filets de Varech. Et prends ton temps : une lettre qui voyage, c'est déjà un peu de nous qui voyage.
+=> FIN
+
+~ lettre_annaig_fin
+Maëlle: Encore Annaig ? Deux fois la mer, {nom}, pour une vieille et une ramendeuse qui s'écrivent. Assieds-toi.
+set lettre_en_main = 0
+set lettres_portees += 1
+set lettres_annaig = 2
+Maëlle: « La Houle a toujours une place pour qui vient par la mer. » ... Une place. Comme la sienne, ici.
+Maëlle: Alors c'est dit. Au printemps, une barque de la Hurlante ira à la Houle. Bastien la préparera, et j'irai moi-même, si mes jambes veulent bien.
+Maëlle: Tiens, pour la route. À Ambiosse, on paie toujours le porteur.
+set pieces += 120
 => FIN

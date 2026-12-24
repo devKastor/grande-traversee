@@ -1,0 +1,51 @@
+# Annaig, rentrée à Varech avec la chanson des Monts : elle écrit à Maëlle, et le héros porte les lettres.
+~ debut
+[si lettre_en_main == 2] => lettre_maelle
+[si lettre_en_main == 1] => attente
+[si lettre_en_main == 3] => attente
+[si lettres_annaig == 2] => apres
+Annaig: {nom} ! Tu as fait tout ce chemin jusqu'aux filets ? Je suis rentrée, tu vois. La chanson entière dans la poche.
+Annaig: Tanguy l'a apprise en une soirée, et il y a déjà mis une baleine. Grand-mère aurait ri.
+Annaig: Et pourtant, le soir, je regarde vers le sud. La halle me manque. Maëlle qui pose les assiettes sans rien dire...
+- Écris-lui. Je porterai la lettre. => lettre_1
+- Tu y retourneras, à Ambiosse ? => retour
+- Bonne pêche, Annaig. => FIN
+
+~ retour
+Annaig: Un jour. La mer est longue, et les filets ne se ramendent pas tout seuls. En attendant, on pourrait s'écrire. Si quelqu'un voulait bien porter...
+- Je porterai. => lettre_1
+- Une autre fois. => FIN
+
+~ lettre_1
+Annaig: Tu ferais ça ? Attends, j'ai déjà commencé. Trois fois, même : celle-ci est la bonne.
+set lettres_annaig = 1
+set lettre_en_main = 1
+set lu_lettre_annaig_1 = 1
+set lectures += 1
+Annaig: Elle n'est pas cachetée. Lis-la, si tu veux : tu connais nos deux villages mieux que nous deux.
+Annaig: Donne-la à Maëlle, devant la halle d'Ambiosse. Tu la retrouveras dans ton journal, aux Lectures.
+=> FIN
+
+~ attente
+Annaig: Ma lettre est toujours dans ton sac ? Maëlle t'attend devant la halle, à Ambiosse. Elle y est toujours ; je crois qu'elle y dort.
+=> FIN
+
+~ lettre_maelle
+Annaig: Une lettre de Maëlle ? Donne, donne...
+set lettre_en_main = 0
+set lettres_portees += 1
+Annaig: ... Des pommes de pin sur ma place. Elle est terrible, Maëlle.
+Annaig: Et elle se souvient de la Mouette-Grise. De ses lanternes, les premières nuits. Grand-mère ne m'avait jamais raconté ça.
+Annaig: Elle demande si Varech accueillerait des gens de la Hurlante. J'ai déjà posé la question à Nolwenn, à la Maison de la Houle, pendant que tu étais en route. Je savais qu'elle la poserait.
+Annaig: Attends, j'écris la réponse. Gwenn y a même dessiné le passage du chenal, au dos.
+set lettre_en_main = 3
+set lu_lettre_annaig_2 = 1
+set lectures += 1
+Annaig: Et ça, c'est pour toi. Un vieux filet que j'ai ramendé en bourse, pour tout ce que tu portes entre nos deux villages.
+set bourse_annaig = 1
+=> FIN
+
+~ apres
+Annaig: Une barque de la Hurlante, au printemps... Je ramende le plus beau filet de Varech pour l'accrocher à la Maison de la Houle.
+Annaig: Chez nous, c'est comme ça qu'on dit à quelqu'un qu'on l'attend.
+=> FIN
