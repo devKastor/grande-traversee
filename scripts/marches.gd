@@ -67,7 +67,7 @@ func _ambiosse() -> void:
 			if dans(x, y) and d < 1.0:
 				_poser(x, y, Sol.CHEMIN if d < 0.3 else Sol.HERBE_SECHE, Zone.AMBIOSSE)
 	var poses := [
-		["breche_tour", vx - 12, vy - 8, 2, 2], ["breche_tente", vx - 8, vy - 5, 3, 2],
+		["breche_tour", vx - 12, vy - 8, 2, 2], ["breche_tente_cheffe", vx - 8, vy - 5, 3, 2],
 		["breche_tente", vx + 5, vy - 5, 3, 2], ["breche_tente", vx + 8, vy + 2, 3, 2],
 		["nordhal_feu", vx - 1, vy - 1, 2, 2],
 		["breche_palissade", vx - 14, vy - 10, 3, 1], ["breche_palissade", vx - 10, vy - 10, 3, 1],

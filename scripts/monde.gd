@@ -1239,7 +1239,7 @@ func _lister_portes() -> void:
 		"khazdur_maison": "maison", "khazdur_maison2": "maison2", "khazdur_hall": "halle",
 		"azurea_maison": "maison", "azurea_maison2": "maison2", "azurea_tour": "halle",
 		"nordhal_maison": "maison", "nordhal_maison2": "maison2", "nordhal_hall": "halle",
-		"houle_maison": "maison", "houle_maison2": "maison2", "houle_halle": "halle", "conclave_salle": "halle", "tal_ashir": "donjon", "citernes": "donjon", "racines": "donjon", "mine_est": "donjon", "voutes": "donjon", "caverne_givre": "donjon", "faille_envers": "donjon", "desert_arene": "arene"}
+		"houle_maison": "maison", "houle_maison2": "maison2", "houle_halle": "halle", "conclave_salle": "conclave", "breche_tente_cheffe": "tente", "tal_ashir": "donjon", "citernes": "donjon", "racines": "donjon", "mine_est": "donjon", "voutes": "donjon", "caverne_givre": "donjon", "faille_envers": "donjon", "desert_arene": "arene"}
 	for i in ile.batiments.size():
 		var b: Array = ile.batiments[i]
 		var genre := ""
@@ -1258,8 +1258,10 @@ func _lister_portes() -> void:
 					continue
 				genre = DESERT[str(b[3])]
 				case = Vector2i(b[1] + int(b[4]) / 2, b[2] + int(b[5]))
-				if genre == "halle":
+				if genre == "halle" or genre == "conclave":
 					lieu = "capitainerie"
+				elif genre == "tente":
+					lieu = "tente"
 				elif genre == "donjon" or genre == "arene":
 					var quel := str(b[3])
 					_portes.append({"n": i, "genre": genre, "px": Vector2(case) * ile.T + Vector2(16, 14), "qui": null, "donjon": quel,
@@ -1275,6 +1277,8 @@ func _lister_portes() -> void:
 		var nom := "chez %s" % qui.donnees["nom"] if qui != null else "une maison vide"
 		if lieu == "halle":
 			nom = "la Halle des Exilés"
+		elif lieu == "tente":
+			nom = "la tente de Garance"
 		elif lieu == "capitainerie":
 			nom = {"nefra": "le caravansérail", "elenwe": "le Grand Arbre du conseil", "khazdur": "le Grand Hall de Khazdur", "azurea": "la Tour d'Azur", "nordhal": "le Grand Hall du Nordhal", "septmers": "la Maison de la Houle", "conclave": "la Salle du Conclave"}.get(region, "la capitainerie")
 		_portes.append({"n": i, "genre": genre, "px": Vector2(case) * ile.T + Vector2(16, 14), "qui": qui, "nom": nom})

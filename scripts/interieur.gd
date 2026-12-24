@@ -30,6 +30,12 @@ const AMENAGEMENTS := {
 	"halle": [Vector2i(14, 9), [["etagere", 1, 3], ["etagere", 11, 3], ["buffet", 5, 3], ["lampe", 4, 3],
 		["lampe", 9, 3], ["table", 4, 7], ["table", 8, 7], ["chaise", 3, 6], ["chaise", 10, 6],
 		["coffre", 12, 8], ["plante", 1, 8], ["vase", 7, 3]]],
+	# La tente de Garance, aux marches : une couchette, la table des cartes, le coffre du camp.
+	"tente": [Vector2i(9, 7), [["lit_bleu", 1, 4], ["table", 5, 5], ["chaise", 4, 4], ["coffre", 7, 6],
+		["panier", 1, 6], ["lampe", 7, 3]]],
+	# La salle du Conclave : la table ronde du conseil (dessinée), les étagères des archives.
+	"conclave": [Vector2i(14, 10), [["etagere", 1, 3], ["etagere", 11, 3],
+		["vase", 1, 8], ["vase", 12, 8], ["plante", 3, 8], ["plante", 10, 8]]],
 }
 
 var origine := Vector2.ZERO
@@ -43,6 +49,9 @@ var image: Image
 
 func construire(genre: String, p_origine: Vector2, desert_: bool) -> void:
 	origine = p_origine
+	if genre == "conclave":
+		arcane = false
+		pierre = true
 	var def: Array = AMENAGEMENTS.get(genre, AMENAGEMENTS["maison"])
 	lw = def[0].x
 	lh = def[0].y
@@ -80,6 +89,10 @@ func construire(genre: String, p_origine: Vector2, desert_: bool) -> void:
 			image.blend_rect(mur, Rect2i(sx, 0, T, 104), Vector2i(x * T, 0))
 	if arcane:
 		_cercle_runique()
+	if genre == "tente":
+		_tente()
+	elif genre == "conclave":
+		_conclave()
 	image.fill_rect(Rect2i(porte.x * T - 4, lh * T, T + 8, 24), Color("3a2a1c"))
 	image.fill_rect(Rect2i(porte.x * T, lh * T, T, 24), Color("c8a46a") if desert_ else (Color("8a8690") if pierre else Color("6b8f4a")))
 	for m in def[1]:
@@ -118,6 +131,107 @@ func _cercle_runique() -> void:
 				var px := Vector2i(p)
 				if px.x >= 0 and px.y >= 3 * T and px.x < lw * T and px.y < lh * T:
 					image.set_pixelv(px, image.get_pixelv(px).lerp(Color("6ec8ff"), 0.75))
+
+
+## La tente des éclaireurs : une toile grise tendue sur deux mâts, un sol de terre battue et un tapis,
+## les cartes de Garance épinglées, la liste des disparus, le croquis de la faille par Tilda.
+func _tente() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 71
+	for y in range(3 * T, lh * T):
+		for x in lw * T:
+			var v := 0.36 + rng.randf() * 0.05
+			image.set_pixel(x, y, Color(v, v * 0.82, v * 0.62))
+	image.fill_rect(Rect2i(2 * T, 4 * T + 8, 5 * T, 2 * T), Color("6a3a2a"))       # le tapis
+	image.fill_rect(Rect2i(2 * T + 4, 4 * T + 12, 5 * T - 8, 2 * T - 8), Color("8a4a32"))
+	for k in 6:
+		image.fill_rect(Rect2i(2 * T + 10 + k * 26, 5 * T, 8, 4), Color("c8a060"))
+	# La toile : des lés gris, une couture plus sombre, l'ombre du faîte en haut.
+	for x in lw * T:
+		for y in 3 * T:
+			var c := Color("8c877c").darkened(0.25 * (1.0 - y / (3.0 * T)))
+			if x % 48 < 2:
+				c = c.darkened(0.25)
+			image.set_pixel(x, y, c)
+	for mx in [T - 4, lw * T - T]:
+		image.fill_rect(Rect2i(mx, 0, 6, 3 * T), Color("5a3e26"))
+		image.fill_rect(Rect2i(mx + 1, 0, 2, 3 * T), Color("7a5636"))
+	# La carte des marches : le camp en bas, le sentier, la faille marquée d'une croix rouge.
+	var cx := 2 * T
+	image.fill_rect(Rect2i(cx, 18, 70, 48), Color("3a2a1c"))
+	image.fill_rect(Rect2i(cx + 2, 20, 66, 44), Color("dcc8a0"))
+	for k in 12:
+		image.fill_rect(Rect2i(cx + 30 + int(sin(k * 0.8) * 4), 58 - k * 3, 2, 3), Color("8a6a4a"))
+	image.fill_rect(Rect2i(cx + 26, 56, 10, 6), Color("6a4a2a"))
+	for k in 5:
+		image.set_pixel(cx + 28 + k, 24 + k, Color("b02a20"))
+		image.set_pixel(cx + 32 - k, 24 + k, Color("b02a20"))
+	for k in 4:
+		image.fill_rect(Rect2i(cx + 8 + k * 14, 30 + (k % 2) * 8, 8, 2), Color("7a5ab8"))
+	# Les noms des disparus : trois lignes, une épingle.
+	var nx := 5 * T - 4
+	image.fill_rect(Rect2i(nx, 24, 30, 36), Color("e8dcc0"))
+	for k in 3:
+		image.fill_rect(Rect2i(nx + 4, 32 + k * 9, 20 - k * 3, 2), Color("4a3a2a"))
+	image.fill_rect(Rect2i(nx + 13, 22, 4, 4), Color("b02a20"))
+	# Le croquis de Tilda : la fente violette et l'échelle.
+	var tx := 6 * T + 14
+	image.fill_rect(Rect2i(tx, 30, 34, 28), Color("e0d4b8"))
+	for k in 8:
+		image.fill_rect(Rect2i(tx + 3 + k * 3, 46 + (k % 2) * 2, 4, 2), Color("6a3aa8"))
+	image.fill_rect(Rect2i(tx + 15, 34, 1, 14), Color("6a4a2a"))
+	image.fill_rect(Rect2i(tx + 20, 34, 1, 14), Color("6a4a2a"))
+	for k in 4:
+		image.fill_rect(Rect2i(tx + 15, 36 + k * 3, 6, 1), Color("6a4a2a"))
+
+
+## La salle du Conclave : un dallage chaud, les six pierres des peuples contre le mur du fond,
+## et au milieu la table ronde du conseil, six sièges autour, un anneau d'or incrusté dessous.
+func _conclave() -> void:
+	const PEUPLES := ["d8a050", "7ab858", "c8503a", "5a8ae8", "e8f0f8", "4ac0b8"]
+	var dalles := _teinter(_planche("castlefloors"), [0.07, 0.42, 1.12])
+	for y in range(3, lh):
+		for x in lw:
+			image.blit_rect(dalles, Rect2i(224 if (x * 7 + y * 3) % 5 else 160, 160, T, T), Vector2i(x * T, y * T))
+	var c := Vector2(lw * T / 2.0, 6.5 * T)
+	for y in range(3 * T, lh * T):
+		for x in lw * T:
+			var d := Vector2((x - c.x) / 150.0, (y - c.y) / 82.0).length()
+			if absf(d - 1.0) < 0.025:
+				image.set_pixel(x, y, Color("d8b060"))
+	# Les six pierres, dressées contre le mur, chacune marquée de la couleur de son peuple.
+	for k in 6:
+		var px := int((2.6 + k * 1.75) * T)
+		image.fill_rect(Rect2i(px, 30, 22, 62), Color("4a4650"))
+		image.fill_rect(Rect2i(px + 2, 26, 18, 6), Color("5a5660"))
+		image.fill_rect(Rect2i(px + 2, 32, 4, 58), Color("6a6670"))
+		var g := Color(PEUPLES[k])
+		for r in 9:    # un losange gravé, qui luit de la couleur du peuple
+			var w := (4 - absi(r - 4)) * 2 + 1
+			image.fill_rect(Rect2i(px + 11 - w / 2, 46 + r * 2, w, 2), g if r != 4 else g.lightened(0.4))
+		image.fill_rect(Rect2i(px - 2, 90, 26, 4), Color("2a2630"))
+	# La table ronde : un plateau de bois sombre, un liseré, le feu du conseil en son milieu.
+	for y in range(int(c.y - 30), int(c.y + 30)):
+		for x in range(int(c.x - 70), int(c.x + 70)):
+			var d := Vector2((x - c.x) / 66.0, (y - c.y) / 26.0).length()
+			if d < 1.0:
+				var bois := Color("5a3a22") if d < 0.9 else Color("3a2414")
+				if d < 0.86 and (x + y * 3) % 17 == 0:
+					bois = bois.lightened(0.12)
+				image.set_pixel(x, y, bois)
+			elif d < 1.15 and y > c.y:
+				image.set_pixel(x, y, image.get_pixel(x, y).darkened(0.35))
+	image.fill_rect(Rect2i(int(c.x) - 7, int(c.y) - 6, 14, 8), Color("ff9a2a"))
+	image.fill_rect(Rect2i(int(c.x) - 4, int(c.y) - 14, 8, 10), Color("ffb04a"))
+	image.fill_rect(Rect2i(int(c.x) - 2, int(c.y) - 18, 4, 8), Color("ffe6a0"))
+	for k in 6:
+		var a := k * TAU / 6.0 + PI / 6.0
+		var s := Vector2i(int(c.x + cos(a) * 92) - 8, int(c.y + sin(a) * 42) - 8)
+		image.fill_rect(Rect2i(s.x, s.y, 16, 14), Color("2e1e12"))
+		image.fill_rect(Rect2i(s.x + 2, s.y + 2, 12, 6), Color(PEUPLES[k]).darkened(0.35))
+	for y in range(int(c.y / T) - 1, int(c.y / T) + 1):
+		for x in range(int(c.x / T) - 2, int(c.x / T) + 2):
+			bloque[y * lw + x] = 1
 
 
 ## Le mur bleu-gris devient de la terre crue ocre ; les moulures crème restent crème.
