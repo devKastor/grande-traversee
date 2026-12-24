@@ -14,6 +14,7 @@ Un banc d'essai a comparé Muse Image 2.0, Z-Image Turbo, Recraft V4.1 et Qwen I
 - Faune originale, inspirée des bêtes exotiques d'un monde vivant ; jamais une copie d'une œuvre existante.
 - Créatures : vue de trois quarts tournée vers la gauche (le jeu les retourne côté héros), corps entier, fond vert pur, sans ombre ni sol ; corps larges et bas, jamais une colonne lisse dressée.
 - Une créature n'a pas à ressembler à son ancienne image : elle est redessinée d'après son texte, sa famille, son élément et sa région.
+- Quand deux créatures se ressemblent, on leur impose une silhouette (`FORMES` dans `creatures_hd.py`) : un animal précis, une pose, une palette.
 - Les bêtes passées par la Brèche s'effilochent en fils violets et noirs.
 - Fonds de combat : 16:9, sans personnage, sol dégagé dans la moitié basse, détails sur les bords et au loin.
 
@@ -43,6 +44,8 @@ La clé de l'API vit dans `.env.local`, ignoré par Git. Lancer depuis la racine
 | Banc d'essai | 7 | 0,09 $ |
 | Créatures | 103 + 4 essais | 1,03 $ |
 | Fonds de combat | 53 | 0,53 $ |
+| Accueil (3 essais) | 3 | 0,03 $ |
+| Variété (A2) | 27 | 0,27 $ |
 
 ## Licence des images
 
