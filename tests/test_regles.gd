@@ -44,7 +44,7 @@ func _signes() -> void:
 
 
 func _dragons() -> void:
-	var f := {"id": "d", "nom": "D", "famille": "Dragons", "element": "eau", "stats": {"pv": 70, "attaque": 20, "defense": 20, "vitesse": 20}}
+	var f := {"id": "d", "nom": "D", "famille": "Dragons", "element": "esprit", "stats": {"pv": 70, "attaque": 20, "defense": 20, "vitesse": 20}}
 	var g := f.duplicate()
 	g["famille"] = "Reptiles"
 	R.eveil_dragons = 0
