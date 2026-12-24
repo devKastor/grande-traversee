@@ -22,6 +22,7 @@ func _init() -> void:
 	_attaques()
 	_metiers()
 	_dragons()
+	_signes()
 	print("TESTS : %s" % ("tous réussis" if echecs == 0 else "%d échec(s)" % echecs))
 	quit(1 if echecs > 0 else 0)
 
@@ -30,6 +31,16 @@ func verifier(cond: bool, quoi: String) -> void:
 	if not cond:
 		echecs += 1
 		print("ÉCHEC : ", quoi)
+
+
+## Le signe au-dessus des habitants : « ! » quand une quête est offerte, « ? » quand elle est à rendre.
+func _signes() -> void:
+	var Q = preload("res://scripts/quetes.gd")
+	verifier(Q.signe("bastien", "Bastien", {}) == "!", "Bastien offre le bois dès le début")
+	verifier(Q.signe("bastien", "Bastien", {"bois": 1}) == "", "rien pendant la quête du bois")
+	verifier(Q.signe("bastien", "Bastien", {"bois": 1, "bois_ramasse": 3}) == "?", "« ? » quand le bois est prêt")
+	verifier(Q.signe("hesper", "Hesper", {}) != "!", "Hesper n'offre pas le récit de la Faille avant l'heure")
+	verifier(Q.signe("garance", "Garance", {"faille": 1, "faille_envers_boss": 1}) == "?", "Garance attend le récit des disparus")
 
 
 func _dragons() -> void:

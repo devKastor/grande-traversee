@@ -14,6 +14,9 @@ var cible := Vector2.ZERO
 var pause := 1.0
 var occupe := false
 var etiquette: Label
+var signe: Label            # « ! » jaune (une quête à prendre), « ? » jaune (une quête à rendre)
+var bulle: Label            # « … » : il a quelque chose à dire
+var _t := 0.0
 
 
 func _ready() -> void:
@@ -43,9 +46,47 @@ func _ready() -> void:
 	etiquette.add_theme_constant_override("outline_size", 4)
 	etiquette.visible = false
 	add_child(etiquette)
+	var haut: float = etiquette.position.y
+	signe = Label.new()
+	signe.position = Vector2(-20, haut - 24)
+	signe.size = Vector2(40, 36)
+	signe.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	signe.add_theme_font_size_override("font_size", 30)
+	signe.add_theme_color_override("font_color", Color("ffd23a"))
+	signe.add_theme_color_override("font_outline_color", Color("3a2408"))
+	signe.add_theme_constant_override("outline_size", 7)
+	signe.visible = false
+	add_child(signe)
+	bulle = Label.new()
+	bulle.text = "…"
+	bulle.position = Vector2(8, haut - 18)
+	bulle.size = Vector2(30, 20)
+	bulle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bulle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	bulle.add_theme_font_size_override("font_size", 14)
+	bulle.add_theme_color_override("font_color", Color("3a2a1c"))
+	var fond := StyleBoxFlat.new()
+	fond.bg_color = Color("f6eedc")
+	fond.border_color = Color("3a2a1c")
+	fond.set_border_width_all(2)
+	fond.set_corner_radius_all(9)
+	fond.content_margin_bottom = 4
+	bulle.add_theme_stylebox_override("normal", fond)
+	bulle.visible = false
+	add_child(bulle)
+
+
+## Le signe au-dessus de la tête : « ! », « ? », ou la bulle « … » quand on est tout près.
+func montrer_signe(s: String, pres: bool) -> void:
+	signe.text = s
+	signe.visible = s != "" and visible and not donnees.get("objet", false)
+	bulle.visible = s == "" and pres and not occupe and not donnees.get("objet", false) and not donnees.get("invisible", false)
 
 
 func _process(delta: float) -> void:
+	_t += delta
+	if signe and signe.visible:
+		signe.position.y = etiquette.position.y - 24 + sin(_t * 3.0) * 3.0    # il flotte, comme une invitation
 	if occupe:
 		perso.marche = false
 		return

@@ -131,6 +131,85 @@ const OBJETS := [
 ]
 
 
+## Qui donne chaque quête, lu dans les dialogues : la quête est donnée là où un dialogue écrit
+## « set <quête> = 1 ». On retient aussi le graphe des nœuds (qui mène où, sous quelle condition), pour
+## ne montrer le « ! » que si ce nœud est atteignable depuis « debut » avec l'état du moment.
+## {pnj: {"donne": [[quête, nœud], …], "vers": {nœud: [[nœud source, condition ou null], …]}}}
+static var _donneurs := {}
+
+
+static func donneurs() -> Dictionary:
+	if not _donneurs.is_empty():
+		return _donneurs
+	var ids := {}
+	for q in QUETES:
+		ids[q["id"]] = true
+	var re_si := RegEx.create_from_string("^\\[si (\\w+) (==|!=|>=|<=|>|<) (-?\\d+)\\]")
+	var re_set := RegEx.create_from_string("^set (\\w+) = 1$")
+	for f in DirAccess.get_files_at("res://dialogues"):
+		if not f.ends_with(".dialogue"):
+			continue
+		var pnj := f.get_basename()
+		var noeud := ""
+		var donne := []           # [quête, nœud]
+		var vers := {}            # nœud -> [condition ou null, …]
+		for ligne in FileAccess.get_file_as_string("res://dialogues/" + f).split("\n"):
+			ligne = ligne.strip_edges()
+			if ligne.begins_with("~ "):
+				noeud = ligne.substr(2).strip_edges()
+				continue
+			var m := re_set.search(ligne)
+			if m and ids.has(m.get_string(1)):
+				donne.append([m.get_string(1), noeud])
+			var i := ligne.find("=> ")
+			if i >= 0:
+				var cible := ligne.substr(i + 3).strip_edges()
+				var c := re_si.search(ligne)
+				if not vers.has(cible):
+					vers[cible] = []
+				vers[cible].append([noeud, [c.get_string(1), c.get_string(2), int(c.get_string(3))] if c else null])
+		if not donne.is_empty():
+			_donneurs[pnj] = {"donne": donne, "vers": vers}
+	return _donneurs
+
+
+## Un nœud est atteignable s'il est « debut », ou si un nœud atteignable y mène sous une condition vraie.
+static func _atteint(noeud: String, vers: Dictionary, etat: Dictionary, vus: Dictionary) -> bool:
+	if noeud == "debut":
+		return true
+	if vus.has(noeud):
+		return false
+	vus[noeud] = true
+	for r in vers.get(noeud, []):
+		if (r[1] == null or _vrai(r[1], etat)) and _atteint(r[0], vers, etat, vus):
+			return true
+	return false
+
+
+static func _vrai(c: Array, etat: Dictionary) -> bool:
+	var v := int(etat.get(c[0], 0))
+	match c[1]:
+		"==": return v == c[2]
+		"!=": return v != c[2]
+		">=": return v >= c[2]
+		"<=": return v <= c[2]
+		">": return v > c[2]
+		"<": return v < c[2]
+	return false
+
+
+## Le signe au-dessus d'un habitant : « ? » s'il attend une quête finie, « ! » s'il en offre une, sinon "".
+static func signe(pnj_id: String, nom: String, etat: Dictionary) -> String:
+	for q in QUETES:
+		if q["qui"] == nom and int(etat.get(q["id"], 0)) == 1 and int(etat.get(q["compte"], 0)) >= int(q["sur"]):
+			return "?"
+	var g: Dictionary = donneurs().get(pnj_id, {})
+	for d in g.get("donne", []):
+		if int(etat.get(d[0], 0)) == 0 and _atteint(d[1], g["vers"], etat, {}):
+			return "!"
+	return ""
+
+
 static func journal(etat: Dictionary) -> String:
 	var en_cours := ""
 	var faites := ""

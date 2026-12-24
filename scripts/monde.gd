@@ -1205,9 +1205,18 @@ func _process(_delta: float) -> void:
 	_maj_suivi()
 	proche = null
 	var meilleur := PORTEE
+	# Le fil du voyage (accueil, rite, lien, traversée) : la personne qu'il faut voir porte aussi un « ! ».
+	var fil := {}
+	for q in _a_suivre():
+		if q["id"] in ["accueil", "rite", "lien", "traversee"]:
+			fil[q["qui"]] = true
 	for h in habitants:
 		var dist: float = h.position.distance_to(joueur.position)
 		h.etiquette.visible = dist < 160.0
+		var s := Quetes.signe(h.donnees["id"], h.donnees["nom"], quetes)
+		if s == "" and fil.has(h.donnees["nom"]):
+			s = "!"
+		h.montrer_signe(s, dist < 110.0)
 		if dist < meilleur:
 			meilleur = dist
 			proche = h
