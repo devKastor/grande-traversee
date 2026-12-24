@@ -458,6 +458,10 @@ func _ouvrir_sac(boutique: bool) -> void:
 	elif region == "nefra":
 		p.ventes = [["sandales", 30], ["bottes", 55], ["anneau", 70], ["cimeterre", 90], ["amulette", 120]]
 		p.nom_boutique = "Le marché du sel de Baraka"
+	elif region == "marches":
+		p.ventes = []
+		p.matieres = [["sac_fer", "Minerai de fer", 12, "fer"], ["sac_branche", "Branche de vrai bois", 6, "branche"]]
+		p.nom_boutique = "L'atelier de Merrick"
 	if marque() and region != "hurlante":
 		p.surcout = 1.5    # la marque de la Brèche : les marchands haussent leurs prix ; les Exilés, eux, restent neutres
 	p.ouvrir(quetes, boutique)
@@ -1377,7 +1381,7 @@ func _lister_portes() -> void:
 		"khazdur_maison": "maison", "khazdur_maison2": "maison2", "khazdur_hall": "hall_nain",
 		"azurea_maison": "maison", "azurea_maison2": "maison2", "azurea_tour": "tour_azur",
 		"nordhal_maison": "maison", "nordhal_maison2": "maison2", "nordhal_hall": "hall_nord",
-		"houle_maison": "varech", "houle_maison2": "maison2", "houle_halle": "houle", "conclave_salle": "conclave", "breche_tente_cheffe": "tente", "tal_ashir": "donjon", "citernes": "donjon", "racines": "donjon", "mine_est": "donjon", "voutes": "donjon", "caverne_givre": "donjon", "faille_envers": "donjon", "desert_arene": "arene"}
+		"houle_maison": "varech", "houle_maison2": "maison2", "houle_halle": "houle", "conclave_salle": "conclave", "breche_tente_cheffe": "tente", "breche_atelier": "atelier", "tal_ashir": "donjon", "citernes": "donjon", "racines": "donjon", "mine_est": "donjon", "voutes": "donjon", "caverne_givre": "donjon", "faille_envers": "donjon", "desert_arene": "arene"}
 	for i in ile.batiments.size():
 		var b: Array = ile.batiments[i]
 		var genre := ""
@@ -1400,6 +1404,8 @@ func _lister_portes() -> void:
 					lieu = "capitainerie"
 				elif genre == "tente":
 					lieu = "tente"
+				elif genre == "atelier":
+					lieu = "atelier"
 				elif genre == "donjon" or genre == "arene":
 					var quel := str(b[3])
 					_portes.append({"n": i, "genre": genre, "px": Vector2(case) * ile.T + Vector2(16, 14), "qui": null, "donjon": quel,
@@ -1420,6 +1426,11 @@ func _lister_portes() -> void:
 			nom = "la Halle des Exilés"
 		elif lieu == "tente":
 			nom = "la tente de Garance"
+		elif lieu == "atelier":
+			nom = "l'atelier du Bastion"
+			for h in habitants:
+				if h.donnees["id"] == "merrick":
+					qui = h    # Merrick travaille à l'établi
 		elif lieu == "capitainerie":
 			nom = {"nefra": "le caravansérail", "elenwe": "le Grand Arbre du conseil", "khazdur": "le Grand Hall de Khazdur", "azurea": "la Tour d'Azur", "nordhal": "le Grand Hall du Nordhal", "septmers": "la Maison de la Houle", "conclave": "la Salle du Conclave"}.get(region, "la capitainerie")
 		_portes.append({"n": i, "genre": genre, "px": Vector2(case) * ile.T + Vector2(16, 14), "qui": qui, "nom": nom})

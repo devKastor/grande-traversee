@@ -115,7 +115,7 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 85. Le texte des combats occupe toute la largeur du cadre du bas (il se coupe aujourd'hui au tiers), avec un petit triangle qui clignote quand il attend une touche.
 - [x] 86. Acte II, premier pas : le Bastion des Marches. Le camp de Garance devient un chantier ; une quête du maçon (pierre, bois) bâtit la palissade, visible sur la carte une fois finie (bloc 11 du plan, provisoire).
 - [x] 87. Les habitants remarquent ton équipe : quelques répliques selon la première créature qui te suit (sa famille ou son élément), et un mot pour un dragon paria.
-- [ ] 88. L'atelier du Bastion : l'intérieur de la nouvelle tente (établi, pieux, plans de Merrick), Merrick y vend potions et fers au prix juste, et un haut fait « Bâtisseur » pour le chantier fini.
+- [x] 88. L'atelier du Bastion : l'intérieur de la nouvelle tente (établi, pieux, plans de Merrick), Merrick y vend potions et fers au prix juste, et un haut fait « Bâtisseur » pour le chantier fini.
 - [ ] 89. Le Seuil, premier étage (bloc 13 du plan, provisoire) : un donjon de trois salles derrière la porte du Bastion, un effet de mana instable tiré au hasard à l'entrée, et le récit d'Aubert retrouvé au fond.
 - [ ] 90. Au ranch, les créatures blessées se reposent pour de vrai : un petit « z » au-dessus d'elles, et leurs PV dans une bulle quand on s'approche.
 
@@ -228,3 +228,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-23 : tâche 85, le texte des combats prend toute la largeur quand aucun bouton n'est affiché ; pas de triangle : le texte avance seul, aucune touche n'est attendue.
 - 2026-12-23 : tâche 86, le Bastion des Marches : quête de Merrick après la Faille (8 branches de vrai bois, 4 fers), trois jours de chantier, puis la palissade fermée avec une porte entre deux feux face aux fissures et un atelier ; la carte a une variante « bastion » avec son propre cache.
 - 2026-12-23 : tâche 87, les habitants remarquent la première créature de l'équipe : douze répliques selon son élément ou un dragon paria, {creature} dans les dialogues, clés « tete_* » retirées à la fin de la conversation ; tâches 88 à 90 ajoutées.
+- 2026-12-23 : tâche 88, l'atelier du Bastion : tente de chantier (toile écrue, pieux, fanion), intérieur avec établi, outils pendus, plans de Merrick (objet à lire) et pile de pieux ; Merrick y travaille et vend fer, vrai bois et potions au prix juste ; haut fait « Bâtisseur ».

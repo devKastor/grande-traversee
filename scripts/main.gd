@@ -455,6 +455,9 @@ func _ready() -> void:
 		if "--souk" in args:
 			m.region = "sablerive"
 			m.quetes["pieces"] = 140
+		if "--merrick" in args:     # l'atelier de Merrick, au Bastion : fer, bois, potions
+			m.region = "marches"
+			m.quetes["pieces"] = 80
 		if "--vol" in args:     # un aventurier marqué : les prix montent
 			m.quetes["marque_jusqu"] = Time.get_unix_time_from_system() + 600
 		m._ouvrir_sac("--boutique" in args)

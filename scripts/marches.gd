@@ -80,7 +80,7 @@ func _ambiosse() -> void:
 		poses.append_array([
 			["breche_palissade", vx - 7, vy - 10, 3, 1],
 			["nordhal_feu", vx - 3, vy - 11, 2, 2], ["nordhal_feu", vx + 2, vy - 11, 2, 2],    # deux feux pour piliers de la porte
-			["breche_tente", vx - 13, vy + 2, 3, 2],
+			["breche_atelier", vx - 13, vy + 2, 3, 2],    # l'atelier du chantier
 		])
 	for p in poses:
 		_occuper(p[1], p[2], p[3], p[4])

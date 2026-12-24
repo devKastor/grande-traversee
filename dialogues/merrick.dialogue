@@ -51,5 +51,11 @@ Merrick: Les éclaireurs vont planter, je vais clouer. Dans trois jours, la pali
 ~ bastion_fini
 Merrick: Tu vois cette porte ? Pour la première fois, la palissade n'a pas reculé. Elle a avancé.
 Merrick: On l'appelle le Bastion, maintenant. Garance fait semblant de ne pas aimer le nom.
+- Tu vends quelque chose ? => atelier
 - Pourquoi ? => bois
 - Au revoir. => FIN
+
+~ atelier
+set boutique = 1
+Merrick: Du fer, du vrai bois, des potions de l'infirmerie. Au prix juste : ici, on ne s'enrichit pas sur ceux qui descendent.
+=> FIN

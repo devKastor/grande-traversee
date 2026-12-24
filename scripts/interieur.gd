@@ -33,6 +33,8 @@ const AMENAGEMENTS := {
 	# La tente de Garance, aux marches : une couchette, la table des cartes, le coffre du camp.
 	"tente": [Vector2i(9, 7), [["lit_bleu", 1, 4], ["table", 5, 5], ["chaise", 4, 4], ["coffre", 7, 6],
 		["panier", 1, 6], ["lampe", 7, 3]]],
+	# L'atelier du Bastion : l'établi de Merrick, les pieux, les plans cloués à la toile.
+	"atelier": [Vector2i(9, 7), [["tabouret", 3, 5], ["coffre", 7, 6], ["panier", 1, 6], ["lampe", 7, 3]]],
 	# La Maison de la Houle : la grande salle des marins de Varech (filets, cartes, maquettes, la cloche).
 	"houle": [Vector2i(14, 9), [["table", 3, 7], ["table", 9, 7], ["tabouret", 2, 6], ["tabouret", 5, 6],
 		["tabouret", 8, 6], ["tabouret", 11, 6], ["coffre", 12, 8], ["panier", 1, 8], ["etagere", 11, 3]]],
@@ -114,6 +116,8 @@ func construire(genre: String, p_origine: Vector2, desert_: bool) -> void:
 		_cercle_runique()
 	if genre == "tente":
 		_tente()
+	elif genre == "atelier":
+		_atelier()
 	elif genre == "conclave":
 		_conclave()
 	elif genre == "houle":
@@ -176,6 +180,72 @@ func _cercle_runique() -> void:
 
 ## La tente des éclaireurs : une toile grise tendue sur deux mâts, un sol de terre battue et un tapis,
 ## les cartes de Garance épinglées, la liste des disparus, le croquis de la faille par Tilda.
+## L'atelier : toile écrue, sciure au sol, outils pendus, les plans de la palissade, une pile de pieux.
+func _atelier() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 88
+	for y in range(3 * T, lh * T):
+		for x in lw * T:
+			var v := 0.40 + rng.randf() * 0.05
+			var c := Color(v, v * 0.84, v * 0.64)
+			if rng.randf() < 0.025:
+				c = Color("c9a86a")    # de la sciure
+			image.set_pixel(x, y, c)
+	for x in lw * T:
+		for y in 3 * T:
+			var c := Color("a89a7c").darkened(0.25 * (1.0 - y / (3.0 * T)))
+			if x % 48 < 2:
+				c = c.darkened(0.25)
+			image.set_pixel(x, y, c)
+	for mx in [T - 4, lw * T - T]:
+		image.fill_rect(Rect2i(mx, 0, 6, 3 * T), Color("5a3e26"))
+		image.fill_rect(Rect2i(mx + 1, 0, 2, 3 * T), Color("7a5636"))
+	# Les plans de Merrick : la palissade vue de haut, la porte entre deux feux.
+	var cx := 2 * T
+	image.fill_rect(Rect2i(cx, 16, 76, 52), Color("3a2a1c"))
+	image.fill_rect(Rect2i(cx + 2, 18, 72, 48), Color("e2d2aa"))
+	for k in 9:
+		if k != 4:
+			image.fill_rect(Rect2i(cx + 6 + k * 7, 30, 5, 4), Color("6a4a2a"))
+	image.fill_rect(Rect2i(cx + 32, 26, 3, 3), Color("d0702a"))
+	image.fill_rect(Rect2i(cx + 40, 26, 3, 3), Color("d0702a"))
+	for k in 6:
+		image.fill_rect(Rect2i(cx + 10 + k * 10, 50, 6, 2), Color("8a6a4a"))    # les cotes
+	# Les outils pendus : une scie, un maillet, une équerre.
+	var ox := 5 * T
+	image.fill_rect(Rect2i(ox, 22, 30, 8), Color("b8b8b0"))
+	for k in 7:
+		image.fill_rect(Rect2i(ox + k * 4, 30, 2, 2), Color("8a8a84"))
+	image.fill_rect(Rect2i(ox + 30, 20, 8, 12), Color("7a5636"))
+	image.fill_rect(Rect2i(ox + 46, 18, 4, 26), Color("7a5636"))
+	image.fill_rect(Rect2i(ox + 42, 18, 12, 8), Color("5a3e26"))
+	image.fill_rect(Rect2i(ox + 62, 18, 3, 22), Color("9a9a92"))
+	image.fill_rect(Rect2i(ox + 62, 37, 16, 3), Color("9a9a92"))
+	# L'établi : un plateau épais sur quatre pieds, un rabot, des copeaux, un pieu en cours.
+	var e := Vector2i(4 * T, 5 * T)
+	image.fill_rect(Rect2i(e.x + 4, e.y + 18, 6, 24), Color("4a3220"))
+	image.fill_rect(Rect2i(e.x + 2 * T - 10, e.y + 18, 6, 24), Color("4a3220"))
+	image.fill_rect(Rect2i(e.x, e.y + 4, 2 * T, 16), Color("8a6238"))
+	image.fill_rect(Rect2i(e.x, e.y + 4, 2 * T, 3), Color("a87c4a"))
+	image.fill_rect(Rect2i(e.x, e.y + 18, 2 * T, 2), Color("5a3e26"))
+	image.fill_rect(Rect2i(e.x + 8, e.y - 2, 30, 7), Color("b08850"))       # le pieu sur l'établi
+	image.fill_rect(Rect2i(e.x + 38, e.y, 6, 3), Color("b08850"))
+	image.fill_rect(Rect2i(e.x + 46, e.y - 1, 12, 6), Color("5a3e26"))       # le rabot
+	image.fill_rect(Rect2i(e.x + 50, e.y - 3, 4, 3), Color("9a9a92"))
+	for k in 5:
+		image.fill_rect(Rect2i(e.x + 6 + k * 11, e.y + 44, 4, 2), Color("d8b878"))    # des copeaux
+	bloque[5 * lw + 4] = 1
+	bloque[5 * lw + 5] = 1
+	# La pile de pieux, à droite de la porte : on ne passe pas dessus.
+	for k in 4:
+		var px := (lw - 3) * T + 4 + k * 9
+		image.fill_rect(Rect2i(px, 4 * T - 6 - k * 2, 7, 2 * T), Color("7a5432"))
+		image.fill_rect(Rect2i(px + 1, 4 * T - 6 - k * 2, 2, 2 * T), Color("96703f"))
+	for y in range(4, 6):
+		for x in range(lw - 3, lw - 1):
+			bloque[y * lw + x] = 1
+
+
 func _tente() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 71

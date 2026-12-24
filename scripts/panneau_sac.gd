@@ -11,6 +11,7 @@ var boutique := false
 var nom_boutique := "La Halle des Exilés"
 var aventurier: Dictionary = {}
 var surcout := 1.0              # 1,5 pour un aventurier marqué : les marchands se méfient
+var matieres: Array = []        # des matières à vendre : [clé du sac, nom, prix, icône]
 var ventes: Array = []          # l'équipement à vendre : [pièce, prix]
 const Equipement = preload("res://scripts/equipement.gd")
 var _grille: GridContainer
@@ -132,6 +133,13 @@ func _maj() -> void:
 					etat["sac_places"] = Sac.places(etat) + 1)
 		else:
 			_achat("Ton sac est aussi grand qu'il peut l'être", "sac", false, func(): pass)
+		for mt in matieres:
+			var cle: String = mt[0]
+			var prix_mt := _prix(int(mt[2]))
+			_achat("%s — %d pièces" % [mt[1], prix_mt], str(mt[3]), pieces >= prix_mt and Sac.peut_ajouter(etat, cle),
+				func():
+					etat["pieces"] = pieces - prix_mt
+					etat[cle] = int(etat.get(cle, 0)) + 1)
 		var a_deja: Array = aventurier.get("equipements", []) + aventurier.get("porte", {}).values()
 		for v in ventes:
 			var id: String = v[0]

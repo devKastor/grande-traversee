@@ -96,5 +96,13 @@
    "cernes_aieul",
    "Les cernes du Grand Arbre"
   ]
+ ],
+ "atelier": [
+  [
+   2,
+   3,
+   "plans_merrick",
+   "Les plans de Merrick"
+  ]
  ]
 }
