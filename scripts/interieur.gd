@@ -52,6 +52,10 @@ const AMENAGEMENTS := {
 	# La Halle des Exilés, à Ambiosse : la grande table commune, le foyer, la carte de l'exil (dessinés).
 	"halle_exiles": [Vector2i(14, 9), [["etagere", 11, 3], ["buffet", 1, 3], ["coffre", 12, 8], ["panier", 1, 8],
 		["plante", 12, 3], ["tabouret", 2, 6], ["tabouret", 11, 6]]],
+	# Le caravansérail : tapis, coussins, jarres et ballots des caravanes (dessinés).
+	"caravanserail": [Vector2i(14, 9), [["coffre", 12, 8], ["panier", 1, 8], ["vase", 12, 3], ["vase", 1, 3]]],
+	# Le Grand Arbre d'Elenwë : la salle creusée dans le tronc, les racines, les lanternes (dessinées).
+	"grand_arbre": [Vector2i(14, 9), [["plante", 1, 8], ["plante", 12, 8], ["etagere", 11, 3], ["coffre", 1, 4]]],
 	# La salle du Conclave : la table ronde du conseil (dessinée), les étagères des archives.
 	"conclave": [Vector2i(14, 10), [["etagere", 1, 3], ["etagere", 11, 3],
 		["vase", 1, 8], ["vase", 12, 8], ["plante", 3, 8], ["plante", 10, 8]]],
@@ -118,6 +122,10 @@ func construire(genre: String, p_origine: Vector2, desert_: bool) -> void:
 		_chapelle()
 	elif genre == "hall_nord":
 		_hall_nord()
+	elif genre == "caravanserail":
+		_caravanserail()
+	elif genre == "grand_arbre":
+		_grand_arbre()
 	elif genre == "halle_exiles":
 		_halle_exiles()
 	elif genre == "hall_nain":
@@ -352,6 +360,106 @@ func _hall_nord() -> void:
 				image.fill_rect(Rect2i(x, y + 10, 4, 8), Color("3a2414"))
 			for x in range(x0, x0 + 4):
 				bloque[(y / T) * lw + x] = 1
+
+
+## Un tapis à motifs : une bordure, un champ, des losanges répétés.
+func _tapis(r: Rect2i, fond: Color, bord: Color, motif: Color) -> void:
+	image.fill_rect(r, bord)
+	image.fill_rect(r.grow(-4), fond)
+	for y in range(r.position.y + 8, r.end.y - 8, 12):
+		for x in range(r.position.x + 8, r.end.x - 8, 14):
+			for i in 4:
+				image.fill_rect(Rect2i(x + 4 - i, y + i, 1 + i * 2, 1), motif)
+				image.fill_rect(Rect2i(x + 4 - i, y + 7 - i, 1 + i * 2, 1), motif)
+	for x in range(r.position.x, r.end.x, 4):
+		image.fill_rect(Rect2i(x, r.end.y, 2, 3), bord.lightened(0.2))     # les franges
+
+
+## Le caravansérail : des arches peintes au mur, des lanternes de cuivre, des tapis où l'on s'assoit,
+## des coussins, de grandes jarres d'eau et les ballots des caravanes empilés.
+func _caravanserail() -> void:
+	for k in 4:
+		var ax := int((1.8 + k * 3.0) * T)
+		for y in range(26, 96):
+			for x in range(ax, ax + 44):
+				var dx := (x - ax - 22) / 22.0
+				var haut := 26 + int((1.0 - sqrt(maxf(0.0, 1.0 - dx * dx))) * 22.0)
+				if y >= haut:
+					image.set_pixel(x, y, image.get_pixel(x, y).darkened(0.28))
+		image.fill_rect(Rect2i(ax + 20, 22, 3, 10), Color("8a6a3a"))
+		image.fill_rect(Rect2i(ax + 16, 32, 11, 12), Color("c88a3a"))
+		image.fill_rect(Rect2i(ax + 18, 35, 7, 6), Color("ffd27a"))
+	_tapis(Rect2i(3 * T, int(4.4 * T), 4 * T, int(2.4 * T)), Color("8a2a2a"), Color("4a1a1a"), Color("d8a848"))
+	_tapis(Rect2i(8 * T, int(5.0 * T), 4 * T, int(2.4 * T)), Color("2a3a6a"), Color("1a2240"), Color("d8c8a0"))
+	var coussins := [Color("c84a3a"), Color("d8a838"), Color("4a7a5a"), Color("7a4a8a")]
+	for k in 8:
+		var p := Vector2i(3 * T + 4 + (k % 4) * 30 + (k / 4) * 5 * T, int(4.4 * T) - 6 + (k / 4) * 18 + (k % 2) * 60)
+		image.fill_rect(Rect2i(p.x, p.y, 20, 12), coussins[k % 4])
+		image.fill_rect(Rect2i(p.x + 2, p.y + 2, 16, 3), coussins[k % 4].lightened(0.25))
+	# Les jarres et les ballots, le long des murs.
+	for k in 3:
+		var j := Vector2i(int((2.2 + k * 0.7) * T), 3 * T + 6)
+		image.fill_rect(Rect2i(j.x + 2, j.y, 14, 24), Color("b86a3a"))
+		image.fill_rect(Rect2i(j.x, j.y + 6, 18, 12), Color("c87a48"))
+		image.fill_rect(Rect2i(j.x + 5, j.y - 3, 8, 4), Color("8a4a2a"))
+	for k in 4:
+		var b := Vector2i(int(9.4 * T) + (k % 2) * 26, 3 * T + 4 + (k / 2) * 14)
+		image.fill_rect(Rect2i(b.x, b.y, 24, 16), Color("c8b088") if k % 2 else Color("a89068"))
+		image.fill_rect(Rect2i(b.x + 11, b.y, 2, 16), Color("6a4a2a"))
+		image.fill_rect(Rect2i(b.x, b.y + 7, 24, 2), Color("6a4a2a"))
+	for x in range(2, 5):
+		bloque[3 * lw + x] = 1
+	for x in range(9, 11):
+		bloque[3 * lw + x] = 1
+
+
+## Le Grand Arbre : la salle est creusée dans le tronc. Le bois montre ses cernes, des racines courent
+## aux murs et au sol, des lanternes de la Sylve pendent, une table pousse d'une racine.
+func _grand_arbre() -> void:
+	for x in lw * T:
+		for y in range(0, 3 * T):
+			var cerne := int(Vector2(x - lw * T / 2.0, (y + 40) * 1.6).length()) % 9
+			image.set_pixel(x, y, Color("6a4628") if cerne < 6 else Color("553820"))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 79
+	# Des racines qui descendent des murs et serpentent au sol.
+	for k in 7:
+		var p := Vector2(rng.randf_range(8, lw * T - 8), 4.0)
+		var largeur := rng.randf_range(4, 8)
+		for i in 60:
+			var q := p + Vector2(rng.randf_range(-3, 3), 3.2)
+			image.fill_rect(Rect2i(int(q.x - largeur / 2), int(q.y), int(largeur), 4), Color("4a2e1a"))
+			image.fill_rect(Rect2i(int(q.x - largeur / 2), int(q.y), 2, 4), Color("7a5232"))
+			p = q
+			largeur = maxf(2.0, largeur - 0.08)
+			if p.y > 3 * T + 30:
+				break
+	for y in range(3 * T, lh * T):
+		for x in lw * T:
+			if (x * 13 + y * 7) % 389 == 0:
+				image.fill_rect(Rect2i(x, y, 3, 2), Color("5a8a3a"))     # de la mousse entre les lattes
+	# Les lanternes de la Sylve : un fil, une cage de bois, une lueur verte ou bleue.
+	for k in 5:
+		var lx := int((2 + k * 2.4) * T)
+		var ly := 30 + (k % 2) * 16
+		image.fill_rect(Rect2i(lx + 5, 0, 1, ly), Color("c8b48a"))
+		image.fill_rect(Rect2i(lx, ly, 12, 14), Color("5a3a20"))
+		image.fill_rect(Rect2i(lx + 2, ly + 2, 8, 10), Color("8ad8ff") if k % 2 else Color("a8f0a0"))
+		image.fill_rect(Rect2i(lx + 4, ly + 4, 4, 5), Color("f0fff0"))
+	# La table qui pousse d'une racine : un plateau rond, vivant, des feuilles dessus.
+	var c := Vector2i(lw * T / 2, int(5.8 * T))
+	for y in range(c.y - 22, c.y + 22):
+		for x in range(c.x - 56, c.x + 56):
+			var d := Vector2((x - c.x) / 54.0, (y - c.y) / 20.0).length()
+			if d < 1.0:
+				var bois := Color("7a5232") if int(d * 12) % 3 else Color("6a4628")
+				image.set_pixel(x, y, bois if d < 0.92 else Color("4a2e1a"))
+	for k in 6:
+		image.fill_rect(Rect2i(c.x - 40 + k * 15, c.y - 8 + (k % 2) * 8, 6, 4), Color("6aa84a"))
+	image.fill_rect(Rect2i(c.x - 8, c.y + 20, 16, 14), Color("4a2e1a"))
+	for y in range(c.y / T - 1, c.y / T + 1):
+		for x in range((c.x - 56) / T, (c.x + 56) / T + 1):
+			bloque[y * lw + x] = 1
 
 
 ## La Halle des Exilés : la carte de l'exil (l'Illgarde au nord-ouest, la Hurlante au sud-est, la route

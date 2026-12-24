@@ -1243,8 +1243,8 @@ func _process(_delta: float) -> void:
 
 ## Les portes qui s'ouvrent : chaque maison, la Halle d'Ambiosse, la capitainerie de Sablerive.
 func _lister_portes() -> void:
-	const DESERT := {"desert_maison": "maison", "desert_maison2": "maison2", "desert_capitainerie": "halle",
-		"elenwe_maison": "maison", "elenwe_maison2": "maison2", "elenwe_grand_arbre": "halle",
+	const DESERT := {"desert_maison": "maison", "desert_maison2": "maison2", "desert_capitainerie": "caravanserail",
+		"elenwe_maison": "maison", "elenwe_maison2": "maison2", "elenwe_grand_arbre": "grand_arbre",
 		"khazdur_maison": "maison", "khazdur_maison2": "maison2", "khazdur_hall": "hall_nain",
 		"azurea_maison": "maison", "azurea_maison2": "maison2", "azurea_tour": "tour_azur",
 		"nordhal_maison": "maison", "nordhal_maison2": "maison2", "nordhal_hall": "hall_nord",
@@ -1267,7 +1267,7 @@ func _lister_portes() -> void:
 					continue
 				genre = DESERT[str(b[3])]
 				case = Vector2i(b[1] + int(b[4]) / 2, b[2] + int(b[5]))
-				if genre in ["halle", "conclave", "houle", "hall_nord", "hall_nain", "tour_azur"]:
+				if genre in ["halle", "conclave", "houle", "hall_nord", "hall_nain", "tour_azur", "caravanserail", "grand_arbre"]:
 					lieu = "capitainerie"
 				elif genre == "tente":
 					lieu = "tente"
