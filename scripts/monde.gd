@@ -1577,9 +1577,16 @@ func _fin_epreuve(resultat: String, n: int, premier) -> void:
 		var gain: int = int(e["gain"]) if premiere else int(e["gain"]) / 4
 		quetes["pieces"] = int(quetes.get("pieces", 0)) + gain
 		if premiere:
-			var compte := "houles_gagnees" if n > 15 else "nords_gagnes" if n > 12 else "fils_gagnes" if n > 9 else ("enclumes_gagnees" if n > 6 else ("courses_gagnees" if n > 3 else "arenes_gagnees"))
+			var compte := "gardiens_gagnes" if n > 18 else "houles_gagnees" if n > 15 else "nords_gagnes" if n > 12 else "fils_gagnes" if n > 9 else ("enclumes_gagnees" if n > 6 else ("courses_gagnees" if n > 3 else "arenes_gagnees"))
 			quetes[compte] = int(quetes.get(compte, 0)) + 1
 		Style.jouer("quete", -2.0)
+		# La Ligue : le Gardien suivant s'avance aussitôt, sans soin entre deux.
+		if n >= 19 and n < 23 and int(quetes.get("ligue", 0)) == 1:
+			hud.dire("%s s'incline. Sans repos : %s s'avance." % [e["dresseur"], Arene.EPREUVES[n]["dresseur"]], "quete")
+			sauver()
+			await get_tree().create_timer(1.8).timeout
+			_epreuve(n + 1)
+			return
 		if n == 3 and premiere:
 			quetes["sceaux"] = int(quetes.get("sceaux", 0)) + 1
 			quetes["sceau_marcheurs"] = 1
@@ -1633,6 +1640,16 @@ func _fin_epreuve(resultat: String, n: int, premier) -> void:
 				"Elle détache de son cou un coquillage nacré, percé d'un trou, et le pose dans ta main :\nle Sceau de la Houle."])
 			hud.dire("Sceau de la Houle ! Niveau max. des créatures : %d. +%d pièces."
 				% [Regles.niveau_max(int(quetes["sceaux"])), gain], "quete")
+		elif n == 23:
+			quetes["ligue"] = 0
+			if premiere:
+				quetes["acte1"] = 1
+				await _cinematique(ScenesOvox.acte1(donnees), "aventure")
+				hud.dire("Fin du premier acte. Les marches de la Brèche t'attendent, au nord-est de l'Illgarde. +%d pièces." % gain, "quete")
+			else:
+				hud.dire("Les Gardiens s'inclinent de nouveau. Le feu du dais monte, blanc. +%d pièces." % gain, "piece")
+		elif n > 18:
+			hud.dire("%s s'incline devant le feu du dais. +%d pièces." % [e["dresseur"], gain], "piece")
 		elif n > 15:
 			hud.dire("Les marins tapent du pied sur le plancher : %s s'incline. +%d pièces." % [e["dresseur"], gain], "piece")
 		elif n > 12:
@@ -1645,6 +1662,11 @@ func _fin_epreuve(resultat: String, n: int, premier) -> void:
 			hud.dire("Le clan martèle le sol : %s s'incline. +%d pièces." % [e["dresseur"], gain], "piece")
 		else:
 			hud.dire("La foule se lève : %s est vaincu%s. +%d pièces." % [e["dresseur"], "e" if e.get("f", false) or e["dresseur"] == "Samira" else "", gain], "piece")
+	elif n > 18:
+		quetes["ligue"] = 0
+		hud.dire("Hesper relève tes créatures au feu du dais. La Ligue reprendra depuis Sarkan, quand tu voudras.", "potion")
+	elif n > 15:
+		hud.dire("Annaig relève tes créatures d'un bouillon d'algue. %s t'attend quand tu voudras." % e["dresseur"], "potion")
 	elif n > 12:
 		hud.dire("Ylva relève tes créatures près du grand feu. %s t'attend quand tu voudras." % e["dresseur"], "potion")
 	elif n > 9:

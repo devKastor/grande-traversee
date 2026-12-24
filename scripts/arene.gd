@@ -52,6 +52,17 @@ const EPREUVES := [
 	{"dresseur": "Nolwenn", "f": true, "gain": 200, "equipe": [["embrunelle", 32], ["pincegreve", 32], ["meduselle", 33]],
 		"regles": {"maree": true, "sans_potion": true,
 			"texte": "L'épreuve de la Houle : la marée, et ni potion ni remède. La mer ne fait pas de cadeau, elle reprend ce qu'elle donne."}},
+	# La Ligue du Conclave : les quatre Gardiens puis la Doyenne, à la suite, sans soin entre deux.
+	{"dresseur": "Sarkan", "gain": 150, "equipe": [["dunerale", 34], ["sabluisant", 35], ["sirocombre", 35]],
+		"regles": {"texte": "Le Gardien des sables : rien d'imposé. Le désert t'a déjà tout appris ; montre-le."}},
+	{"dresseur": "Iselde", "f": true, "gain": 160, "equipe": [["venturne", 35], ["brumeval", 35], ["ventrille", 36], ["ecaillon", 36]],
+		"regles": {"trois": true, "texte": "La Gardienne des vents : trois créatures, pas une de plus. On court mieux léger."}},
+	{"dresseur": "Brom", "gain": 170, "equipe": [["roccaille", 36], ["congere", 36], ["cornebise", 37]],
+		"regles": {"trois": true, "interdit": "air", "texte": "Le Gardien de la pierre : trois créatures, et pas de vent. Le vent n'a jamais rien bâti."}},
+	{"dresseur": "Vaëlle", "f": true, "gain": 180, "equipe": [["glyphelin", 36], ["lacrimel", 37], ["filandre", 37]],
+		"regles": {"trois": true, "interdit": "poison", "texte": "La Gardienne du Fil : trois créatures, et rien qui défasse. Pas de poison."}},
+	{"dresseur": "Hesper", "f": true, "gain": 300, "equipe": [["mantelac", 37], ["brumelaine", 37], ["gouttelune", 38], ["ondelin", 38]],
+		"regles": {"sans_potion": true, "texte": "La Doyenne : ni potion ni remède. Ce que tu as gardé jusqu'ici, c'est tout ce que tu as."}},
 ]
 const TEINTES_FOULE := ["b03a2e", "2e5fa8", "d9a23a", "4f8a3a", "7a3a8a", "e0d2b0", "3a2a22", "c86a2a"]
 const PEAUX := ["f1c9a0", "d9a77a", "a8744a", "7a4a2a"]

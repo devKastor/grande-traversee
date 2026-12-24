@@ -1,5 +1,7 @@
 # Hesper, Doyenne du Conclave, près du dais : ce qu'est le Conclave, les deux pierres sans Gardien.
 ~ debut
+[si acte1 == 1] => fini
+[si ligue_annoncee == 1] => pret
 Hesper: Approche. Laisse-moi voir tes sceaux… Oui. Six peuples. C'est rare.
 - Qu'est-ce que le Conclave ? => conclave
 - Pourquoi deux pierres sans Gardien ? => vides
@@ -17,6 +19,27 @@ Hesper: Leurs pierres attendent. Toi, tu portes leurs sceaux. C'est peut-être l
 => debut
 
 ~ suite
+set ligue_annoncee = 1
 Hesper: Maintenant, les Gardiens voudront te mesurer. Pas pour te faire tomber : pour savoir jusqu'où tu peux tenir.
-Hesper: Ce sera une longue épreuve. Les uns après les autres, sans repos entre deux. Prépare-toi bien. Nous t'appellerons quand le feu sera prêt.
+Hesper: Ce sera la Ligue du Conclave : Sarkan, Iselde, Brom, Vaëlle, puis moi. Les uns après les autres, sans soin entre deux.
+Hesper: Si tu tombes, tout recommence depuis Sarkan. Soigne tes créatures, emplis ton sac, et reviens me voir quand tu seras prêt.
 => FIN
+
+~ pret
+Hesper: Le feu est prêt. Les Gardiens aussi. Et toi ?
+- Je suis prêt. Que la Ligue commence. => ligue
+- Pourquoi deux pierres sans Gardien ? => vides
+- Pas encore. => FIN
+
+~ ligue
+set ligue = 1
+set defi = 19
+Hesper: Sarkan, avance. Que le désert parle le premier.
+=> FIN
+
+~ fini
+Hesper: Le feu se souvient de toi. Les six pierres aussi.
+Hesper: Les marches de la Brèche, au nord-est. Ovox l'a dit ; je n'en sais pas davantage. Personne n'y va, et personne n'en revient changé de la même façon.
+- Rejouer la Ligue. => ligue
+- Pourquoi deux pierres sans Gardien ? => vides
+- À plus tard. => FIN

@@ -238,8 +238,10 @@ func _ready() -> void:
 		if "--course" in args:
 			# Lance l'épreuve n de la Course des Vents, en plein air ; --gagner la donne gagnée.
 			m.equipe = [{"id": "venturne", "niveau": 18}, {"id": "brumeval", "niveau": 18}, {"id": "herbeline", "niveau": 17}, {"id": "sinuherbe", "niveau": 17}]
-			m.quetes["sceaux"] = 1 if int(args[args.find("--course") + 1]) <= 6 else (2 if int(args[args.find("--course") + 1]) <= 9 else (3 if int(args[args.find("--course") + 1]) <= 12 else (4 if int(args[args.find("--course") + 1]) <= 15 else 5)))
+			m.quetes["sceaux"] = 1 if int(args[args.find("--course") + 1]) <= 6 else (2 if int(args[args.find("--course") + 1]) <= 9 else (3 if int(args[args.find("--course") + 1]) <= 12 else (4 if int(args[args.find("--course") + 1]) <= 15 else (5 if int(args[args.find("--course") + 1]) <= 18 else 6))))
 			m._former_equipe()
+			if "--ligue" in args:
+				m.quetes["ligue"] = 1
 			var n := int(args[args.find("--course") + 1])
 			m._epreuve(n)
 			await get_tree().create_timer(6.0).timeout
@@ -250,10 +252,12 @@ func _ready() -> void:
 				cb.fini.emit("victoire")
 				cb.queue_free()
 				await get_tree().create_timer(10.5).timeout
+				if m.combat != null and m.combat.get("epreuve") != null:
+					print("ENCHAINE ENNEMI=", m.combat.ennemi["nom"], " DRESSEUR=", m.combat.epreuve.get("dresseur"))
 				print("SCEAUX=", m.quetes.get("sceaux"), " COURSES=", m.quetes.get("courses_gagnees"), " VENTS=", m.quetes.get("sceau_vents"),
 					" ENCLUMES=", m.quetes.get("enclumes_gagnees"), " ENCLUME=", m.quetes.get("sceau_enclume"),
 					" FILS=", m.quetes.get("fils_gagnes"), " FIL=", m.quetes.get("sceau_fil"),
-					" NORDS=", m.quetes.get("nords_gagnes"), " NORD=", m.quetes.get("sceau_nord"), " HOULES=", m.quetes.get("houles_gagnees"), " HOULE=", m.quetes.get("sceau_houle"))
+					" NORDS=", m.quetes.get("nords_gagnes"), " NORD=", m.quetes.get("sceau_nord"), " HOULES=", m.quetes.get("houles_gagnees"), " HOULE=", m.quetes.get("sceau_houle"), " GARDIENS=", m.quetes.get("gardiens_gagnes"), " ACTE1=", m.quetes.get("acte1"))
 		await _capturer(args[args.find("--capture-monde") + 1])
 		return
 	if "--capture-dialogue" in args:

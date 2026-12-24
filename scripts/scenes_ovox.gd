@@ -91,3 +91,35 @@ static func traversee(aventurier: Dictionary, cogue: Texture2D) -> Array:
 		{"dit": "Le voyage vers l'Illgarde n'est pas encore tracé. Bastien vire de bord : il te ramènera quand la route sera prête."},
 		{"noir": 1.0},
 	]
+
+
+const HESPER := {"nom": "Hesper", "sexe": "femme", "classe": "pretre", "peau": "taupe", "coiffure": "ch_chignon",
+	"cheveux": "white", "yeux": "gray", "barbe": "", "tenue": "white", "style": "normale", "fantaisie": ""}
+
+
+## La fin du premier acte : la Doyenne s'incline, le feu du dais monte, Ovox paraît au Conclave.
+static func acte1(aventurier: Dictionary) -> Array:
+	var nom: String = aventurier["nom"]
+	return [
+		{"fond": ["0a0814", "2a1a20"]},
+		{"etoiles": true},
+		{"acteur": "hesper", "apparence": HESPER, "x": 0.64, "dir": 1},
+		{"acteur": "moi", "apparence": aventurier, "x": 0.4, "dir": 3},
+		{"acteur": "ovox", "apparence": OVOX, "x": 0.52, "y": 0.5, "dir": 2, "echelle": 3.6, "cache": true, "halo": true},
+		{"jour": 1.2},
+		{"qui": "Hesper", "dit": "Quatre Gardiens, et moi. Tu as tenu, %s. Le Conclave n'avait pas vu cela depuis l'ouverture de la Brèche." % nom},
+		{"dit": "Le feu du dais monte d'un coup, blanc, jusqu'aux étoiles. Les Gardiens reculent d'un pas."},
+		{"eclair": true},
+		{"apparait": "ovox"},
+		{"qui": "Ovox", "dit": "Six peuples réunis autour d'un seul feu. Je me souviens de la dernière fois. Il y a très longtemps."},
+		{"qui": "Ovox", "dit": "Tu ne t'es pas battu pour gagner, %s. Tu as voyagé, et les peuples t'ont reconnu. C'est pour cela que tu es fort." % nom},
+		{"cercle": true},
+		{"qui": "Ovox", "dit": "Mais regarde au nord-est, là où la terre devient grise. La Brèche ne dort pas. Elle s'élargit."},
+		{"qui": "Ovox", "dit": "Les marches de la Brèche t'attendent. Ce que tu y trouveras, je ne peux pas te le dire. Pas encore."},
+		{"cercle": false},
+		{"part": "ovox"},
+		{"pause": 0.8},
+		{"qui": "Hesper", "dit": "Va. Le Conclave gardera le feu pour toi. Et quand tu reviendras, les six pierres se souviendront de ton nom."},
+		{"noir": 1.4},
+		{"dit": "Fin du premier acte."},
+	]
