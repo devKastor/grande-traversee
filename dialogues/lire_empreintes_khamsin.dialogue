@@ -1,0 +1,9 @@
+# L'écaille tombée : au bout des empreintes de Khamsin, dans les dunes du nord de Sablerive.
+~ debut
+L'écaille tombée: Une écaille grande comme une main ouverte, couleur de mer sous le soleil. Elle est encore tiède.
+L'écaille tombée: Tout autour, le sable a fondu en verre, par plaques : il s'est posé ici, et il a soufflé.
+L'écaille tombée: Sur le bord, la couleur s'en va. Une frange grise, terne, comme une braise qui ne chauffe plus.
+[si puits_sec == 2] L'écaille tombée: Le même gris que la bête du vieux puits. Le paria aussi le porte, sans le savoir, ou en le sachant trop bien.
+L'écaille tombée: Les vieux de Sablerive disent qu'un dragon qui perd une écaille en perd le souvenir. Lequel, celui-ci ?
+L'écaille tombée: Au nord-est, le ciel est vide. Il ne t'a pas attendu. Ou bien il voulait que tu trouves ceci.
+=> FIN

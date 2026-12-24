@@ -183,6 +183,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	_poser_recoltes()
 	_poser_forge()
 	_poser_puits()
+	_poser_empreintes()
 	_lister_portes()
 	_reperes()
 	_poser_creatures()
@@ -973,6 +974,12 @@ func _cible(q: Dictionary) -> Vector2:
 			for o in objets:
 				if is_instance_valid(o) and o.compteur == compteur and joueur.position.distance_to(o.position) < joueur.position.distance_to(meilleur):
 					meilleur = o.position
+		"empreintes" when region == "sablerive":    # l'empreinte suivante, puis l'écaille
+			var n := int(quetes.get("empreintes_suivies", 0))
+			if n < _empreintes.size():
+				return _empreintes[n].position
+			if _ecaille_tombee != null:
+				return _ecaille_tombee.position
 		"coquilles" when region == "sablerive":    # les coquillages dorment dans le fer : au filon prêt le plus proche
 			for r in recoltes:
 				if r.def[0] == "fer" and r.pret() and joueur.position.distance_to(r.position) < joueur.position.distance_to(meilleur):
@@ -1584,6 +1591,11 @@ func _fin_dialogue() -> void:
 		_ouvrir_atelier(quel)
 	if int(quetes.get("forge", 0)) == 2 and int(_avant_dialogue.get("forge", 0)) == 1:
 		_batir_forge()
+	if quetes.has("lu_conte_fadil") and not quetes.has("empreintes"):    # au sortir du conte : les dunes du nord
+		quetes["empreintes"] = 1
+		hud.dire("Nouvelle quête : Les empreintes de Khamsin  (J : journal)", "quete")
+		Style.jouer("quete", -4.0)
+		_poser_empreintes()
 	if int(quetes.get("coquilles", 0)) == 2 and int(_avant_dialogue.get("coquilles", 0)) == 1:
 		Equipement.ajouter(aventurier_etat, "collier_coquilles")
 		hud.dire("Dagna t'offre un Collier de coquilles (I : équipement).", "quete")
@@ -1819,6 +1831,7 @@ func _process(_delta: float) -> void:
 	_reposer_ranch(_delta)
 	_vivre_terres_grises()
 	_vivre_puits()
+	_vivre_empreintes()
 	_compter_pas()
 	_coupe = maxf(0.0, _coupe - _delta)
 	joueur.bloque = dialogue.visible or hud.ouvert() or combat != null or _coupe > 0.0
@@ -2936,6 +2949,90 @@ func _vivre_puits() -> void:
 		quetes["especes_vues"] = int(quetes.get("especes_vues", 0)) + 1
 	hud.dire("Du fond monte un cliquetis de pattes. Une lueur violette, là où il devrait y avoir de l'eau.", "lieu")
 	_rencontre(c)
+
+
+# ------------------------------------------------------------------ Les empreintes de Khamsin
+
+## Trois empreintes vers le nord-est des dunes, puis l'écaille tombée (fractions de la carte de Sablerive).
+const EMPREINTES := [Vector2(0.42, 0.3), Vector2(0.52, 0.21), Vector2(0.61, 0.13)]
+const ECAILLE_TOMBEE := Vector2(0.67, 0.07)
+const MOTS_EMPREINTES := ["Une empreinte grande comme un bouclier. Trois doigts, trois griffes. Elle file vers le nord-est.",
+	"Une autre, plus loin. Le vent ne l'a pas encore effacée : c'était cette nuit.",
+	"La troisième, plus profonde. Il a pris son élan ici. Quelque chose brille un peu plus haut."]
+var _empreintes: Array = []       # Sprite2D, dans l'ordre du pas
+var _ecaille_tombee: Sprite2D = null
+
+
+func _case_libre_pres(n: Vector2) -> Vector2:
+	var c := Vector2i(int(ile.W * n.x), int(ile.H * n.y))
+	for r in 6:
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				var p: Vector2 = Vector2(c + Vector2i(dx, dy)) * ile.T + Vector2(16, 22)
+				if joueur._libre(p):
+					return p
+	return Vector2(c) * ile.T + Vector2(16, 22)
+
+
+## Après le conte de Fadil : les empreintes dans le sable (sous les pieds, avant les entités), une à la fois.
+func _poser_empreintes() -> void:
+	for s in _empreintes:
+		s.queue_free()
+	_empreintes.clear()
+	if _ecaille_tombee != null:
+		_ecaille_tombee.queue_free()
+		_ecaille_tombee = null
+	if region != "sablerive" or int(quetes.get("empreintes", 0)) != 1:
+		return
+	var n := int(quetes.get("empreintes_suivies", 0))
+	for k in EMPREINTES.size():
+		var s := _sprite_tuile("empreinte_dragon")
+		s.offset = Vector2.ZERO
+		s.position = _case_libre_pres(EMPREINTES[k])
+		s.rotation = deg_to_rad(35.0)    # les doigts vers le nord-est, là où il est parti
+		s.visible = k <= n
+		add_child(s)
+		move_child(s, entites.get_index())
+		_empreintes.append(s)
+	_ecaille_tombee = Sprite2D.new()
+	_ecaille_tombee.texture = Style.icone("ecaille")
+	_ecaille_tombee.position = _case_libre_pres(ECAILLE_TOMBEE)
+	_ecaille_tombee.visible = n >= EMPREINTES.size()
+	add_child(_ecaille_tombee)
+	move_child(_ecaille_tombee, entites.get_index())
+	var tw := _ecaille_tombee.create_tween().set_loops()    # elle accroche le soleil, par éclats
+	tw.tween_property(_ecaille_tombee, "modulate", Color(1.6, 1.6, 1.6), 0.5)
+	tw.tween_property(_ecaille_tombee, "modulate", Color.WHITE, 0.9)
+
+
+func _vivre_empreintes() -> void:
+	if _empreintes.is_empty() or dedans != null or combat != null or dialogue.visible or int(quetes.get("empreintes", 0)) != 1:
+		return
+	var n := int(quetes.get("empreintes_suivies", 0))
+	if n < _empreintes.size():
+		if joueur.position.distance_to(_empreintes[n].position) < 48.0:
+			quetes["empreintes_suivies"] = n + 1
+			hud.dire("%s (%d/3)" % [MOTS_EMPREINTES[n], n + 1], "journal")
+			Style.jouer("quete", -10.0)
+			var suite: Sprite2D = _empreintes[n + 1] if n + 1 < _empreintes.size() else _ecaille_tombee
+			suite.modulate.a = 0.0
+			suite.visible = true
+			create_tween().tween_property(suite, "modulate:a", 1.0, 1.2)
+	elif _ecaille_tombee != null and joueur.position.distance_to(_ecaille_tombee.position) < 40.0:
+		if not Sac.peut_ajouter(quetes, "sac_ecaille"):
+			hud.dire("Une écaille de Khamsin, à moitié enfouie. Ton sac est plein : fais-y de la place.", "sac")
+			return
+		quetes["sac_ecaille"] = int(quetes.get("sac_ecaille", 0)) + 1
+		quetes["empreintes_suivies"] = 4
+		quetes["empreintes"] = 2
+		_ecaille_tombee.queue_free()
+		_ecaille_tombee = null
+		for s in _empreintes:
+			create_tween().tween_property(s, "modulate:a", 0.0, 3.0)    # le vent reprend ses droits
+		Style.jouer("ramasser", -4.0)
+		hud.dire("Écaille de Khamsin × 1. Quête accomplie : Les empreintes de Khamsin", "quete")
+		_lire([0, 0, "empreintes_khamsin", "L'écaille tombée"])
+		sauver()
 
 
 func _batir_forge() -> void:

@@ -418,6 +418,14 @@ func _ready() -> void:
 			for kv in args[args.find("--etat") + 1].split(","):
 				var p: PackedStringArray = kv.split("=")
 				m.quetes[p[0]] = int(p[1])
+		if "--empreintes" in args:     # avec --etat empreintes=1,empreintes_suivies=N : près de la suivante (ou sur l'écaille)
+			m._poser_empreintes()
+			var n := int(m.quetes.get("empreintes_suivies", 0))
+			var cible: Vector2 = m._empreintes[n].position if n < 3 else m._ecaille_tombee.position
+			m.joueur.position = cible + (Vector2.ZERO if "--ramasser" in args else Vector2(-150, 60))
+			m._camera(true)
+			await get_tree().create_timer(1.5).timeout
+			print("SUIVIES=", m.quetes.get("empreintes_suivies"), " QUETE=", m.quetes.get("empreintes"), " ECAILLES=", m.quetes.get("sac_ecaille"))
 		if "--pas" in args:     # la route du sel apprise : l'aventurier va du souk au puits, case par case
 			for i in 10:
 				await get_tree().process_frame
