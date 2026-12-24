@@ -1,0 +1,16 @@
+# Lucan, éclaireur, à l'entrée des marches de la Brèche : l'accueil, et le retour vers le Conclave.
+~ debut
+Lucan: Parle bas. Ici, on ne sait jamais ce qui écoute. Le campement est au nord, derrière la palissade.
+- Qu'y a-t-il plus loin ? => loin
+- Ramène-moi au Conclave. => retour
+- Merci. => FIN
+
+~ loin
+Lucan: Les terres grises, d'abord. Rien n'y pousse, mais rien n'y meurt tout à fait non plus. Puis les fissures, au nord : là, l'Envers affleure.
+Lucan: Ne touche pas à la lueur violette. Ni avec les mains, ni avec l'envie.
+=> debut
+
+~ retour
+set breche = 1
+Lucan: Suis-moi. Et ne te retourne pas avant d'avoir revu de l'herbe verte.
+=> FIN

@@ -1,0 +1,126 @@
+[
+ {
+  "id": "lucan",
+  "nom": "Lucan",
+  "role": "éclaireur, guide des marches",
+  "lieu": [
+   "entree",
+   2,
+   -1
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "archer",
+   "peau": "amber",
+   "coiffure": "ch_queue",
+   "cheveux": "dark_brown",
+   "yeux": "green",
+   "barbe": "barbe_courte",
+   "tenue": "gray",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Calme, attentif, il parle à voix basse.",
+  "raison": "Ramener tout le monde vivant au Conclave.",
+  "quotidien": "Il attend à l'entrée des marches ceux qui arrivent, et raccompagne ceux qui repartent.",
+  "salut": "Parle bas. Ici, on ne sait jamais ce qui écoute.",
+  "secours": [
+   "Le campement est au nord, derrière la palissade.",
+   "Je te ramène au Conclave quand tu veux."
+  ]
+ },
+ {
+  "id": "garance",
+  "nom": "Garance",
+  "role": "cheffe des éclaireurs",
+  "lieu": [
+   "feu",
+   0,
+   2
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "paladin",
+   "peau": "light",
+   "coiffure": "ch_carre",
+   "cheveux": "red",
+   "yeux": "gray",
+   "barbe": "",
+   "tenue": "maroon",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Directe, épuisée, inébranlable.",
+  "raison": "Savoir jusqu'où la Brèche s'étend, et pourquoi elle grandit.",
+  "quotidien": "Elle compte ses éclaireurs chaque soir, autour du feu.",
+  "salut": "Une recrue du Conclave ? Bien. Il m'en manque trois depuis la lune dernière.",
+  "secours": [
+   "Personne ne dépasse les fissures seul.",
+   "Le feu reste allumé toute la nuit. Toujours."
+  ]
+ },
+ {
+  "id": "tilda",
+  "nom": "Tilda",
+  "role": "cartographe des éclaireurs",
+  "lieu": [
+   "tour",
+   2,
+   1
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "mage",
+   "peau": "olive",
+   "coiffure": "ch_bouclee",
+   "cheveux": "black",
+   "yeux": "brown",
+   "barbe": "",
+   "tenue": "teal",
+   "style": "normale",
+   "fantaisie": "oreilles_elfiques"
+  },
+  "personnalite": "Méticuleuse, inquiète, elle dessine pour ne pas penser.",
+  "raison": "Tracer la carte de ce qui change.",
+  "quotidien": "Elle redessine chaque matin la carte des fissures : elle n'est jamais la même.",
+  "salut": "Ne marche pas sur mes croquis. Ils sont déjà faux de toute façon.",
+  "secours": [
+   "Les fissures bougent. Pas beaucoup. Assez.",
+   "La tour voit loin, quand le brouillard veut bien."
+  ]
+ },
+ {
+  "id": "merrick",
+  "nom": "Merrick",
+  "role": "vieux soldat",
+  "lieu": [
+   "camp",
+   -5,
+   1
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barbare",
+   "peau": "brown",
+   "coiffure": "ch_rase",
+   "cheveux": "gray",
+   "yeux": "brown",
+   "barbe": "barbe_pleine",
+   "tenue": "brown",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Bourru, superstitieux, généreux.",
+  "raison": "Que les jeunes reviennent. Lui, il a déjà assez vu.",
+  "quotidien": "Il affûte des pieux pour la palissade, en marmonnant des prières.",
+  "salut": "Touche du bois. Du vrai bois, pas ces troncs gris.",
+  "secours": [
+   "Les arbres sont morts debout. Ils ne tombent pas. C'est ça qui est pire.",
+   "Une ronce qui luit ne se cueille pas. On me l'a appris tard."
+  ]
+ }
+]

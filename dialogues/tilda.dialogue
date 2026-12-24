@@ -1,0 +1,16 @@
+# Tilda, cartographe des éclaireurs, au pied de la tour : la carte qui change.
+~ debut
+Tilda: Ne marche pas sur mes croquis. Ils sont déjà faux de toute façon.
+- Pourquoi faux ? => faux
+- Que voit-on de la tour ? => tour
+- Pardon. => FIN
+
+~ faux
+Tilda: Parce que les fissures bougent. Un pas par nuit, parfois deux. Toujours vers le sud. Toujours vers nous.
+Tilda: Hier, j'en ai compté quarante-six. Ce matin, quarante-sept. Je recompte demain.
+=> debut
+
+~ tour
+Tilda: Les terres grises, jusqu'à l'horizon. Et au nord, quand le brouillard se lève, une lueur. Plus grosse que les autres. Comme un cœur qui bat.
+Tilda: Les disparus sont partis vers elle. Je n'aime pas cette lueur.
+=> debut

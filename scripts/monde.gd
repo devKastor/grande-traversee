@@ -48,6 +48,7 @@ const REGIONS := {
 	"nordhal": ["res://scripts/nordhal.gd", "res://donnees/pnj_nordhal.json"],
 	"septmers": ["res://scripts/septmers.gd", "res://donnees/pnj_septmers.json"],
 	"conclave": ["res://scripts/conclave.gd", "res://donnees/pnj_conclave.json"],
+	"marches": ["res://scripts/marches.gd", "res://donnees/pnj_marches.json"],
 }
 
 var region := "hurlante"
@@ -717,6 +718,8 @@ func _voyager(dest: String) -> void:
 		partie["arrivee"] = {"septmers": "lac", "conclave": "tour"}.get(region_avant, "borne")
 	elif dest == "conclave":
 		partie["arrivee"] = "porte"
+	elif dest == "marches":
+		partie["arrivee"] = "entree"
 	elif dest == "septmers":
 		partie["arrivee"] = "route"
 	elif dest == "orvent":
@@ -735,9 +738,12 @@ func _voyager(dest: String) -> void:
 		"azurea": "La route des crêtes descend vers un lac qui luit. Au bord, une tour blanche : Azuréa.",
 		"nordhal": "Passé le cairn, le vent change de voix. Une fumée monte au-dessus des sapins : le Nordhal.",
 		"septmers": "Trois jours de route vers l'est. L'air sent le sel ; au bout des landes, la mer : la côte des Sept Mers.",
-		"conclave": "Ansel ouvre la porte avec les six sceaux. Une allée de feux monte vers un plateau : le Conclave des Gardiens."}
+		"conclave": "Ansel ouvre la porte avec les six sceaux. Une allée de feux monte vers un plateau : le Conclave des Gardiens.",
+		"marches": "Quatre jours vers le nord-est. L'herbe perd sa couleur, puis les oiseaux se taisent : les marches de la Brèche."}
 	if dest == "khazdur" and region_avant == "nordhal":
 		m.hud.dire("Eskil te raccompagne jusqu'au cairn, sans un mot. Les Monts, de nouveau.", "lieu")
+	elif dest == "conclave" and region_avant == "marches":
+		m.hud.dire("Ansel t'attend à la porte. Il ne demande rien ; il regarde tes mains, puis tes yeux.", "lieu")
 	elif dest == "azurea" and region_avant == "conclave":
 		m.hud.dire("Ansel te ramène au pied de la Tour d'Azur. Derrière toi, la porte se referme sans bruit.", "lieu")
 	elif dest == "azurea" and region_avant == "septmers":
@@ -782,7 +788,7 @@ func _cinematique(etapes: Array, piste := "rite") -> void:
 ## La piste de chaque coin de l'île ; le large garde celle d'où l'on vient.
 func _piste_zone(z: int) -> String:
 	match z:
-		Ile.Zone.AMBIOSSE, Ile.Zone.ORVENT, Ile.Zone.ELENWE, Ile.Zone.KHAZDUR, Ile.Zone.AZUREA, Ile.Zone.NORDHAL, Ile.Zone.SEPTMERS, Ile.Zone.CONCLAVE: return "village"
+		Ile.Zone.AMBIOSSE, Ile.Zone.ORVENT, Ile.Zone.ELENWE, Ile.Zone.KHAZDUR, Ile.Zone.AZUREA, Ile.Zone.NORDHAL, Ile.Zone.SEPTMERS, Ile.Zone.CONCLAVE, Ile.Zone.CAMP_ECLAIREURS: return "village"
 		Ile.Zone.SABLERIVE, Ile.Zone.PALMERAIE, Ile.Zone.NEFRA: return "desert"
 		Ile.Zone.DUNES, Ile.Zone.DENTS_ROUGES, Ile.Zone.OUED, Ile.Zone.GRAND_ERG, Ile.Zone.ROCS_KHAMSIN: return "dunes"
 		Ile.Zone.SUD, Ile.Zone.LISIERE_ELENWE, Ile.Zone.SYLVE_PROFONDE, Ile.Zone.CLAIRIERES: return "jungle"
@@ -1031,6 +1037,9 @@ func _fin_dialogue() -> void:
 	elif int(quetes.get("nord", 0)) == 1:
 		quetes["nord"] = 0
 		_voyager("nordhal" if region == "khazdur" else "khazdur")
+	elif int(quetes.get("breche", 0)) == 1:
+		quetes["breche"] = 0
+		_voyager("marches" if region == "conclave" else "conclave")
 	elif int(quetes.get("cercle", 0)) == 1:
 		quetes["cercle"] = 0
 		_voyager("conclave" if region == "azurea" else "azurea")

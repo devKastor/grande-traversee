@@ -14,10 +14,11 @@ const BLOCS := [
 	["azurea", "Azuréa", "Arcanistes", Vector2(470, 112)],
 	["nordhal", "Nordhal", "Guerriers du Nord", Vector2(214, 40)],
 	["septmers", "Côte des Sept Mers", "Gens de la Houle", Vector2(528, 176)],
+	["marches", "Marches de la Brèche", "les éclaireurs", Vector2(392, 44)],
 ]
 ## Le Conclave des Gardiens, là où se touchent les Steppes, les Dunes et Azuréa.
 const CONCLAVE := Vector2(372, 150)
-const OUVERTS := ["hurlante", "sablerive", "nefra", "orvent", "elenwe", "khazdur", "azurea", "nordhal", "septmers"]
+const OUVERTS := ["hurlante", "sablerive", "nefra", "orvent", "elenwe", "khazdur", "azurea", "nordhal", "septmers", "marches"]
 const ECHELLE := 1.25
 
 

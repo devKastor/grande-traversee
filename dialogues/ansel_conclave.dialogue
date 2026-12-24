@@ -3,6 +3,7 @@
 Ansel: Te voici au Conclave des Gardiens. L'allée des feux mène au dais ; la Doyenne t'y attend.
 - Qui sont les Gardiens ? => qui
 - Ramène-moi à Azuréa. => retour
+- Mène-moi aux marches de la Brèche. => marches
 - Merci. => FIN
 
 ~ qui
@@ -13,4 +14,15 @@ Ansel: Chacun se tient près de la pierre de son peuple. Deux pierres n'ont pas 
 ~ retour
 set cercle = 1
 Ansel: Comme tu voudras. La porte te reconnaîtra, maintenant.
+=> FIN
+
+~ marches
+[si acte1 == 1] => partir
+Ansel: Les marches ? Personne n'y va sans l'accord du Conclave. Gagne d'abord sa confiance : la Doyenne te dira quand.
+=> FIN
+
+~ partir
+Ansel: Ovox l'a dit devant le feu. Le Conclave ne retient pas ceux qu'il a envoyés.
+Ansel: Lucan t'attendra à l'entrée des marches. Écoute-le : il est le seul à en revenir chaque fois.
+set breche = 1
 => FIN

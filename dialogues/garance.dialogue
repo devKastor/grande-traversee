@@ -1,0 +1,21 @@
+# Garance, cheffe des éclaireurs, au feu du campement : ce que sont les marches, et ce qu'elle cherche.
+~ debut
+Garance: Une recrue du Conclave ? Bien. Il m'en manque trois depuis la lune dernière.
+- Que faites-vous ici ? => eclaireurs
+- Qu'est-ce que la Brèche ? => breche
+- Où sont tes éclaireurs disparus ? => disparus
+- À plus tard. => FIN
+
+~ eclaireurs
+Garance: Nous regardons. Nous notons. Nous reculons la palissade quand les fissures avancent. C'est tout ce qu'on sait faire, et on le fait bien.
+Garance: Chaque peuple nous envoie quelqu'un. Personne ne reste longtemps.
+=> debut
+
+~ breche
+Garance: Une déchirure dans le monde, ouverte il y a longtemps. Ce qui passe à travers en revient… défait. Les bêtes, la terre, les gens parfois.
+Garance: Et ça donne envie. C'est le pire. On regarde la lueur, et on a envie de la prendre. Ceux qui la prennent en gardent la marque.
+=> debut
+
+~ disparus
+Garance: Vers les fissures, au nord. Partis voir de plus près. Tilda a leur dernier croquis. Moi, j'ai leurs noms. J'aimerais avoir plus.
+=> debut

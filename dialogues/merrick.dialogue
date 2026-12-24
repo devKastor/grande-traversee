@@ -1,0 +1,15 @@
+# Merrick, vieux soldat du campement.
+~ debut
+Merrick: Touche du bois. Du vrai bois, pas ces troncs gris.
+- Pourquoi ? => bois
+- Tu es là depuis longtemps ? => longtemps
+- Au revoir. => FIN
+
+~ bois
+Merrick: Les arbres d'ici sont morts debout. Ils ne tombent pas, ils ne pourrissent pas. Ils attendent. Je n'aime pas les choses qui attendent.
+=> debut
+
+~ longtemps
+Merrick: Douze hivers. J'ai vu la palissade reculer quatre fois. La prochaine fois, on la recule jusqu'au Conclave, peut-être.
+Merrick: Mais tant qu'il y a des jeunes comme toi pour venir, je reste. Il faut bien quelqu'un pour leur dire où ne pas marcher.
+=> debut
