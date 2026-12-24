@@ -140,6 +140,8 @@ static func force_dragon(sceaux: int) -> float:
 ## Le repos au ranch : une créature blessée y reprend ses forces seule, toute sa vie en REPOS_PLEIN secondes.
 ## Le temps compte aussi quand le jeu est fermé : le ranch vit sans l'aventurier.
 const REPOS_PLEIN := 600.0
+## La part d'expérience des créatures de l'équipe restées hors du combat.
+const PART_EQUIPE := 0.5
 static func reposer(entree: Dictionary, fiche: Dictionary, secondes: float) -> void:
 	if not entree.has("pv") or secondes <= 0.0:
 		return

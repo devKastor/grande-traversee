@@ -25,6 +25,7 @@ var _fin := ""
 ## Vide pour une rencontre sauvage. Dans l'arène, seules les créatures se battent.
 var epreuve: Dictionary = {}
 var _vaincus := 0
+var _participants: Array = []   # les créatures entrées en combat : elles gagnent l'expérience pleine
 
 var scene: Node2D
 var vue_ennemi
@@ -250,6 +251,8 @@ func _montrer_ennemi() -> void:
 
 
 func _montrer_actif() -> void:
+	if not _participants.has(actif):
+		_participants.append(actif)
 	if vue_actif:
 		vue_actif.queue_free()
 	var taille := get_viewport().get_visible_rect().size
@@ -792,11 +795,17 @@ func _terminer() -> void:
 			gain = int(gain * 0.75)   # la marque de la Brèche : moins d'expérience
 		var monte: Array = []
 		var plafond := R.niveau_max(int(monde.quetes.get("sceaux", 0)))
-		for c in ([actif] if not epreuve.is_empty() else [actif, heros]):
+		# Une équipe reste une équipe : celles qui ont combattu gagnent tout, les autres la moitié.
+		# L'aventurier gagne tout, sauf dans une épreuve, qui ne regarde que les créatures.
+		var reste := int(gain * R.PART_EQUIPE)
+		var qui: Array = equipe.duplicate()
+		if epreuve.is_empty():
+			qui.append(heros)
+		for c in qui:
 			if c["pv"] <= 0 and c != heros:
 				continue
 			var entree: Dictionary = c["entree"] if c.has("entree") else monde.aventurier_etat
-			entree["xp"] = int(entree.get("xp", 0)) + gain
+			entree["xp"] = int(entree.get("xp", 0)) + (gain if c == heros or _participants.has(c) else reste)
 			if c != heros and int(entree["niveau"]) >= plafond:
 				# Les sceaux des peuples fixent la limite de niveau des créatures.
 				entree["xp"] = mini(int(entree["xp"]), R.seuil(int(entree["niveau"])) - 1)
@@ -811,8 +820,9 @@ func _terminer() -> void:
 				if c == heros:
 					entree["points"] = int(entree.get("points", 0)) + R.POINTS_PAR_NIVEAU
 					monte.append(Touches.texte("%d points d'attribut à répartir : touche {aventurier}.") % R.POINTS_PAR_NIVEAU)
-		await _dire("Victoire ! Chacun gagne %d points d'expérience." % gain if _fin == "victoire"
-			else "Tu gagnes %d points d'expérience." % gain)
+		var repos := equipe.filter(func(c): return c["pv"] > 0 and not _participants.has(c)).size()
+		await _dire(("Victoire ! " if _fin == "victoire" else "") + "Ceux qui ont combattu gagnent %d points d'expérience" % gain
+			+ (", le reste de l'équipe %d." % reste if repos > 0 else "."))
 		for m in monte:
 			Style.jouer("quete", -6.0)
 			await _dire(m)

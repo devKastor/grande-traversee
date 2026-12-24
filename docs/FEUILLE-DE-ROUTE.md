@@ -216,3 +216,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-23 : bouton « Soigner (N) » dans l'onglet Équipe : une potion du sac rend 25 points de vie à la créature choisie, comme en combat ; grisé si elle est en pleine forme ou si le sac est vide.
 - 2026-12-23 : repos au ranch : une créature blessée laissée au ranch reprend toute sa vie en 10 minutes, jeu fermé compris (heure gardée dans la sauvegarde).
 - 2026-12-23 : tâche 82, onglet « Lectures » du journal : objets examinés rangés par région (régions inconnues masquées), compte des objets lus, un clic relit le texte.
+- 2026-12-23 : expérience d'équipe : celles qui ont combattu gagnent tout, le reste de l'équipe debout la moitié (PART_EQUIPE), l'aventurier tout (sauf en épreuve).

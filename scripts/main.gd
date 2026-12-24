@@ -399,6 +399,12 @@ func _ready() -> void:
 			if "--fiche-eq" in args:
 				m.combat._fiche_creature(m.combat.equipe[1])
 				await get_tree().create_timer(0.3).timeout
+		if "--victoire" in args:     # victoire d'office : l'expérience de chacun, combattante ou non
+			await get_tree().create_timer(1.0).timeout
+			m.combat._fin = "victoire"
+			m.combat._terminer()
+			await get_tree().create_timer(1.2).timeout
+			print("XP ", m.equipe.map(func(e): return [e["id"], e.get("xp", 0)]), " heros=", m.aventurier_etat.get("xp", 0))
 		if "--fin" in args:
 			await get_tree().create_timer(9.0).timeout
 			print("FIN combat=", m.combat, " equipe=", m.equipe, " heros=", m.aventurier_etat, " sauvages=", m.sauvages.size())
