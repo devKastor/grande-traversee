@@ -28,6 +28,7 @@ func _init() -> void:
 	_places_sac()
 	_rune_bodrik()
 	_quetes_realisables()
+	_sauvegarde()
 	_commis_et_duels()
 	_rarete()
 	print("TESTS : %s" % ("tous réussis" if echecs == 0 else "%d échec(s)" % echecs))
@@ -436,3 +437,52 @@ func _rarete() -> void:
 	verifier(Ra.objet("hurlante", 3) == "sac_coeur_braise", "le cœur de braise, sur La Hurlante")
 	for o in Ra.OBJETS:
 		verifier(FileAccess.file_exists("res://assets/icones/%s.png" % str(o).substr(4)) or o in ["sac_lingot_cuivre", "sac_lingot_fer", "sac_lingot_arcanium", "sac_lingot_argent", "sac_eclat_envers"], "icône de " + o)
+
+
+## Les parties : une par classe, l'ancienne partie unique rangée sans être touchée, une partie illisible mise de côté,
+## des copies de secours qui tournent, et jamais d'écrasement d'une partie d'une version plus récente du jeu.
+func _sauvegarde() -> void:
+	var S = load("res://scripts/sauvegarde.gd")
+	var bac := "res://tests/_essai_sauvegarde/"    # un bac à sable : jamais le dossier des vraies parties
+	_vider(ProjectSettings.globalize_path(bac))
+	S.racine = bac
+	S.muette = false
+	var ch := func(f: String) -> String: return ProjectSettings.globalize_path(bac + f)
+	DirAccess.make_dir_recursive_absolute(ch.call("parties"))
+	_ecrire_json(ch.call("sauvegarde.json"), {"apparence": {"nom": "Kastor", "classe": "paladin"}, "quetes": {"bois": 2}, "version": 1, "date": "2026-12-20T10:00:00"})
+	var f := FileAccess.open(ch.call("parties/mage.json"), FileAccess.WRITE)
+	f.store_string("{ pas du json")
+	f.close()
+	var messages: Array = S.preparer()
+	verifier(int(S.lire("paladin").get("quetes", {}).get("bois", 0)) == 2, "l'ancienne partie devient celle du paladin")
+	verifier(FileAccess.file_exists(ch.call("sauvegarde.json")), "l'ancienne partie reste à sa place, intacte")
+	verifier(not FileAccess.file_exists(ch.call("parties/mage.json")) and messages.size() == 2, "une partie illisible est mise de côté, avec un message")
+	verifier(FileAccess.file_exists(ch.call("secours/paladin-1.json")), "une copie de secours au lancement")
+	for i in 6:
+		S.preparer()
+	verifier(FileAccess.file_exists(ch.call("secours/paladin-5.json")) and not FileAccess.file_exists(ch.call("secours/paladin-6.json")), "cinq copies de secours, pas plus")
+	verifier(S.ecrire({"apparence": {"nom": "Lia", "classe": "archer"}, "quetes": {}}), "une nouvelle partie s'écrit")
+	verifier(S.parties().size() == 2 and int(S.lire("paladin")["quetes"]["bois"]) == 2, "une nouvelle partie n'écrase pas celle du paladin")
+	_ecrire_json(ch.call("parties/barde.json"), {"apparence": {"nom": "Futur", "classe": "barde"}, "version": 99})
+	verifier(not S.ecrire({"apparence": {"nom": "X", "classe": "barde"}}) and S.lire("barde").is_empty(), "une partie d'une version plus récente n'est ni chargée ni écrasée")
+	verifier(S.parties().filter(func(p): return p["_trop_recente"]).size() == 1, "elle reste visible, marquée")
+	verifier(S.de_la_classe("archer") == "de l'archer" and S.de_la_classe("paladin") == "du paladin", "les phrases suivent la classe")
+	S.racine = "user://"
+	_vider(ProjectSettings.globalize_path(bac))
+
+
+func _ecrire_json(chemin: String, d: Dictionary) -> void:
+	var f := FileAccess.open(chemin, FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+
+
+## Vide un bac à sable des tests, sous-dossiers compris ; refuse tout dossier qui n'en est pas un.
+func _vider(dossier: String) -> void:
+	if not DirAccess.dir_exists_absolute(dossier) or not "_essai_" in dossier:
+		return
+	for sous in DirAccess.get_directories_at(dossier):
+		_vider(dossier.path_join(sous))
+	for f in DirAccess.get_files_at(dossier):
+		DirAccess.remove_absolute(dossier.path_join(f))
+	DirAccess.remove_absolute(dossier)

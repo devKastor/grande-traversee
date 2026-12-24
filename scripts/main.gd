@@ -16,6 +16,8 @@ const Metiers = preload("res://scripts/metiers.gd")
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	Sauvegarde.muette = not args.is_empty()
+	if "--parties" in args:     # un bac à sable de parties, pour les captures : --parties res://tests/_essai_feu/
+		Sauvegarde.racine = args[args.find("--parties") + 1]
 	if "--carte" in args:
 		var ile = load("res://scripts/%s.gd" % args[args.find("--region") + 1].replace("hurlante", "ile")).new() if "--region" in args else Ile.new()
 		if "--bastion" in args:
@@ -1095,8 +1097,11 @@ func _ready() -> void:
 
 func _accueil() -> void:
 	Style.musique("rite")
-	var partie := Sauvegarde.lire()
-	if partie.is_empty():
+	# Au lancement : copies de secours, ancienne partie rangée, partie illisible mise de côté (jamais pendant un essai).
+	var messages: Array = [] if Sauvegarde.muette else Sauvegarde.preparer()
+	var toutes: Array = Sauvegarde.parties()
+	var jouables := toutes.filter(func(p): return not p["_trop_recente"])
+	if toutes.is_empty() and messages.is_empty():
 		_ouvrir_creation()
 		return
 	var ecran := ColorRect.new()
@@ -1115,34 +1120,52 @@ func _accueil() -> void:
 	titre.add_theme_color_override("font_color", Color("e8c27a"))
 	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(titre)
-	var nom: String = partie["apparence"].get("nom", "")
-	var secondes := int(float(partie.get("quetes", {}).get("temps_jeu", 0.0)))
-	var resume := Label.new()
-	resume.set_meta("chiffres", true)
-	resume.text = "Niveau %d · %d h %02d min de voyage" % [int(partie.get("aventurier", {}).get("niveau", 1)), secondes / 3600, (secondes / 60) % 60]
-	resume.add_theme_font_size_override("font_size", 17)
-	resume.add_theme_color_override("font_color", Color("c9b48a"))
-	resume.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(resume)
-	for e in [["Continuer avec %s" % nom, func():
+	var boutons: Array = []
+	if not jouables.is_empty():
+		var partie: Dictionary = jouables[0]
+		var secondes := int(float(partie.get("quetes", {}).get("temps_jeu", 0.0)))
+		var resume := Label.new()
+		resume.set_meta("chiffres", true)
+		resume.text = "%s · niveau %d · %d h %02d min de voyage" % [Sauvegarde.nom_classe(partie["_classe"]), int(partie.get("aventurier", {}).get("niveau", 1)), secondes / 3600, (secondes / 60) % 60]
+		resume.add_theme_font_size_override("font_size", 17)
+		resume.add_theme_color_override("font_color", Color("c9b48a"))
+		resume.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(resume)
+		boutons.append(["Continuer avec %s" % partie["apparence"].get("nom", ""), func():
 				ecran.queue_free()
 				var m = Monde.new()
 				add_child(m)
-				m.preparer(partie["apparence"], partie)],
-			["Nouvelle partie", func():
-				ecran.queue_free()
-				_ouvrir_creation()]]:
+				m.preparer(partie["apparence"], partie)])
+	boutons.append(["Nouvelle partie", func():
+			ecran.queue_free()
+			_ouvrir_creation()])
+	var premier: Button = null
+	for e in boutons:
 		var b := Button.new()
 		b.text = e[0]
 		b.custom_minimum_size = Vector2(360, 50)
 		b.add_theme_font_size_override("font_size", 20)
 		b.pressed.connect(e[1])
+		if e[0] == "Nouvelle partie" and toutes.size() >= Apparence.CLASSES.size():
+			b.disabled = true    # une partie par classe : les sept sont prises, rien ne s'écrase
+			b.tooltip_text = "Une partie par classe : les sept sont déjà en route."
 		col.add_child(b)
-	(col.get_child(2) as Button).grab_focus.call_deferred()
-
+		if premier == null:
+			premier = b
+	for m in messages:
+		var l := Label.new()
+		l.text = m
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 640
+		l.add_theme_font_size_override("font_size", 15)
+		l.add_theme_color_override("font_color", Color("c9b48a"))
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(l)
+	premier.grab_focus.call_deferred()
 
 func _ouvrir_creation() -> void:
 	var c = Creation.new()
+	c.prises = Sauvegarde.parties().map(func(p): return p["_classe"])    # une partie par classe : jamais d'écrasement
 	c.termine.connect(func(d: Dictionary):
 		c.queue_free()
 		_lancer_monde(d))

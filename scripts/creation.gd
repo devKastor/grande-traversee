@@ -22,6 +22,8 @@ var listes := {}
 var champ_nom: LineEdit
 var apercu
 var role: Label
+## Les classes qui ont déjà leur partie : une seule partie par classe, pour ne jamais en écraser une.
+var prises: Array = []
 
 
 func _ready() -> void:
@@ -80,7 +82,16 @@ func _ready() -> void:
 	col.add_child(ligne_nom)
 
 	col.add_child(_choix("Sexe", "sexe", Apparence.SEXES))
-	col.add_child(_choix("Classe", "classe", Apparence.CLASSES))
+	# Une partie par classe : les classes qui ont déjà la leur ne se choisissent pas (rien ne s'écrase).
+	var libres := Apparence.CLASSES.filter(func(c): return not prises.has(c[0]))
+	if not libres.is_empty() and prises.has(d["classe"]):
+		d["classe"] = libres[0][0]
+	col.add_child(_choix("Classe", "classe", libres if not libres.is_empty() else Apparence.CLASSES))
+	if not prises.is_empty():
+		var noms := Apparence.CLASSES.filter(func(c): return prises.has(c[0])).map(func(c): return c[1])
+		var deja := _texte("Une partie par classe. Déjà en route : %s." % ", ".join(PackedStringArray(noms)), 14)
+		deja.add_theme_color_override("font_color", Color("a8946c"))
+		col.add_child(deja)
 	col.add_child(_choix("Peau", "peau", Apparence.PEAUX))
 	col.add_child(_choix("Yeux", "yeux", Apparence.YEUX))
 	col.add_child(_choix("Coiffure", "coiffure", Apparence.COIFFURES))
@@ -201,6 +212,8 @@ func _afficher(cle: String) -> void:
 
 
 func _partir() -> void:
+	if prises.has(d["classe"]):
+		return    # cette classe a déjà sa partie : on ne l'écrase pas
 	if d["nom"].strip_edges() == "":
 		d["nom"] = "Voyageuse" if d["sexe"] == "femme" else "Voyageur"
 	termine.emit(d)
