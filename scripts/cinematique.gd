@@ -9,6 +9,7 @@ extends CanvasLayer
 signal fini
 
 const Personnage = preload("res://scripts/personnage.gd")
+const Centaure = preload("res://scripts/centaure.gd")
 
 var etapes: Array = []
 var _haut: ColorRect
@@ -115,10 +116,22 @@ func _derouler() -> void:
 			g.gradient.set_color(1, Color(d["fond"][1]))
 			_degrade.texture = g
 		elif d.has("acteur"):
-			var p = Personnage.new()
-			_scene.add_child(p)
-			p.appliquer(d["apparence"])
-			p.direction = int(d.get("dir", 2))
+			var perso = Personnage.new()
+			var p: Node2D = perso
+			# Un centaure : le buste sur son corps de cheval, réunis dans un même acteur.
+			var robe: String = d["apparence"].get("centaure", "")
+			if robe != "":
+				p = Node2D.new()
+				_scene.add_child(p)
+				p.add_child(perso)
+				var c = Centaure.new()
+				p.add_child(c)
+				c.preparer(perso, robe)
+				p.set_meta("perso", perso)
+			else:
+				_scene.add_child(p)
+			perso.appliquer(d["apparence"])
+			perso.direction = int(d.get("dir", 2))
 			var taille := get_viewport().get_visible_rect().size
 			p.position = Vector2(taille.x * float(d.get("x", 0.5)), taille.y * float(d.get("y", 0.66)))
 			p.scale = Vector2.ONE * float(d.get("echelle", 3.0))
@@ -197,14 +210,15 @@ func _derouler() -> void:
 		elif d.has("bouge"):
 			var p = _acteurs[d["bouge"]]
 			var taille := get_viewport().get_visible_rect().size
-			var marcheur: bool = "marche" in p
+			var pieds = p.get_meta("perso") if p.has_meta("perso") else p
+			var marcheur: bool = "marche" in pieds
 			if marcheur:
-				p.marche = true
+				pieds.marche = true
 			var tw := create_tween().tween_property(p, "position:x", taille.x * float(d["x"]), float(d.get("duree", 1.0)))
 			if d.get("attendre", true):
 				await tw.finished
 			if marcheur:
-				p.marche = false
+				pieds.marche = false
 		elif d.has("dit"):
 			await _dire(d.get("qui", ""), d["dit"])
 		elif d.has("etoiles"):
