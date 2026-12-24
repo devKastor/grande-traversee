@@ -652,6 +652,7 @@ func _ready() -> void:
 		m.quetes.merge({"tuto_fait": 1, "bois": 1, "mousses": 1, "carte": 1}, true)
 		if "--forge" in args:     # la forge de Kadir suivie : vers Dagna sans pioche, puis vers le fer
 			m.quetes.merge({"forge": 1, "suivie": "forge"}, true)
+			m.quetes.merge({"sac_fer": 2, "sac_branche": 5}, true)
 			print("SANS_PIOCHE=", m._cible(m._quete_suivie()) / 32.0, " DAGNA=", m.ile.lieux.get("dents_rouges"))
 			m.quetes["minage_rang"] = 1
 			print("AVEC_PIOCHE=", m._cible(m._quete_suivie()) / 32.0)

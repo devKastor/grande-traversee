@@ -20,6 +20,46 @@ const OBJETS := [["potions", "Potion de soin", "potion"], ["sac_branche", "Branc
 	["sac_encre_runique", "Encre runique", "encre_runique"], ["sac_lichen_givre", "Lichen de givre", "lichen_givre"], ["sac_algue_greve", "Algue des grèves", "algue_greve"], ["sac_eclat_envers", "Éclat de l'Envers", "eclat_envers"]]
 
 
+## La petite note affichée au survol d'un objet du sac : d'où il vient, à quoi il sert.
+const NOTES := {
+	"potions": "Rend 25 PV à une créature, en combat ou depuis l'onglet Équipe.",
+	"sac_branche": "Du bois de lande de La Hurlante. Charpentiers et bâtisseurs en demandent.",
+	"sac_mousse": "Elle luit dans la jungle du sud. Les herboristes en font des onguents.",
+	"sac_palme": "Une palme qui ne s'ouvre qu'à l'aube, à la palmeraie de Sablerive.",
+	"sac_racine": "Elle brille sous le sable des dunes. Un ingrédient d'alchimiste.",
+	"sac_argile": "L'argile rouge de l'oued : on en fait des briques, et des forges.",
+	"sac_epices": "Le paquet d'épices à livrer. Ce n'est pas à toi.",
+	"sac_gourde": "La gourde de Nour, à lui rapporter.",
+	"sac_sel": "Fleur de sel des grèves : verre, conserves, et quelques remèdes.",
+	"sac_armoise": "Herbe amère des dunes. Les alchimistes la distillent.",
+	"sac_trefle": "Un trèfle des landes : base de bien des potions.",
+	"sac_lotus": "Lotus du lac de mana. On dit qu'il garde un peu de sa lueur.",
+	"sac_ecaille": "Une écaille du dragon des sables. Précieuse, et elle le sait.",
+	"sac_sauge": "La sauge que le vent des Steppes couche dans l'herbe.",
+	"sac_fougere_argent": "Une fougère aux reflets d'argent, du sous-bois de la Sylve.",
+	"sac_lunaire": "Elle ne fleurit que sous la lune. Les enchanteurs l'aiment.",
+	"sac_veilleuse": "Une petite fleur qui luit la nuit, dans les clairières.",
+	"sac_argent_roche": "Du minerai des pentes de Khazdur. La forge en tire des lingots d'argent.",
+	"sac_pierre_givre": "Une pierre froide comme l'hiver du Nordhal.",
+	"sac_feuille": "La feuille scellée de la Sylve, à remettre. On ne l'ouvre pas.",
+	"sac_cuivre": "Du cuivre de l'oued. La forge en fait des lingots.",
+	"sac_fer": "Du minerai des Dents Rouges : à fondre à la forge, ou à livrer.",
+	"sac_arcanium": "De la magie figée dans la roche. Il faut être compagnon pour la détacher.",
+	"sac_obsidienne": "Le verre noir du volcan. On en souffle des fioles.",
+	"sac_fiole": "Une fiole soufflée à la forge, pour les alchimistes.",
+	"sac_lingot_cuivre": "Un lingot de cuivre, prêt pour l'artisan.",
+	"sac_lingot_fer": "Un lingot de fer : armes, armures, et palissades.",
+	"sac_lingot_arcanium": "Un lingot d'arcanium. Les lames qui en sont faites ne s'émoussent pas.",
+	"sac_lingot_argent": "Un lingot d'argent-de-roche, le métal des nains.",
+	"sac_eclat_fil": "Un éclat du Fil, tiède au toucher. Les enchanteurs en rêvent.",
+	"sac_fleur_azur": "Une fleur des jardins d'Azuréa, d'un bleu impossible.",
+	"sac_encre_runique": "L'encre des runes, pour enchanter.",
+	"sac_lichen_givre": "Un lichen qui pousse sur la glace du Nordhal.",
+	"sac_algue_greve": "Une algue des grèves des Sept Mers.",
+	"sac_eclat_envers": "Un éclat de l'Envers. Froid, violet. Mieux vaut ne pas le garder trop longtemps.",
+}
+
+
 ## Ce qu'un marchand donne pour une unité ; 0 : objet de quête, il ne se vend pas.
 const QUETE := ["sac_epices", "sac_gourde", "sac_feuille"]
 const PRECIEUX := ["sac_ecaille", "sac_arcanium", "sac_eclat_fil", "sac_eclat_envers", "sac_encre_runique", "sac_lingot_arcanium", "sac_lingot_argent"]
@@ -54,7 +94,9 @@ static func peut_ajouter(etat: Dictionary, cle: String) -> bool:
 	return utilisees(etat) < places(etat)
 
 
-## Exponentiel : 30 pièces la 7e place, puis +22 % à chaque place (environ 220 la 17e, 1 600 la 27e, 9 500 la 36e).
+## Chaque place coûte un peu plus que la précédente, sans s'emballer : 30 pièces la 7e,
+## environ 180 la 17e, 430 la 27e, 740 la 36e (l'exponentiel montait à 9 500 : trop, selon l'auteur).
 static func prix_place(etat: Dictionary) -> int:
-	var p := 30.0 * pow(1.22, places(etat) - PLACES_DEPART)
+	var n := places(etat) - PLACES_DEPART
+	var p := 30.0 + 10.0 * n + 0.5 * n * n
 	return int(round(p / 5.0)) * 5

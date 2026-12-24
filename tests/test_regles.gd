@@ -26,6 +26,7 @@ func _init() -> void:
 	_hauts_faits()
 	_repos()
 	_places_sac()
+	_quetes_realisables()
 	print("TESTS : %s" % ("tous réussis" if echecs == 0 else "%d échec(s)" % echecs))
 	quit(1 if echecs > 0 else 0)
 
@@ -47,6 +48,58 @@ func _signes() -> void:
 
 
 ## Le repos au ranch : la vie revient avec le temps, jamais au-delà du maximum.
+## Chaque quête doit pouvoir se faire : son donneur existe, quelque chose la donne et la rend,
+## et son compteur est bien produit quelque part (dialogue, code, sac, objet à ramasser, bête, donjon, lieu).
+func _quetes_realisables() -> void:
+	var Q = load("res://scripts/quetes.gd")
+	var S = load("res://scripts/sac.gd")
+	var noms := {}
+	for f in DirAccess.get_files_at("res://donnees"):
+		if f.begins_with("pnj") and f.ends_with(".json"):
+			for pnj in JSON.parse_string(FileAccess.get_file_as_string("res://donnees/" + f)):
+				noms[pnj["nom"]] = true
+	var dialogues := ""
+	for f in DirAccess.get_files_at("res://dialogues"):
+		dialogues += FileAccess.get_file_as_string("res://dialogues/" + f) + "\n"
+	var code := ""
+	for f in DirAccess.get_files_at("res://scripts"):
+		if f.ends_with(".gd") and f != "quetes.gd":
+			code += FileAccess.get_file_as_string("res://scripts/" + f)
+	var creatures := {}
+	for c in JSON.parse_string(FileAccess.get_file_as_string("res://donnees/creatures.json")):
+		creatures[c["id"]] = true
+	var sac := {}
+	for o in S.OBJETS:
+		sac[o[0]] = true
+	var ramasses := {}
+	for o in Q.OBJETS:
+		ramasses[o[0]] = true
+	var produit := func(c: String) -> bool:
+		return RegEx.create_from_string("set %s \\+?=" % c).search(dialogues) != null or code.contains("\"%s\"" % c) \
+			or sac.has(c) or ramasses.has(c) or c.ends_with("_boss") \
+			or (c.begins_with("vaincu_") and creatures.has(c.substr(7)))
+	var ko: Array = []
+	for q in Q.QUETES:
+		var i: String = q["id"]
+		if q["qui"] != "" and not noms.has(q["qui"]):
+			ko.append("%s : donneur %s introuvable" % [i, q["qui"]])
+		var cite: bool = code.contains("\"%s\"" % i)
+		if not cite and RegEx.create_from_string("set %s = 1\\b" % i).search(dialogues) == null:
+			ko.append("%s : rien ne la donne" % i)
+		if not cite and RegEx.create_from_string("set %s = 2\\b" % i).search(dialogues) == null:
+			ko.append("%s : rien ne la rend" % i)
+		if not q.has("lieu") and not produit.call(q["compte"]):
+			ko.append("%s : compteur %s jamais produit" % [i, q["compte"]])
+		for a in q.get("aussi", []):
+			if not produit.call(a[0]):
+				ko.append("%s : compteur %s jamais produit" % [i, a[0]])
+	verifier(ko.is_empty(), "toutes les quêtes sont réalisables %s" % str(ko))
+	var forge: Dictionary = Q.QUETES.filter(func(x): return x["id"] == "forge")[0]
+	verifier(not Q.finie(forge, {"sac_fer": 4, "sac_branche": 1}), "la forge attend aussi les branches")
+	verifier(Q.finie(forge, {"sac_fer": 4, "sac_branche": 3}), "la forge est finie avec 4 fers et 3 branches")
+	verifier(Q.progres(forge, {"sac_fer": 2, "sac_branche": 5}) == "(fers 2/4 · branches 3/3)", "le progrès de la forge montre les deux compteurs")
+
+
 func _places_sac() -> void:
 	var S = load("res://scripts/sac.gd")
 	verifier(S.prix_place({}) == 30, "la 7e place du sac coûte 30 pièces")
@@ -57,7 +110,7 @@ func _places_sac() -> void:
 		croit = croit and p > avant
 		avant = p
 	verifier(croit, "le prix des places monte à chaque place")
-	verifier(avant > 5000 and avant < 20000, "la dernière place coûte cher sans être hors d'atteinte (%d)" % avant)
+	verifier(avant > 500 and avant < 1000, "la dernière place coûte cher sans être hors d'atteinte (%d)" % avant)
 
 
 func _repos() -> void:

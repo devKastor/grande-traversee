@@ -120,10 +120,11 @@ func _maj() -> void:
 		case.add_child(dedans)
 		if k < cases.size():
 			var o: Array = cases[k][0]
+			var note: String = Sac.NOTES.get(o[0], "")
 			case.tooltip_text = o[1]
 			var prix_vente := int(Sac.valeur(o[0]) / surcout)
 			if boutique and prix_vente > 0:
-				case.tooltip_text = "%s — clic : en vendre une pour %d pièce%s ; Maj + clic : toute la pile" % [o[1], prix_vente, "s" if prix_vente > 1 else ""]
+				case.tooltip_text = "%s\n%s\n\nClic : en vendre une pour %d pièce%s ; Maj + clic : toute la pile" % [o[1], note, prix_vente, "s" if prix_vente > 1 else ""]
 				case.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 				dedans.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				var cle: String = o[0]
@@ -131,12 +132,12 @@ func _maj() -> void:
 					if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 						_vendre(cle, prix_vente, mini(int(etat.get(cle, 0)), Sac.PAR_PLACE) if ev.shift_pressed else 1))
 			elif boutique:
-				case.tooltip_text = "%s — objet de quête : il ne se vend pas" % o[1]
+				case.tooltip_text = "%s\n%s\n\nObjet de quête : il ne se vend pas." % [o[1], note]
 			elif o[0] in Sac.QUETE:
-				case.tooltip_text = "%s — objet de quête : on ne le jette pas" % o[1]
+				case.tooltip_text = "%s\n%s\n\nObjet de quête : on ne le jette pas." % [o[1], note]
 			else:
 				# Hors boutique : un clic propose de jeter l'objet (perdu), après confirmation.
-				case.tooltip_text = "%s — clic : jeter" % o[1]
+				case.tooltip_text = "%s\n%s\n\nClic : jeter." % [o[1], note]
 				case.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 				dedans.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				var cle_j: String = o[0]

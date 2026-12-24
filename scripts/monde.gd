@@ -745,11 +745,10 @@ func _a_suivre() -> Array:
 	for q in Quetes.QUETES:
 		if int(quetes.get(q["id"], 0)) != 1:
 			continue
-		var n := mini(int(quetes.get(q["compte"], 0)), q["sur"])
-		if n >= q["sur"]:
+		if Quetes.finie(q, quetes):
 			l.append({"id": q["id"], "titre": q["titre"], "but": "C'est fait : retourne voir %s." % q["qui"], "qui": q["qui"]})
 		else:
-			l.append({"id": q["id"], "titre": q["titre"], "but": "%s (%d/%d)" % [q["but"], n, q["sur"]],
+			l.append({"id": q["id"], "titre": q["titre"], "but": "%s %s" % [q["but"], Quetes.progres(q, quetes)],
 				"qui": q.get("vers", ""), "def": q})
 	return l
 
@@ -1195,7 +1194,7 @@ func _ramasser(o) -> void:
 		quetes["potions"] = int(quetes.get("potions", 0)) + 1
 		hud.dire("%s ramassée… et une potion cachée dessous !" % o.nom, "potion")
 	else:
-		hud.dire("%s ramassée (%d)" % [o.nom, quetes[o.compteur]], o.icone)
+		hud.dire("%s ramassée (%d dans le sac)" % [o.nom, int(quetes.get(cle, quetes[o.compteur]))] if cle != "" else "%s ramassée (%d)" % [o.nom, quetes[o.compteur]], o.icone)
 	Style.jouer("ramasser", -4.0)
 	o.queue_free()
 

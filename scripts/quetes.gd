@@ -26,7 +26,7 @@ const QUETES := [
 	{"id": "cueillette", "titre": "Premières cueillettes", "qui": "Nadia", "region": "sablerive", "noeud": "herbo",
 		"but": "Cueillir 5 plantes avec la serpe (fleur de sel sur la grève, armoise dans les dunes).", "compte": "plantes_cueillies", "sur": 5},
 	{"id": "forge", "titre": "La forge de Kadir", "qui": "Oumar", "region": "sablerive",
-		"but": "Rapporter à Oumar 4 fers des Dents Rouges et 3 branches de lande de La Hurlante. Pour piocher, Dagna t'apprend, au pied des Dents Rouges, à l'ouest.", "compte": "sac_fer", "sur": 4},
+		"but": "Rapporter à Oumar 4 fers des Dents Rouges et 3 branches de lande de La Hurlante. Pour piocher, Dagna t'apprend, au pied des Dents Rouges, à l'ouest.", "compte": "sac_fer", "sur": 4, "aussi": [["sac_branche", 3, "branches"]], "nom_compte": "fers"},
 	{"id": "fioles", "titre": "Des fioles pour Ilyas", "qui": "Ilyas", "region": "sablerive",
 		"but": "Souffler 3 fioles à la forge (obsidienne du volcan et fleur de sel).", "compte": "sac_fiole", "sur": 3},
 	{"id": "filons", "titre": "Premiers filons", "qui": "Dagna", "region": "sablerive", "noeud": "minage",
@@ -110,7 +110,7 @@ const QUETES := [
 	{"id": "conseil", "titre": "Le récit de la Faille", "qui": "Hesper", "region": "conclave", "cap": "dais",
 		"but": "Porter au Conclave le récit de la Faille : Hesper et les Gardiens attendent au dais.", "compte": "conseil_tenu", "sur": 1},
 	{"id": "bastion", "titre": "Le Bastion des Marches", "qui": "Merrick", "region": "marches", "cap": "camp",
-		"but": "Rapporter à Merrick 8 branches de vrai bois (pas les troncs gris d'ici) et 4 fers, pour fermer la palissade.", "compte": "sac_branche", "sur": 8},
+		"but": "Rapporter à Merrick 8 branches de vrai bois (pas les troncs gris d'ici) et 4 fers, pour fermer la palissade.", "compte": "sac_branche", "sur": 8, "aussi": [["sac_fer", 4, "fers"]], "nom_compte": "branches"},
 	{"id": "bornes", "titre": "Les bornes de Tilda", "qui": "Tilda", "region": "marches", "cap": "borne1",
 		"but": "Relever les trois bornes anciennes au nord-est des marches, là où le monde perd ses couleurs, pour la carte de Tilda.", "compte": "bornes_relevees", "sur": 3},
 	{"id": "seuil", "titre": "Sous le seuil", "qui": "Merrick", "region": "marches", "cap": "seuil",
@@ -204,10 +204,31 @@ static func _vrai(c: Array, etat: Dictionary) -> bool:
 	return false
 
 
+## Une quête à plusieurs compteurs (« aussi » : [clé, combien, nom]) n'est finie que lorsque tous sont atteints.
+static func finie(q: Dictionary, etat: Dictionary) -> bool:
+	if int(etat.get(q["compte"], 0)) < int(q["sur"]):
+		return false
+	for a in q.get("aussi", []):
+		if int(etat.get(a[0], 0)) < int(a[1]):
+			return false
+	return true
+
+
+## « (2/4) », ou « (fers 2/4 · branches 5/3) » quand la quête compte plusieurs choses.
+static func progres(q: Dictionary, etat: Dictionary) -> String:
+	var n := mini(int(etat.get(q["compte"], 0)), int(q["sur"]))
+	if not q.has("aussi"):
+		return "(%d/%d)" % [n, q["sur"]]
+	var morceaux: Array = ["%s %d/%d" % [q.get("nom_compte", ""), n, q["sur"]]]
+	for a in q["aussi"]:
+		morceaux.append("%s %d/%d" % [a[2], mini(int(etat.get(a[0], 0)), int(a[1])), a[1]])
+	return "(%s)" % " · ".join(morceaux)
+
+
 ## Le signe au-dessus d'un habitant : « ? » s'il attend une quête finie, « ! » s'il en offre une, sinon "".
 static func signe(pnj_id: String, nom: String, etat: Dictionary) -> String:
 	for q in QUETES:
-		if q["qui"] == nom and int(etat.get(q["id"], 0)) == 1 and int(etat.get(q["compte"], 0)) >= int(q["sur"]):
+		if q["qui"] == nom and int(etat.get(q["id"], 0)) == 1 and finie(q, etat):
 			return "?"
 	var g: Dictionary = donneurs().get(pnj_id, {})
 	for d in g.get("donne", []):
@@ -222,10 +243,9 @@ static func journal(etat: Dictionary) -> String:
 	for q in QUETES:
 		var v := int(etat.get(q["id"], 0))
 		if v == 1:
-			var n := mini(int(etat.get(q["compte"], 0)), q["sur"])
-			var fini: bool = n >= q["sur"]
+			var fini := finie(q, etat)
 			en_cours += "[b][color=#e8c27a]%s[/color][/b] — %s\n%s %s\n\n" % [q["titre"], q["qui"], q["but"],
-				("[color=#8dffb0]Fait : retourne voir %s.[/color]" % q["qui"]) if fini else "(%d/%d)" % [n, q["sur"]]]
+				("[color=#8dffb0]Fait : retourne voir %s.[/color]" % q["qui"]) if fini else progres(q, etat)]
 		elif v == 2:
 			faites += "[color=#9a8f78]✓ %s — %s[/color]\n" % [q["titre"], q["qui"]]
 	if en_cours == "" and faites == "":
