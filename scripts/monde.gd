@@ -165,6 +165,8 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 
 	var fiches = JSON.parse_string(FileAccess.get_file_as_string(REGIONS[region][1]))
 	for f in fiches:
+		if f.has("si") and int(quetes.get(f["si"][0], 0)) < int(f["si"][1]):
+			continue    # pas encore là : il arrive avec l'histoire (ex. Aubert, une fois ramené du Seuil)
 		if f["lieu"][0] == "arene":
 			_arene_pnj.append(f)
 			continue

@@ -1,0 +1,23 @@
+# Aubert, l'éclaireur revenu du Seuil : ce qu'il a vu en bas, et la voix qui l'a fait attendre.
+~ debut
+Aubert: {nom}. C'est toi qui es descendu. Garance dit que je te dois la vie. Je crois que je la dois à quelqu'un d'autre aussi.
+- Qu'est-ce que tu as vu, en bas ? => vu
+- Cette voix, c'était qui ? => voix
+- Comment tu te sens ? => sante
+- Repose-toi. => FIN
+
+~ vu
+Aubert: Les couleurs s'en vont d'abord. Puis les sons. Puis tu oublies si tu as faim. Les bêtes défaites passaient près de moi sans me voir.
+Aubert: Plus bas que l'endroit où tu m'as trouvé, il y a des marches. Taillées. Quelqu'un a bâti, là-dessous, il y a très longtemps.
+=> debut
+
+~ voix
+Aubert: L'Appeleur imite. Ça, je le savais. Mais l'autre voix n'imitait personne. Elle était lente, comme quelqu'un qui a tout son temps.
+Aubert: Elle m'a dit : « Attends. Quelqu'un vient. » Et puis, plus bas, presque pour elle-même : « Pas encore. »
+Aubert: Je ne sais pas ce qu'elle attendait. Je sais seulement qu'elle n'avait pas peur de la Brèche.
+=> debut
+
+~ sante
+Aubert: Je mange, je dors. Les couleurs reviennent un peu chaque matin. Le pire, c'est le silence : maintenant je l'entends partout.
+[si tete_esprit == 1] Aubert: {creature} me regarde comme si elle entendait la même chose que moi. Garde-la près de toi, en bas.
+=> debut

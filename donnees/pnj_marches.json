@@ -154,5 +154,40 @@
   ],
   "invisible": true,
   "objet": true
+ },
+ {
+  "id": "aubert",
+  "nom": "Aubert",
+  "role": "éclaireur revenu du Seuil",
+  "lieu": [
+   "camp",
+   3,
+   0
+  ],
+  "rayon": 1,
+  "si": [
+   "seuil",
+   2
+  ],
+  "apparence": {
+   "sexe": "homme",
+   "classe": "archer",
+   "peau": "light",
+   "coiffure": "ch_ebouriffee",
+   "cheveux": "blonde",
+   "yeux": "gray",
+   "barbe": "barbe_courte",
+   "tenue": "gray",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Doux, distrait, il s'arrête au milieu des phrases pour écouter.",
+  "raison": "Comprendre qui lui a parlé en bas, et pourquoi on l'a laissé remonter.",
+  "quotidien": "Il reprend des forces près de l'infirmerie et regarde souvent vers la porte.",
+  "salut": "Tu entends ? Non… ce n'est rien. C'est toujours rien.",
+  "secours": [
+   "La porte est au nord, entre les deux feux.",
+   "Merrick a besoin de bras, si tu en as."
+  ]
  }
 ]
