@@ -282,6 +282,51 @@ func _poser_creatures() -> void:
 			sauvages.append(c)
 	_former_equipe()
 	_installer_ranch()
+	if region == "marches":
+		_terres_grises()
+
+
+## Les Terres grises (acte II, provisoire) : au nord-est des marches, le monde déteint à mesure qu'on
+## avance, et une bête défaite blessée attend, sans fuir ni attaquer. Rien n'est tranché sur ce qu'on
+## pourra faire pour elle : la question « apaiser » est posée à l'auteur.
+var _gris: CanvasModulate = null
+var _blessee = null
+func _terres_grises() -> void:
+	_gris = CanvasModulate.new()
+	add_child(_gris)
+	var but := Vector2i(int(ile.W * 0.8), int(ile.H * 0.32))
+	for r in 30:
+		for k in 16:
+			var p: Vector2 = Vector2(but) * ile.T + Vector2(16, 24) + Vector2.from_angle(k * TAU / 16.0) * r * ile.T
+			if ile.marchable_px(p):
+				var c = Creature.new()
+				c.fiche = fiches_creatures["harfroid_defait"]
+				c.ile = ile
+				c.niveau = 44
+				c.position = p
+				c.gite = p
+				c.blessee = true
+				entites.add_child(c)
+				c._etiquette.text = "%s\nune plaie grise au flanc" % c.fiche["nom"]
+				c._etiquette.size = Vector2(160, 24)
+				c._etiquette.position.x = -80.0
+				_blessee = c
+				return
+
+
+func _vivre_terres_grises() -> void:
+	if _gris == null:
+		return
+	var n: Vector2 = joueur.position / Vector2(ile.W * ile.T, ile.H * ile.T)
+	var t := clampf((n.x - 0.5) / 0.3, 0.0, 1.0) * clampf((0.62 - n.y) / 0.3, 0.0, 1.0)
+	_gris.color = Color.WHITE if dedans != null else Color.WHITE.lerp(Color(0.66, 0.66, 0.72), t)
+	if _blessee == null or dedans != null:
+		return
+	var d: float = _blessee.position.distance_to(joueur.position)
+	_blessee.montrer_nom(d < 120.0)
+	if d < 70.0 and not quetes.has("bete_blessee"):
+		quetes["bete_blessee"] = 1
+		hud.dire("La bête ne fuit pas. Une plaie grise au flanc. Ni peur ni colère : elle te regarde, et elle attend.", "lieu")
 
 
 ## Le ranch, si l'aventurier s'est établi (Maëlle) : le pré clos et ses bêtes qui paissent.
@@ -1289,6 +1334,7 @@ func _process(_delta: float) -> void:
 		return
 	_verifier_hauts_faits(_delta)
 	_reposer_ranch(_delta)
+	_vivre_terres_grises()
 	_coupe = maxf(0.0, _coupe - _delta)
 	joueur.bloque = dialogue.visible or hud.ouvert() or combat != null or _coupe > 0.0
 	if combat != null:

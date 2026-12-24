@@ -14,6 +14,7 @@ var en_combat := false         # figée sur la scène de combat : elle respire, 
 var cible := Vector2.ZERO      # point à rejoindre (compagne : sa place dans la file)
 var traque := Vector2.INF      # une bête défaite qui a flairé la marque de la Brèche : la position du marqué
 var direction := 2
+var blessee := false           # la bête défaite blessée des Terres grises : elle ne fuit pas, ne dort pas, elle attend
 var repos := false             # au ranch, blessée : elle dort sur place, un « z » s'élève
 var _z_t := 0.0
 var _etiquette_y := 0.0
@@ -115,6 +116,13 @@ func _process(delta: float) -> void:
 			_lueur.position.y = _sprite.position.y
 			_lueur.modulate.a = 0.45 + 0.25 * sin(_t * 2.2)
 		queue_redraw()
+		return
+	if blessee:
+		_sprite.frame = direction * 3 + 1
+		_sprite.position.y = sin(_t * 0.9) * 0.8
+		if _lueur:
+			_lueur.frame = _sprite.frame
+			_lueur.modulate.a = 0.25 + 0.15 * sin(_t * 1.3)
 		return
 	if repos and not compagne:
 		# Elle dort : pas un pas, un souffle lent, un « z » de temps en temps.

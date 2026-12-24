@@ -295,6 +295,13 @@ func _ready() -> void:
 					" ENCLUMES=", m.quetes.get("enclumes_gagnees"), " ENCLUME=", m.quetes.get("sceau_enclume"),
 					" FILS=", m.quetes.get("fils_gagnes"), " FIL=", m.quetes.get("sceau_fil"),
 					" NORDS=", m.quetes.get("nords_gagnes"), " NORD=", m.quetes.get("sceau_nord"), " HOULES=", m.quetes.get("houles_gagnees"), " HOULE=", m.quetes.get("sceau_houle"), " GARDIENS=", m.quetes.get("gardiens_gagnes"), " ACTE1=", m.quetes.get("acte1"))
+		if "--blessee" in args:     # aux Terres grises, à deux pas de la bête défaite blessée
+			for i in 10:
+				await get_tree().process_frame
+			m._repit = 9999.0
+			m.joueur.position = m._blessee.position + Vector2(54, 6)
+			m._camera(true)
+			await get_tree().create_timer(1.0).timeout
 		if "--parler" in args:     # parler à un habitant, avec --tete <créature> en tête de l'équipe
 			for i in 10:
 				await get_tree().process_frame

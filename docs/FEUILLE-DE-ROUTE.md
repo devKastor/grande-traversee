@@ -125,7 +125,7 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 95. Le Seuil, deuxième étage : les marches taillées qu'Aubert a vues, deux salles de plus après le cœur (bâties, très anciennes, plus défaites), un nouvel objet à lire gravé dans la pierre ; rien sur l'origine de la Brèche.
 - [x] 96. Racheter une vente : le marchand garde les trois dernières choses vendues, à leur prix de vente, pour réparer un clic de trop.
 - [x] 97. La boutique défile : quand les achats, ventes et rachats dépassent l'écran, la liste passe dans un cadre qui défile (molette, manette), le sac restant toujours visible en haut.
-- [ ] 98. Les Terres grises, premier pas (bloc 12, provisoire) : au-delà du Seuil, la carte déteint ; une zone au nord-est des marches où l'herbe perd sa couleur à mesure qu'on avance, et une rencontre unique avec une bête défaite blessée qui ne fuit pas (prépare la question « apaiser » posée à l'auteur, sans la trancher).
+- [x] 98. Les Terres grises, premier pas (bloc 12, provisoire) : au-delà du Seuil, la carte déteint ; une zone au nord-est des marches où l'herbe perd sa couleur à mesure qu'on avance, et une rencontre unique avec une bête défaite blessée qui ne fuit pas (prépare la question « apaiser » posée à l'auteur, sans la trancher).
 - [ ] 99. Le journal rappelle les questions ouvertes de l'acte II (apaiser, cathédrale, second continent) dans une note « Ce que le Conclave se demande », pour que l'auteur les retrouve en jouant.
 
 ## Journal
@@ -248,3 +248,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-24 : tâche 95, le Seuil a un second étage : après le cœur (la grille se lève désormais aussi après un cœur), les marches taillées (trois défaites niv. 52-53, un coffre) puis la salle des porteurs de lampe, sans combat, avec une frise gravée à lire (« … garder … seuil … retour … »), comptée dans la zone des marches.
 - 2026-12-24 : tâche 96, racheter une vente : les trois dernières ventes (objets ou équipement) restent rachetables au prix exact de la vente, d'un marchand à l'autre tant que le jeu tourne ; tâches 97 à 99 ajoutées.
 - 2026-12-24 : tâche 97, la liste de la boutique (achats, ventes, rachats) défile dans un cadre de 330 px (molette, et suit le focus à la manette), le sac reste visible en haut.
+- 2026-12-24 : tâche 98, les Terres grises : au nord-est des marches, le monde déteint progressivement (CanvasModulate selon la position, neutre dans les intérieurs) ; un Harfroid défait blessé y attend, immobile, sans fuir ni combattre, avec un message à la première approche ; rien de tranché sur « apaiser ». À voir : une tache sombre carrée sous un arbre au sud de la zone (sprite à vérifier).
