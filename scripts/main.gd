@@ -426,6 +426,12 @@ func _ready() -> void:
 			m._camera(true)
 			await get_tree().create_timer(1.5).timeout
 			print("SUIVIES=", m.quetes.get("empreintes_suivies"), " QUETE=", m.quetes.get("empreintes"), " ECAILLES=", m.quetes.get("sac_ecaille"))
+		if "--jarres" in args:     # avec --etat jarres=1 : près de la première jarre restante ; --ramasser : dessus
+			m._poser_jarres()
+			m.joueur.position = m._jarres[0][0].position + (Vector2.ZERO if "--ramasser" in args else Vector2(-110, 50))
+			m._camera(true)
+			await get_tree().create_timer(1.5).timeout
+			print("JARRES=", m.quetes.get("jarres_trouvees"), " RESTE=", m._jarres.size())
 		if "--greve" in args:     # avec --etat message_yselle=2 : la harde sur la grève ; --courir : la course, droit au fanion
 			m._poser_greve(false)
 			m.joueur.position = m._yselle_greve.position + Vector2(40, 30)

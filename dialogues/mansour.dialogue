@@ -1,0 +1,52 @@
+# Mansour, marchand d'épices du souk : la tempête lui a pris trois jarres, puis il rouvre son comptoir.
+~ debut
+[si jarres == 2] => comptoir
+[si jarres == 1] => attente
+Mansour: Tu sens ? Rien. Voilà ce qui ne va pas : un comptoir d'épices qui ne sent rien.
+Mansour: Mansour, épicier du souk depuis que mon père m'a laissé ses balances. La nuit dernière, la tempête a renversé ma charrette sur la route du quai.
+Mansour: Trois jarres scellées. Cumin, armoise, fleur de sel. Le vent les a roulées je ne sais où.
+- Je peux les chercher. => accepte
+- Le vent souffle si fort, ici ? => vent
+- Bon courage. => FIN
+
+~ vent
+Mansour: Le vent d'ouest descend des Dents Rouges, le vent du nord pousse le sable des dunes. Quand les deux se battent, tout ce qui n'est pas attaché s'envole.
+Mansour: Les Marcheurs disent qu'une jarre perdue finit toujours par revenir à qui la cherche. Les Marcheurs disent beaucoup de choses.
+- Je vais chercher tes jarres. => accepte
+- Bon courage. => FIN
+
+~ accepte
+set jarres = 1
+Mansour: Que les vents te soient doux ! Elles sont lourdes et rondes : le vent les pousse loin, mais il ne les casse pas.
+Mansour: Regarde vers les dunes du nord-est, au pied des Dents Rouges, et dans la steppe du sud. Le sceau est indigo, tu ne peux pas te tromper.
+=> FIN
+
+~ attente
+[si jarres_trouvees >= 3] => rendre
+Mansour: Les dunes du nord-est, les Dents Rouges, la steppe du sud. Le sceau indigo.
+[si jarres_trouvees >= 1] Mansour: Déjà {jarres_trouvees} ? Je sens le cumin d'ici. Continue !
+=> FIN
+
+~ rendre
+set jarres = 2
+set pieces += 40
+set sac_armoise += 2
+Mansour: Les trois ! Pas un sceau brisé. Tu as des bras de chamelier et des yeux de faucon.
+Mansour: Voilà pour ta peine, et deux bottes d'armoise : la meilleure de la saison.
+Mansour: Mon comptoir rouvre. Armoise, sel, et le thé tout prêt pour qui n'a pas le temps de l'infuser. Pour toi, toujours au juste prix.
+=> FIN
+
+~ comptoir
+Mansour: Ah, mon ami des jarres ! Le comptoir sent bon à nouveau.
+- Montre-moi tes épices. => boutique
+- Comment va le commerce ? => commerce
+- À plus tard. => FIN
+
+~ boutique
+set boutique = 3
+=> FIN
+
+~ commerce
+Mansour: Les caravanes de Hamid repartent, le puits coule, le port reçoit les bateaux de la Hurlante. Quand l'eau revient, les épices suivent.
+Mansour: Les Exilés m'achètent du sel pour leurs conserves. Ils paient en poisson séché. Je ne m'en plains pas.
+=> comptoir

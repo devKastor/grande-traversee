@@ -113,6 +113,8 @@ const QUETES := [
 		"but": "Rapporter à Merrick 8 branches de vrai bois (pas les troncs gris d'ici) et 4 fers, pour fermer la palissade.", "compte": "sac_branche", "sur": 8, "aussi": [["sac_fer", 4, "fers"]], "nom_compte": "branches"},
 	{"id": "message_yselle", "titre": "Le message d'Yselle", "qui": "", "region": "sablerive", "cap": "capitainerie",
 		"but": "Porter le message d'Yselle, la relayeuse d'Orvent, à Rahim, le maître du port, à la capitainerie de Sablerive.", "compte": "message_remis", "sur": 1},
+	{"id": "jarres", "titre": "Les jarres de Mansour", "qui": "Mansour", "region": "sablerive",
+		"but": "La tempête a semé trois jarres d'épices scellées : dans les dunes du nord-est, au pied des Dents Rouges et dans la steppe du sud. Les retrouver, puis revoir Mansour au souk.", "compte": "jarres_trouvees", "sur": 3, "nom_compte": "jarres"},
 	{"id": "empreintes", "titre": "Les empreintes de Khamsin", "qui": "", "region": "sablerive",
 		"but": "Suivre les empreintes géantes dans les dunes, au nord de Sablerive : le dragon a laissé quelque chose au bout.", "compte": "empreintes_suivies", "sur": 4},
 	{"id": "coquilles", "titre": "La mer dans le fer", "qui": "Dagna", "region": "sablerive",

@@ -431,5 +431,28 @@
    "style": "legere",
    "fantaisie": ""
   }
+ },
+ {
+  "id": "mansour",
+  "nom": "Mansour",
+  "role": "marchand d'épices",
+  "lieu": [
+   "souk",
+   -3,
+   1
+  ],
+  "rayon": 0,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barde",
+   "peau": "olive",
+   "coiffure": "ch_rase",
+   "cheveux": "gray",
+   "yeux": "brown",
+   "barbe": "barbe_pleine",
+   "tenue": "maroon",
+   "style": "legere",
+   "fantaisie": ""
+  }
  }
 ]

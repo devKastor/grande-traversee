@@ -184,6 +184,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	_poser_forge()
 	_poser_puits()
 	_poser_empreintes()
+	_poser_jarres()
 	_poser_greve(true)
 	_lister_portes()
 	_reperes()
@@ -893,7 +894,7 @@ func _repeupler(fiche: Dictionary, gite: Vector2) -> void:
 	sauvages.append(c)
 
 
-func _ouvrir_sac(boutique: bool, colporteur := false) -> void:
+func _ouvrir_sac(boutique: bool, colporteur := false, epices := false) -> void:
 	var p = PanneauSac.new()
 	combat = p
 	add_child(p)
@@ -912,6 +913,10 @@ func _ouvrir_sac(boutique: bool, colporteur := false) -> void:
 		p.ventes = [["sandales", 28], ["turban", 42]]
 		p.matieres = [["sac_sel", "Fleur de sel", 8, "sel"], ["sac_argile", "Argile de l'oued", 5, "argile"], ["sac_fer", "Minerai de fer", 14, "fer"]]
 		p.nom_boutique = "Les bosses de Fadil"
+	if epices:    # le comptoir de Mansour, rouvert grâce aux jarres retrouvées
+		p.ventes = []
+		p.matieres = [["sac_armoise", "Armoise des dunes", 6, "armoise"], ["sac_sel", "Fleur de sel", 7, "sel"], ["sac_the", "Thé du désert", 20, "the"]]
+		p.nom_boutique = "Le comptoir d'épices de Mansour"
 	if marque() and region != "hurlante":
 		p.surcout = 1.5    # la marque de la Brèche : les marchands haussent leurs prix ; les Exilés, eux, restent neutres
 	p.bu.connect(_boire)
@@ -1007,6 +1012,12 @@ func _cible(q: Dictionary) -> Vector2:
 				return _empreintes[n].position
 			if _ecaille_tombee != null:
 				return _ecaille_tombee.position
+		"jarres" when region == "sablerive":    # la jarre restante la plus proche
+			for j in _jarres:
+				if joueur.position.distance_to(j[0].position) < joueur.position.distance_to(meilleur):
+					meilleur = j[0].position
+			if meilleur != Vector2.INF:
+				return meilleur
 		"coquilles" when region == "sablerive":    # les coquillages dorment dans le fer : au filon prêt le plus proche
 			for r in recoltes:
 				if r.def[0] == "fer" and r.pret() and joueur.position.distance_to(r.position) < joueur.position.distance_to(meilleur):
@@ -1702,9 +1713,9 @@ func _fin_dialogue() -> void:
 		_camera(true)
 		hud.dire("Un galop d'une traite, cramponné à la ceinture : relais %s." % {"camp": "du camp", "gue": "du gué", "collines": "des collines", "sud": "du sud"}.get(dest, dest), "lieu")
 	if int(quetes.get("boutique", 0)) >= 1:
-		var colp: bool = int(quetes["boutique"]) == 2
+		var genre := int(quetes["boutique"])
 		quetes["boutique"] = 0
-		_ouvrir_sac(true, colp)
+		_ouvrir_sac(true, genre == 2, genre == 3)
 	if int(quetes.get("vol", 0)) == 1:
 		quetes["vol"] = 0
 		quetes["marque_jusqu"] = Time.get_unix_time_from_system() + MARQUE_DUREE
@@ -1868,6 +1879,7 @@ func _process(_delta: float) -> void:
 	_vivre_terres_grises()
 	_vivre_puits()
 	_vivre_empreintes()
+	_vivre_jarres()
 	_vivre_course_greve(_delta)
 	_vivre_the(_delta)
 	_compter_pas()
@@ -3121,6 +3133,53 @@ func _vivre_empreintes() -> void:
 		hud.dire("Écaille de Khamsin × 1. Quête accomplie : Les empreintes de Khamsin", "quete")
 		_lire([0, 0, "empreintes_khamsin", "L'écaille tombée"])
 		sauver()
+
+
+# ------------------------------------------------------------------ Les jarres de Mansour
+
+## Là où la tempête les a roulées : dunes du nord-est, pied des Dents Rouges, steppe du sud.
+const JARRES := [Vector2(0.82, 0.2), Vector2(0.34, 0.42), Vector2(0.5, 0.88)]
+const MOTS_JARRES := ["Une jarre à demi ensevelie, le sceau indigo intact. Ça sent le cumin jusqu'ici.",
+	"Coincée contre la roche rouge, sans une fêlure. Le potier de Mansour connaît son métier.",
+	"La dernière, couchée dans l'herbe sèche. Une gerboise s'en servait d'abri ; elle te regarde, vexée."]
+var _jarres: Array = []    # [Sprite2D, cle]
+
+
+func _poser_jarres() -> void:
+	for j in _jarres:
+		j[0].queue_free()
+	_jarres.clear()
+	if region != "sablerive" or int(quetes.get("jarres", 0)) != 1:
+		return
+	for k in JARRES.size():
+		var cle := "jarre%d" % (k + 1)
+		if quetes.has(cle):
+			continue
+		var s := _sprite_tuile("jarre_epices")
+		s.position = _case_libre_pres(JARRES[k])
+		entites.add_child(s)
+		_jarres.append([s, cle])
+
+
+func _vivre_jarres() -> void:
+	if _jarres.is_empty() or dedans != null or combat != null or dialogue.visible:
+		return
+	for j in _jarres.duplicate():
+		if joueur.position.distance_to(j[0].position) < 36.0:
+			var k := int(String(j[1]).right(1)) - 1
+			quetes[j[1]] = 1
+			quetes["jarres_trouvees"] = int(quetes.get("jarres_trouvees", 0)) + 1
+			_jarres.erase(j)
+			var s: Sprite2D = j[0]
+			var tw := s.create_tween()
+			tw.tween_property(s, "position:y", s.position.y - 10.0, 0.25)
+			tw.parallel().tween_property(s, "modulate:a", 0.0, 0.4)
+			tw.tween_callback(s.queue_free)
+			Style.jouer("ramasser", -4.0)
+			var n := int(quetes["jarres_trouvees"])
+			hud.dire("%s (%d/3)%s" % [MOTS_JARRES[k], n, "  Retourne voir Mansour, au souk." if n >= 3 else ""], "journal")
+			sauver()
+			return
 
 
 ## Bodrik grave une rune sur l'arme portée, contre deux éclats d'arcanium : une fois, pour toujours.
