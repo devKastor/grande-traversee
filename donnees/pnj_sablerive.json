@@ -384,6 +384,32 @@
   ]
  },
  {
+  "id": "idris",
+  "nom": "Idris",
+  "role": "guetteur du relais",
+  "lieu": [
+   "relais",
+   6,
+   -2
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "archer",
+   "peau": "brown",
+   "coiffure": "ch_courte",
+   "cheveux": "black",
+   "yeux": "brown",
+   "barbe": "",
+   "tenue": "navy",
+   "style": "legere",
+   "fantaisie": ""
+  },
+  "personnalite": "Jeune, patient, il parle bas comme s'il avait peur d'effrayer le ciel.",
+  "raison": "Guetter les tempêtes et les caravanes pour Hamid, du haut de la tour du relais.",
+  "quotidien": "Il compte les caravanes, les tempêtes et les ombres, sur une tablette de bois."
+ },
+ {
   "id": "fadil",
   "nom": "Fadil",
   "role": "colporteur de la route du sel",

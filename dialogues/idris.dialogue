@@ -1,0 +1,34 @@
+# Idris, guetteur du relais : du haut de la tour, il compte les caravanes, les tempêtes et les passages de Khamsin.
+~ debut
+[si ombres_khamsin >= 3] => temoin
+Idris: Chut… pardon. L'habitude. Là-haut, on parle bas : le vent emporte les mots jusqu'aux dunes.
+Idris: Idris. Je guette pour Hamid. Les tempêtes, les caravanes, les pillards, quand il y en a. Et lui.
+- Lui ? => lui
+- Qu'est-ce que tu as vu, aujourd'hui ? => vu
+- Bonne garde. => FIN
+
+~ lui
+Idris: Khamsin. Le dragon des sables. Son ombre passe sur le relais, parfois. Très haut, sans un bruit.
+Idris: Je fais une encoche sur ma tablette chaque fois. Regarde : trois rangs d'encoches. Personne ne me croit, au souk.
+[si ombres_khamsin >= 1] Idris: Tu l'as vue, toi aussi ? Alors je ne suis pas fou. Compte avec moi. À trois, tu sauras ce que je sais.
+[si !khamsin_vu] Idris: Reste dans les dunes, ou ici, près de la tour. Lève les yeux de temps en temps. Il passe toujours sans prévenir.
+=> FIN
+
+~ vu
+Idris: Une caravane de Néfra, au loin, trois jours de retard. Une tempête qui a changé d'avis. Un scorbrase qui chassait son ombre.
+[si halte_vue == 1] Idris: Et le feu de Fadil, cette nuit. On le voit de loin, d'ici : une petite étoile posée sur le sable.
+[si puits_sec == 2] Idris: Et de l'eau à l'abreuvoir. Tu sais combien de saisons j'ai attendu de voir ça ? Trois.
+=> FIN
+
+~ temoin
+Idris: Trois fois ! Trois fois tu l'as vu passer. Te voilà témoin, comme moi.
+Idris: Tu as remarqué ? Il ne passe jamais au-dessus du port. Jamais au-dessus de la mer. Il tourne autour, comme s'il n'osait pas.
+Idris: Les vieux disent que la mère des sept mers lui a fermé l'eau, quand il a refusé de lui obéir. Un dragon qui n'a plus droit à la mer…
+Idris: Moi, je crois qu'il la regarde de loin. Comme nous, d'ici, on regarde les dunes.
+- Tu le crains ? => crainte
+- Bonne garde, Idris. => FIN
+
+~ crainte
+Idris: Le craindre ? Non. Il ne s'est jamais posé. Il pourrait, tu sais. Il pourrait tout. Il ne fait rien.
+Idris: C'est ça qui me fait peur : quelque chose d'aussi grand, qui attend.
+=> FIN

@@ -482,6 +482,7 @@ func _debut_halte(fadil) -> void:
 		_invites_feu.append(h)
 	if dedans == null and joueur.position.distance_to(fadil.position) < 360.0:
 		hud.dire("Fadil fait halte au relais pour la nuit. Il allume un feu ; deux voyageurs s'en approchent.", "lieu")
+		quetes["halte_vue"] = 1    # Idris, du haut du guet, en reparle
 
 
 func _fin_halte() -> void:
@@ -1904,6 +1905,8 @@ func _process(_delta: float) -> void:
 	if region == "nefra":
 		_meteo(_delta, z)
 		_guetter_khamsin(_delta, z)
+	elif region == "sablerive":
+		_guetter_khamsin(_delta, z)    # au-dessus des dunes et du relais, il passe aussi, plus rarement
 	if not quetes.has("cote_sud_vue") and ile.sol_px(joueur.position) == Ile.Sol.SABLE_NOIR:
 		quetes["cote_sud_vue"] = 1
 		hud.dire("L'eau de la côte noire luit d'une lueur violette…", "lieu")
@@ -2281,7 +2284,11 @@ func _basculer_monture() -> void:
 ## Aux Rocs (et parfois dans l'erg), l'ombre immense de Khamsin passe sur le sable : on ne le voit
 ## jamais en entier, seulement son ombre, très haut. Un paria qui n'obéit plus à la matriarche.
 func _guetter_khamsin(delta: float, z: int) -> void:
-	if z != Ile.Zone.ROCS_KHAMSIN and z != Ile.Zone.GRAND_ERG:
+	var guet: bool = region == "sablerive" and (z == Ile.Zone.DUNES or (ile.lieux.has("relais") \
+			and joueur.position.distance_to(ile.lieu("relais", 0, 0)) < 14.0 * ile.T))
+	if z != Ile.Zone.ROCS_KHAMSIN and z != Ile.Zone.GRAND_ERG and not guet:
+		return
+	if dedans != null:
 		return
 	if _khamsin <= 0.0:
 		_khamsin = randf_range(18.0, 40.0) if z == Ile.Zone.ROCS_KHAMSIN else randf_range(90.0, 170.0)
@@ -2289,7 +2296,7 @@ func _guetter_khamsin(delta: float, z: int) -> void:
 	_khamsin -= delta
 	if _khamsin <= 0.0 and combat == null and not dialogue.visible:
 		_ombre_khamsin()
-		_khamsin = randf_range(40.0, 80.0)
+		_khamsin = randf_range(100.0, 160.0) if guet else randf_range(40.0, 80.0)
 
 
 func _ombre_khamsin() -> void:
@@ -2321,6 +2328,7 @@ func _ombre_khamsin() -> void:
 	tw.tween_property(ombre, "color:a", 0.0, 0.4)
 	tw.tween_callback(ombre.queue_free)
 	Style.jouer("lieu", -2.0)
+	quetes["ombres_khamsin"] = int(quetes.get("ombres_khamsin", 0)) + 1    # le compte du guetteur du relais
 	if not quetes.has("khamsin_vu"):
 		quetes["khamsin_vu"] = 1
 		hud.dire("Une ombre immense glisse sur le sable, sans un nuage dans le ciel. Khamsin.", "dragon")

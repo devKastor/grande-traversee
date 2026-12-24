@@ -172,7 +172,7 @@ func _ambiosse() -> void:
 			if dans(x, y):
 				deco[idx(x, y)] = Deco.RIEN    # on dégage le campement, sans toucher au sol des mesas
 	for p in [["desert_tente", 2, cy - 5, 4, 2], ["desert_chameau", 8, cy - 4, 2, 1], ["desert_chameau", 10, cy + 3, 2, 1],
-			["desert_jarres", 7, cy - 5, 1, 1], ["desert_jarres", 2, cy + 3, 1, 1]]:
+			["desert_jarres", 7, cy - 5, 1, 1], ["desert_jarres", 2, cy + 3, 1, 1], ["guet_relais", 11, cy - 6, 2, 1]]:
 		_occuper(p[1], p[2], p[3], p[4])
 		batiments.append(["sprite", p[1], p[2], p[0], p[3], p[4]])
 	lieux = {"souk": Vector2i(vx - 8, vy + 6), "capitainerie": Vector2i(vx + 10, vy - 1),
@@ -186,7 +186,8 @@ func _ambiosse() -> void:
 	_occuper(pw.x, pw.y, 2, 1)
 	batiments.append(["sprite", pw.x, pw.y, "puits_sec", 2, 1])
 	lieux["puits_sec"] = pw
-	lieux["abreuvoir"] = Vector2i(8, cy + 1)    # au relais : l'eau y revient quand le puits est rouvert
+	lieux["abreuvoir"] = Vector2i(8, cy + 1)
+	lieux["guet"] = Vector2i(11, cy - 4)    # au pied de la tour de guet du relais    # au relais : l'eau y revient quand le puits est rouvert
 	depart = Vector2((cote - 3) * T + 16, vy * T + 28)
 
 

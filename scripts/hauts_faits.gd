@@ -49,6 +49,7 @@ const LISTE := [
 	["faille", "eclat_envers", "La Faille aux Disparus", "Faire taire l'Appeleur.", "faille_envers_boss", 1, "Celui qui revient"],
 	["sous_le_seuil", "eclat_envers", "Sous le seuil", "Ramener Aubert du Seuil.", "seuil", 2, "Celui qui ramène"],
 	["mana_sauvage", "eclat_fil", "Mana sauvage", "Vaincre le cœur du Seuil sous chacun des trois mana instables.", "seuil_manas", 3, "Dompteur de mana"],
+	["temoin_paria", "ecaille", "Témoin du paria", "Voir passer trois fois l'ombre de Khamsin.", "ombres_khamsin", 3, "Témoin du paria"],
 	["pied_caravanier", "equipement/sandales", "Pied de caravanier", "Faire 2 000 pas sur des sentiers appris.", "pas_sentiers", 2000, "Pied de caravanier"],
 	["pied_leger", "equipement/bottes", "Pied léger", "Gagner le pari de Lucan : la troisième borne avant la fin du compte.", "course_gagnee", 1, "Pied léger"],
 	["batisseur", "branche", "Bâtisseur", "Fermer la palissade du Bastion des Marches avec Merrick.", "bastion", 2, "Bâtisseur du Bastion"],
