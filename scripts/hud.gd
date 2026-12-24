@@ -31,6 +31,16 @@ var pages_journal := {}               # « Quêtes », « Hauts faits », « Zon
 signal sac_demande
 
 
+var _grand: TextureRect
+
+
+## Redessine la carte du coin et le grand plan (un sentier vient d'être appris, par exemple).
+func maj_carte() -> void:
+	var tex := ImageTexture.create_from_image(ile.carte_mini())
+	carte.texture = tex
+	_grand.texture = tex
+
+
 func preparer(p_ile, titre: String) -> void:
 	ile = p_ile
 	var tex := ImageTexture.create_from_image(ile.carte_mini())
@@ -97,6 +107,7 @@ func preparer(p_ile, titre: String) -> void:
 	onglets.add_theme_constant_override("separation", 6)
 	boite.add_child(onglets)
 	var grand := TextureRect.new()
+	_grand = grand
 	grand.texture = tex
 	grand.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	grand.custom_minimum_size = Vector2(ile.W, ile.H) * 4

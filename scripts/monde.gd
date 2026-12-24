@@ -200,6 +200,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 func _hud() -> void:
 	hud = Hud.new()
 	add_child(hud)
+	_sentier_tilda()
 	hud.preparer(ile, "%s — %s" % [donnees["nom"], donnees.get("classe_nom", "")])
 	_appliquer_lien()
 	hud.quitter.connect(func():
@@ -316,6 +317,19 @@ func _terres_grises() -> void:
 
 var _borne4_vue := false
 
+## Le sentier de Tilda, sur la carte une fois la quête des bornes rendue : du camp aux trois bornes,
+## puis à la quatrième quand elle est relevée.
+func _sentier_tilda() -> void:
+	ile.traces = []
+	if region != "marches" or int(quetes.get("bornes", 0)) < 2 or not ile.lieux.has("camp"):
+		return
+	var t: Array = [ile.lieux["camp"]]
+	for k in 3:
+		t.append(ile.lieux["borne%d" % (k + 1)])
+	if quetes.has("borne4_relevee"):
+		t.append(ile.lieux["borne4"])
+	ile.traces = [t]
+
 ## La quatrième borne (signalée par le croquis de Tilda) : une inscription de porteur de lampe, et la
 ## cache creusée dessous.
 func _relever_borne4() -> void:
@@ -323,6 +337,8 @@ func _relever_borne4() -> void:
 	quetes["pieces"] = int(quetes.get("pieces", 0)) + 60
 	Equipement.ajouter(aventurier_etat, "lampe_porteur")
 	Style.jouer("ramasser", -4.0)
+	_sentier_tilda()
+	hud.maj_carte()
 	_lire([0, 0, "borne_quatre", "La quatrième borne"])
 	hud.dire("Sous la borne, une cache : 60 pièces et une Lampe de porteur.", "piece")
 	sauver()
@@ -1179,6 +1195,9 @@ func _fin_dialogue() -> void:
 			Style.jouer("quete", -4.0)
 	if int(quetes.get("ranch", 0)) == 1 and ranch_lieu == null:
 		_installer_ranch()
+	if region == "marches" and int(_avant_dialogue.get("bornes", 0)) != int(quetes.get("bornes", 0)):
+		_sentier_tilda()
+		hud.maj_carte()
 		hud.dire("Ton ranch est prêt, au sud-ouest du village. Tes créatures en trop y vivront.", "quete")
 		Style.jouer("quete", -4.0)
 		sauver()

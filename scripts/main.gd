@@ -167,6 +167,18 @@ func _ready() -> void:
 				m._repit = 0.0
 				m._rencontre(m.gardiens[0])
 				await get_tree().create_timer(3.5).timeout
+		if "--trace-tilda" in args:     # la quête des bornes rendue, la quatrième relevée : le plan de la région
+			for i in 10:
+				await get_tree().process_frame
+			m.quetes.merge({"bornes": 2, "borne4_relevee": 1}, true)
+			m._sentier_tilda()
+			m.hud.maj_carte()
+			m.joueur.position = Vector2(m.ile.lieux["borne2"]) * m.ile.T + Vector2(40, 20)
+			m._camera(true)
+			await get_tree().create_timer(0.5).timeout
+			if "--ouvrir-plan" in args:
+				m.hud.basculer_plan()
+			await get_tree().create_timer(0.8).timeout
 		if "--plan-monde" in args:
 			for i in 10:
 				await get_tree().process_frame

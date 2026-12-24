@@ -132,7 +132,10 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 102. La faune des Terres grises : deux bêtes défaites de plus, recolorées et nommées (provisoire), qui n'apparaissent qu'au nord-est, avec leur fiche au bestiaire.
 - [x] 103. Les confins gris dans le bestiaire : une page « faune défaite » qui regroupe toutes les bêtes défaites rencontrées, avec ce que la couleur perdue leur a pris (un mot par bête), pour préparer la question d'apaiser.
 - [x] 104. Le chiffre des bornes : une quatrième borne, cachée dans les fissures, que seul le croquis complété de Tilda signale ; la relever révèle une inscription de porteur de lampe (objet à lire) et un coffre.
-- [ ] 105. Le sentier de Tilda dessiné sur la carte du monde (M) et sur la minicarte : pointillés entre les bornes et le camp, visibles seulement une fois la quête rendue.
+- [x] 105. Le sentier de Tilda dessiné sur la carte du monde (M) et sur la minicarte : pointillés entre les bornes et le camp, visibles seulement une fois la quête rendue.
+- [ ] 106. La Lampe de porteur s'allume : portée, elle éclaire d'un halo bleu dans les fissures et les Terres grises (le gris recule un peu autour de l'aventurier), et les bêtes défaites la remarquent dans leur fiche (« elle se tourne vers la lampe »).
+- [ ] 107. Lucan vexé : le guide du camp réagit au sentier de Tilda (dialogue), propose un pari de vitesse entre le camp et la troisième borne (chrono affiché), avec une petite récompense et un haut fait.
+- [ ] 108. Les traces sur la carte pour d'autres régions : réutiliser ile.traces pour la route des caravanes de Sablerive et le sentier des chasseurs d'Orvent, appris par dialogue auprès de leur guide.
 
 ## Journal
 - 2026-12-22 : feuille créée. État : île LPC, création de perso, 6 PNJ (IA locale), carte.
@@ -262,3 +265,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-24 : tâche 102, les confins gris : nouvelle zone au nord-est des Terres grises, seule à abriter la Lucibée défaite (Insectes, esprit) et l'Oasélia défaite (Flores, poison), noms provisoires ; fiches au bestiaire, drapeau de capture --vers <id> pour se placer près d'une bête.
 - 2026-12-24 : tâche 103, onglet « Faune défaite » du bestiaire (Tab fait le tour des trois onglets) : une ligne par bête défaite, avec sa zone et ce que le gris lui a pris (champ « perdu » des fiches, un mot ou deux), silhouettes pour celles jamais vues, et la question du Conclave en chapeau.
 - 2026-12-24 : tâche 104, la quatrième borne : dans les fissures, signalée par le croquis complété de Tilda (et par Tilda) ; avant, ce n'est qu'une pierre rongée. La relever ouvre son inscription de porteur de lampe (objet à lire, compté pour les marches) et une cache : 60 pièces et la Lampe de porteur (bijou). Au passage, la police des titres perd ses ligatures : « fissures » ne s'affiche plus « Assures ».
+- 2026-12-24 : tâche 105, le sentier de Tilda sur la minicarte et le plan (M) : pointillé clair du camp aux bornes, point bleu à chaque borne, la quatrième ajoutée une fois relevée ; la carte se redessine dès la quête rendue (ile.traces, hud.maj_carte). Trois tâches suivantes ajoutées.

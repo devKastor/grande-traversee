@@ -124,6 +124,7 @@ var arcane := false   # Azuréa : des dalles blanches et des cristaux qui luisen
 var couleurs_carte := {}   # les couleurs propres à une région sur la carte du coin (la neige des Monts)
 ## Lieux nommés de la région (nom -> case), en plus de ceux d'Ambiosse.
 var lieux := {}
+var traces: Array = []     # des sentiers à pointiller sur la carte (listes de cases), ex. celui de Tilda
 
 
 ## Une variante de la même carte (ex. « bastion » : le camp fortifié) : elle a son propre cache.
@@ -732,6 +733,22 @@ func carte_mini() -> Image:
 			elif deco[i] == Deco.OCCUPE:
 				c = Color("8a3a2a")
 			img.set_pixel(x, y, c)
+	# Les sentiers connus : un pointillé clair, et un point bleu à chaque étape (les bornes).
+	for t: Array in traces:
+		for k in range(1, t.size()):
+			var a := Vector2(t[k - 1])
+			var b := Vector2(t[k])
+			var n := int(a.distance_to(b))
+			for s in n:
+				if s % 4 < 2:
+					var p := Vector2i(a.lerp(b, float(s) / n).round())
+					if dans(p.x, p.y):
+						img.set_pixel(p.x, p.y, Color("f3dc8e"))
+		for k in range(1, t.size()):
+			var p: Vector2i = t[k]
+			for d: Vector2i in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE]:
+				if dans(p.x + d.x, p.y + d.y):
+					img.set_pixel(p.x + d.x, p.y + d.y, Color("6ab0ff"))
 	return img
 
 
