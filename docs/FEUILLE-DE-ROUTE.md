@@ -120,7 +120,10 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 90. Au ranch, les créatures blessées se reposent pour de vrai : un petit « z » au-dessus d'elles, et leurs PV dans une bulle quand on s'approche.
 - [x] 91. Aubert au Bastion : une fois ramené, il se tient près de l'infirmerie, avec ses propres répliques (la voix qui l'a fait attendre, ce qu'il a vu en bas) ; un indice de plus, jamais une réponse.
 - [x] 92. Vendre plus vite : Maj + clic vend toute la pile d'un objet, avec le total annoncé ; un petit son de pièces à chaque vente.
-- [ ] 93. Hauts faits de l'acte II : « Sous le seuil » (ramener Aubert), « Mana sauvage » (vaincre le Seuil sous chacun des trois effets), et le Seuil compté dans la zone des marches.
+- [x] 93. Hauts faits de l'acte II : « Sous le seuil » (ramener Aubert), « Mana sauvage » (vaincre le Seuil sous chacun des trois effets), et le Seuil compté dans la zone des marches.
+- [ ] 94. L'infirmerie du Bastion : une tente près d'Aubert, une soigneuse des éclaireurs qui remet toute l'équipe sur pied contre quelques pièces (gratuit pour qui a ramené Aubert), lits et bassines dessinés.
+- [ ] 95. Le Seuil, deuxième étage : les marches taillées qu'Aubert a vues, deux salles de plus après le cœur (bâties, très anciennes, plus défaites), un nouvel objet à lire gravé dans la pierre ; rien sur l'origine de la Brèche.
+- [ ] 96. Racheter une vente : le marchand garde les trois dernières choses vendues, à leur prix de vente, pour réparer un clic de trop.
 
 ## Journal
 - 2026-12-22 : feuille créée. État : île LPC, création de perso, 6 PNJ (IA locale), carte.
@@ -237,3 +240,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-24 : tâche 90, au ranch les créatures blessées dorment sur place (souffle lent, « z » qui s'élève), la plus proche montre son nom et « se repose — PV » au-dessus des voisins, mis à jour toutes les 20 s ; tâches 91 à 93 ajoutées.
 - 2026-12-24 : tâche 91, Aubert au Bastion une fois ramené du Seuil (habitants « si » : présents selon l'histoire) ; ses répliques : ce qu'il a vu en bas (des marches taillées), la voix lente qui lui a dit « Attends… Pas encore. », sa convalescence.
 - 2026-12-24 : tâche 92, Maj + clic vend toute la pile d'un objet, un « +N pièces » doré monte sous la bourse, et un tintement de pièces synthétisé (aucun fichier son ajouté) accompagne chaque vente.
+- 2026-12-24 : tâche 93, hauts faits « Sous le seuil » (Aubert ramené) et « Mana sauvage » (cœur du Seuil vaincu sous les trois effets, compté à chaque victoire), avec leurs titres ; les quêtes du Bastion et du Seuil comptent déjà dans la zone des marches ; tâches 94 à 96 ajoutées.

@@ -2085,6 +2085,10 @@ func _gardien_tombe(fiche: Dictionary) -> void:
 func _boss_vaincu() -> void:
 	var fois := int(quetes.get(_donjon + "_boss", 0))
 	quetes[_donjon + "_boss"] = fois + 1
+	if _donjon == "seuil" and Regles.mana_seuil != "" and not quetes.has("seuil_mana_" + Regles.mana_seuil):
+		# Mana sauvage : chaque effet sous lequel le cœur du Seuil est tombé compte une fois.
+		quetes["seuil_mana_" + Regles.mana_seuil] = 1
+		quetes["seuil_manas"] = int(quetes.get("seuil_manas", 0)) + 1
 	var pieces := 60 if fois == 0 else 30
 	quetes["pieces"] = int(quetes.get("pieces", 0)) + pieces
 	var butin := ""

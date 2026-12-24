@@ -55,6 +55,10 @@ func _repos() -> void:
 	verifier(not e.has("pv"), "pleine forme après un repos complet")
 	R.reposer(e, f, -5.0)
 	verifier(not e.has("pv"), "un temps négatif ne change rien")
+	var H = preload("res://scripts/hauts_faits.gd")
+	var et := {"seuil": 2, "seuil_manas": 3}
+	var nv: Array = H.verifier(et, {}, 0)
+	verifier(et.has("hf_sous_le_seuil") and et.has("hf_mana_sauvage"), "hauts faits du Seuil débloqués")
 
 
 ## Les hauts faits : débloqués une seule fois, la zone complétée quand tout y est fait, les titres.

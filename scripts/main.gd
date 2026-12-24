@@ -326,6 +326,8 @@ func _ready() -> void:
 		for i in 10:
 			await get_tree().process_frame
 		m.quetes.merge({"sceaux": 1, "lectures": 1, "region_sablerive": 1, "hf_rite": 1, "hf_repenti": 1, "titre": "le Repenti"})
+		if "--acte2" in args:     # le Seuil fini, sous les trois mana : les hauts faits de l'acte II
+			m.quetes.merge({"bastion": 2, "seuil": 2, "seuil_manas": 3, "hf_premier_sceau": 1})
 		m._appliquer_lien()
 		await get_tree().create_timer(2.6).timeout
 		m.hud.basculer_journal("", m._pages_journal())
