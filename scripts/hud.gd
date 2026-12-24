@@ -221,7 +221,7 @@ func preparer(p_ile, titre: String) -> void:
 	# Les onglets du journal : les quêtes, les hauts faits, les zones.
 	var jo := HBoxContainer.new()
 	jo.add_theme_constant_override("separation", 6)
-	for nom in ["Quêtes", "Hauts faits", "Zones", "Lectures"]:
+	for nom in ["Quêtes", "Hauts faits", "Zones", "Lectures", "Routes"]:
 		var b := Button.new()
 		b.text = nom
 		b.focus_mode = Control.FOCUS_NONE

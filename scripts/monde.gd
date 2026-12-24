@@ -1564,7 +1564,39 @@ func _fin_dialogue() -> void:
 ## Les trois onglets du journal.
 func _pages_journal() -> Dictionary:
 	return {"Quêtes": Quetes.journal(quetes), "Hauts faits": HautsFaits.page(quetes),
-		"Zones": HautsFaits.page_zones(quetes, fiches_creatures), "Lectures": HautsFaits.page_lectures(quetes, _noms_lectures())}
+		"Zones": HautsFaits.page_zones(quetes, fiches_creatures), "Lectures": HautsFaits.page_lectures(quetes, _noms_lectures()),
+		"Routes": _page_routes()}
+
+
+## Les sentiers appris auprès des guides : [nom, région, qui l'apprend, ce qu'il relie, clé, valeur, indice].
+const ROUTES := [
+	["Le sentier de Tilda", "Les marches de la Brèche", "Tilda, la cartographe", "le camp des éclaireurs et les bornes anciennes du nord-est", "bornes", 2,
+		"Une cartographe du camp n'ose pas rester dans le gris."],
+	["La route du sel", "Sablerive", "Hamid, chef de la caravane", "le quai, le souk, le puits, les Dents Rouges et le relais du désert", "trace_sel", 1,
+		"Le chef de la caravane du sel connaît la piste par cœur."],
+	["Les sentiers de chasse", "Orvent", "Korrun, maître chasseur", "le foyer, le camp, le gué, la rivière et les collines", "trace_chasseurs", 1,
+		"Le maître chasseur ne montre ses sentiers qu'à qui a chassé avec le clan."],
+	["Les pistes des courriers", "Orvent", "les relayeurs de poste", "le relais du camp et chaque relais déjà visité", "relais_gue|relais_collines|relais_sud", 1,
+		"Les centaures de la poste ont des relais dans toutes les Steppes."],
+]
+
+
+func _page_routes() -> String:
+	var connues := ""
+	var a_trouver := ""
+	for r in ROUTES:
+		var su := false
+		for cle in str(r[4]).split("|"):
+			su = su or int(quetes.get(cle, 0)) >= int(r[5])
+		if su:
+			connues += "[b][color=#e8c27a]%s[/color][/b] — %s\nAppris de %s. Relie %s.\n\n" % [r[0], r[1], r[2], r[3]]
+		else:
+			a_trouver += "[color=#9a8f78]? %s — %s[/color]\n" % [r[1], r[6]]
+	var t := "Les sentiers appris paraissent en pointillés clairs sur la carte (M).\n\n"
+	t += connues if connues != "" else "Aucun sentier appris pour l'instant. Les guides de chaque région en connaissent.\n\n"
+	if a_trouver != "":
+		t += "[b]À découvrir[/b]\n" + a_trouver
+	return t
 
 
 ## id → [x, y, id, nom] de chaque objet à lire, toutes pièces confondues.

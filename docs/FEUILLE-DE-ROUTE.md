@@ -138,7 +138,10 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 108. Les traces sur la carte pour d'autres régions : réutiliser ile.traces pour la route des caravanes de Sablerive et le sentier des chasseurs d'Orvent, appris par dialogue auprès de leur guide.
 - [x] 109. Les relais d'Orvent sur la carte : chaque relais de poste visité s'ajoute à une trace des courriers (relayeurs), et parler aux quatre donne un sac de messager (+2 places).
 - [x] 110. La caravane du sel en mouvement : quelques chameaux et marchands qui font l'aller-retour sur la route du sel de Sablerive, avec un marchand ambulant (achats et ventes) qui suit la piste.
-- [ ] 111. Le journal des routes : une page du journal (J) qui liste les sentiers appris, par région, avec qui les a appris et ce qu'ils relient.
+- [x] 111. Le journal des routes : une page du journal (J) qui liste les sentiers appris, par région, avec qui les a appris et ce qu'ils relient.
+- [ ] 112. Le puits des Dents Rouges : un puits asséché au pied des Dents Rouges, que Hamid veut voir rouvrir ; une quête de fouille (trois pierres à dégager, une bête défaite tapie au fond) qui rend l'eau au relais du désert.
+- [ ] 113. La halte de la caravane : Fadil s'arrête une nuit au relais du désert ; si on l'y attend, il raconte une histoire de route (lecture nouvelle) et vend une carte de la route du sel qui ajoute la trace au plan.
+- [ ] 114. Le carnet de route : dans la page Routes, un compteur de pas parcourus sur chaque sentier connu, et un haut fait « Pied de caravanier » à 2 000 pas sur des sentiers appris.
 
 ## Journal
 - 2026-12-22 : feuille créée. État : île LPC, création de perso, 6 PNJ (IA locale), carte.
@@ -281,3 +284,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-24 : demandes de l'auteur : prix des places adouci (30 la 7e, 180 la 17e, 430 la 27e, 740 la 36e) ; note au survol de chaque objet du sac (Sac.NOTES) ; la forge de Kadir et la palissade du Bastion comptent leurs deux matières (« fers 2/4 · branches 3/3 », Quetes.finie et Quetes.progres) ; le message de ramassage donne le nombre dans le sac, pas le total ramassé ; nouveau test : chaque quête a un donneur, quelque chose qui la donne et la rend, et un compteur produit quelque part.
 - 2026-12-24 : tâche 109, les relais d'Orvent : chaque relais de poste visité trace sa piste depuis le relais du camp sur la minicarte et le plan (plusieurs traces par région, empreinte qui redessine la carte) ; les quatre vus, les relayeurs confient un sac de messager (+2 places, une fois).
 - 2026-12-24 : tâche 110, la caravane de Fadil : un colporteur et ses deux chameaux (Pistache et Datte) font l'aller-retour sur la route du sel de Sablerive, sur un chemin calculé une fois (A*, préfère les pistes) ; ils s'arrêtent quand le voyageur approche ; « Les bosses de Fadil » vend sel, argile, fer, sandales et chapeau, et rachète comme toute boutique.
+- 2026-12-24 : tâche 111, le journal des routes : nouvel onglet « Routes » dans le journal (J) ; chaque sentier appris y figure avec sa région, qui l'a enseigné et ce qu'il relie, et les sentiers encore inconnus laissent un indice « À découvrir ». Tâches 112 à 114 ajoutées.
