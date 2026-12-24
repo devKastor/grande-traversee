@@ -1,9 +1,9 @@
 extends RefCounted
 ## Le paquetage : plusieurs compartiments (le sac, les herbes, les soins, le minerai…), chacun ses places,
-## 5 objets par place. Les quantités vivent dans l'état des quêtes (sauvegardé) : « potions », « sac_branche ».
+## 99 objets par place. Les quantités vivent dans l'état des quêtes (sauvegardé) : « potions », « sac_branche ».
 ## Le marchand du village vend les places du sac et des matériaux ; chaque maître de métier, celles de son compartiment.
 
-const PAR_PLACE := 5
+const PAR_PLACE := 99    # une pile par place (l'auteur : 5, c'était trop peu)
 const PLACES_MAX := 12    # par compartiment : deux rangées ; le prix grimpe (prix_place) pour garder un défi
 ## [id, nom, icône, places de départ, métier qui en vend les places ("" : le marchand du village), qui les vend]
 const COMPARTIMENTS := [

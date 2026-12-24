@@ -128,13 +128,13 @@ func _places_sac() -> void:
 	var sans: Array = S.OBJETS.filter(func(o): return not S.compartiment(o[0]) in ids)
 	verifier(sans.is_empty(), "chaque objet a son compartiment %s" % [sans])
 	# Un compartiment plein n'empêche pas d'en remplir un autre.
-	var e := {"places_herbes": 1, "sac_trefle": 5}
+	var e := {"places_herbes": 1, "sac_trefle": S.PAR_PLACE}
 	verifier(not S.peut_ajouter(e, "sac_lotus") and S.peut_ajouter(e, "sac_fer"), "les herbes pleines n'empêchent pas de piocher")
 	# Une vieille partie : les places achetées vont au sac, et rien ne déborde.
-	var v := {"sac_places": 10, "sac_trefle": 22, "sac_fer": 3}
+	var v := {"sac_places": 10, "sac_trefle": S.PAR_PLACE * 4 + 2, "sac_fer": 3}
 	S.migrer(v)
 	verifier(not v.has("sac_places") and int(v["places_sac"]) == 8, "les 4 places achetées passent au sac (%s)" % v.get("places_sac"))
-	verifier(S.places(v, "herbes") >= 5, "22 trèfles gardent leurs 5 places d'herbes")
+	verifier(S.places(v, "herbes") >= 5, "une grosse réserve de trèfles garde ses 5 places d'herbes")
 
 
 func _repos() -> void:

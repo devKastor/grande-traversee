@@ -123,7 +123,7 @@ const ATTRIBUTS := [
 	["force", "Force", "+1 attaque", "attaque", 1],
 	["endurance", "Endurance", "+4 points de vie", "pv_max", 4],
 	["garde", "Garde", "+1 défense", "defense", 1],
-	["agilite", "Agilité", "+1 vitesse", "vitesse", 1],
+	["agilite", "Agilité", "+1 vitesse, pas +1 % (15 % au plus)", "vitesse", 1],
 ]
 const POINTS_PAR_NIVEAU := 2
 

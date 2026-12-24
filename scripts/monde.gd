@@ -956,6 +956,7 @@ func _ouvrir_fiche(onglet := 0) -> void:
 	await p.ferme
 	combat = null
 	_repit = 0.5
+	joueur.bonus_vitesse = _vitesse(false)    # des points d'agilité ont pu changer le pas
 	_former_equipe()
 	_installer_ranch()
 	sauver()
@@ -2345,8 +2346,12 @@ func _voile(oui: bool) -> void:
 # ------------------------------------------------------------------ Le chameau
 
 ## Vitesse de marche : le lien des Ailés, le chameau, la tempête.
+## L'agilité allonge aussi le pas : 1 % par point, 15 % au plus, pour que le chameau (×1,7) reste le vrai gain.
+const PAS_AGILITE := 0.01
+const PAS_AGILITE_MAX := 0.15
 func _vitesse(tempete: bool) -> float:
 	var v := 1.2 if lien() == "Ailés" else 1.0
+	v *= 1.0 + minf(PAS_AGILITE_MAX, int(aventurier_etat.get("attributs", {}).get("agilite", 0)) * PAS_AGILITE)
 	if _the_reste > 0.0 and ile.desert:
 		v *= 1.25    # le thé de Fadil : le pas porte mieux dans le sable
 	if joueur.monture != null:
