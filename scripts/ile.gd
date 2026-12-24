@@ -125,6 +125,10 @@ var couleurs_carte := {}   # les couleurs propres à une région sur la carte du
 var lieux := {}
 
 
+## Une variante de la même carte (ex. « bastion » : le camp fortifié) : elle a son propre cache.
+var variante := ""
+
+
 func generer(graine: int) -> void:
 	var cle := _cle_cache(graine)
 	if _lire_cache(cle):
@@ -134,7 +138,7 @@ func generer(graine: int) -> void:
 
 
 func _cle_cache(graine: int) -> String:
-	var empreinte := "%d|%s|%s" % [graine, FileAccess.get_md5("res://scripts/ile.gd"),
+	var empreinte := "%d|%s|%s|%s" % [graine, variante, FileAccess.get_md5("res://scripts/ile.gd"),
 		FileAccess.get_md5(get_script().resource_path)]
 	var dossier := DirAccess.open("res://assets/tuiles")
 	if dossier:

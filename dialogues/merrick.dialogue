@@ -1,6 +1,9 @@
 # Merrick, vieux soldat du campement.
 ~ debut
+[si bastion == 2] => bastion_fini
+[si bastion == 1] => bastion_attente
 Merrick: Touche du bois. Du vrai bois, pas ces troncs gris.
+[si faille_envers_boss >= 1] - La palissade a un trou au nord. => bastion
 - Pourquoi ? => bois
 - Tu es là depuis longtemps ? => longtemps
 - Au revoir. => FIN
@@ -13,3 +16,40 @@ Merrick: Les arbres d'ici sont morts debout. Ils ne tombent pas, ils ne pourriss
 Merrick: Douze hivers. J'ai vu la palissade reculer quatre fois. La prochaine fois, on la recule jusqu'au Conclave, peut-être.
 Merrick: Mais tant qu'il y a des jeunes comme toi pour venir, je reste. Il faut bien quelqu'un pour leur dire où ne pas marcher.
 => debut
+
+~ bastion
+Merrick: Tu l'as vu, toi aussi. Onze pas de vide, juste en face des fissures. On l'a reculée quatre fois, cette palissade. Plus jamais.
+Merrick: Depuis la Faille, le Conclave parle d'aller voir sous le seuil. Pour ça, il faut un camp qui tienne. Un vrai bastion.
+Merrick: Rapporte-moi du vrai bois : huit branches, d'un endroit où les arbres vivent encore. Et quatre fers pour les clous et les ferrures.
+- Je m'en occupe. => bastion_accepte
+- Pas maintenant. => FIN
+
+~ bastion_accepte
+set bastion = 1
+Merrick: Bien. Le bois d'ici ne vaut rien : il ne brûle même pas. Va le chercher loin, et reviens vite.
+=> FIN
+
+~ bastion_attente
+[si sac_branche >= 8] => bastion_fer
+Merrick: Huit branches de vrai bois, {nom}. Ici, tout est gris : il faut aller loin pour en trouver.
+=> FIN
+
+~ bastion_fer
+[si sac_fer >= 4] => bastion_livrer
+Merrick: Le bois est bon, je le sens à l'odeur. Il manque les fers : quatre, pour les clous et les ferrures.
+=> FIN
+
+~ bastion_livrer
+set bastion = 2
+set sac_branche += -8
+set sac_fer += -4
+set pieces += 40
+Merrick: Du bois qui sent la sève. Ça faisait douze hivers.
+Merrick: Les éclaireurs vont planter, je vais clouer. Dans trois jours, la palissade sera fermée, avec une porte face aux fissures.
+=> FIN
+
+~ bastion_fini
+Merrick: Tu vois cette porte ? Pour la première fois, la palissade n'a pas reculé. Elle a avancé.
+Merrick: On l'appelle le Bastion, maintenant. Garance fait semblant de ne pas aimer le nom.
+- Pourquoi ? => bois
+- Au revoir. => FIN

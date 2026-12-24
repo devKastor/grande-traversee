@@ -132,6 +132,9 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 		if c[0] == donnees["classe"]:
 			donnees["classe_nom"] = c[1]
 	ile = load(REGIONS[region][0]).new()
+	if region == "marches" and int(quetes.get("bastion", 0)) >= 2:
+		ile.bastion = true
+		ile.variante = "bastion"
 	ile.generer(7)
 	for m in ile.morceaux:
 		var s := Sprite2D.new()
@@ -743,7 +746,7 @@ func _voyager(dest: String) -> void:
 	elif dest == "conclave":
 		partie["arrivee"] = "porte"
 	elif dest == "marches":
-		partie["arrivee"] = "entree"
+		partie["arrivee"] = "camp" if region_avant == "marches" else "entree"
 	elif dest == "septmers":
 		partie["arrivee"] = "route"
 	elif dest == "orvent":
@@ -1083,6 +1086,11 @@ func _fin_dialogue() -> void:
 		quetes["conseil_scene"] = 0
 		await _cinematique(ScenesOvox.conseil(donnees), "aventure")
 		sauver()
+	elif region == "marches" and int(quetes.get("bastion", 0)) >= 2 and not ile.bastion:
+		# Le chantier de Merrick : trois jours plus tard, la palissade est fermée.
+		hud.dire("Trois jours de chantier. Les pieux montent, la brèche se ferme.", "lieu")
+		await get_tree().create_timer(2.0).timeout
+		_voyager("marches")
 	elif int(quetes.get("breche", 0)) == 1:
 		quetes["breche"] = 0
 		_voyager("marches" if region == "conclave" else "conclave")

@@ -6,6 +6,7 @@ extends "res://scripts/ile.gd"
 
 
 var _abords: Array = []
+var bastion := false    # le chantier de Merrick est fini : la palissade est fermée, l'atelier debout
 
 
 func _init() -> void:
@@ -74,6 +75,13 @@ func _ambiosse() -> void:
 		["breche_palissade", vx + 4, vy - 10, 3, 1], ["breche_palissade", vx + 8, vy - 10, 3, 1],
 		["breche_palissade", vx + 12, vy - 10, 3, 1],
 	]
+	if bastion:
+		# Le Bastion des Marches : la brèche de la palissade comblée, une porte au nord, l'atelier du chantier.
+		poses.append_array([
+			["breche_palissade", vx - 7, vy - 10, 3, 1],
+			["nordhal_feu", vx - 3, vy - 11, 2, 2], ["nordhal_feu", vx + 2, vy - 11, 2, 2],    # deux feux pour piliers de la porte
+			["breche_tente", vx - 13, vy + 2, 3, 2],
+		])
 	for p in poses:
 		_occuper(p[1], p[2], p[3], p[4])
 		batiments.append(["sprite", p[1], p[2], p[0], p[3], p[4]])

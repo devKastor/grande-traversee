@@ -113,7 +113,7 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 83. Le plan de l'acte II, « Sous le seuil » : une section 10 dans `docs/gdd/01-illgarde-et-suite.md` (provisoire, à valider par l'auteur) qui découpe la suite en blocs, comme l'acte I ; sans rien révéler du secret d'Ovox.
 - [x] 84. La marque se voit dans le monde : les habitants la remarquent (une réplique propre chez quelques-uns), les marchands haussent leurs prix pour un marqué, les Exilés d'Ambiosse restent neutres et le disent.
 - [x] 85. Le texte des combats occupe toute la largeur du cadre du bas (il se coupe aujourd'hui au tiers), avec un petit triangle qui clignote quand il attend une touche.
-- [ ] 86. Acte II, premier pas : le Bastion des Marches. Le camp de Garance devient un chantier ; une quête du maçon (pierre, bois) bâtit la palissade, visible sur la carte une fois finie (bloc 11 du plan, provisoire).
+- [x] 86. Acte II, premier pas : le Bastion des Marches. Le camp de Garance devient un chantier ; une quête du maçon (pierre, bois) bâtit la palissade, visible sur la carte une fois finie (bloc 11 du plan, provisoire).
 - [ ] 87. Les habitants remarquent ton équipe : quelques répliques selon la première créature qui te suit (sa famille ou son élément), et un mot pour un dragon paria.
 
 ## Journal
@@ -223,3 +223,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-23 : tâche 83, plan de l'acte II « Sous le seuil » (section 10 du plan) : Bastion des Marches, Terres grises (apaiser les bêtes défaites), le Seuil, la Rive de la Matriarche, le port vers le second continent ; trois questions pour l'auteur.
 - 2026-12-23 : tâche 84, la marque se voit : dix habitants la remarquent (une réplique chacun), les marchands hors de La Hurlante vendent la moitié plus cher avec un mot dans la boutique, Maëlle dit la neutralité des Exilés ; tâches 85 à 87 ajoutées.
 - 2026-12-23 : tâche 85, le texte des combats prend toute la largeur quand aucun bouton n'est affiché ; pas de triangle : le texte avance seul, aucune touche n'est attendue.
+- 2026-12-23 : tâche 86, le Bastion des Marches : quête de Merrick après la Faille (8 branches de vrai bois, 4 fers), trois jours de chantier, puis la palissade fermée avec une porte entre deux feux face aux fissures et un atelier ; la carte a une variante « bastion » avec son propre cache.

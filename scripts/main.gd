@@ -18,6 +18,9 @@ func _ready() -> void:
 	Sauvegarde.muette = not args.is_empty()
 	if "--carte" in args:
 		var ile = load("res://scripts/%s.gd" % args[args.find("--region") + 1].replace("hurlante", "ile")).new() if "--region" in args else Ile.new()
+		if "--bastion" in args:
+			ile.bastion = true
+			ile.variante = "bastion"
 		ile.generer(7)
 		ile.image_reduite(4).save_png(args[args.find("--carte") + 1])
 		get_tree().quit()
@@ -598,7 +601,10 @@ func _lancer_monde(d: Dictionary):
 	var m = Monde.new()
 	add_child(m)
 	var args := OS.get_cmdline_user_args()
-	m.preparer(d, {"region": args[args.find("--region") + 1]} if "--region" in args else {})
+	var partie := {"region": args[args.find("--region") + 1]} if "--region" in args else {}
+	if "--bastion" in args:     # le chantier de Merrick fini : le camp des marches fortifié
+		partie["quetes"] = {"bastion": 2}
+	m.preparer(d, partie)
 	return m
 
 
