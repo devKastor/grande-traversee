@@ -1,9 +1,11 @@
 # Loïg, veilleur de la lanterne d'Ambiosse : il n'est au quai que la nuit, quand la lanterne brûle.
 ~ debut
 [si graines_loig == 1] => graines_retour
+[si lanternes_loig == 1] => lanternes_retour
 Loïg: Chaque soir, un Exilé allume la lanterne et la veille jusqu'à l'aube. Cette lune-ci, c'est mon tour.
 - Pourquoi une lanterne, s'il n'y a presque plus de bateaux ? => pourquoi
 - Raconte-moi l'exil. => exil
+[si graines_loig == 2] - Tu regardes encore vers Sablerive ? => lanternes_test
 - Bonne veille, Loïg. => FIN
 
 ~ pourquoi
@@ -53,3 +55,28 @@ set graines_loig = 2
 ~ graines_attente
 Loïg: Le sachet est toujours dans ton sac ? Bien. Elenwë, au pied de l'Aïeul. Et écoute ceux qui se souviennent : à Sablerive, chez les Vents d'Orvent, et sous la Sylve.
 => FIN
+
+~ lanternes_test
+[si lanternes_loig == 2] => lanternes_deja
+Loïg: Toujours. Et depuis la pousse de l'Aïeul, je me dis : les Exilés ont laissé des traces partout, mais aucune lumière.
+Loïg: J'ai fait ces trois-là cet hiver, avec le verre d'une vieille bouteille et l'huile de la halle. Des lanternes jumelles de la nôtre.
+Loïg: Allume-les là où nous sommes passés : au quai de Sablerive, où les cogues ont fait de l'eau ; sur la grève de la Houle, près de la Mouette-Grise ; à la borne des bergers, chez les Vents.
+set lanternes_loig = 1
+=> FIN
+
+~ lanternes_retour
+[si lanternes_allumees >= 3] => lanternes_fin
+Loïg: Les lanternes jumelles ? Sablerive, la grève de la Houle, la borne d'Orvent. Une flamme, c'est tout ce qu'elles demandent.
+=> FIN
+
+~ lanternes_fin
+Loïg: Je les vois. Si, je te jure. Trois étoiles basses de plus, à l'ouest, qui ne bougent pas avec les autres.
+Loïg: Personne ne me croira. Tant mieux : ça restera entre la mer, toi et moi. Tiens, les clés de ma réserve d'huile ; il y a dedans ce que les Exilés gardent pour les jours de fête.
+set pieces += 100
+set lanternes_loig = 2
+=> FIN
+
+~ lanternes_deja
+Loïg: Trois étoiles basses, à l'ouest. Je les salue chaque soir avant d'allumer la nôtre.
+=> FIN
+

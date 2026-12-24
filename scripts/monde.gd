@@ -199,6 +199,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	_poser_malle()
 	_poser_pousse()
 	_poser_borne_cogue()
+	_poser_jumelle()
 	_poser_cretes()
 	_poser_lanterne()
 	_poser_fleurs()
@@ -1628,6 +1629,8 @@ func _indice() -> String:
 		return Touches.texte("{parler} : examiner — %s") % BORNE_COGUE[3]
 	if _pres_epave():
 		return Touches.texte("{parler} : examiner — %s") % EPAVE_LIRE[3]
+	if _pres_jumelle():
+		return Touches.texte("{parler} : allumer la lanterne jumelle de Loïg")
 	if dedans != null:
 		if _pres_coffre:
 			return Touches.texte("{parler} : ouvrir le coffre" + ("" if _salle >= 0 else " du voyageur"))
@@ -1817,6 +1820,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_lire(BORNE_COGUE)
 		elif _pres_epave() and not hud.ouvert() and combat == null:
 			_lire(EPAVE_LIRE)
+		elif _pres_jumelle() and not hud.ouvert() and combat == null:
+			_allumer_jumelle()
 		elif dedans == null and not _porte_proche.is_empty() and not hud.ouvert() and combat == null:
 			_entrer(_porte_proche)
 		elif _arbre_proche.x >= 0 and not hud.ouvert() and combat == null and _coupe <= 0.0:
@@ -3705,6 +3710,8 @@ func _souk_de_nuit(oui: bool) -> void:
 	_souk_nuit.clear()
 	if oui and int(quetes.get("bocal_lucioles", 0)) >= 1:
 		_lumiere_bocal()
+	if oui and _jumelle != null and quetes.has("jumelle_" + region):
+		_lumiere_nuit(_jumelle.position + Vector2(0, -22), Color(1.0, 0.74, 0.4), 0.7)
 	if not oui:
 		_fin_veillee_ranch()
 	if oui and region == "hurlante":
@@ -4459,6 +4466,57 @@ func _poser_pousse() -> void:
 	_pousse = _sprite_tuile("arbre_exiles" if grand else "pousse_exiles")
 	_pousse.position = _pres_libre("vieil_arbre", -3, 1)
 	entites.add_child(_pousse)
+
+
+# ------------------------------------------------------------------ Les lanternes jumelles de Loïg
+
+## Trois lanternes des Exilés, à allumer là où les cogues sont passées ; allumées, elles brillent chaque nuit.
+const JUMELLES := ["sablerive", "septmers", "orvent"]
+var _jumelle: Sprite2D = null
+
+
+func _poser_jumelle() -> void:
+	if _jumelle != null:
+		_jumelle.queue_free()
+		_jumelle = null
+	if not region in JUMELLES:
+		return
+	var allumee := quetes.has("jumelle_" + region)
+	if not allumee and int(quetes.get("lanternes_loig", 0)) != 1:
+		return
+	var p := Vector2.INF
+	match region:
+		"sablerive":
+			if ile.lieux.has("bout_quai"):
+				p = Vector2(ile.lieux["bout_quai"] + Vector2i(-2, 0)) * ile.T + Vector2(16, 6)
+		"septmers":
+			if ile.lieux.has("greves"):
+				p = _pres_libre("greves", 0, -3)
+		"orvent":
+			if _borne_cogue != null:
+				p = _borne_cogue.position + Vector2(30, 2)
+	if p == Vector2.INF:
+		return
+	_jumelle = _sprite_tuile("lanterne_quai" if allumee else "lanterne_quai_eteinte")
+	_jumelle.position = p
+	entites.add_child(_jumelle)
+
+
+func _pres_jumelle() -> bool:
+	return _jumelle != null and dedans == null and not quetes.has("jumelle_" + region) \
+		and joueur.position.distance_to(_jumelle.position) < 40.0
+
+
+func _allumer_jumelle() -> void:
+	quetes["jumelle_" + region] = 1
+	quetes["lanternes_allumees"] = int(quetes.get("lanternes_allumees", 0)) + 1
+	_jumelle.texture = ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path("res://assets/tuiles/lanterne_quai.png")))
+	if est_nuit():
+		_lumiere_nuit(_jumelle.position + Vector2(0, -22), Color(1.0, 0.74, 0.4), 0.7)
+	Style.jouer("quete", -4.0)
+	var n := int(quetes["lanternes_allumees"])
+	hud.dire("La lanterne jumelle s'allume. %s" % ("Trois étoiles basses : Loïg doit le savoir." if n >= 3 else "%d sur 3." % n), "quete")
+	sauver()
 
 
 # ------------------------------------------------------------------ Le souffle des phares
