@@ -3339,5 +3339,40 @@
   },
   "texte": "Une raie des hauts-fonds qu'on ne voit que de nuit, quand ses taches s'allument sous l'eau noire. Elle suit les coques éclairées, de très loin, comme on suit une lanterne. Les marins d'Ambiosse disent qu'elle cherche le chemin du retour, elle aussi.",
   "region": "hurlante"
+ },
+ {
+  "id": "lanternelle",
+  "nom": "Lanternelle",
+  "famille": "Insectes",
+  "element": "lumiere",
+  "image": "lucibee_ia",
+  "cadre": [
+   50,
+   40
+  ],
+  "echelle": 0.9,
+  "teinte": [
+   0.33,
+   1.25,
+   1.2
+  ],
+  "lueur": "ffc46a",
+  "zone": "SABLERIVE",
+  "sols": [
+   "PAVE"
+  ],
+  "niveaux": [
+   9,
+   11
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 30,
+   "attaque": 9,
+   "defense": 7,
+   "vitesse": 15
+  },
+  "texte": "Une cousine des lucibees, couleur de lanterne. Elle ne vit qu'au souk de nuit, entre les étals, où elle boit l'huile des lampes goutte à goutte. Les marchands la laissent faire : on dit qu'un étal qu'elle visite vend tout avant l'aube.",
+  "region": "sablerive"
  }
 ]

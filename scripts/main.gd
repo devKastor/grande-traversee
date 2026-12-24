@@ -265,6 +265,12 @@ func _ready() -> void:
 				m.combat.aller = {"sac_branche": 14}
 				m.combat.retour = {"sac_fer": 6}
 				m.combat._maj()
+		if "--souk-nuit" in args:     # la nuit tombe d'office : lanternes, Nassim, Yara, lanternelles
+			m._horloge = m.JOUR_SECONDES + 5.0
+			m._cycle_nuit = true
+			m._souk_nuit_voulu = true
+			m._nuit(true, 0.1)
+			m._souk_de_nuit(true)
 		if "--fondelune" in args:     # le matin d'une passe de nuit : la raie sur la grève du quai
 			m.quetes["passe_nuit"] = 1
 			m._poser_fondelune()

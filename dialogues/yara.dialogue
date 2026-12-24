@@ -1,0 +1,51 @@
+# Yara, marchande de curiosités du souk de nuit : elle troque des objets rares contre des écailles de Khamsin ou du pollen de lune.
+~ debut
+Yara: Chut. Ce que je vends ne se paie pas en pièces, enfin, pas souvent. Montre-moi ce que la nuit t'a donné.
+[si sac_ecaille >= 2] - Deux écailles de Khamsin contre un ambre des dunes. => ambre
+[si sac_pollen >= 3] - Trois pollens de lune contre une perle de cendre. => perle
+[si sac_ecaille >= 4] - Quatre écailles et deux pollens contre un verre de foudre. => verre
+[si !yara_etoile] - Et cet éclat qui luit, là, sous le tissu ? => etoile
+- Qu'est-ce que tu cherches, au juste ? => cherche
+- Rien ce soir. => FIN
+
+~ ambre
+set sac_ecaille += -2
+set sac_ambre_dune += 1
+Yara: Marché conclu. Regarde à l'intérieur, contre la lampe : il y a un insecte d'avant les dunes. Il dort depuis plus longtemps que la mer.
+=> FIN
+
+~ perle
+set sac_pollen += -3
+set sac_perle_cendre += 1
+Yara: Le pollen de lune, pour mes onguents. La perle, pour toi. Ilyas en tirera un baume, si tu lui demandes gentiment.
+=> FIN
+
+~ verre
+[si sac_pollen >= 2] => verre_ok
+Yara: Les écailles, oui. Mais il me faut aussi deux pollens de lune, de la palmeraie de Nadia, la nuit.
+=> FIN
+
+~ verre_ok
+set sac_ecaille += -4
+set sac_pollen += -2
+set sac_verre_foudre += 1
+Yara: La foudre est tombée sur le Grand Erg il y a trois hivers. Ceci est ce qu'elle a laissé. Ne le fais pas tomber.
+=> FIN
+
+~ etoile
+Yara: Celui-là ? Un éclat d'étoile. Il est tombé dans la mer le soir de ma naissance, dit ma mère. Elle disait beaucoup de choses.
+Yara: Quatre cents pièces. Pas une de moins. C'est le seul que j'aie jamais vu.
+[si pieces >= 400] - Je le prends. => etoile_ok
+- C'est trop pour moi. => FIN
+
+~ etoile_ok
+set pieces += -400
+set sac_eclat_etoile += 1
+set yara_etoile = 1
+Yara: Prends-en soin. Il luit plus fort quand on est perdu, à ce qu'on dit.
+=> FIN
+
+~ cherche
+Yara: Les écailles que Khamsin laisse en passant, sur les Rocs. Le pollen des fleurs-lucioles. Tout ce qui luit, en somme.
+Yara: Le jour, je dors. La nuit, je troque. Et je n'aime pas qu'on me demande d'où viennent mes curiosités.
+=> debut

@@ -3571,7 +3571,7 @@ func _ecran_noir_court() -> void:
 ## À Sablerive, le jour dure un peu plus de trois minutes, la nuit une minute. La halte de Fadil et le soir
 ## de la lanterne sont aussi des nuits. Dans la palmeraie, les fleurs-lucioles ne s'ouvrent que la nuit.
 const JOUR_SECONDES := 200.0
-const NUIT_SECONDES := 60.0
+const NUIT_SECONDES := 100.0    # assez pour le souk de nuit (tâche 132)
 const FLEURS := [Vector2i(-5, 2), Vector2i(4, 1), Vector2i(-7, 7), Vector2i(7, 8), Vector2i(0, 13)]    # autour du lieu « palmeraie »
 const ONGUENT_SECONDES := 180.0
 var _horloge := 0.0
@@ -3580,6 +3580,74 @@ var _scene_nuit := false
 var _fleurs: Array = []    # [Sprite2D, PointLight2D, ouverte]
 var _onguent_reste := 0.0
 var _halo_onguent: PointLight2D = null
+
+
+var _souk_nuit_voulu := false
+var _souk_nuit_ouvert := false
+var _souk_nuit: Array = []    # lanternes, Nassim, Yara, lanternelles : tout ce qui n'existe que la nuit
+
+const PNJ_NUIT := [
+	{"id": "nassim", "nom": "Nassim", "role": "conteur du souk de nuit", "lieu": ["souk", -6, 3], "rayon": 0,
+		"apparence": {"sexe": "homme", "classe": "barde", "peau": "brown", "coiffure": "ch_rase", "cheveux": "gray", "yeux": "amber",
+			"barbe": "barbe_pleine", "tenue": "maroon", "style": "normale", "fantaisie": ""}},
+	{"id": "yara", "nom": "Yara", "role": "marchande de curiosités", "lieu": ["souk", 7, -2], "rayon": 0,
+		"apparence": {"sexe": "femme", "classe": "assassin", "peau": "bronze", "coiffure": "ch_queue_haute", "cheveux": "black", "yeux": "green",
+			"barbe": "", "tenue": "purple", "style": "normale", "fantaisie": ""}},
+]
+const LANTERNES_SOUK := [Vector2i(-9, -3), Vector2i(9, -4), Vector2i(-10, 7), Vector2i(10, 6)]
+
+
+## Le souk de nuit : à la nuit tombée, des lanternes s'allument entre les étals ; Nassim conte, Yara troque
+## des curiosités contre des écailles de Khamsin ou du pollen, et des lanternelles boivent l'huile des lampes.
+func _souk_de_nuit(oui: bool) -> void:
+	_souk_nuit_ouvert = oui
+	for n in _souk_nuit:
+		if is_instance_valid(n):
+			habitants.erase(n)
+			sauvages.erase(n)
+			n.queue_free()
+	_souk_nuit.clear()
+	if not oui or region != "sablerive" or not ile.lieux.has("souk"):
+		return
+	for o in LANTERNES_SOUK:
+		var s := _sprite_tuile("lanterne_quai")
+		s.position = ile.lieu("souk", o.x, o.y)
+		var l := PointLight2D.new()
+		var g := GradientTexture2D.new()
+		g.fill = GradientTexture2D.FILL_RADIAL
+		g.fill_from = Vector2(0.5, 0.5)
+		g.fill_to = Vector2(0.5, 0.0)
+		g.gradient = Gradient.new()
+		g.gradient.set_color(0, Color(1, 1, 1, 1))
+		g.gradient.set_color(1, Color(1, 1, 1, 0))
+		l.texture = g
+		l.texture_scale = 0.7
+		l.color = Color(1.0, 0.72, 0.4)
+		l.energy = 1.0
+		l.position = Vector2(9, -24)
+		s.add_child(l)
+		entites.add_child(s)
+		_souk_nuit.append(s)
+	for f in PNJ_NUIT:
+		var h = Pnj.new()
+		h.donnees = f
+		h.ile = ile
+		h.position = ile.lieu(f["lieu"][0], int(f["lieu"][1]), int(f["lieu"][2]))
+		h.maison = h.position
+		entites.add_child(h)
+		habitants.append(h)
+		_souk_nuit.append(h)
+	if fiches_creatures.has("lanternelle"):
+		for k in 2:
+			var c = Creature.new()
+			c.fiche = fiches_creatures["lanternelle"]
+			c.ile = ile
+			c.niveau = randi_range(9, 11)
+			c.position = ile.lieu("souk", -4 + k * 9, 6)
+			c.gite = c.position
+			entites.add_child(c)
+			sauvages.append(c)
+			_souk_nuit.append(c)
 
 
 func _jour_et_nuit(delta: float) -> void:
@@ -3592,6 +3660,9 @@ func _jour_et_nuit(delta: float) -> void:
 			hud.dire("Le soleil plonge derrière les Dents Rouges. La nuit tombe sur Sablerive." if nuit_cycle
 				else "L'aube blanchit la mer. Sablerive s'éveille.", "lieu")
 		_ouvrir_fleurs(nuit_cycle)
+		_souk_nuit_voulu = nuit_cycle
+	if _souk_nuit_voulu != _souk_nuit_ouvert and not dialogue.visible and combat == null:
+		_souk_de_nuit(_souk_nuit_voulu)
 	var nuit := (_cycle_nuit or _halte > 0.0 or _scene_nuit) and dedans == null    # sous un toit, la lampe est allumée
 	if nuit != (_voile_nuit != null):
 		_nuit(nuit, 3.0)
