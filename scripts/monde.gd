@@ -1151,11 +1151,36 @@ func _fin_dialogue() -> void:
 ## Les trois onglets du journal.
 func _pages_journal() -> Dictionary:
 	return {"Quêtes": Quetes.journal(quetes), "Hauts faits": HautsFaits.page(quetes),
-		"Zones": HautsFaits.page_zones(quetes, fiches_creatures)}
+		"Zones": HautsFaits.page_zones(quetes, fiches_creatures), "Lectures": HautsFaits.page_lectures(quetes, _noms_lectures())}
 
 
-## Un lien du journal : « titre:<nom> » porte ce titre (vide : aucun).
+## id → [x, y, id, nom] de chaque objet à lire, toutes pièces confondues.
+func _toutes_lectures() -> Dictionary:
+	if _lectures.is_empty():
+		_lectures = JSON.parse_string(FileAccess.get_file_as_string("res://donnees/lectures.json"))
+	var d := {}
+	for g in _lectures:
+		for l in _lectures[g]:
+			d[str(l[2])] = l
+	return d
+
+
+func _noms_lectures() -> Dictionary:
+	var d := {}
+	var toutes := _toutes_lectures()
+	for k in toutes:
+		d[k] = str(toutes[k][3])
+	return d
+
+
+## Un lien du journal : « titre:<nom> » porte ce titre (vide : aucun) ; « lire:<id> » relit un objet.
 func _meta_journal(m: String) -> void:
+	if m.begins_with("lire:"):
+		var l: Array = _toutes_lectures().get(m.substr(5), [])
+		if not l.is_empty() and quetes.has("lu_" + m.substr(5)):
+			hud.basculer_journal("")
+			_lire(l)
+		return
 	if m.begins_with("titre:"):
 		quetes["titre"] = m.substr(6)
 		_appliquer_lien()

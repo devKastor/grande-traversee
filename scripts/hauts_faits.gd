@@ -158,5 +158,30 @@ static func page_zones(etat: Dictionary, fiches: Dictionary) -> String:
 	return t
 
 
+## L'onglet « Lectures » : chaque objet examiné, rangé par région, à relire d'un clic (« lire:<id> »).
+## noms : id → nom de l'objet (donnees/lectures.json).
+static func page_lectures(etat: Dictionary, noms: Dictionary) -> String:
+	var total := 0
+	var lus := 0
+	for z in LECTURES_ZONE:
+		for l in LECTURES_ZONE[z]:
+			total += 1
+			lus += 1 if etat.has("lu_" + l) else 0
+	var t := "[b]Lectures[/b] — %d / %d objets examinés. Clique pour relire.\n" % [lus, total]
+	for z in ZONES:
+		if not LECTURES_ZONE.has(z):
+			continue
+		if not etat.has("region_" + z):
+			t += "\n[color=#6a6050][b]???[/b] — une région encore inconnue[/color]\n"
+			continue
+		t += "\n[b]%s[/b]\n" % _maj(ZONES[z])
+		for l in LECTURES_ZONE[z]:
+			if etat.has("lu_" + l):
+				t += "   [url=lire:%s][color=#e8c27a]✦ %s[/color][/url]\n" % [l, noms.get(l, l)]
+			else:
+				t += "   [color=#6a6050]◇ un objet à trouver[/color]\n"
+	return t
+
+
 static func _maj(s: String) -> String:
 	return s.substr(0, 1).to_upper() + s.substr(1)

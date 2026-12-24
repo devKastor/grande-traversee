@@ -317,7 +317,12 @@ func _ready() -> void:
 		m._appliquer_lien()
 		await get_tree().create_timer(2.6).timeout
 		m.hud.basculer_journal("", m._pages_journal())
-		m.hud._page_journal("Zones" if "--zones" in args else "Hauts faits")
+		if "--lectures" in args:
+			m.quetes.merge({"lu_carte_exil": 1, "lu_registre_aveux": 1, "lu_livre_caravane": 1, "lectures": 3})
+			m.hud.pages_journal = m._pages_journal()
+		m.hud._page_journal("Zones" if "--zones" in args else ("Lectures" if "--lectures" in args else "Hauts faits"))
+		if "--relire" in args:
+			m._meta_journal("lire:carte_exil")
 		await get_tree().create_timer(0.6).timeout
 		print("HF=", m.quetes.keys().filter(func(k): return str(k).begins_with("hf_")), " TITRE=", m.hud.qui.text)
 		await _capturer(args[args.find("--capture-hf") + 1])
