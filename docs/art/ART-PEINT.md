@@ -1,0 +1,49 @@
+# L'art peint de la Grande Traversée
+
+*Ce que c'est, comment on le fabrique, ce que ça coûte.*
+
+Le jeu quitte peu à peu le pixel art pour une peinture numérique en 2D : le décor et les créatures d'abord, les menus ensuite, les héros en dernier (décision de l'auteur, 2026-12-24). Les images sont générées par IA, puis détourées, réduites et intégrées par les outils de `outils/higgsfield/`.
+
+## Le modèle choisi
+
+Un banc d'essai a comparé Muse Image 2.0, Z-Image Turbo, Recraft V4.1 et Qwen Image 3 sur la même créature et le même fond. **Muse Image 2.0** l'emporte : il respecte un fond vert uni (détourage propre), la créature est la plus vivante, le fond laisse le sol libre pour le combat, et il coûte 0,01 $ l'image en 2K. Les autres restent disponibles dans l'atelier.
+
+## Les règles du style
+
+- Peinture numérique, lumière de contour douce, couleurs riches, silhouette lisible.
+- Faune originale, inspirée des bêtes exotiques d'un monde vivant ; jamais une copie d'une œuvre existante.
+- Créatures : vue de trois quarts tournée vers la gauche (le jeu les retourne côté héros), corps entier, fond vert pur, sans ombre ni sol ; corps larges et bas, jamais une colonne lisse dressée.
+- Une créature n'a pas à ressembler à son ancienne image : elle est redessinée d'après son texte, sa famille, son élément et sa région.
+- Les bêtes passées par la Brèche s'effilochent en fils violets et noirs.
+- Fonds de combat : 16:9, sans personnage, sol dégagé dans la moitié basse, détails sur les bords et au loin.
+
+## Les outils
+
+| Outil | Rôle |
+|---|---|
+| `hf.py` | Estimation du prix (gratuite) puis génération, téléchargement dans `sources/hf/` (non versionné), dépense notée. Un plafond par image empêche toute surprise. |
+| `creatures_hd.py` | Une créature par fiche de `donnees/creatures.json` → `assets/creatures_hd/<id>.webp` (512 px). |
+| `fonds_hd.py` | Un fond par zone, donjon ou intérieur → `assets/fonds_combat/<clé>.webp` (1920 × 1080). |
+| `detourer.py` | Retire le fond vert : masque doux, vert retiré des bords, recadrage. |
+| `planche.py` | Planche de contrôle pour relire une série d'un coup d'œil. |
+
+La clé de l'API vit dans `.env.local`, ignoré par Git. Lancer depuis la racine : `.venv/bin/python outils/higgsfield/creatures_hd.py`.
+
+## Dans le jeu
+
+- `scripts/bete_hd.gd` : la créature peinte au combat. Elle respire, les ailées et les esprits planent au-dessus de leur ombre, une poussière de la couleur de leur lueur monte autour d'elles ; l'attaque se ramasse puis bondit, étirée.
+- Le combat prend le fond peint du lieu (zone, donjon ou maison) ; sans fond peint, il garde la vue de la carte.
+- Chaque coup fait jaillir une gerbe d'étincelles de la couleur de son élément.
+- Une créature sans image peinte garde son ancien dessin : rien ne casse pendant le chantier.
+
+## Ce que ça a coûté
+
+| Lot | Images | Coût |
+|---|---|---|
+| Banc d'essai | 7 | 0,09 $ |
+| Créatures | 103 + 4 essais | 1,03 $ |
+| Fonds de combat | 53 | 0,53 $ |
+
+## Licence des images
+
+Les images peintes ont été générées pour ce projet avec Muse Image 2.0 (Meta), par l'intermédiaire de Higgsfield. Elles suivent la licence de l'univers d'Héréga (voir `LICENSE-UNIVERS.md`), sous réserve des conditions d'utilisation du service. Les images LPC encore en place gardent leurs licences (`CREDITS-LPC.md`).

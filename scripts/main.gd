@@ -862,6 +862,9 @@ func _ready() -> void:
 		else:
 			m._rencontre(cible)
 		await get_tree().create_timer(3.5).timeout
+		if "--frappe" in args:     # une attaque, et la capture au milieu du geste : --frappe <secondes>
+			m.combat._tour({"type": "attaque", "attaque": m.combat.actif["attaques"][1]})
+			await get_tree().create_timer(float(args[args.find("--frappe") + 1])).timeout
 		if "--competence" in args:
 			m.combat._tour({"type": "competence"})
 			await get_tree().create_timer(2.6).timeout

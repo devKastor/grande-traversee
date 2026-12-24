@@ -9,6 +9,8 @@ signal fini(resultat: String)
 const R = preload("res://scripts/regles_combat.gd")
 const EQUIPE_MAX := 6
 const Creature = preload("res://scripts/creature.gd")
+const BeteHD = preload("res://scripts/bete_hd.gd")
+const Ile = preload("res://scripts/ile.gd")
 const Personnage = preload("res://scripts/personnage.gd")
 const Bestiaire = preload("res://scripts/panneau_bestiaire.gd")
 const ELEMENTS := {"feu": "Feu", "air": "Air", "lumiere": "Lumière", "plante": "Plante", "terre": "Terre",
@@ -88,11 +90,13 @@ func _decor() -> void:
 	add_child(base)
 	var fond := TextureRect.new()
 	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	fond.texture = _vue_carte()
+	var peint := _fond_peint()
+	_fond_hd = peint != null
+	fond.texture = peint if peint else _vue_carte()
 	fond.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	fond.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	fond.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	fond.modulate = Color(0.55, 0.55, 0.6)
+	fond.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if peint else CanvasItem.TEXTURE_FILTER_NEAREST
+	fond.modulate = Color(0.92, 0.9, 0.9) if peint else Color(0.55, 0.55, 0.6)
 	add_child(fond)
 	var voile := TextureRect.new()
 	var g := GradientTexture2D.new()
@@ -101,7 +105,7 @@ func _decor() -> void:
 	g.fill_to = Vector2(1.0, 1.0)
 	g.gradient = Gradient.new()
 	g.gradient.set_color(0, Color(0, 0, 0, 0))
-	g.gradient.set_color(1, Color(0, 0, 0, 0.75))
+	g.gradient.set_color(1, Color(0, 0, 0, 0.5 if peint else 0.75))
 	voile.texture = g
 	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	voile.stretch_mode = TextureRect.STRETCH_SCALE
@@ -109,6 +113,19 @@ func _decor() -> void:
 	add_child(voile)
 	scene = Node2D.new()
 	add_child(scene)
+
+
+## Le fond peint du lieu du combat (assets/fonds_combat/<zone, donjon ou maison>.webp), ou null s'il manque.
+func _fond_peint() -> Texture2D:
+	var cle := ""
+	if monde.dedans != null:
+		cle = str(monde.dedans.get("donjon")) if monde.dedans.get("donjon") != null else "maison"
+	elif monde.ile != null:
+		cle = String(Ile.Zone.keys()[monde.ile.zone_px(monde.joueur.position)])
+	var chemin := "res://assets/fonds_combat/%s.webp" % cle.to_lower()
+	if cle == "" or not FileAccess.file_exists(chemin):
+		return null
+	return ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path(chemin)))
 
 
 func _vue_carte() -> Texture2D:
@@ -136,7 +153,12 @@ func _vue_carte() -> Texture2D:
 	return ImageTexture.create_from_image(img)
 
 
+var _fond_hd := false    # un fond peint : pas de socles dessinés, les bêtes ont leur propre ombre
+
+
 func _socle(pos: Vector2, rayon: float) -> void:
+	if _fond_hd:
+		return
 	var s := Node2D.new()
 	s.position = pos
 	s.draw.connect(func():
@@ -251,13 +273,17 @@ func _montrer_ennemi() -> void:
 		vue_ennemi.position = Vector2(taille.x * 0.72, taille.y * 0.46)
 		_maj_vie(info_ennemi, ennemi, false)
 		return
-	vue_ennemi = Creature.new()
+	var hd := BeteHD.existe(str(ennemi["fiche"]["id"]))
+	vue_ennemi = BeteHD.new() if hd else Creature.new()
 	vue_ennemi.fiche = ennemi["fiche"]
 	vue_ennemi.niveau = ennemi["niveau"]
 	vue_ennemi.en_combat = true
 	vue_ennemi.direction = 2
-	vue_ennemi.position = Vector2(taille.x * 0.72, taille.y * 0.42)
-	vue_ennemi.scale = Vector2(3, 3)
+	vue_ennemi.position = Vector2(taille.x * 0.72, taille.y * (0.47 if hd else 0.42))
+	if hd:
+		vue_ennemi.hauteur = taille.y * 0.30 * float(ennemi["fiche"].get("echelle", 1.0))
+	else:
+		vue_ennemi.scale = Vector2(3, 3)
 	scene.add_child(vue_ennemi)
 	_maj_vie(info_ennemi, ennemi, false)
 
@@ -275,12 +301,16 @@ func _montrer_actif() -> void:
 		vue_actif.direction = 0
 		vue_actif.scale = Vector2(3, 3)
 	else:
-		vue_actif = Creature.new()
+		var hd := BeteHD.existe(str(actif["fiche"]["id"]))
+		vue_actif = BeteHD.new() if hd else Creature.new()
 		vue_actif.fiche = actif["fiche"]
 		vue_actif.niveau = actif["niveau"]
 		vue_actif.en_combat = true
 		vue_actif.direction = 0
-		vue_actif.scale = Vector2(3.4, 3.4)
+		if hd:
+			vue_actif.hauteur = taille.y * 0.38 * float(actif["fiche"].get("echelle", 1.0))
+		else:
+			vue_actif.scale = Vector2(3.4, 3.4)
 		scene.add_child(vue_actif)
 	vue_actif.position = Vector2(taille.x * 0.27, taille.y * 0.7)
 	_maj_vie(info_actif, actif, false)
@@ -623,17 +653,21 @@ func _attaquer(att: Dictionary, def: Dictionary, attaque: Array, de_mon_cote: bo
 		return
 	await _dire("%s utilise [b]%s[/b] !" % [att["nom"], attaque[0]], false)
 	# Élan vers l'adversaire, puis retour.
-	var depart: Vector2 = vue_att.position
-	var vers: Vector2 = depart.lerp(vue_def.position, 0.18)
-	var tw := create_tween()
-	tw.tween_property(vue_att, "position", vers, 0.12).set_ease(Tween.EASE_OUT)
-	tw.tween_property(vue_att, "position", depart, 0.18)
-	await tw.finished
+	if vue_att.has_method("attaquer"):
+		await vue_att.attaquer(vue_def.position).finished
+	else:
+		var depart: Vector2 = vue_att.position
+		var vers: Vector2 = depart.lerp(vue_def.position, 0.18)
+		var tw := create_tween()
+		tw.tween_property(vue_att, "position", vers, 0.12).set_ease(Tween.EASE_OUT)
+		tw.tween_property(vue_att, "position", depart, 0.18)
+		await tw.finished
 	var n := R.degats(att, def, attaque, randf_range(0.85, 1.0))
 	if epreuve.get("regles", {}).get("maree", false):
 		n = maxi(1, roundi(n * R.maree(_maree_tours, de_mon_cote)))
 	def["pv"] = maxi(0, def["pv"] - n)
 	Style.jouer("coup", -4.0)
+	_eclat(vue_def, str(attaque[1]))
 	_toucher(vue_def, n)
 	_maj_vie(info_def, def)
 	await get_tree().create_timer(0.45).timeout
@@ -694,6 +728,39 @@ func _effet(att: Dictionary, def: Dictionary, attaque: Array, n: int, de_mon_cot
 	_maj_vie(info_def, def, false)
 
 
+const COULEURS_ELEMENTS := {"feu": "ff7a2a", "air": "cfe8ff", "lumiere": "fff0a0", "plante": "8fe06a", "terre": "c8a070",
+		"poison": "b46aff", "esprit": "7ad8ff"}
+
+
+## L'éclat de l'élément sur la cible touchée : une gerbe d'étincelles de sa couleur.
+func _eclat(vue: Node2D, element: String) -> void:
+	var p := CPUParticles2D.new()
+	p.one_shot = true
+	p.explosiveness = 0.9
+	p.amount = 36
+	p.lifetime = 0.7
+	p.spread = 180.0
+	p.initial_velocity_min = 120.0
+	p.initial_velocity_max = 320.0
+	p.gravity = Vector2(0, 260 if element in ["terre", "plante"] else -40)
+	p.damping_min = 120.0
+	p.damping_max = 220.0
+	p.scale_amount_min = 2.0
+	p.scale_amount_max = 5.0
+	var c := Color(COULEURS_ELEMENTS.get(element, "ffffff"))
+	var g := Gradient.new()
+	g.set_color(0, c.lightened(0.5))
+	g.set_color(1, Color(c, 0.0))
+	p.color_ramp = g
+	var m := CanvasItemMaterial.new()
+	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	p.material = m
+	p.position = vue.position + Vector2(0, -float(vue.get("hauteur")) * 0.45 if vue.get("hauteur") != null else -60.0)
+	scene.add_child(p)
+	p.emitting = true
+	get_tree().create_timer(1.2).timeout.connect(p.queue_free)
+
+
 func _toucher(vue: Node2D, n: int) -> void:
 	var tw := create_tween()
 	tw.tween_property(vue, "modulate", Color(3, 3, 3), 0.05)
@@ -711,7 +778,7 @@ func _toucher(vue: Node2D, n: int) -> void:
 	l.add_theme_color_override("font_color", Color("ffe08a"))
 	l.add_theme_color_override("font_outline_color", Color("2a1208"))
 	l.add_theme_constant_override("outline_size", 8)
-	l.position = vue.position + Vector2(-20, -150)
+	l.position = vue.position + Vector2(-20, -float(vue.get("hauteur")) * 0.95 if vue.get("hauteur") != null else -150.0)
 	add_child(l)
 	var t3 := create_tween().set_parallel()
 	t3.tween_property(l, "position:y", l.position.y - 50, 0.8)
