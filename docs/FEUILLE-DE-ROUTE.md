@@ -107,6 +107,9 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 78. La Halle des Exilés, à Ambiosse, sur mesure (la toute première pièce que voit le joueur) : la carte de l'exil depuis l'Illgarde, la grande table commune, les bannières des familles exilées, le foyer.
 - [x] 79. Le caravansérail (Sablerive et Néfra) et le Grand Arbre d'Elenwë sur mesure : tapis, coussins et jarres des caravanes ; la salle creusée dans le tronc, les racines aux murs, les lanternes de la Sylve.
 - [x] 80. Des objets à examiner dans les pièces : une lettre, un livre, un trophée racontent un morceau du lore quand on s'en approche (comme le sac de l'éclaireur, mais à l'intérieur), deux ou trois par région.
+- [ ] 81. Un onglet « Lectures » dans le journal (J) : relire chaque objet examiné, rangé par région, et voir combien il en reste à trouver.
+- [ ] 82. Le plan de l'acte II, « Sous le seuil » : une section 10 dans `docs/gdd/01-illgarde-et-suite.md` (provisoire, à valider par l'auteur) qui découpe la suite en blocs, comme l'acte I ; sans rien révéler du secret d'Ovox.
+- [ ] 83. La marque se voit dans le monde : les habitants la remarquent (une réplique propre chez quelques-uns), les marchands haussent leurs prix pour un marqué, les Exilés d'Ambiosse restent neutres et le disent.
 
 ## Journal
 - 2026-12-22 : feuille créée. État : île LPC, création de perso, 6 PNJ (IA locale), carte.
