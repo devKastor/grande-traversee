@@ -1,5 +1,6 @@
 # Garance, cheffe des éclaireurs, au feu du campement : ce que sont les marches, et ce qu'elle cherche.
 ~ debut
+[si marque == 1] Garance: Les bêtes défaites flairent ta marque de loin. Si tu viens aux marches comme ça, reste derrière moi.
 [si marque == 1] => marque
 [si faille == 2] => faille_fini
 [si faille == 1] => faille_attente

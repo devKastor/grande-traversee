@@ -1,5 +1,6 @@
 # Grimma, au col côté Monts : l'accueil à Khazdur, et la descente vers les Steppes.
 ~ debut
+[si marque == 1] Grimma: Une marque de voleur, chez des nains ? Garde tes mains loin des coffres, et on restera amis.
 Grimma: Bienvenue chez nous ! Ferme la bouche, le vent rentre.
 - Que trouve-t-on ici ? => monts
 - Redescendons aux Steppes. => descendre

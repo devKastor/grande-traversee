@@ -111,7 +111,10 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 81b. Le menu « Changer » du combat (demande de l'auteur) : chaque créature avec sa petite image dans un encadré arrondi devant son nom, rangées en deux colonnes de trois (six créatures toujours visibles) ; un clic sur l'image ouvre sa fiche : stats, attaques, forces et faiblesses face à la créature à battre.
 - [x] 82. Un onglet « Lectures » dans le journal (J) : relire chaque objet examiné, rangé par région, et voir combien il en reste à trouver (près des hauts faits de zone).
 - [x] 83. Le plan de l'acte II, « Sous le seuil » : une section 10 dans `docs/gdd/01-illgarde-et-suite.md` (provisoire, à valider par l'auteur) qui découpe la suite en blocs, comme l'acte I ; sans rien révéler du secret d'Ovox.
-- [ ] 84. La marque se voit dans le monde : les habitants la remarquent (une réplique propre chez quelques-uns), les marchands haussent leurs prix pour un marqué, les Exilés d'Ambiosse restent neutres et le disent.
+- [x] 84. La marque se voit dans le monde : les habitants la remarquent (une réplique propre chez quelques-uns), les marchands haussent leurs prix pour un marqué, les Exilés d'Ambiosse restent neutres et le disent.
+- [ ] 85. Le texte des combats occupe toute la largeur du cadre du bas (il se coupe aujourd'hui au tiers), avec un petit triangle qui clignote quand il attend une touche.
+- [ ] 86. Acte II, premier pas : le Bastion des Marches. Le camp de Garance devient un chantier ; une quête du maçon (pierre, bois) bâtit la palissade, visible sur la carte une fois finie (bloc 11 du plan, provisoire).
+- [ ] 87. Les habitants remarquent ton équipe : quelques répliques selon la première créature qui te suit (sa famille ou son élément), et un mot pour un dragon paria.
 
 ## Journal
 - 2026-12-22 : feuille créée. État : île LPC, création de perso, 6 PNJ (IA locale), carte.
@@ -218,3 +221,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-23 : tâche 82, onglet « Lectures » du journal : objets examinés rangés par région (régions inconnues masquées), compte des objets lus, un clic relit le texte.
 - 2026-12-23 : expérience d'équipe : celles qui ont combattu gagnent tout, le reste de l'équipe debout la moitié (PART_EQUIPE), l'aventurier tout (sauf en épreuve).
 - 2026-12-23 : tâche 83, plan de l'acte II « Sous le seuil » (section 10 du plan) : Bastion des Marches, Terres grises (apaiser les bêtes défaites), le Seuil, la Rive de la Matriarche, le port vers le second continent ; trois questions pour l'auteur.
+- 2026-12-23 : tâche 84, la marque se voit : dix habitants la remarquent (une réplique chacun), les marchands hors de La Hurlante vendent la moitié plus cher avec un mot dans la boutique, Maëlle dit la neutralité des Exilés ; tâches 85 à 87 ajoutées.

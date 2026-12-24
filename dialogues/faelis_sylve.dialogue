@@ -1,5 +1,6 @@
 # Faëlis, côté Sylve : elle veille l'arche et raccompagne aux Steppes.
 ~ debut
+[si marque == 1] Faëlis: Les arbres se taisent quand tu passes. La marque, sans doute. Ils se souviennent de ceux qui prennent.
 Faëlis: Bienvenue sous les arbres. Parle bas : ils écoutent.
 - Où aller ? => ou
 - Ramène-moi aux Steppes. => retour

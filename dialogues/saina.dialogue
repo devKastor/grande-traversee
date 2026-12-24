@@ -1,5 +1,6 @@
 # Saïna, princesse marchande : le souk, et les épices pour Nadia.
 ~ debut
+[si marque == 1] Saïna: Hm. Cette ombre sur ta main, je la connais. Pour toi, les prix montent de moitié : un voleur, ça se paie d'avance.
 [si epices == 2] => fini
 [si epices == 1] => attente
 Saïna: Approche, approche ! Bienvenue au souk de Saïna, le plus grand de la côte.

@@ -1,5 +1,6 @@
 # Hesper, Doyenne du Conclave, près du dais : ce qu'est le Conclave, les deux pierres sans Gardien.
 ~ debut
+[si marque == 1] Hesper: Tu portes la marque devant le Conclave ? Nous jugeons les actes, pas les ombres. Mais nous les voyons.
 [si conseil == 1] => conseil
 [si conseil == 2] => apres_conseil
 [si acte1 == 1] => fini

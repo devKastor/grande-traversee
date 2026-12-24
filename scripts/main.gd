@@ -443,6 +443,8 @@ func _ready() -> void:
 		if "--souk" in args:
 			m.region = "sablerive"
 			m.quetes["pieces"] = 140
+		if "--vol" in args:     # un aventurier marqué : les prix montent
+			m.quetes["marque_jusqu"] = Time.get_unix_time_from_system() + 600
 		m._ouvrir_sac("--boutique" in args)
 		await get_tree().create_timer(1.0).timeout
 		await _capturer(args[args.find("--capture-sac") + 1])

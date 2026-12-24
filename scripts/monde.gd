@@ -455,6 +455,8 @@ func _ouvrir_sac(boutique: bool) -> void:
 	elif region == "nefra":
 		p.ventes = [["sandales", 30], ["bottes", 55], ["anneau", 70], ["cimeterre", 90], ["amulette", 120]]
 		p.nom_boutique = "Le marché du sel de Baraka"
+	if marque() and region != "hurlante":
+		p.surcout = 1.5    # la marque de la Brèche : les marchands haussent leurs prix ; les Exilés, eux, restent neutres
 	p.ouvrir(quetes, boutique)
 	await p.ferme
 	combat = null

@@ -1,5 +1,6 @@
 # Maëlle, doyenne des Exilés : le tutoriel d'Ambiosse.
 ~ debut
+[si marque == 1] Maëlle: Je vois la marque sur toi. Ici, on ne juge personne : c'est entre toi et frère Aldric. Les Exilés restent neutres, même avec ceux qui ont volé.
 [si tuto_fait] => retour
 Maëlle: Bienvenue à Ambiosse, {nom}. Tu as fait bonne traversée ?
 Maëlle: Ici, tu es chez les Exilés de l'Illgarde. Nous avons quitté la grande terre pour fuir l'ombre de la Brèche.

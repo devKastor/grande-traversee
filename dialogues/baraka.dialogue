@@ -1,5 +1,6 @@
 # Baraka, maître du sel de Néfra : le marché, et les cristaux des cuvettes.
 ~ debut
+[si marque == 1] Baraka: Le sel garde la viande, pas la réputation. Tu portes la marque : chez Baraka, ce sera la moitié plus cher.
 [si cristaux == 2] => fini
 [si cristaux == 1] => attente
 Baraka: Du sel, du sel, du sel blanc comme la lune ! Approche, voyageur, Baraka ne mord que le pain.

@@ -1,5 +1,6 @@
 # Halvard, premier champion de l'Épreuve du Nordhal : l'épreuve du froid.
 ~ debut
+[si marque == 1] Halvard: Marqué. On ne se bat pas moins bien pour autant. Mais au Nordhal, on te regarde de travers.
 [si arene_13 == 1] => fini
 Halvard: Hm.
 - Qu'est-ce que l'Épreuve du Nordhal ? => quoi

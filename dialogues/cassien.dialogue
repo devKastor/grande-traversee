@@ -1,5 +1,6 @@
 # Cassien, maître enchanteur de la Tour d'Azur : il enseigne l'enchantement et ouvre la table runique.
 ~ debut
+[si marque == 1] Cassien: Le Fil se tord autour de toi. La convoitise laisse des nœuds. Aldric, à Ambiosse, sait les défaire.
 [si enchant_rang >= 1] => enchanteur
 [si runes == 1] => attente
 Cassien: Ah, un voyageur. Tu portes du fer qui ne chante pas encore.

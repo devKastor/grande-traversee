@@ -10,6 +10,7 @@ var etat: Dictionary
 var boutique := false
 var nom_boutique := "La Halle des Exilés"
 var aventurier: Dictionary = {}
+var surcout := 1.0              # 1,5 pour un aventurier marqué : les marchands se méfient
 var ventes: Array = []          # l'équipement à vendre : [pièce, prix]
 const Equipement = preload("res://scripts/equipement.gd")
 var _grille: GridContainer
@@ -41,6 +42,12 @@ func ouvrir(p_etat: Dictionary, p_boutique := false) -> void:
 	titre.add_theme_color_override("font_color", Color("f0cf7f"))
 	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tete.add_child(titre)
+	if boutique and surcout > 1.0:
+		var mefiance := Label.new()
+		mefiance.text = "La marque de la Brèche se voit : ici, tout coûte la moitié plus cher."
+		mefiance.add_theme_font_size_override("font_size", 14)
+		mefiance.add_theme_color_override("font_color", Color("d98a8a"))
+		col.add_child(mefiance)
 	var piece := TextureRect.new()
 	piece.texture = Style.icone("piece")
 	piece.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
@@ -112,11 +119,12 @@ func _maj() -> void:
 		c.queue_free()
 	if boutique:
 		var pieces := int(etat.get("pieces", 0))
-		_achat("Potion de soin — %d pièces" % PRIX_POTION, "potion", pieces >= PRIX_POTION and Sac.peut_ajouter(etat, "potions"),
+		var potion := _prix(PRIX_POTION)
+		_achat("Potion de soin — %d pièces" % potion, "potion", pieces >= potion and Sac.peut_ajouter(etat, "potions"),
 			func():
-				etat["pieces"] = pieces - PRIX_POTION
+				etat["pieces"] = pieces - potion
 				etat["potions"] = int(etat.get("potions", 0)) + 1)
-		var prix := Sac.prix_place(etat)
+		var prix := _prix(Sac.prix_place(etat))
 		if Sac.places(etat) < Sac.PLACES_MAX:
 			_achat("Une place de plus dans le sac — %d pièces" % prix, "sac", pieces >= prix,
 				func():
@@ -127,7 +135,7 @@ func _maj() -> void:
 		var a_deja: Array = aventurier.get("equipements", []) + aventurier.get("porte", {}).values()
 		for v in ventes:
 			var id: String = v[0]
-			var prix_eq: int = v[1]
+			var prix_eq := _prix(int(v[1]))
 			if id in a_deja:
 				_achat("%s — déjà dans ton paquetage" % Equipement.PIECES[id][0], Equipement.icone(id), false, func(): pass)
 				continue
@@ -135,6 +143,10 @@ func _maj() -> void:
 				pieces >= prix_eq, func():
 					etat["pieces"] = pieces - prix_eq
 					Equipement.ajouter(aventurier, id))
+
+
+func _prix(base: int) -> int:
+	return int(ceil(base * surcout))
 
 
 func _achat(txt: String, icone: String, possible: bool, f: Callable) -> void:
