@@ -20,6 +20,18 @@ func _generer(graine: int) -> void:
 			zone[i] = Zone.SABLERIVE
 
 
+
+## Les abords du vieux puits restent nets : les buissons du décor poussent après le village.
+func _decor() -> void:
+	super()
+	if lieux.has("puits_sec"):
+		var pw: Vector2i = lieux["puits_sec"]
+		for y in range(pw.y - 3, pw.y + 4):
+			for x in range(pw.x - 4, pw.x + 7):
+				if dans(x, y) and deco[idx(x, y)] != Deco.OCCUPE:
+					deco[idx(x, y)] = Deco.RIEN
+		arbres = arbres.filter(func(a): return not Rect2i(pw.x - 4, pw.y - 3, 11, 7).has_point(Vector2i(a[1], a[2])))
+
 func _terrain(graine: int) -> void:
 	var n1 := FastNoiseLite.new()
 	n1.seed = graine
@@ -166,6 +178,15 @@ func _ambiosse() -> void:
 	lieux = {"souk": Vector2i(vx - 8, vy + 6), "capitainerie": Vector2i(vx + 10, vy - 1),
 		"puits": Vector2i(vx - 8, vy + 10), "dents_rouges": Vector2i(int(W * 0.3) - 6, vy + 1),
 		"forge_site": Vector2i(vx + 7, vy + 10), "tal_ashir": Vector2i(rx + 2, ry - 3), "arene": Vector2i(vx - 22, vy - 7), "relais": Vector2i(5, cy - 1), "forge": Vector2i(vx + 9, vy + 12), "palmeraie": Vector2i(int(W * 0.52), int(H * 0.62) - 6)}
+	# Le vieux puits des mineurs, au sud des Dents Rouges : à sec depuis trois saisons (la quête de Hamid).
+	var pw := Vector2i(int(W * 0.3) - 6, vy + 9)
+	for y in range(pw.y - 3, pw.y + 4):
+		for x in range(pw.x - 4, pw.x + 7):
+			_poser(x, y, Sol.TERRE_ARIDE, Zone.DENTS_ROUGES)
+	_occuper(pw.x, pw.y, 2, 1)
+	batiments.append(["sprite", pw.x, pw.y, "puits_sec", 2, 1])
+	lieux["puits_sec"] = pw
+	lieux["abreuvoir"] = Vector2i(8, cy + 1)    # au relais : l'eau y revient quand le puits est rouvert
 	depart = Vector2((cote - 3) * T + 16, vy * T + 28)
 
 

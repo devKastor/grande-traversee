@@ -2,6 +2,7 @@
 ~ debut
 [si tete_terre == 1] Hamid: {creature} marche comme un chameau : sans se presser, sans s'arrêter. Le désert aime ça.
 [si sceau == 2] => sceau
+[si puits_sec == 1] => puits_attente
 [si nefra_annonce == 1] => attente
 Hamid: Le vent du nord se lève. Pas encore aujourd'hui.
 Hamid: Je suis Hamid. Je mène la caravane du sel jusqu'à l'oasis de Néfra, au cœur des Dunes de Khar-Ashan.
@@ -16,6 +17,7 @@ Hamid: Toujours fermée, la piste. Le sable n'a pas fini de danser.
 
 ~ questions
 [si !trace_sel] - Par où passe la caravane, d'ordinaire ? => route
+[si !puits_sec] - Je peux t'aider, en attendant que la piste rouvre ? => puits
 - Parle-moi de Néfra. => nefra
 - On parle d'un dragon, dans les dunes ? => khamsin
 - À bientôt, Hamid. => FIN
@@ -47,3 +49,29 @@ Hamid: Au bout, le relais, au bord du sable. C'est là qu'on attend que le vent 
 Hamid: Tiens, je te la trace sur ta carte. Un voyageur qui connaît la route du sel ne se perd jamais deux fois.
 set trace_sel = 1
 => questions
+
+~ puits
+Hamid: M'aider ? Peut-être bien. Au sud des Dents Rouges, il y a un vieux puits : le puits des mineurs.
+Hamid: Il a tari il y a trois saisons. D'un coup, sans prévenir. Depuis, le relais n'a plus une goutte : on y traîne l'eau à dos de chameau.
+Hamid: Des éboulis sont tombés autour de la margelle. Et les mineurs jurent qu'on entend gratter, la nuit, tout au fond.
+- J'irai voir. => puits_accepte
+- Une autre fois. => questions
+
+~ puits_accepte
+set puits_sec = 1
+Hamid: Roule les pierres, penche-toi sur le trou. Si quelque chose boit notre eau, là-dessous… tu sauras quoi faire.
+=> FIN
+
+~ puits_attente
+[si puits_bete == 1] => puits_rendre
+Hamid: Le vieux puits, au sud des Dents Rouges. Les éboulis d'abord, puis le fond.
+=> questions
+
+~ puits_rendre
+set puits_sec = 2
+set pieces += 45
+Hamid: Une bête défaite ? Ici, si loin de la Brèche ?
+Hamid: Elle buvait tout, sans jamais avoir soif. Voilà pourquoi la source ne remontait plus.
+Hamid: J'envoie mes garçons creuser la rigole cette nuit. L'eau coulera jusqu'au relais, et il y aura un abreuvoir pour tes bêtes.
+Hamid: Tiens, pour ta peine. Et ne raconte pas au souk que le gris descend jusqu'ici : on a assez de la tempête.
+=> FIN

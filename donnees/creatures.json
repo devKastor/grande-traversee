@@ -535,6 +535,43 @@
   "region": "sablerive"
  },
  {
+  "id": "scorbrase_defaite",
+  "nom": "Scorbrase défaite",
+  "famille": "Insectes",
+  "element": "poison",
+  "image": "scorbrase_ia",
+  "cadre": [
+   52,
+   50
+  ],
+  "echelle": 1.1,
+  "teinte": [
+   0.72,
+   0.35,
+   0.65
+  ],
+  "lueur": "b06aff",
+  "zone": "DENTS_ROUGES",
+  "sols": [
+   "TERRE_ARIDE"
+  ],
+  "niveaux": [
+   11,
+   11
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 56,
+   "attaque": 17,
+   "defense": 12,
+   "vitesse": 10
+  },
+  "texte": "Sa braise s'est éteinte ; à la place, une lueur violette qui ne chauffe rien. Tapie au fond du vieux puits des mineurs, elle buvait sans jamais avoir soif.",
+  "region": "sablerive",
+  "defaite": true,
+  "perdu": "la soif"
+ },
+ {
   "id": "palmisseau",
   "nom": "Palmisseau",
   "famille": "Ailés",

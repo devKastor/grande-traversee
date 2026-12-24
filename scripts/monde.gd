@@ -182,6 +182,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	_poser_objets()
 	_poser_recoltes()
 	_poser_forge()
+	_poser_puits()
 	_lister_portes()
 	_reperes()
 	_poser_creatures()
@@ -721,12 +722,22 @@ func _fin_combat(resultat: String, c) -> void:
 				else:
 					# Ne devrait pas arriver : sans ranch, le combat refuse d'apprivoiser quand l'équipe est pleine.
 					hud.dire("Ton équipe est complète : %s retourne à la nature." % fiche["nom"], "quete")
+			if c == _bete_puits:    # la bête du vieux puits ne revient pas : le fond est libre
+				_bete_puits = null
+				quetes["puits_bete"] = 1
+				hud.dire("Le fond du puits est libre. Sous le sable, la terre est humide : la source n'est pas morte. Va le dire à Hamid.", "quete")
+				Style.jouer("quete", -4.0)
+				sauver()
+				return
 			# La nature reprend ses droits : une autre créature revient au gîte plus tard.
 			get_tree().create_timer(90.0).timeout.connect(_repeupler.bind(fiche, gite))
 		"fuite":
 			_repit = 4.0
 		"defaite":
 			_releve_par_ovox()
+	if c == _bete_puits:    # fuite ou défaite : elle redescend au fond, et attendra la prochaine visite
+		c.queue_free()
+		_bete_puits = null
 	sauver()
 
 
@@ -873,6 +884,12 @@ func _cible(q: Dictionary) -> Vector2:
 			for o in objets:
 				if is_instance_valid(o) and o.compteur == compteur and joueur.position.distance_to(o.position) < joueur.position.distance_to(meilleur):
 					meilleur = o.position
+		"puits_sec" when region == "sablerive":
+			for p in _pierres_puits:
+				if joueur.position.distance_to(p[0].position) < joueur.position.distance_to(meilleur):
+					meilleur = p[0].position
+			if meilleur == Vector2.INF and ile.lieux.has("puits_sec"):
+				return ile.lieu("puits_sec", 1, 2)    # éboulis dégagés : à la margelle, voir le fond
 		"forge" when region == "sablerive":
 			# Le fer d'abord : sans pioche, on mène à Dagna ; ensuite, au filon de fer prêt le plus proche.
 			if Metiers.rang(quetes, "minage") < 1:
@@ -1472,6 +1489,9 @@ func _fin_dialogue() -> void:
 		_ouvrir_atelier(quel)
 	if int(quetes.get("forge", 0)) == 2 and int(_avant_dialogue.get("forge", 0)) == 1:
 		_batir_forge()
+	if int(quetes.get("puits_sec", 0)) == 2 and int(_avant_dialogue.get("puits_sec", 0)) == 1:
+		_poser_puits()
+		hud.dire("La nuit suivante, les garçons de Hamid creusent la rigole. L'eau revient au relais du désert.", "lieu")
 	if int(quetes.get("traversee", 0)) == 1:
 		_traversee()
 	elif int(quetes.get("caravane", 0)) == 1:
@@ -1682,6 +1702,7 @@ func _process(_delta: float) -> void:
 	_verifier_hauts_faits(_delta)
 	_reposer_ranch(_delta)
 	_vivre_terres_grises()
+	_vivre_puits()
 	_coupe = maxf(0.0, _coupe - _delta)
 	joueur.bloque = dialogue.visible or hud.ouvert() or combat != null or _coupe > 0.0
 	if combat != null:
@@ -2551,6 +2572,8 @@ func _poser_recoltes() -> void:
 					continue
 				if def[8] != "" and not _voisin(x, y, def[8]):
 					continue
+				if ile.lieux.has("puits_sec") and Vector2(Vector2i(x, y) - ile.lieux["puits_sec"]).length() < 7.0:
+					continue    # la margelle du vieux puits et ses éboulis restent dégagés
 				cases.append(Vector2i(x, y))
 		var poses: Array = []
 		var essais := 0
@@ -2701,6 +2724,95 @@ func _poser_forge() -> void:
 				h.position = h.maison
 	add_child(_forge)
 	move_child(_forge, entites.get_index())
+
+
+# ------------------------------------------------------------------ Le puits des Dents Rouges
+
+const PIERRES_PUITS := [Vector2i(-3, 2), Vector2i(3, -2), Vector2i(5, 2)]    # autour de la margelle
+var _pierres_puits: Array = []    # [Sprite2D, clé] des éboulis encore en place
+var _abreuvoir: Sprite2D = null
+var _bete_puits = null            # la bête défaite tapie au fond, le temps du combat
+var _puits_vu := false            # le message de la margelle ou le combat : une fois par approche
+var _abreuvoir_bu := false
+
+
+func _sprite_tuile(nom: String) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path("res://assets/tuiles/%s.png" % nom)))
+	s.offset = Vector2(0, -s.texture.get_height() / 2.0 + 4)    # les pieds sur la case : tri en profondeur juste
+	return s
+
+
+## Les éboulis tant que la quête de Hamid n'est pas rendue ; l'abreuvoir du relais quand l'eau est revenue.
+func _poser_puits() -> void:
+	if not ile.lieux.has("puits_sec"):
+		return
+	for p in _pierres_puits:
+		p[0].queue_free()
+	_pierres_puits.clear()
+	var w: Vector2i = ile.lieux["puits_sec"]
+	if int(quetes.get("puits_sec", 0)) < 2:
+		for k in PIERRES_PUITS.size():
+			var cle := "puits_pierre%d" % (k + 1)
+			if quetes.has(cle):
+				continue
+			var s := _sprite_tuile("eboulis")
+			s.position = Vector2(w + PIERRES_PUITS[k]) * ile.T + Vector2(16, 26)
+			entites.add_child(s)
+			_pierres_puits.append([s, cle])
+	elif _abreuvoir == null and ile.lieux.has("abreuvoir"):
+		_abreuvoir = _sprite_tuile("abreuvoir")
+		_abreuvoir.position = Vector2(ile.lieux["abreuvoir"]) * ile.T + Vector2(32, 26)
+		entites.add_child(_abreuvoir)
+
+
+## À chaque image, à Sablerive : rouler les éboulis, réveiller ce qui dort au fond, boire à l'abreuvoir.
+func _vivre_puits() -> void:
+	if dedans != null or combat != null or dialogue.visible or not ile.lieux.has("puits_sec"):
+		return
+	if _abreuvoir != null:
+		var da: float = joueur.position.distance_to(_abreuvoir.position)
+		if da < 56.0 and not _abreuvoir_bu:
+			_abreuvoir_bu = true
+			_soigner_tous("Tes compagnons boivent à l'abreuvoir du relais. L'eau des Dents Rouges, fraîche comme une cave.")
+		elif da > 140.0:
+			_abreuvoir_bu = false
+	if int(quetes.get("puits_sec", 0)) != 1:
+		return
+	for p in _pierres_puits.duplicate():
+		if joueur.position.distance_to(p[0].position) < 40.0:
+			quetes[p[1]] = 1
+			quetes["pierres_degagees"] = int(quetes.get("pierres_degagees", 0)) + 1
+			_pierres_puits.erase(p)
+			var tw := create_tween()
+			tw.tween_property(p[0], "position:x", p[0].position.x + signf(p[0].position.x - joueur.position.x) * 14.0, 0.4)
+			tw.parallel().tween_property(p[0], "modulate:a", 0.0, 0.5)
+			tw.tween_callback(p[0].queue_free)
+			Style.jouer("coup", -8.0)
+			hud.dire("Tu roules l'éboulis loin de la margelle (%d/3)." % quetes["pierres_degagees"], "journal")
+	var puits: Vector2 = Vector2(ile.lieux["puits_sec"]) * ile.T + Vector2(32, 30)
+	var d: float = joueur.position.distance_to(puits)
+	if d > 110.0:
+		_puits_vu = false
+	if d > 56.0 or _puits_vu or quetes.has("puits_bete") or _repit > 0.0:
+		return
+	_puits_vu = true
+	if int(quetes.get("pierres_degagees", 0)) < 3:
+		hud.dire("Des éboulis encombrent la margelle. Impossible de se pencher au-dessus du trou.", "lieu")
+		return
+	var c = Creature.new()
+	c.fiche = fiches_creatures["scorbrase_defaite"]
+	c.ile = ile
+	c.niveau = int(c.fiche["niveaux"][0])
+	c.position = puits + Vector2(0, 6)
+	c.gite = c.position
+	entites.add_child(c)
+	_bete_puits = c
+	if not quetes.has("vu_scorbrase_defaite"):
+		quetes["vu_scorbrase_defaite"] = 1
+		quetes["especes_vues"] = int(quetes.get("especes_vues", 0)) + 1
+	hud.dire("Du fond monte un cliquetis de pattes. Une lueur violette, là où il devrait y avoir de l'eau.", "lieu")
+	_rencontre(c)
 
 
 func _batir_forge() -> void:

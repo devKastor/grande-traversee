@@ -386,6 +386,32 @@ func _ready() -> void:
 			m._camera(true)
 			await get_tree().create_timer(1.5).timeout
 			print("BORNES=", m.quetes.get("bornes_relevees"), " B4=", m.quetes.get("borne4_relevee"), " EQ=", m.aventurier_etat.get("equipements"))
+		if "--puits" in args:     # le vieux puits de Sablerive : deux éboulis roulés, le troisième à un pas
+			for i in 10:
+				await get_tree().process_frame
+			m.quetes.merge({"puits_sec": 1}, true)
+			if m.equipe.is_empty():
+				m.equipe.append({"id": "scorbrase", "niveau": 12, "xp": 0})
+				m._former_equipe()
+			var w: Vector2 = Vector2(m.ile.lieux["puits_sec"]) * m.ile.T
+			if "--fond" in args:     # les trois roulés : on se penche au-dessus du trou
+				m.quetes.merge({"pierres_degagees": 3, "puits_pierre1": 1, "puits_pierre2": 1, "puits_pierre3": 1}, true)
+			if "--eau" in args:     # la quête rendue : l'abreuvoir du relais
+				m.quetes.merge({"puits_sec": 2, "puits_bete": 1}, true)
+				m.equipe[0]["pv"] = 3
+			m._poser_puits()
+			m._repit = 0.0
+			m.joueur.position = (Vector2(m.ile.lieux["abreuvoir"]) * m.ile.T + Vector2(30, 60)) if "--eau" in args \
+				else (w + Vector2(32, 30) if "--fond" in args else w + Vector2(-56, 90))
+			m._camera(true)
+			await get_tree().create_timer(1.5).timeout
+			if "--gagner" in args and m.combat != null:     # la bête du fond vaincue
+				var bete = m._bete_puits
+				m.combat.queue_free()
+				m._fin_combat("victoire", bete)
+				await get_tree().create_timer(0.5).timeout
+				print("BETE=", m.quetes.get("puits_bete"), " LIBRE=", m._bete_puits == null, " SAUVAGES_PUITS=", m.sauvages.filter(func(c): return c.fiche["id"] == "scorbrase_defaite").size())
+			print("PUITS=", m.quetes.get("pierres_degagees"), " COMBAT=", m.combat != null, " PV=", m.equipe[0].get("pv"))
 		if "--parler" in args:     # parler à un habitant, avec --tete <créature> en tête de l'équipe
 			for i in 10:
 				await get_tree().process_frame
