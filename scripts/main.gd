@@ -753,6 +753,22 @@ func _ready() -> void:
 		m.hud.basculer_journal(m.Quetes.journal(m.quetes))
 		await _capturer(args[args.find("--capture-journal") + 1])
 		return
+	if "--capture-carnet" in args:     # l'onglet « Carnet » du journal, après quelques jours de route
+		var m = _lancer_monde(Apparence.defaut())
+		for i in 10:
+			await get_tree().process_frame
+		m.quetes["rite"] = 3
+		for e in [[0.0, "J'ai posé le pied à Sablerive."], [0.0, "J'ai mené à bien « Les jarres d'épices », pour Mansour."],
+				[400.0, "Scorbrase me suit désormais. La première de son espèce."], [700.0, "Une étoile est tombée près de moi, cette nuit. J'en garde l'éclat, encore tiède."],
+				[700.0, "Un haut fait : « Guetteur d'étoiles »."], [1300.0, "J'ai posé le pied à Orvent."]]:
+			m.quetes["temps_jeu"] = e[0]
+			m.carnet(e[1])
+		m.hud.basculer_journal("", m._pages_journal())
+		m.hud._page_journal("Carnet")
+		for i in 5:
+			await get_tree().process_frame
+		await _capturer(args[args.find("--capture-carnet") + 1])
+		return
 	if "--capture-ciel" in args:     # l'onglet « Ciel » du journal, avec quelques constellations reconnues
 		var m = _lancer_monde(Apparence.defaut())
 		for i in 10:

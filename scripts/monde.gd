@@ -1041,6 +1041,8 @@ func _fin_combat(resultat: String, c) -> void:
 				sauver()
 				return
 			if resultat == "capture":
+				if not quetes.has("pris_creature_" + fiche["id"]):
+					carnet("%s me suit désormais. La première de son espèce." % fiche["nom"])
 				quetes["pris_creature_" + fiche["id"]] = 1
 				if equipe.size() < EQUIPE_MAX:
 					equipe.append({"id": fiche["id"], "niveau": c.niveau, "xp": 0})
@@ -1876,6 +1878,8 @@ func _fin_dialogue() -> void:
 		var avant := int(_avant_dialogue.get(q["id"], 0))
 		var apres := int(quetes.get(q["id"], 0))
 		if apres != avant:
+			if apres == 2:
+				carnet("J'ai mené à bien « %s », pour %s." % [q["titre"], q["qui"]])
 			hud.dire(("Nouvelle quête : %s  (J : journal)" if apres == 1 else "Quête accomplie : %s") % q["titre"], "quete")
 			Style.jouer("quete", -4.0)
 	if int(quetes.get("ranch", 0)) == 1 and ranch_lieu == null:
@@ -2055,7 +2059,39 @@ func _fin_dialogue() -> void:
 func _pages_journal() -> Dictionary:
 	return {"Quêtes": Quetes.journal(quetes, _quete_suivie().get("id", "")), "Hauts faits": HautsFaits.page(quetes),
 		"Zones": HautsFaits.page_zones(quetes, fiches_creatures), "Lectures": HautsFaits.page_lectures(quetes, _noms_lectures()),
-		"Routes": _page_routes(), "Ciel": Quetes.page_ciel(quetes)}
+		"Routes": _page_routes(), "Ciel": Quetes.page_ciel(quetes), "Carnet": _page_carnet()}
+
+
+## Le carnet de voyage : ce que le héros a vécu, à la première personne, une ligne datée par jour du jeu.
+const CARNET_MAX := 300
+
+func carnet(texte: String) -> void:
+	var c: Array = quetes.get("carnet", [])
+	var jour := int(float(quetes.get("temps_jeu", 0.0)) / (JOUR_SECONDES + NUIT_SECONDES)) + 1
+	if c.is_empty() and quetes.has("rite"):
+		c.append([jour, "Je commence ce carnet en route. Ce qui précède, je m'en souviens sans l'avoir écrit."])
+	c.append([jour, texte])
+	quetes["carnet"] = c.slice(maxi(0, c.size() - CARNET_MAX))
+
+
+func _page_carnet() -> String:
+	var c: Array = quetes.get("carnet", [])
+	if c.is_empty():
+		return "[i]Le carnet est encore vierge. Il se remplira en chemin : chaque région, chaque quête menée à bien, chaque rencontre qui compte.[/i]"
+	var t := "[i]Écrit de ma main, au fil de la route. Les jours les plus récents d'abord.[/i]\n"
+	var jours := {}    # jour → ses lignes, dans l'ordre où elles ont été écrites
+	for e in c:
+		if not jours.has(int(e[0])):
+			jours[int(e[0])] = []
+		jours[int(e[0])].append(str(e[1]))
+	var ordre: Array = jours.keys()
+	ordre.sort()
+	ordre.reverse()
+	for j in ordre:
+		t += "\n[b][color=#e8c27a]Jour %d[/color][/b]\n" % j
+		for l in jours[j]:
+			t += "— %s\n" % l
+	return t
 
 
 ## Les sentiers appris auprès des guides : [nom, région, qui l'apprend, ce qu'il relie, clé, valeur, indice].
@@ -2154,6 +2190,10 @@ func _verifier_hauts_faits(delta: float) -> void:
 	if _hf_t > 0.0 or combat != null:
 		return
 	_hf_t = 2.0
+	if not quetes.has("region_" + region):
+		var lieu: String = HautsFaits.ZONES.get(region, region)    # « à Orvent », « au Nordhal », « aux Sept Mers »
+		lieu = ("au " + lieu.substr(3)) if lieu.begins_with("le ") else (("aux " + lieu.substr(4)) if lieu.begins_with("les ") else "à " + lieu)
+		carnet("J'ai posé le pied %s." % lieu)
 	quetes["region_" + region] = 1
 	_retour_commis()
 	if dedans == null:
@@ -2167,6 +2207,7 @@ func _verifier_hauts_faits(delta: float) -> void:
 	else:
 		for i in nouveaux.size():
 			var h: Array = nouveaux[i]
+			carnet("Un haut fait : « %s »." % h[2])
 			get_tree().create_timer(i * 4.4).timeout.connect(func(): hud.haut_fait(h[2], h[3], h[6]))
 	sauver()
 
@@ -4152,6 +4193,8 @@ func _guetter_etoiles(delta: float) -> void:
 			return
 		quetes["sac_eclat_etoile"] = int(quetes.get("sac_eclat_etoile", 0)) + 1
 		quetes["eclats_etoile"] = int(quetes.get("eclats_etoile", 0)) + 1
+		if int(quetes["eclats_etoile"]) == 1:
+			carnet("Une étoile est tombée près de moi, cette nuit. J'en garde l'éclat, encore tiède.")
 		quetes["rares_trouves"] = int(quetes.get("rares_trouves", 0)) + 1
 		_eclat.queue_free()
 		_eclat = null
