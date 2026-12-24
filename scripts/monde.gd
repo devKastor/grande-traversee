@@ -1275,6 +1275,9 @@ func _lister_portes() -> void:
 			if l[0] == lieu and (lieu != "maison" or int(l[1]) == i):
 				qui = h
 		var nom := "chez %s" % qui.donnees["nom"] if qui != null else "une maison vide"
+		if qui != null and qui.donnees["id"] == "aldric":
+			genre = "chapelle"
+			nom = "la maison des aveux"
 		if lieu == "halle":
 			nom = "la Halle des Exilés"
 		elif lieu == "tente":

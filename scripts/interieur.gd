@@ -39,6 +39,8 @@ const AMENAGEMENTS := {
 	# Une maison de Varech : le lit, le poêle, le séchoir à poissons et les rames (dessinés au mur).
 	"varech": [Vector2i(9, 8), [["lit_bleu", 1, 4], ["poele", 7, 3], ["fourneau", 8, 3], ["table", 4, 6],
 		["tabouret", 3, 5], ["coffre", 8, 6], ["panier", 7, 7]]],
+	# La maison des aveux de Frère Aldric : l'autel, les bancs, le registre (dessinés), deux vases, un panier d'offrandes.
+	"chapelle": [Vector2i(10, 9), [["vase", 1, 3], ["vase", 8, 3], ["panier", 1, 8]]],
 	# La salle du Conclave : la table ronde du conseil (dessinée), les étagères des archives.
 	"conclave": [Vector2i(14, 10), [["etagere", 1, 3], ["etagere", 11, 3],
 		["vase", 1, 8], ["vase", 12, 8], ["plante", 3, 8], ["plante", 10, 8]]],
@@ -101,6 +103,8 @@ func construire(genre: String, p_origine: Vector2, desert_: bool) -> void:
 		_conclave()
 	elif genre == "houle":
 		_houle()
+	elif genre == "chapelle":
+		_chapelle()
 	elif genre == "varech":
 		_varech()
 	image.fill_rect(Rect2i(porte.x * T - 4, lh * T, T + 8, 24), Color("3a2a1c"))
@@ -193,6 +197,67 @@ func _tente() -> void:
 	image.fill_rect(Rect2i(tx + 20, 34, 1, 14), Color("6a4a2a"))
 	for k in 4:
 		image.fill_rect(Rect2i(tx + 15, 36 + k * 3, 6, 1), Color("6a4a2a"))
+
+
+## La maison des aveux : une rosace bleue (la source de mana du cratère, que les Exilés vénèrent), l'autel
+## de pierre et ses bougies, le lutrin où dort le registre des aveux, deux rangées de bancs, un tapis.
+func _chapelle() -> void:
+	var c := Vector2(lw * T / 2.0, 34)
+	for y in range(8, 62):
+		for x in range(int(c.x) - 28, int(c.x) + 28):
+			var d := Vector2(x, y).distance_to(c)
+			var a := atan2(y - c.y, x - c.x)
+			if d < 26:
+				var col := Color("2a4a8a")
+				if d < 8:
+					col = Color("bfe4ff")
+				elif fmod(a + PI, PI / 4.0) < 0.12 or absf(d - 17) < 1.2:
+					col = Color("1a2a48")
+				elif d < 17:
+					col = Color("6aa8e8")
+				image.set_pixel(x, y, col)
+			elif d < 28:
+				image.set_pixel(x, y, Color("6a5a48"))
+	# Le tapis, du seuil à l'autel.
+	image.fill_rect(Rect2i(int(c.x) - 18, 3 * T + 30, 36, (lh - 3) * T - 30), Color("6a2a2a"))
+	image.fill_rect(Rect2i(int(c.x) - 14, 3 * T + 30, 28, (lh - 3) * T - 30), Color("8a3a32"))
+	# L'autel : un bloc de pierre claire, une nappe, six bougies, la coupe du rite.
+	var ax := int(c.x) - 40
+	image.fill_rect(Rect2i(ax, 3 * T - 6, 80, 34), Color("8a8478"))
+	image.fill_rect(Rect2i(ax, 3 * T - 6, 80, 6), Color("b8b2a6"))
+	image.fill_rect(Rect2i(ax + 6, 3 * T, 68, 14), Color("e8e0d0"))
+	for k in 6:
+		var bx := ax + 6 + k * 13
+		image.fill_rect(Rect2i(bx, 3 * T - 18, 4, 12), Color("f0e8d0"))
+		image.fill_rect(Rect2i(bx + 1, 3 * T - 23, 2, 5), Color("ffb84a"))
+		image.set_pixel(bx + 1, 3 * T - 24, Color("fff0b0"))
+	image.fill_rect(Rect2i(int(c.x) - 4, 3 * T - 16, 8, 6), Color("c8a040"))
+	image.fill_rect(Rect2i(int(c.x) - 2, 3 * T - 10, 4, 4), Color("a88030"))
+	for x in range(int(ax / T), int((ax + 80) / T) + 1):
+		bloque[3 * lw + x] = 1
+	# Le lutrin et le registre des aveux, ouvert.
+	var lx := 7 * T + 4
+	image.fill_rect(Rect2i(lx + 10, 4 * T + 6, 4, 22), Color("5a3e26"))
+	image.fill_rect(Rect2i(lx + 2, 4 * T + 26, 20, 4), Color("4a3220"))
+	image.fill_rect(Rect2i(lx, 4 * T, 24, 8), Color("6a4a2e"))
+	image.fill_rect(Rect2i(lx + 1, 4 * T - 4, 10, 7), Color("efe6d0"))
+	image.fill_rect(Rect2i(lx + 13, 4 * T - 4, 10, 7), Color("efe6d0"))
+	for k in 3:
+		image.fill_rect(Rect2i(lx + 3, 4 * T - 2 + k * 2, 6, 1), Color("6a5a4a"))
+		image.fill_rect(Rect2i(lx + 15, 4 * T - 2 + k * 2, 6, 1), Color("6a5a4a"))
+	bloque[4 * lw + 7] = 1
+	# Deux rangées de bancs, de part et d'autre du tapis.
+	for rang in 2:
+		var y := (5 + rang * 2) * T + 10
+		for cote: int in [T, int(c.x) + 24]:
+			var w: int = int(c.x) - 24 - T if cote == T else lw * T - T - cote
+			image.fill_rect(Rect2i(cote, y, w, 8), Color("7a5432"))
+			image.fill_rect(Rect2i(cote, y, w, 2), Color("9a7048"))
+			image.fill_rect(Rect2i(cote, y - 10, w, 4), Color("6a4628"))
+			image.fill_rect(Rect2i(cote + 2, y + 8, 3, 6), Color("4a3220"))
+			image.fill_rect(Rect2i(cote + w - 5, y + 8, 3, 6), Color("4a3220"))
+			for x in range(ceili(cote / float(T)), (cote + w) / T):
+				bloque[(5 + rang * 2) * lw + x] = 1
 
 
 ## Un filet de pêche tendu : des mailles en losange, une ralingue en haut, des flotteurs de liège.
