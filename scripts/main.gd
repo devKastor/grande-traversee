@@ -271,6 +271,11 @@ func _ready() -> void:
 			m._souk_nuit_voulu = true
 			m._nuit(true, 0.1)
 			m._souk_de_nuit(true)
+		if "--ciel" in args:     # avec la lunette, une nuit dehors : la constellation de la région se reconnaît
+			m.quetes["lunette"] = 1
+			for i in 8:
+				m._lire_le_ciel(1.0)
+			print("CIEL ", m.region, "=", m.quetes.get("constellation_" + m.region, 0), " total=", m.quetes.get("constellations", 0))
 		if "--etoile" in args:     # une étoile tombe tout de suite, le héros hors des rues
 			m.quetes["etoiles"] = 1
 			if "--lieu" not in args:
@@ -796,6 +801,8 @@ func _ready() -> void:
 			etapes = m.ScenesOvox.traversee(m.donnees, ImageTexture.create_from_image(m.ile._bateau()))
 		if "--passe-nuit" in args:
 			etapes = m._etapes_passe_nuit()
+		if "--lunette" in args:
+			etapes = m._etapes_lunette()
 		m._cinematique(etapes)
 		var n := int(args[args.find("--capture-rite") + 2]) if args.size() > args.find("--capture-rite") + 2 and args[args.find("--capture-rite") + 2].is_valid_int() else 8
 		for i in n:

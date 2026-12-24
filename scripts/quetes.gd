@@ -128,6 +128,8 @@ const QUETES := [
 		"but": "Au bout des dunes du nord-est, là où trois crêtes se touchent, une malle cerclée de cuivre brille sous les étoiles. La chercher de nuit seulement, puis dire à Nassim comment finit son conte.", "compte": "malle_trouvee", "sur": 1, "nom_compte": "malle"},
 	{"id": "etoiles", "titre": "Les étoiles de Soraya", "qui": "Soraya", "region": "sablerive",
 		"but": "Par nuit claire, loin des rues pavées, guetter une étoile filante qui touche le sol et ramasser son éclat avant que l'aube ne l'éteigne. Le montrer à Soraya, à la capitainerie.", "compte": "eclats_etoile", "sur": 1, "nom_compte": "éclat"},
+	{"id": "lunette", "titre": "La lunette de Soraya", "qui": "Soraya", "region": "sablerive",
+		"but": "Une nuit, demander à Soraya, à la capitainerie, de regarder la mer à la lunette.", "compte": "lunette_vue", "sur": 1, "nom_compte": "regard"},
 	{"id": "chant_dunes", "titre": "Le chant des dunes", "qui": "Anwar", "region": "sablerive",
 		"but": "Par grand vent, monter sur les trois crêtes des dunes du nord où les caravaniers ont planté un roseau, et s'y tenir immobile pour écouter le sable.", "compte": "cretes_ecoutees", "sur": 3, "nom_compte": "crêtes"},
 	{"id": "empreintes", "titre": "Les empreintes de Khamsin", "qui": "", "region": "sablerive",
@@ -267,6 +269,31 @@ static func signe(pnj_id: String, nom: String, etat: Dictionary) -> String:
 
 
 ## suivie : l'id de la quête affichée dans le bandeau sous la carte (les autres ont un lien « Suivre »).
+## Une constellation par région, reconnue à la lunette la première nuit qu'on y passe dehors.
+const CONSTELLATIONS := {
+	"hurlante": ["la Lanterne des Exilés", "quatre étoiles en losange, et une cinquième qui vacille au-dessus"],
+	"sablerive": ["le Chameau d'argent", "deux bosses d'étoiles et une longue patte qui pointe vers Néfra"],
+	"nefra": ["la Source", "un cercle presque fermé, et une étoile bleue au milieu"],
+	"orvent": ["le Cerf-volant", "un losange au bout d'une longue traîne d'étoiles pâles"],
+	"elenwe": ["l'Aïeul", "un tronc de six étoiles, et des branches qui s'ouvrent vers le haut"],
+	"khazdur": ["l'Enclume", "un bloc d'étoiles serrées, et une étincelle rouge qui en jaillit"],
+	"azurea": ["le Fuseau", "une ligne fine qui se tord, comme un fil qu'on file"],
+	"nordhal": ["la Hache du Nord", "un manche droit et un fer large, toujours au-dessus de l'horizon"],
+	"septmers": ["la Voile", "trois étoiles en triangle, et une traînée qui file vers le large"],
+	"marches": ["l'Œil fermé", "un arc d'étoiles ternes, sous lequel le ciel semble vide"],
+}
+
+
+static func constellations(etat: Dictionary) -> String:
+	var vues: Array = []
+	for r in CONSTELLATIONS:
+		if int(etat.get("constellation_" + r, 0)) == 1:
+			vues.append(CONSTELLATIONS[r][0])
+	if vues.is_empty():
+		return ""
+	return "\n[b]Constellations reconnues[/b] (%d/%d)\n%s\n" % [vues.size(), CONSTELLATIONS.size(), ", ".join(vues)]
+
+
 static func journal(etat: Dictionary, suivie := "") -> String:
 	var en_cours := ""
 	var faites := ""
@@ -283,7 +310,7 @@ static func journal(etat: Dictionary, suivie := "") -> String:
 			faites += "[color=#9a8f78]✓ %s — %s[/color]\n" % [q["titre"], q["qui"]]
 	if en_cours == "" and faites == "":
 		return "Aucune quête pour l'instant. Parle aux habitants : chacun a besoin d'un coup de main."
-	return en_cours + ("[b]Accomplies[/b]\n" + faites if faites != "" else "") + preload("res://scripts/duels.gd").tableau(etat) + questions_ouvertes(etat)
+	return en_cours + ("[b]Accomplies[/b]\n" + faites if faites != "" else "") + preload("res://scripts/duels.gd").tableau(etat) + constellations(etat) + questions_ouvertes(etat)
 
 
 ## L'acte II est provisoire : ses questions ouvertes, telles que les gens du Bastion se les posent,

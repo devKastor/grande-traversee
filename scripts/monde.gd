@@ -1971,6 +1971,12 @@ func _fin_dialogue() -> void:
 	if int(quetes.get("commis_ouvrir", 0)) > 0:
 		quetes["commis_ouvrir"] = 0
 		_ouvrir_commis.call_deferred()
+	if int(quetes.get("lunette_voir", 0)) == 1:
+		quetes["lunette_voir"] = 0
+		if _cycle_nuit:
+			_regarder_lunette.call_deferred()
+		else:
+			hud.dire("Soraya : « De jour, la lunette ne montre que des mouettes. Reviens à la nuit. »", "quete")
 	if int(quetes.get("duel", 0)) > 0:
 		var nd := int(quetes["duel"])
 		quetes["duel"] = 0
@@ -2180,6 +2186,7 @@ func _process(_delta: float) -> void:
 			hud.dire("%s : c'est fait. Retourne voir %s." % [q["titre"], q["qui"]], "quete")
 			Style.jouer("quete", -4.0)
 	_vivre_tapis()
+	_lire_le_ciel(_delta)
 	if region == "nefra":
 		_meteo(_delta, z)
 		_guetter_khamsin(_delta, z)
@@ -4093,6 +4100,41 @@ func _poser_eclat(ou: Vector2) -> void:
 func _cote(v: Vector2) -> String:
 	var noms := ["à l'est", "au sud-est", "au sud", "au sud-ouest", "à l'ouest", "au nord-ouest", "au nord", "au nord-est"]
 	return noms[int(round(v.angle() / (PI / 4.0))) % 8]
+
+
+# ------------------------------------------------------------------ La lunette de Soraya
+
+func _etapes_lunette() -> Array:
+	var tex := func(f: String) -> Texture2D:
+		return ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path("res://assets/decor/%s.png" % f)))
+	return ScenesOvox.lunette(donnees, tex.call("matriarche_loin"), tex.call("lunette_cache"))
+
+
+func _regarder_lunette() -> void:
+	await _cinematique(_etapes_lunette(), "aventure")
+	quetes["lunette_vue"] = 1
+	quetes["matriarche_vue"] = int(quetes.get("matriarche_vue", 0)) + 1
+	sauver()
+
+
+## Avec la lunette, la première nuit passée dehors dans une région, on y reconnaît sa constellation.
+var _ciel_t := 0.0
+
+func _lire_le_ciel(delta: float) -> void:
+	if int(quetes.get("lunette", 0)) < 1 or not Quetes.CONSTELLATIONS.has(region) \
+			or int(quetes.get("constellation_" + region, 0)) == 1:
+		return
+	if not est_nuit() or dedans != null or combat != null or dialogue.visible:
+		_ciel_t = 0.0
+		return
+	_ciel_t += delta
+	if _ciel_t < 6.0:
+		return
+	quetes["constellation_" + region] = 1
+	quetes["constellations"] = int(quetes.get("constellations", 0)) + 1
+	Style.jouer("quete", -8.0)
+	hud.dire("À la lunette, tu reconnais %s (J : journal)." % Quetes.CONSTELLATIONS[region][0], "journal")
+	sauver()
 
 
 func grand_vent() -> bool:

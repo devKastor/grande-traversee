@@ -119,6 +119,27 @@ static func passe_nuit(aventurier: Dictionary, cogue: Texture2D, meduse: Texture
 	]
 
 
+## La lunette de Soraya, du toit de la capitainerie : la mer de nuit, et très loin, la Matriarche.
+static func lunette(aventurier: Dictionary, matriarche: Texture2D, cache: Texture2D) -> Array:
+	return [
+		{"fond": ["0a1430", "02050e"]},
+		{"etoiles": true},
+		{"vagues": true},
+		{"image": "matriarche", "texture": matriarche, "x": 0.4, "y": 0.57, "echelle": 2.0},
+		{"image": "cache", "texture": cache, "x": 0.5, "y": 0.5, "echelle": 4.0},
+		{"jour": 1.0},
+		{"qui": "Soraya", "dit": "L'œil droit, pas le gauche. Voilà. Laisse tes yeux s'habituer. Ne cherche rien : la mer te montrera."},
+		{"bouge": "matriarche", "x": 0.6, "duree": 18.0, "attendre": false},
+		{"dit": "D'abord, rien que la houle d'argent. Puis, bien plus loin que les Rocs, une échine sombre fend l'eau sans bruit."},
+		{"qui": "Soraya", "dit": "La Matriarche. Trois cogues de long, et elle ne se presse jamais. Elle ne vient pas plus près. Personne ne sait pourquoi."},
+		{"qui": aventurier["nom"], "dit": "Ses ailes... on dirait des voiles qu'on a rentrées pour la nuit."},
+		{"qui": "Soraya", "dit": "C'est ce que dit Nassim, n'est-ce pas ? Pour une fois, il n'exagère pas."},
+		{"dit": "La silhouette s'enfonce lentement. Il ne reste que le sillage, une traînée pâle qui s'efface sous les étoiles."},
+		{"qui": "Soraya", "dit": "Garde la lunette. Ailleurs, regarde plutôt le ciel : chaque pays a ses étoiles, et elles te diront où tu es."},
+		{"noir": 1.0},
+	]
+
+
 const HESPER := {"nom": "Hesper", "sexe": "femme", "classe": "pretre", "peau": "taupe", "coiffure": "ch_chignon",
 	"cheveux": "white", "yeux": "gray", "barbe": "", "tenue": "white", "style": "normale", "fantaisie": ""}
 

@@ -25,6 +25,7 @@ const LISTE := [
 	["tresorier", "eclat_fil", "Pie voleuse", "Trouver dix objets rares ou mieux.", "rares_trouves", 10, "la Pie"],
 	["guetteur_etoiles", "eclat_etoile", "Guetteur d'étoiles", "Ramasser trois éclats d'étoiles filantes.", "eclats_etoile", 3, ""],
 	["astronome", "eclat_etoile", "Astronome", "Ramasser dix éclats d'étoiles filantes.", "eclats_etoile", 10, "l'Astronome"],
+	["lecteur_ciel", "eclat_etoile", "Lecteur de ciel", "Reconnaître cinq constellations à la lunette.", "constellations", 5, ""],
 	["duelliste", "piece", "Duelliste", "Gagner un duel d'aventuriers.", "duels_gagnes", 1, ""],
 	["fine_lame", "piece", "Fine lame", "Gagner dix duels d'aventuriers.", "duels_gagnes", 10, "la Fine Lame"],
 	["premier_pas", "lieu", "Premiers pas", "Poser le pied sur l'Illgarde.", "traversee", 2, ""],

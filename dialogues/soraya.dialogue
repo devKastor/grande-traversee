@@ -37,14 +37,27 @@ set etoiles = 2
 => FIN
 
 ~ compte
-[si eclats_etoile >= 10] => maitre
-[si eclats_etoile >= 3] => bon
+[si lunette >= 1] => avec_lunette
+[si eclats_etoile >= 3] => offre_lunette
 Soraya: Un éclat de plus dans mon registre ? Reviens me voir quand tu en auras trois. Trois, c'est le début d'une habitude.
 => FIN
 
-~ bon
-Soraya: Trois éclats, et plus ! Tu as l'œil. La plupart des gens voient l'étoile ; toi, tu vois où elle tombe.
-Soraya: On dit qu'au large, la Matriarche compte les étoiles qui tombent dans la mer. Si c'est vrai, vous êtes deux à tenir ce registre.
+~ offre_lunette
+Soraya: Trois éclats ! Tu as l'œil. La plupart des gens voient l'étoile ; toi, tu vois où elle tombe.
+Soraya: Alors tu mérites ceci. Ma lunette. Le cuivre est bosselé, la lentille a vu plus de nuits que moi.
+Soraya: Reviens une nuit claire : on montera sur le toit, et je te montrerai ce qui nage au large. Et ailleurs, regarde le ciel : chaque pays a ses étoiles.
+set lunette = 1
+=> FIN
+
+~ avec_lunette
+Soraya: La lunette te va bien. Tu as déjà pris le pli de plisser l'œil gauche.
+- Montons sur le toit, regardons la mer. => regarder
+[si eclats_etoile >= 10] - J'ai trouvé dix éclats, Soraya. => maitre
+- Plus tard. => FIN
+
+~ regarder
+Soraya: Montons. Attention à la troisième marche : elle grince comme un vieux chameau.
+set lunette_voir = 1
 => FIN
 
 ~ maitre
