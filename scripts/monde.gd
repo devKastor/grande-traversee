@@ -2943,6 +2943,16 @@ func _poser_puits() -> void:
 		_abreuvoir = _sprite_tuile("abreuvoir")
 		_abreuvoir.position = Vector2(ile.lieux["abreuvoir"]) * ile.T + Vector2(32, 26)
 		entites.add_child(_abreuvoir)
+		# L'eau revenue attire la Sourcelle : elle ne vient boire qu'ici, au matin de chaque arrivée.
+		if fiches_creatures.has("sourcelle"):
+			var c = Creature.new()
+			c.fiche = fiches_creatures["sourcelle"]
+			c.ile = ile
+			c.niveau = randi_range(c.fiche["niveaux"][0], c.fiche["niveaux"][1])
+			c.position = _abreuvoir.position + Vector2(-20, 34)
+			c.gite = c.position
+			entites.add_child(c)
+			sauvages.append(c)
 
 
 ## À chaque image, à Sablerive : rouler les éboulis, réveiller ce qui dort au fond, boire à l'abreuvoir.

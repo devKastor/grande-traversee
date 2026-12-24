@@ -572,6 +572,41 @@
   "perdu": "la soif"
  },
  {
+  "id": "sourcelle",
+  "nom": "Sourcelle",
+  "famille": "Esprits",
+  "element": "lumiere",
+  "image": "sourcelle_ia",
+  "cadre": [
+   40,
+   40
+  ],
+  "echelle": 1.1,
+  "teinte": [
+   0.0,
+   1.0,
+   1.0
+  ],
+  "lueur": "9fe8f0",
+  "zone": "DENTS_ROUGES",
+  "sols": [
+   "TERRE_ARIDE"
+  ],
+  "niveaux": [
+   9,
+   11
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 42,
+   "attaque": 10,
+   "defense": 9,
+   "vitesse": 15
+  },
+  "texte": "Mi-bête, mi-mirage. Elle ne paraît que là où une source renaît : elle boit trois gorgées à l'abreuvoir du relais, au petit matin, et s'en va avant que le soleil chauffe. Sa crinière garde la fraîcheur de l'eau.",
+  "region": "sablerive"
+ },
+ {
   "id": "palmisseau",
   "nom": "Palmisseau",
   "famille": "Ailés",
