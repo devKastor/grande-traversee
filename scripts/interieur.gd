@@ -43,6 +43,12 @@ const AMENAGEMENTS := {
 	"chapelle": [Vector2i(10, 9), [["vase", 1, 3], ["vase", 8, 3], ["panier", 1, 8]]],
 	# Le Grand Hall du Nordhal : le long feu, les bancs des Guerriers (dessinés), les trophées et les boucliers.
 	"hall_nord": [Vector2i(14, 10), [["coffre", 12, 9], ["panier", 1, 9], ["tabouret", 3, 9], ["tabouret", 10, 9]]],
+	# Le Grand Hall de Khazdur : l'enclume des ancêtres sur son socle, les runes de la forge (dessinées).
+	"hall_nain": [Vector2i(14, 9), [["etagere", 1, 3], ["etagere", 11, 3], ["coffre", 12, 8], ["coffre", 1, 8],
+		["tabouret", 3, 7], ["tabouret", 10, 7]]],
+	# La Tour d'Azur : les rayonnages de grimoires, le métier du Fil (dessiné), le cercle runique au sol.
+	"tour_azur": [Vector2i(14, 9), [["etagere", 1, 3], ["etagere", 3, 3], ["etagere", 9, 3], ["etagere", 11, 3],
+		["lampe", 5, 3], ["lampe", 8, 3], ["coffre", 12, 8], ["vase", 1, 8]]],
 	# La salle du Conclave : la table ronde du conseil (dessinée), les étagères des archives.
 	"conclave": [Vector2i(14, 10), [["etagere", 1, 3], ["etagere", 11, 3],
 		["vase", 1, 8], ["vase", 12, 8], ["plante", 3, 8], ["plante", 10, 8]]],
@@ -109,6 +115,10 @@ func construire(genre: String, p_origine: Vector2, desert_: bool) -> void:
 		_chapelle()
 	elif genre == "hall_nord":
 		_hall_nord()
+	elif genre == "hall_nain":
+		_hall_nain()
+	elif genre == "tour_azur":
+		_tour_azur()
 	elif genre == "varech":
 		_varech()
 	image.fill_rect(Rect2i(porte.x * T - 4, lh * T, T + 8, 24), Color("3a2a1c"))
@@ -337,6 +347,86 @@ func _hall_nord() -> void:
 				image.fill_rect(Rect2i(x, y + 10, 4, 8), Color("3a2414"))
 			for x in range(x0, x0 + 4):
 				bloque[(y / T) * lw + x] = 1
+
+
+## Une rune gravée qui luit : trois traits et un chevron, dans la couleur donnée.
+func _rune(c: Vector2i, col: Color, graine: int) -> void:
+	image.fill_rect(Rect2i(c.x - 1, c.y - 8, 3, 16), col)
+	var s := 1 if graine % 2 == 0 else -1
+	for i in 6:
+		image.fill_rect(Rect2i(c.x + s * i, c.y - 8 + i, 2, 2), col)
+	if graine % 3 == 0:
+		image.fill_rect(Rect2i(c.x - 5, c.y + 2, 11, 2), col)
+	else:
+		for i in 5:
+			image.fill_rect(Rect2i(c.x - s * i, c.y + 2 + i, 2, 2), col)
+	image.fill_rect(Rect2i(c.x - 1, c.y - 8, 3, 2), col.lightened(0.5))
+
+
+## Le Grand Hall de Khazdur : au milieu, l'enclume des ancêtres sur un socle de pierre gravé, deux braseros ;
+## au mur, une frise de runes de la forge qui rougeoient, et les marteaux des maîtres croisés.
+func _hall_nain() -> void:
+	for k in 9:
+		_rune(Vector2i(int((2.4 + k * 1.15) * T), 30), Color("ff8a2a") if k % 2 else Color("ffb04a"), k)
+	for k in 2:
+		var x := (5 + k * 4) * T
+		for i in 26:
+			image.fill_rect(Rect2i(x - 13 + i, 56 + i, 3, 3), Color("6a4a2e"))
+			image.fill_rect(Rect2i(x + 13 - i, 56 + i, 3, 3), Color("5a3e26"))
+		image.fill_rect(Rect2i(x - 20, 50, 14, 10), Color("8a8a92"))
+		image.fill_rect(Rect2i(x + 8, 50, 14, 10), Color("7a7a82"))
+	# Le socle et l'enclume.
+	var c := Vector2i(lw * T / 2, int(5.6 * T))
+	image.fill_rect(Rect2i(c.x - 46, c.y, 92, 36), Color("4a4650"))
+	image.fill_rect(Rect2i(c.x - 46, c.y, 92, 6), Color("6a6670"))
+	for k in 5:
+		_rune(Vector2i(c.x - 32 + k * 16, c.y + 22), Color("ff9a3a"), k + 3)
+	image.fill_rect(Rect2i(c.x - 14, c.y - 18, 28, 18), Color("2e2e34"))
+	image.fill_rect(Rect2i(c.x - 36, c.y - 30, 64, 12), Color("3a3a42"))
+	image.fill_rect(Rect2i(c.x + 28, c.y - 28, 18, 7), Color("3a3a42"))      # la bigorne
+	image.fill_rect(Rect2i(c.x - 36, c.y - 30, 64, 3), Color("8a8a96"))
+	for y in range(c.y / T - 1, (c.y + 36) / T + 1):
+		for x in range((c.x - 46) / T, (c.x + 46) / T + 1):
+			if y >= 3 and y < lh:
+				bloque[y * lw + x] = 1
+	# Deux braseros, de part et d'autre.
+	for bx in [3 * T, 10 * T]:
+		var by := int(5.8 * T)
+		image.fill_rect(Rect2i(bx + 8, by + 8, 16, 18), Color("3a3a42"))
+		image.fill_rect(Rect2i(bx + 4, by, 24, 10), Color("4a4a52"))
+		image.fill_rect(Rect2i(bx + 8, by - 6, 16, 7), Color("ff8a2a"))
+		image.fill_rect(Rect2i(bx + 12, by - 12, 8, 7), Color("ffd27a"))
+		bloque[(by / T) * lw + bx / T] = 1
+
+
+## La Tour d'Azur : entre les rayonnages, le métier du Fil, un grand cadre de bois où courent des fils
+## bleus qui luisent ; quelques grimoires ouverts au sol, sur le cercle runique.
+func _tour_azur() -> void:
+	var m := Rect2i(int(5.6 * T), 14, int(2.8 * T), 80)
+	image.fill_rect(Rect2i(m.position.x - 6, m.position.y, 6, m.size.y), Color("6a4a2e"))
+	image.fill_rect(Rect2i(m.end.x, m.position.y, 6, m.size.y), Color("6a4a2e"))
+	image.fill_rect(Rect2i(m.position.x - 8, m.position.y - 4, m.size.x + 16, 6), Color("7a5636"))
+	image.fill_rect(Rect2i(m.position.x - 8, m.end.y - 10, m.size.x + 16, 6), Color("7a5636"))
+	for k in range(4, m.size.x, 5):
+		image.fill_rect(Rect2i(m.position.x + k, m.position.y + 2, 1, m.size.y - 12), Color("6ec8ff") if k % 10 else Color("bfe8ff"))
+	for k in 5:
+		var y := m.position.y + 14 + k * 11
+		image.fill_rect(Rect2i(m.position.x, y, m.size.x, 2), Color("3a7ad8"))
+	image.fill_rect(Rect2i(m.position.x + 20, m.position.y + 30, 30, 18), Color("1a3a7a"))   # la trame en cours
+	for k in 4:
+		image.fill_rect(Rect2i(m.position.x + 22 + k * 7, m.position.y + 32, 3, 14), Color("8ad8ff"))
+	# Des grimoires ouverts, posés au sol.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	for k in 4:
+		var p := Vector2i(rng.randi_range(2, lw - 3) * T + 6, rng.randi_range(6, lh - 2) * T + 8)
+		if absi(p.x / T - lw / 2) < 2:
+			continue
+		image.fill_rect(Rect2i(p.x, p.y, 20, 12), Color("5a2a4a") if k % 2 else Color("2a3a6a"))
+		image.fill_rect(Rect2i(p.x + 2, p.y + 1, 7, 10), Color("efe6d0"))
+		image.fill_rect(Rect2i(p.x + 11, p.y + 1, 7, 10), Color("efe6d0"))
+		for i in 3:
+			image.fill_rect(Rect2i(p.x + 3, p.y + 3 + i * 2, 5, 1), Color("4a6aa8"))
 
 
 ## Un filet de pêche tendu : des mailles en losange, une ralingue en haut, des flotteurs de liège.
