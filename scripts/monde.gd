@@ -381,6 +381,7 @@ func _vivre_course() -> void:
 var _halo_lampe: Sprite2D = null
 
 ## Les sentiers appris, pointillés sur la carte (ile.traces) : par région, la clé qui l'apprend et ses étapes.
+const RELAIS := ["camp", "gue", "collines", "sud"]
 const TRACES := {
 	"marches": ["bornes", ["camp", "borne1", "borne2", "borne3"]],    # le sentier de Tilda (quête des bornes rendue : 2)
 	"sablerive": ["trace_sel", ["capitainerie", "souk", "puits", "dents_rouges", "relais"]],    # la route du sel, de Hamid
@@ -390,6 +391,7 @@ const TRACES := {
 
 func _traces_connues() -> void:
 	ile.traces = []
+	_traces_relais()
 	if not TRACES.has(region):
 		return
 	var cle: String = TRACES[region][0]
@@ -402,7 +404,24 @@ func _traces_connues() -> void:
 	if region == "marches" and quetes.has("borne4_relevee") and ile.lieux.has("borne4"):
 		t.append(ile.lieux["borne4"])
 	if t.size() >= 2:
-		ile.traces = [t]
+		ile.traces.append(t)
+
+
+## Orvent : chaque relais de poste visité trace la piste des courriers depuis le relais du camp.
+func _traces_relais() -> void:
+	if region != "orvent" or not ile.lieux.has("relais_camp"):
+		return
+	for r in RELAIS:
+		if r != "camp" and quetes.has("relais_" + r) and ile.lieux.has("relais_" + r):
+			ile.traces.append([ile.lieux["relais_camp"], ile.lieux["relais_" + r]])
+
+
+## Ce qui change les traces : on redessine la carte quand cette empreinte bouge.
+func _empreinte_traces(etat: Dictionary) -> String:
+	var e := str(etat.get(TRACES.get(region, [""])[0], 0))
+	for r in RELAIS:
+		e += str(etat.get("relais_" + r, 0))
+	return e
 
 ## La quatrième borne (signalée par le croquis de Tilda) : une inscription de porteur de lampe, et la
 ## cache creusée dessous.
@@ -1347,9 +1366,16 @@ func _fin_dialogue() -> void:
 		hud.dire("Ton ranch est prêt, au sud-ouest du village. Tes créatures en trop y vivront.", "quete")
 		Style.jouer("quete", -4.0)
 		sauver()
-	if TRACES.has(region) and int(_avant_dialogue.get(TRACES[region][0], 0)) != int(quetes.get(TRACES[region][0], 0)):
+	if _empreinte_traces(_avant_dialogue) != _empreinte_traces(quetes):
 		_traces_connues()
 		hud.maj_carte()
+		sauver()
+	# Les quatre relais vus : les relayeurs confient un sac de messager (deux places de plus).
+	if region == "orvent" and not quetes.has("sac_messager") and RELAIS.all(func(r): return quetes.has("relais_" + r)):
+		quetes["sac_messager"] = 1
+		quetes["sac_places"] = mini(Sac.places(quetes) + 2, Sac.PLACES_MAX)
+		hud.dire("Les relayeurs te confient un sac de messager, cousu de cuir de course : deux places de plus dans ton sac.", "sac")
+		Style.jouer("quete", -4.0)
 		sauver()
 	if int(quetes.get("rite", 0)) == 2:
 		_rite()

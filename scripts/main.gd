@@ -174,8 +174,15 @@ func _ready() -> void:
 			m._avant_dialogue = m.quetes.duplicate()
 			if "--ranch-neuf" in args:
 				m._avant_dialogue.erase("ranch")
+			if "--relais" in args:     # Orvent : les quatre relais vus pendant ce dialogue
+				for r in ["camp", "gue", "collines", "sud"]:
+					m.quetes["relais_" + r] = 1
 			m._fin_dialogue()
 			await get_tree().create_timer(0.5).timeout
+			if "--relais" in args:
+				print("SAC_PLACES=", m.quetes.get("sac_places"), " MESSAGER=", m.quetes.get("sac_messager"), " TRACES=", m.ile.traces.size())
+				m.hud.basculer_plan()
+				await get_tree().create_timer(0.5).timeout
 		if "--traces" in args:     # la route du sel et les sentiers de Korrun appris : le plan de la région
 			for i in 10:
 				await get_tree().process_frame
