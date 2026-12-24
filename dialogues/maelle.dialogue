@@ -1,6 +1,7 @@
 # Maëlle, doyenne des Exilés : le tutoriel d'Ambiosse.
 ~ debut
 [si marque == 1] Maëlle: Je vois la marque sur toi. Ici, on ne juge personne : c'est entre toi et frère Aldric. Les Exilés restent neutres, même avec ceux qui ont volé.
+[si cogues_lues >= 4] => cogues_test
 [si tuto_fait] => retour
 Maëlle: Bienvenue à Ambiosse, {nom}. Tu as fait bonne traversée ?
 Maëlle: Ici, tu es chez les Exilés de l'Illgarde. Nous avons quitté la grande terre pour fuir l'ombre de la Brèche.
@@ -74,3 +75,16 @@ set ranch = 1
 Maëlle: Je passe devant chaque matin. Tes bêtes ont l'air bien. Approche-toi de la porte et appuie sur {parler} pour t'en occuper.
 Maëlle: Chez elles, elles se reposent et reprennent des forces. Et elles gardent ton pré mieux que n'importe quel chien.
 => FIN
+
+~ cogues_test
+[si cogues_recit == 0] => arrivee
+=> retour
+
+~ arrivee
+Maëlle: Tu sens la poussière des registres, {nom}. Tu as lu nos quatre cogues, n'est-ce pas ? La Patiente, la Mouette-Grise, la Sans-Retour, l'Aube-Têtue.
+Maëlle: Trois sont arrivées. On n'a pas brûlé les coques, comme dans les chansons. On les a défaites, planche par planche, et on a bâti Ambiosse avec.
+Maëlle: Lève les yeux, dans la halle : la grande poutre du toit, c'est la quille de l'Aube-Têtue. Le banc où tu t'assois, c'est le pont de la Patiente. La porte de la chapelle, c'est un bout du mât fendu de la Sans-Retour.
+Maëlle: Et la Mouette-Grise... On a laissé une place vide à la table des familles, pendant des années. Si onze des siens vivent chez la Houle, alors je vais pouvoir enlever la chaise. Merci.
+set cogues_recit = 1
+=> FIN
+

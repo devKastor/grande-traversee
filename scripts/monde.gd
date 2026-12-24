@@ -198,6 +198,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	_poser_jarres()
 	_poser_malle()
 	_poser_pousse()
+	_poser_borne_cogue()
 	_poser_cretes()
 	_poser_lanterne()
 	_poser_fleurs()
@@ -1594,6 +1595,8 @@ func _indice() -> String:
 		return Touches.texte("{parler} : t'occuper de ton ranch")
 	if _recolte_proche != null:
 		return _indice_recolte(_recolte_proche)
+	if _pres_borne_cogue():
+		return Touches.texte("{parler} : examiner — %s") % BORNE_COGUE[3]
 	if dedans != null:
 		if _pres_coffre:
 			return Touches.texte("{parler} : ouvrir le coffre" + ("" if _salle >= 0 else " du voyageur"))
@@ -1779,6 +1782,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_fouiller()
 		elif dedans != null and not _lecture.is_empty() and not hud.ouvert():
 			_lire(_lecture)
+		elif _pres_borne_cogue() and not hud.ouvert() and combat == null:
+			_lire(BORNE_COGUE)
 		elif dedans == null and not _porte_proche.is_empty() and not hud.ouvert() and combat == null:
 			_entrer(_porte_proche)
 		elif _arbre_proche.x >= 0 and not hud.ouvert() and combat == null and _coupe <= 0.0:
@@ -1820,6 +1825,8 @@ func _lire(l: Array) -> void:
 	if not quetes.has("lu_" + str(l[2])):
 		quetes["lu_" + str(l[2])] = 1
 		quetes["lectures"] = int(quetes.get("lectures", 0)) + 1
+		if str(l[2]).begins_with("cogue_"):
+			quetes["cogues_lues"] = int(quetes.get("cogues_lues", 0)) + 1
 	dialogue.ouvrir({"id": "lire_" + str(l[2]), "nom": str(l[3]), "role": "une histoire au coin du feu" if str(l[2]).begins_with("conte_") else "à examiner", "apparence": donnees,
 		"salut": ""}, donnees, quetes)
 
@@ -4401,6 +4408,28 @@ func _poser_pousse() -> void:
 	_pousse = _sprite_tuile("arbre_exiles" if grand else "pousse_exiles")
 	_pousse.position = _pres_libre("vieil_arbre", -3, 1)
 	entites.add_child(_pousse)
+
+
+# ------------------------------------------------------------------ La borne des bergers (Orvent)
+
+## Une lecture au dehors : la borne où les familles des Exilés se sont arrêtées avant la mer.
+const BORNE_COGUE := [0, 0, "cogue_borne", "La borne des bergers"]
+var _borne_cogue: Sprite2D = null
+
+
+func _poser_borne_cogue() -> void:
+	if _borne_cogue != null:
+		_borne_cogue.queue_free()
+		_borne_cogue = null
+	if region != "orvent" or not ile.lieux.has("foyer"):
+		return
+	_borne_cogue = _sprite_tuile("borne_ancienne")
+	_borne_cogue.position = _pres_libre("foyer", -3, 7)
+	entites.add_child(_borne_cogue)
+
+
+func _pres_borne_cogue() -> bool:
+	return _borne_cogue != null and dedans == null and joueur.position.distance_to(_borne_cogue.position) < 44.0
 
 
 # ------------------------------------------------------------------ La marée basse de Sablerive

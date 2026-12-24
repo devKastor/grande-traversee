@@ -11,6 +11,12 @@
    3,
    "registre_familles",
    "Le registre des familles"
+  ],
+  [
+   11,
+   4,
+   "cogue_journal",
+   "Le journal de bord de l'Aube-Têtue"
   ]
  ],
  "chapelle": [
@@ -55,6 +61,12 @@
    3,
    "cloche_tempetes",
    "La cloche des tempêtes"
+  ],
+  [
+   9,
+   6,
+   "cogue_epave",
+   "Une planche d'épave gravée"
   ]
  ],
  "hall_nord": [
@@ -87,6 +99,12 @@
    3,
    "livre_caravane",
    "Le livre de bord d'une caravane"
+  ],
+  [
+   3,
+   3,
+   "cogue_registre",
+   "Le registre du port, année des cogues"
   ]
  ],
  "grand_arbre": [
