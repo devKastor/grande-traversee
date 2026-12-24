@@ -30,6 +30,8 @@ const Interieur = preload("res://scripts/interieur.gd")
 const Donjon = preload("res://scripts/donjon.gd")
 const Arene = preload("res://scripts/arene.gd")
 const Duels = preload("res://scripts/duels.gd")
+const Commis = preload("res://scripts/commis.gd")
+const PanneauCommis = preload("res://scripts/panneau_commis.gd")
 const Equipement = preload("res://scripts/equipement.gd")
 const Metiers = preload("res://scripts/metiers.gd")
 const Recolte = preload("res://scripts/recolte.gd")
@@ -175,6 +177,8 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 		if f["lieu"][0] == "arene":
 			_arene_pnj.append(f)
 			continue
+		if f["id"] == "ewen" and int(quetes.get("commis", 0)) >= 2:
+			continue    # il voyage avec l'aventurier (_poser_commis)
 		var h = Pnj.new()
 		h.donnees = f
 		h.ile = ile
@@ -196,6 +200,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	_lister_portes()
 	_reperes()
 	_poser_creatures()
+	_poser_commis()
 
 	var cam := Camera2D.new()
 	cam.zoom = Vector2(2, 2)
@@ -710,6 +715,10 @@ func _installer_ranch() -> void:
 		add_child(ranch_lieu)
 		ranch_lieu.batir(ile, ile.terrain_ranch(), entites, str(donnees.get("nom", "")))
 	_poser_tapis()
+	for h in habitants:    # Ewen attend à la porte du ranch, tant qu'il ne voyage pas avec toi
+		if h.donnees["id"] == "ewen" and not h.suit:
+			h.position = ranch_lieu.centre_px() + Vector2(48, ranch_lieu.rect.size.y * ile.T / 2.0 + 20)
+			h.maison = h.position
 	for b in _ranch_betes:
 		b.queue_free()
 	_ranch_betes.clear()
@@ -778,6 +787,86 @@ func _suivre_compagnes() -> void:
 	for k in compagnes.size():
 		var j := mini((k + 1) * 9, _trace.size() - 1)
 		compagnes[k].cible = _trace[j]
+	_suivre_commis()
+
+
+var _ewen = null    # Ewen, quand il voyage avec l'aventurier
+
+
+## Ewen, le commis du ranch, une fois sa quête faite : il marche en queue de file, dans toutes les terres.
+func _poser_commis() -> void:
+	if int(quetes.get("commis", 0)) < 2 or _ewen != null:
+		return
+	var fiches = JSON.parse_string(FileAccess.get_file_as_string(REGIONS["hurlante"][1]))
+	for f in fiches:
+		if f["id"] != "ewen":
+			continue
+		for h in habitants.duplicate():    # celui qui attendait au ranch part avec toi
+			if h.donnees["id"] == "ewen":
+				habitants.erase(h)
+				h.queue_free()
+		_ewen = Pnj.new()
+		_ewen.donnees = f
+		_ewen.ile = ile
+		_ewen.suit = true
+		_ewen.position = joueur.position + Vector2(-20, 24)
+		_ewen.maison = _ewen.position
+		entites.add_child(_ewen)
+		habitants.append(_ewen)
+
+
+func _suivre_commis() -> void:
+	if _ewen == null:
+		return
+	_ewen.visible = dedans == null and not Commis.en_route(quetes)
+	var j := mini((compagnes.size() + 1) * 9 + 4, _trace.size() - 1)
+	if j < 0:
+		return
+	var v: Vector2 = _trace[j] - _ewen.position
+	if v.length() > 320.0:
+		_ewen.position = _trace[j]
+	elif v.length() > 6.0:
+		_ewen.position += v.normalized() * minf(v.length() * 4.0, 340.0) * get_process_delta_time()
+		_ewen.perso.marche = true
+		if absf(v.x) > absf(v.y):
+			_ewen.perso.direction = 3 if v.x > 0.0 else 1
+		else:
+			_ewen.perso.direction = 2 if v.y > 0.0 else 0
+	else:
+		_ewen.perso.marche = false
+
+
+## Le panneau d'Ewen : ce qu'il porte au coffre du ranch, ce qu'il en rapporte.
+func _ouvrir_commis() -> void:
+	var dist := 0.0
+	if region == "hurlante":
+		dist = joueur.position.distance_to(Vector2(ile.terrain_ranch().get_center()) * ile.T)
+	var p = PanneauCommis.new()
+	combat = p
+	add_child(p)
+	p.ouvrir(quetes, Commis.duree(region, dist))
+	await p.ferme
+	combat = null
+	_repit = 0.5
+	if Commis.en_route(quetes):
+		hud.dire("Ewen part vers le ranch, le bât sur l'épaule. Retour dans %s." % Commis.temps(Commis.reste(quetes)), "sac")
+		sauver()
+
+
+func _retour_commis() -> void:
+	if not Commis.en_route(quetes) or Commis.reste(quetes) > 0.0:
+		return
+	var r := Commis.arriver(quetes)
+	var t := "Ewen est de retour du ranch."
+	if int(r[0]) > 0:
+		t += " %d objet%s au coffre." % [r[0], "s" if int(r[0]) > 1 else ""]
+	if int(r[1]) > 0:
+		t += " Il te rend %d objet%s." % [r[1], "s" if int(r[1]) > 1 else ""]
+	if int(r[2]) > 0:
+		t += " Ton sac était plein : %d sont restés au coffre." % r[2]
+	Style.jouer("quete", -6.0)
+	hud.dire(t, "sac")
+	sauver()
 
 
 func _voir_creatures() -> void:
@@ -1804,6 +1893,12 @@ func _fin_dialogue() -> void:
 		var n := int(quetes["defi"])
 		quetes["defi"] = 0
 		_epreuve(n)
+	if int(quetes.get("commis", 0)) == 2 and int(_avant_dialogue.get("commis", 0)) == 1:
+		_poser_commis()
+		hud.dire("Ewen se joint à ton aventure : parle-lui pour qu'il fasse la navette avec le coffre du ranch.", "quete")
+	if int(quetes.get("commis_ouvrir", 0)) > 0:
+		quetes["commis_ouvrir"] = 0
+		_ouvrir_commis.call_deferred()
 	if int(quetes.get("duel", 0)) > 0:
 		var nd := int(quetes["duel"])
 		quetes["duel"] = 0
@@ -1918,6 +2013,7 @@ func _verifier_hauts_faits(delta: float) -> void:
 		return
 	_hf_t = 2.0
 	quetes["region_" + region] = 1
+	_retour_commis()
 	if dedans == null:
 		_repousser_objets()
 	var nouveaux := HautsFaits.verifier(quetes, fiches_creatures, equipe.size() + ranch.size())

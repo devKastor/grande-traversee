@@ -17,6 +17,7 @@ var etiquette: Label
 var signe: Label            # « ! » jaune (une quête à prendre), « ? » jaune (une quête à rendre)
 var bulle: Label            # « … » : il a quelque chose à dire
 var _t := 0.0
+var suit := false           # Ewen, le commis : le monde le mène derrière l'aventurier, il ne flâne pas
 
 
 func _ready() -> void:
@@ -89,6 +90,8 @@ func _process(delta: float) -> void:
 		signe.position.y = etiquette.position.y - 24 + sin(_t * 3.0) * 3.0    # il flotte, comme une invitation
 	if occupe:
 		perso.marche = false
+		return
+	if suit:
 		return
 	if pause > 0.0:
 		pause -= delta

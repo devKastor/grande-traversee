@@ -252,6 +252,19 @@ func _ready() -> void:
 				m.quetes["pris_palmes_ramassees_%d" % n] = 500.0 if n < 4 else 1000.0 + m.REPOUSSE_OBJET
 			m._repousser_objets()
 			print("PALMES=", m.objets.filter(func(o): return o.compteur == "palmes_ramassees").size())
+		if "--commis" in args:     # Ewen voyage avec l'aventurier ; --panneau : son panneau, avec du sac et du coffre
+			m.quetes.merge({"ranch": 1, "commis": 2, "sac_branche": 14, "potions": 3, "depot_sac_fer": 6, "depot_sac_mousse": 2}, true)
+			m._installer_ranch()
+			m._poser_commis()
+			for i in 40:
+				m.joueur.position += Vector2(2, 0)
+				await get_tree().process_frame
+			if "--panneau" in args:
+				m._ouvrir_commis()
+				await get_tree().create_timer(0.6).timeout
+				m.combat.aller = {"sac_branche": 14}
+				m.combat.retour = {"sac_fer": 6}
+				m.combat._maj()
 		if "--selle" in args:     # en selle sur le chameau, tourné vers --dir (0 haut, 1 gauche, 2 bas, 3 droite)
 			m.joueur.monter(true)
 			if "--dir" in args:

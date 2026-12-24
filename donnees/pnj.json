@@ -1,50 +1,221 @@
 [
- {"id": "maelle", "nom": "Maëlle", "role": "doyenne des Exilés de l'Illgarde, gardienne de la Halle",
-  "lieu": ["halle", 3, 7], "rayon": 3,
-  "apparence": {"sexe": "femme", "classe": "pretre", "peau": "taupe", "coiffure": "ch_chignon", "cheveux": "white", "yeux": "gray", "barbe": "", "tenue": "navy", "style": "normale", "fantaisie": ""},
+ {
+  "id": "maelle",
+  "nom": "Maëlle",
+  "role": "doyenne des Exilés de l'Illgarde, gardienne de la Halle",
+  "lieu": [
+   "halle",
+   3,
+   7
+  ],
+  "rayon": 3,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "pretre",
+   "peau": "taupe",
+   "coiffure": "ch_chignon",
+   "cheveux": "white",
+   "yeux": "gray",
+   "barbe": "",
+   "tenue": "navy",
+   "style": "normale",
+   "fantaisie": ""
+  },
   "personnalite": "Calme, maternelle, un brin malicieuse. Elle a mené les Exilés jusqu'ici il y a vingt hivers.",
   "raison": "Que chaque voyageur reparte d'Ambiosse mieux préparé qu'il n'est arrivé, et que le village reste un refuge.",
   "quotidien": "Elle accueille les nouveaux venus devant la Halle et leur explique le monde : les créatures, le lien fort, la Brèche, le premier voyage.",
   "salut": "Bienvenue à Ambiosse, voyageur. Approche, je ne mords pas. Qu'est-ce qui t'amène sur La Hurlante ?",
-  "secours": ["Ici, on prend soin du monde, et le monde prend soin de nous.", "Six créatures peuvent te suivre. Au-delà, il te faudra un ranch.", "Le bateau part pour l'Illgarde quand Bastien aura fini ses réparations."]},
- {"id": "corentin", "nom": "Corentin", "role": "pêcheur du quai",
-  "lieu": ["quai", 5, 0], "rayon": 2,
-  "apparence": {"sexe": "homme", "classe": "barbare", "peau": "bronze", "coiffure": "ch_ebouriffee", "cheveux": "dark_brown", "yeux": "brown", "barbe": "barbe_pleine", "tenue": "brown", "style": "normale", "fantaisie": ""},
+  "secours": [
+   "Ici, on prend soin du monde, et le monde prend soin de nous.",
+   "Six créatures peuvent te suivre. Au-delà, il te faudra un ranch.",
+   "Le bateau part pour l'Illgarde quand Bastien aura fini ses réparations."
+  ]
+ },
+ {
+  "id": "corentin",
+  "nom": "Corentin",
+  "role": "pêcheur du quai",
+  "lieu": [
+   "quai",
+   5,
+   0
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barbare",
+   "peau": "bronze",
+   "coiffure": "ch_ebouriffee",
+   "cheveux": "dark_brown",
+   "yeux": "brown",
+   "barbe": "barbe_pleine",
+   "tenue": "brown",
+   "style": "normale",
+   "fantaisie": ""
+  },
   "personnalite": "Bourru, superstitieux, drôle sans le vouloir. Il parle à la mer comme à une vieille amie.",
   "raison": "Nourrir le village. Depuis quelques lunes, il remonte des poissons ternes, comme vidés : il craint que la Brèche ait suivi les Exilés jusqu'ici.",
   "quotidien": "Il répare ses filets sur le quai et guette les marées d'Amara.",
   "salut": "Hé, attention où tu mets les pieds, les planches sont glissantes. T'es nouveau, toi.",
-  "secours": ["La mer est capricieuse ces temps-ci.", "J'ai remonté un poisson tout gris hier. Pas normal, ça.", "Si tu vas au sud, rapporte-moi des nouvelles de la plage noire."]},
- {"id": "bastien", "nom": "Bastien", "role": "charpentier de marine",
-  "lieu": ["quai", -1, 1], "rayon": 2,
-  "apparence": {"sexe": "homme", "classe": "barde", "peau": "light", "coiffure": "ch_courte", "cheveux": "blonde", "yeux": "blue", "barbe": "barbe_courte", "tenue": "forest", "style": "legere", "fantaisie": ""},
+  "secours": [
+   "La mer est capricieuse ces temps-ci.",
+   "J'ai remonté un poisson tout gris hier. Pas normal, ça.",
+   "Si tu vas au sud, rapporte-moi des nouvelles de la plage noire."
+  ]
+ },
+ {
+  "id": "bastien",
+  "nom": "Bastien",
+  "role": "charpentier de marine",
+  "lieu": [
+   "quai",
+   -1,
+   1
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barde",
+   "peau": "light",
+   "coiffure": "ch_courte",
+   "cheveux": "blonde",
+   "yeux": "blue",
+   "barbe": "barbe_courte",
+   "tenue": "forest",
+   "style": "legere",
+   "fantaisie": ""
+  },
   "personnalite": "Enthousiaste, bavard, fier de son métier. Il rêve de revoir l'Illgarde sans l'avouer aux autres.",
   "raison": "Remettre la cogue en état pour la première traversée vers l'Illgarde. Il lui manque du bois solide des landes de l'Ouest.",
   "quotidien": "Il calfate la coque et compte ses planches.",
   "salut": "Belle, hein, ma cogue ? Enfin, elle le sera quand j'aurai fini. Tu cherches un passage ?",
-  "secours": ["Il me faut du bois des landes de l'Ouest, le bois de la jungle pourrit trop vite.", "Quand elle sera prête, elle t'emmènera jusqu'à l'Illgarde.", "Un bon bateau, c'est comme une créature : faut le soigner."]},
- {"id": "ysolde", "nom": "Ysolde", "role": "guérisseuse et herboriste",
-  "lieu": ["maison", 4, 0], "rayon": 3,
-  "apparence": {"sexe": "femme", "classe": "mage", "peau": "olive", "coiffure": "ch_tresse", "cheveux": "black", "yeux": "green", "barbe": "", "tenue": "green", "style": "normale", "fantaisie": "oreilles_elfiques"},
+  "secours": [
+   "Il me faut du bois des landes de l'Ouest, le bois de la jungle pourrit trop vite.",
+   "Quand elle sera prête, elle t'emmènera jusqu'à l'Illgarde.",
+   "Un bon bateau, c'est comme une créature : faut le soigner."
+  ]
+ },
+ {
+  "id": "ysolde",
+  "nom": "Ysolde",
+  "role": "guérisseuse et herboriste",
+  "lieu": [
+   "maison",
+   4,
+   0
+  ],
+  "rayon": 3,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "mage",
+   "peau": "olive",
+   "coiffure": "ch_tresse",
+   "cheveux": "black",
+   "yeux": "green",
+   "barbe": "",
+   "tenue": "green",
+   "style": "normale",
+   "fantaisie": "oreilles_elfiques"
+  },
   "personnalite": "Douce, précise, passionnée de plantes. Elle a du sang sylvain et parle d'Eldera avec respect.",
   "raison": "Soigner les gens et les bêtes de l'île. Elle cherche des mousses lumineuses de la forêt du sud pour un remède.",
   "quotidien": "Elle fait sécher des herbes devant sa maison et prépare des potions de soin.",
   "salut": "Oh, un visage nouveau. Tu as l'air fatigué par la traversée. Tu veux une infusion ?",
-  "secours": ["Une potion de soin, ça se garde toujours sur soi.", "Les mousses lumineuses du sud font des merveilles.", "Eldera nous a appris les simples. Il suffit d'écouter."]},
- {"id": "aldric", "nom": "Frère Aldric", "role": "prêtre de la petite chapelle d'Ambiosse",
-  "lieu": ["maison", 1, 0], "rayon": 3,
-  "apparence": {"sexe": "homme", "classe": "pretre", "peau": "amber", "coiffure": "ch_rase", "cheveux": "gray", "yeux": "brown", "barbe": "barbe_hiver", "tenue": "maroon", "style": "normale", "fantaisie": ""},
+  "secours": [
+   "Une potion de soin, ça se garde toujours sur soi.",
+   "Les mousses lumineuses du sud font des merveilles.",
+   "Eldera nous a appris les simples. Il suffit d'écouter."
+  ]
+ },
+ {
+  "id": "aldric",
+  "nom": "Frère Aldric",
+  "role": "prêtre de la petite chapelle d'Ambiosse",
+  "lieu": [
+   "maison",
+   1,
+   0
+  ],
+  "rayon": 3,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "pretre",
+   "peau": "amber",
+   "coiffure": "ch_rase",
+   "cheveux": "gray",
+   "yeux": "brown",
+   "barbe": "barbe_hiver",
+   "tenue": "maroon",
+   "style": "normale",
+   "fantaisie": ""
+  },
   "personnalite": "Grave, juste, avec une tendresse cachée. Il croit en la foi d'Ovox envers sa création.",
   "raison": "Garder les Exilés fidèles à leurs valeurs et rappeler que la convoitise a ouvert la Brèche. Il entend les aveux de ceux qui portent la marque.",
   "quotidien": "Il prie au lever de Numara et sermonne les enfants qui jouent trop près du volcan.",
   "salut": "Que la paix d'Ovox t'accompagne, voyageur. On n'entre pas à Ambiosse les mains avides.",
-  "secours": ["La convoitise a déchiré le monde. Ne l'oublie jamais.", "Celui qui vole porte la marque de la Brèche. Seul le repentir l'efface.", "Ovox a encore foi en nous. Soyons-en dignes."]},
- {"id": "anouk", "nom": "Anouk", "role": "apprentie cartographe",
-  "lieu": ["carrefour", 2, 2], "rayon": 6,
-  "apparence": {"sexe": "femme", "classe": "archer", "peau": "brown", "coiffure": "ch_queue_haute", "cheveux": "ginger", "yeux": "yellow", "barbe": "", "tenue": "teal", "style": "legere", "fantaisie": ""},
+  "secours": [
+   "La convoitise a déchiré le monde. Ne l'oublie jamais.",
+   "Celui qui vole porte la marque de la Brèche. Seul le repentir l'efface.",
+   "Ovox a encore foi en nous. Soyons-en dignes."
+  ]
+ },
+ {
+  "id": "anouk",
+  "nom": "Anouk",
+  "role": "apprentie cartographe",
+  "lieu": [
+   "carrefour",
+   2,
+   2
+  ],
+  "rayon": 6,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "archer",
+   "peau": "brown",
+   "coiffure": "ch_queue_haute",
+   "cheveux": "ginger",
+   "yeux": "yellow",
+   "barbe": "",
+   "tenue": "teal",
+   "style": "legere",
+   "fantaisie": ""
+  },
   "personnalite": "Vive, curieuse, impatiente. Elle pose plus de questions qu'elle n'en répond.",
   "raison": "Dresser la première carte complète de La Hurlante. Elle n'a jamais osé monter jusqu'au volcan.",
   "quotidien": "Elle court partout avec son carnet et note chaque sentier.",
   "salut": "Tu viens d'où ? Tu as vu le volcan ? Le nord ? Raconte, raconte !",
-  "secours": ["Ma carte n'a rien au-delà du volcan. Tu pourrais m'aider ?", "Les falaises de l'Ouest hurlent quand le vent tourne.", "Un jour, je cartographierai tout Héréga."]}
+  "secours": [
+   "Ma carte n'a rien au-delà du volcan. Tu pourrais m'aider ?",
+   "Les falaises de l'Ouest hurlent quand le vent tourne.",
+   "Un jour, je cartographierai tout Héréga."
+  ]
+ },
+ {
+  "id": "ewen",
+  "nom": "Ewen",
+  "role": "commis du ranch",
+  "lieu": [
+   "halle",
+   -8,
+   10
+  ],
+  "rayon": 1,
+  "si": [
+   "ranch",
+   1
+  ],
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barde",
+   "peau": "light",
+   "coiffure": "ch_ebouriffee",
+   "cheveux": "chestnut",
+   "yeux": "green",
+   "barbe": "",
+   "tenue": "forest",
+   "style": "normale",
+   "fantaisie": ""
+  }
+ }
 ]

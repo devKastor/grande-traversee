@@ -28,6 +28,7 @@ func _init() -> void:
 	_places_sac()
 	_rune_bodrik()
 	_quetes_realisables()
+	_commis_et_duels()
 	print("TESTS : %s" % ("tous réussis" if echecs == 0 else "%d échec(s)" % echecs))
 	quit(1 if echecs > 0 else 0)
 
@@ -159,7 +160,7 @@ func _hauts_faits() -> void:
 	var n: Array = H.verifier(e, {}, 0)
 	verifier(e.has("hf_sceau3") and e.has("hf_sceau1") and not e.has("hf_sceau6"), "sceaux 1 et 3, pas 6")
 	verifier(H.verifier(e, {}, 0).is_empty(), "un haut fait ne se débloque qu'une fois")
-	var z := {"repentir": 2, "bois": 2, "mousses": 2, "poissons": 2, "carte": 2, "lu_carte_exil": 1, "lu_registre_familles": 1, "lu_registre_aveux": 1, "vu_x": 1}
+	var z := {"repentir": 2, "bois": 2, "mousses": 2, "poissons": 2, "carte": 2, "commis": 2, "lu_carte_exil": 1, "lu_registre_familles": 1, "lu_registre_aveux": 1, "vu_x": 1}
 	H.verifier(z, {"x": {"id": "x", "region": "hurlante"}}, 0)
 	verifier(z.has("hf_zone_hurlante"), "La Hurlante complétée")
 	verifier("Ami des Exilés" in H.titres(z), "le titre de la zone")
@@ -348,3 +349,27 @@ func _metiers() -> void:
 	verifier(M.texte(e, "herbo").contains("Talwë"), "le texte du métier nomme la maîtresse")
 	for r in M.RESSOURCES:
 		verifier(FileAccess.file_exists("res://assets/icones/%s.png" % r[0]), "icône de la ressource " + r[0])
+
+
+## Ewen porte au coffre et en rapporte ; le duel : prime, refus, niveau du rival.
+func _commis_et_duels() -> void:
+	var C = preload("res://scripts/commis.gd")
+	var D = preload("res://scripts/duels.gd")
+	verifier(C.duree("hurlante", 0.0) == C.MINIMUM, "Ewen met au moins une demi-minute")
+	verifier(C.duree("hurlante", 1400.0) > C.duree("hurlante", 700.0), "plus loin du ranch, plus long")
+	verifier(C.duree("sablerive", 0.0) < C.duree("nordhal", 0.0), "d'une autre terre, plus long encore")
+	var e := {"temps_jeu": 100.0, "sac_branche": 10, "depot_sac_fer": 5, "places_minerai": 3}
+	C.envoyer(e, {"sac_branche": 4}, {"sac_fer": 5}, 60.0)
+	verifier(int(e["sac_branche"]) == 6 and int(e["depot_sac_fer"]) == 0 and C.en_route(e), "à son départ, le sac et le coffre se vident")
+	e["temps_jeu"] = 170.0
+	verifier(C.reste(e) == 0.0, "la course est finie")
+	var r: Array = C.arriver(e)
+	verifier(int(e["depot_sac_branche"]) == 4 and int(e["sac_fer"]) == 5 and r == [4, 5, 0] and not C.en_route(e), "à son retour, tout est à sa place")
+	verifier(D.prime(10, 3) > D.prime(10, 1), "plus de créatures debout, plus grosse prime")
+	var r1: Dictionary = D.rival(1)
+	verifier(D.refus(r1, {"potions": 0}, 5, 2) != "", "sans potion, pas de duel")
+	verifier(D.refus(r1, {"potions": 1, "duel_niv_varek": 5}, 5, 2) != "", "un rival par niveau")
+	verifier(D.refus(r1, {"potions": 1, "duel_niv_varek": 4}, 5, 2) == "", "au niveau suivant, il accepte")
+	verifier(absi(D.niveau(D.rival(3), 10) - 10) <= D.ECART_MAX, "le rival reste à cinq niveaux au plus")
+	var a: Dictionary = D.attributs(r1, 6)
+	verifier(int(a.get("force", 0)) + int(a.get("endurance", 0)) == 10, "le rival a réparti tous ses points")

@@ -1,0 +1,59 @@
+# Ewen, fils d'Exilés né sur La Hurlante : il n'a jamais vu l'Illgarde. Il devient le commis du ranch
+# (scripts/commis.gd) : il fait la navette entre le coffre du ranch et l'aventurier, où qu'il soit.
+~ debut
+[si commis == 2] => compagnon
+[si commis == 1] => attente
+Ewen: C'est ton ranch ? Il est beau. Les bêtes ont l'air de s'y plaire.
+Ewen: Moi, c'est Ewen. Mes parents ont quitté l'Illgarde avant ma naissance. Je n'ai jamais vu que cette île.
+Ewen: Tu vas partir, toi. Tout le monde le voit à ta façon de regarder le port.
+Ewen: Écoute. Ton coffre, ici, il te servira à rien si tu es de l'autre côté de la mer. Mais moi, je peux faire la navette.
+Ewen: Tu me dis quoi rapporter, quoi déposer, et je cours. Plus tu es loin, plus c'est long. Mais je reviens toujours.
+- Tu ferais ça ? => offre
+- Pas besoin, merci. => FIN
+
+~ offre
+Ewen: Il me faut un bât, pour porter sans me casser le dos : six branches de lande, à l'ouest.
+Ewen: Et trois mousses lumineuses, de la jungle du sud. On en coud dans les sangles : la nuit, on retrouve sa route.
+Ewen: Rapporte-moi ça, et je pars avec toi. Mes parents diront ce qu'ils voudront.
+- Marché conclu. => accepte
+- Je reviendrai. => FIN
+
+~ accepte
+set commis = 1
+Ewen: Six branches, trois mousses. Je t'attends ici, à la porte du ranch.
+=> FIN
+
+~ attente
+[si sac_branche >= 6] => verif
+Ewen: Six branches de lande, à l'ouest, et trois mousses lumineuses, au sud. Le bât ne se fera pas tout seul.
+=> FIN
+
+~ verif
+[si sac_mousse >= 3] => rendre
+Ewen: Les branches, c'est bien. Il me manque les mousses lumineuses : trois, de la jungle du sud.
+=> FIN
+
+~ rendre
+set sac_branche += -6
+set sac_mousse += -3
+set commis = 2
+Ewen: Parfait. Le bâti en croix, les sangles cousues de mousse… Voilà. Il tient.
+Ewen: Je viens avec toi. Quand tu veux quelque chose du coffre, ou y laisser quelque chose, tu me le dis.
+Ewen: Et si tu tombes, ne t'en fais pas pour tes affaires : je sais où est le ranch.
+=> FIN
+
+~ compagnon
+Ewen: Le coffre ? J'y cours.
+- Va au ranch pour moi. => course
+- L'Illgarde, ça te plaît ? => illgarde
+- Rien, merci. => FIN
+
+~ course
+Ewen: Dis-moi quoi porter, et quoi rapporter.
+set commis_ouvrir = 1
+=> FIN
+
+~ illgarde
+Ewen: Mes parents la disaient grise et dangereuse. Elle est dangereuse. Mais grise ? Il y a des couleurs partout.
+Ewen: Un jour, je leur écrirai. Quand j'aurai trouvé les mots.
+=> compagnon
