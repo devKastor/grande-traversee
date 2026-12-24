@@ -111,6 +111,8 @@ const QUETES := [
 		"but": "Porter au Conclave le récit de la Faille : Hesper et les Gardiens attendent au dais.", "compte": "conseil_tenu", "sur": 1},
 	{"id": "bastion", "titre": "Le Bastion des Marches", "qui": "Merrick", "region": "marches", "cap": "camp",
 		"but": "Rapporter à Merrick 8 branches de vrai bois (pas les troncs gris d'ici) et 4 fers, pour fermer la palissade.", "compte": "sac_branche", "sur": 8, "aussi": [["sac_fer", 4, "fers"]], "nom_compte": "branches"},
+	{"id": "message_yselle", "titre": "Le message d'Yselle", "qui": "", "region": "sablerive", "cap": "capitainerie",
+		"but": "Porter le message d'Yselle, la relayeuse d'Orvent, à Rahim, le maître du port, à la capitainerie de Sablerive.", "compte": "message_remis", "sur": 1},
 	{"id": "empreintes", "titre": "Les empreintes de Khamsin", "qui": "", "region": "sablerive",
 		"but": "Suivre les empreintes géantes dans les dunes, au nord de Sablerive : le dragon a laissé quelque chose au bout.", "compte": "empreintes_suivies", "sur": 4},
 	{"id": "coquilles", "titre": "La mer dans le fer", "qui": "Dagna", "region": "sablerive",

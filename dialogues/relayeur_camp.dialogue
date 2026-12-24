@@ -1,6 +1,7 @@
 # Lirà, au relais du camp : les relais de poste des centaures, d'une traite.
 ~ debut
 set relais_camp = 1
+[si message_yselle == 2] Lirà: Attends… c'est toi qui as porté le message d'Yselle jusqu'à la mer ? Toute la harde en parle. Monte, voyageur : ici, tu cours en ami.
 Lirà: Relais du camp ! Tu montes ? Je connais toutes les pistes, mais je ne t'emmène qu'aux relais que tu as déjà vus.
 - Au relais du gué. => vers_gue
 - Au relais des collines. => vers_collines

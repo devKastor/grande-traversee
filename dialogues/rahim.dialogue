@@ -1,5 +1,6 @@
 # Rahim, maître du port : l'hospitalité des Marcheurs, l'eau d'abord.
 ~ debut
+[si message_yselle == 1] => message
 [si eau == 2] => fini
 [si eau == 1] => attente
 Rahim: Que l'eau te soit douce, voyageur. Tu arrives de La Hurlante, sur la cogue de Bastien ?
@@ -41,4 +42,13 @@ Rahim: L'eau t'a fait du bien, je le vois. Sablerive est à toi, {nom}.
 ~ khar
 Rahim: Le grand désert commence derrière les dunes. Les caravanes y vont d'oasis en oasis, jusqu'à Néfra.
 Rahim: On dit qu'un dragon y vole quand le vent se lève. Les anciens l'appellent Khamsin. Moi, je ne l'ai jamais vu. Et je ne veux pas le voir.
+=> FIN
+
+~ message
+Rahim: Un message ? D'une relayeuse d'Orvent ? Voilà qui ne s'est pas vu depuis la grande sécheresse.
+Rahim: La harde des Collines veut voir la mer… Quarante centaures sur ma grève. Les dockers vont en parler jusqu'à leur mort.
+Rahim: Dis-lui oui. Non, je lui écrirai : les Marcheurs répondent toujours par écrit, l'eau d'abord, les mots ensuite. La grève du sud sera à eux, trois nuits, sans un bateau.
+set message_remis = 1
+set message_yselle = 2
+Rahim: Et tiens. Elle a laissé ceci au relais, pour celui ou celle qui porterait son message. Les relayeurs font toujours ainsi.
 => FIN

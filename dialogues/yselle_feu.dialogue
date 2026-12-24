@@ -5,6 +5,7 @@ Yselle: Ne crains rien, je ne marche pas sur les gens. Pas exprès. Yselle, rela
 Yselle: Je porte un message au port. Il attendra le matin : même une centaure doit dormir, et Fadil fait le meilleur thé du désert.
 - Parle-moi des Steppes. => orvent
 - Ça fait quoi, une relayeuse ? => relais
+[si !message_yselle] - Je peux porter ton message au port, si tu veux. => message
 - Bonne nuit. => FIN
 
 ~ orvent
@@ -22,10 +23,24 @@ Yselle: Un message traverse Orvent en deux jours. À pied, il te faudrait deux s
 => FIN
 
 ~ revu
+[si !message_yselle] => revu_message
 [si empreintes == 2] => revu_traces
 Yselle: Le vent tourne au nord. Demain, il fera chaud, même pour une centaure. Surtout pour une centaure.
 => FIN
 
 ~ revu_traces
 Yselle: Fadil dit que tu as suivi les traces du dragon. Chez nous, on ne suit pas Khamsin : on le regarde passer, et on se tait.
+=> FIN
+
+~ revu_message
+Yselle: Tu ne dors pas ? Moi non plus. Ce message me pèse plus que mes sabots.
+- Je peux le porter au port, si tu veux. => message
+- Bonne nuit, Yselle. => FIN
+
+~ message
+Yselle: Toi ? Tu ferais ça ? Une relayeuse ne confie jamais son message… sauf à quelqu'un qui a partagé son feu. C'est la règle aussi.
+Yselle: Il est pour Rahim, le maître du port. La harde des Collines veut voir la mer avant l'hiver. Toute la harde : quarante sabots.
+Yselle: On demande si le port peut nous faire une place sur la grève, trois nuits, sans bateaux qui crient. Les centaures n'aiment pas les cris de bateau.
+set message_yselle = 1
+Yselle: Va. Et si un jour tu cours dans les Steppes, dis aux relais que tu as porté le message d'Yselle. Ils sauront.
 => FIN

@@ -1616,6 +1616,9 @@ func _fin_dialogue() -> void:
 		_ouvrir_atelier(quel)
 	if int(quetes.get("forge", 0)) == 2 and int(_avant_dialogue.get("forge", 0)) == 1:
 		_batir_forge()
+	if int(quetes.get("message_yselle", 0)) == 2 and int(_avant_dialogue.get("message_yselle", 0)) == 1:
+		Equipement.ajouter(aventurier_etat, "plume_relayeuse")
+		hud.dire("Pour Yselle, Rahim te remet une Plume de relayeuse (I : équipement).", "quete")
 	if int(quetes.get("rune_demande", 0)) == 1:
 		quetes["rune_demande"] = 0
 		_graver_rune()
