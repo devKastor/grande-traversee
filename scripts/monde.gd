@@ -187,6 +187,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	_poser_jarres()
 	_poser_cretes()
 	_poser_lanterne()
+	_poser_fleurs()
 	_poser_greve(true)
 	_lister_portes()
 	_reperes()
@@ -447,7 +448,6 @@ func _vivre_caravane(delta: float) -> void:
 func _debut_halte(fadil) -> void:
 	_halte = HALTE_SECONDES
 	quetes["fadil_halte"] = 1
-	_nuit(true)
 	_feu_halte = Node2D.new()
 	_feu_halte.position = fadil.position + Vector2(-54, 14)
 	var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tuiles/nordhal_feu.png"))
@@ -493,7 +493,6 @@ func _debut_halte(fadil) -> void:
 func _fin_halte() -> void:
 	_halte = 0.0
 	quetes["fadil_halte"] = 0
-	_nuit(false)
 	if _feu_halte != null:
 		_feu_halte.queue_free()
 		_feu_halte = null
@@ -1016,6 +1015,13 @@ func _cible(q: Dictionary) -> Vector2:
 				return _empreintes[n].position
 			if _ecaille_tombee != null:
 				return _ecaille_tombee.position
+		"fleurs_lune" when region == "sablerive":    # la fleur ouverte la plus proche, sinon la palmeraie
+			for f in _fleurs:
+				if f[2] and joueur.position.distance_to(f[0].position) < joueur.position.distance_to(meilleur):
+					meilleur = f[0].position
+			if meilleur == Vector2.INF and ile.lieux.has("palmeraie"):
+				meilleur = ile.lieu("palmeraie", 0, 3)
+			return meilleur
 		"chant_dunes" when region == "sablerive":    # la crête pas encore écoutée la plus proche
 			for c in _cretes:
 				if not quetes.has(c[1]) and joueur.position.distance_to(c[0].position) < joueur.position.distance_to(meilleur):
@@ -1947,6 +1953,8 @@ func _process(_delta: float) -> void:
 	elif region == "sablerive":
 		_guetter_khamsin(_delta, z)    # au-dessus des dunes et du relais, il passe aussi, plus rarement
 		_vent_des_dunes(_delta, z)
+		_jour_et_nuit(_delta)
+		_vivre_fleurs()
 	if not quetes.has("cote_sud_vue") and ile.sol_px(joueur.position) == Ile.Sol.SABLE_NOIR:
 		quetes["cote_sud_vue"] = 1
 		hud.dire("L'eau de la côte noire luit d'une lueur violette…", "lieu")
@@ -2314,6 +2322,9 @@ var _the_reste := 0.0
 
 
 func _boire(cle: String) -> void:
+	if cle == "sac_onguent":
+		_appliquer_onguent()
+		return
 	if cle != "sac_the":
 		return
 	for e in equipe:
@@ -3217,6 +3228,7 @@ func _allumer_lanterne() -> void:
 	if _lanterne == null:
 		return
 	_ecran_noir_court()
+	_scene_nuit = true
 	await get_tree().create_timer(0.6).timeout
 	joueur.position = _lanterne.position + Vector2(-40, 20)
 	_camera(true)
@@ -3232,8 +3244,8 @@ func _allumer_lanterne() -> void:
 	await get_tree().create_timer(6.0).timeout
 	hud.dire("Au large, une voile répond : la cogue de la Hurlante a vu la lumière. Quête accomplie : La lanterne du quai", "quete")
 	await get_tree().create_timer(9.0).timeout
-	if _halte <= 0.0:
-		_nuit(false, 4.0)
+	_scene_nuit = false
+	if _halte <= 0.0 and not _cycle_nuit:
 		hud.dire("L'aube revient sur le port. La lanterne veille désormais chaque nuit.", "lieu")
 	sauver()
 
@@ -3251,6 +3263,149 @@ func _ecran_noir_court() -> void:
 	tw.tween_property(r, "color:a", 1.0, 0.5)
 	tw.tween_property(r, "color:a", 0.0, 0.8)
 	tw.tween_callback(c.queue_free)
+
+
+# ------------------------------------------------------------------ Le jour, la nuit et les fleurs-lucioles
+
+## À Sablerive, le jour dure un peu plus de trois minutes, la nuit une minute. La halte de Fadil et le soir
+## de la lanterne sont aussi des nuits. Dans la palmeraie, les fleurs-lucioles ne s'ouvrent que la nuit.
+const JOUR_SECONDES := 200.0
+const NUIT_SECONDES := 60.0
+const FLEURS := [Vector2i(-5, 2), Vector2i(4, 1), Vector2i(-7, 7), Vector2i(7, 8), Vector2i(0, 13)]    # autour du lieu « palmeraie »
+const ONGUENT_SECONDES := 180.0
+var _horloge := 0.0
+var _cycle_nuit := false
+var _scene_nuit := false
+var _fleurs: Array = []    # [Sprite2D, PointLight2D, ouverte]
+var _onguent_reste := 0.0
+var _halo_onguent: PointLight2D = null
+
+
+func _jour_et_nuit(delta: float) -> void:
+	_horloge += delta
+	var tour := fmod(_horloge, JOUR_SECONDES + NUIT_SECONDES)
+	var nuit_cycle := tour >= JOUR_SECONDES
+	if nuit_cycle != _cycle_nuit:
+		_cycle_nuit = nuit_cycle
+		if dedans == null and _halte <= 0.0 and not _scene_nuit:
+			hud.dire("Le soleil plonge derrière les Dents Rouges. La nuit tombe sur Sablerive." if nuit_cycle
+				else "L'aube blanchit la mer. Sablerive s'éveille.", "lieu")
+		_ouvrir_fleurs(nuit_cycle)
+	var nuit := (_cycle_nuit or _halte > 0.0 or _scene_nuit) and dedans == null    # sous un toit, la lampe est allumée
+	if nuit != (_voile_nuit != null):
+		_nuit(nuit, 3.0)
+		_ouvrir_fleurs(nuit)
+	_vivre_onguent(delta)
+
+
+func est_nuit() -> bool:
+	return _voile_nuit != null
+
+
+func _poser_fleurs() -> void:
+	for f in _fleurs:
+		f[0].queue_free()
+	_fleurs.clear()
+	if region != "sablerive" or not ile.lieux.has("palmeraie"):
+		return
+	var base: Vector2i = ile.lieux["palmeraie"]
+	for o in FLEURS:
+		var t: Vector2i = base + o
+		var s := _sprite_tuile("fleur_lune_fermee")
+		s.position = _case_libre_pres(Vector2((t.x + 0.5) / ile.W, (t.y + 0.5) / ile.H))
+		entites.add_child(s)
+		var l := PointLight2D.new()
+		var g := GradientTexture2D.new()
+		g.fill = GradientTexture2D.FILL_RADIAL
+		g.fill_from = Vector2(0.5, 0.5)
+		g.fill_to = Vector2(0.5, 0.0)
+		g.gradient = Gradient.new()
+		g.gradient.set_color(0, Color(1, 1, 1, 1))
+		g.gradient.set_color(1, Color(1, 1, 1, 0))
+		g.width = 128
+		g.height = 128
+		l.texture = g
+		l.texture_scale = 0.7
+		l.color = Color(0.75, 0.9, 1.0)
+		l.energy = 0.9
+		l.position = Vector2(0, -14)
+		l.enabled = false
+		s.add_child(l)
+		_fleurs.append([s, l, false])
+	_ouvrir_fleurs(est_nuit())
+
+
+var _textures_fleur := {}
+func _tex_fleur(nom: String) -> Texture2D:
+	if not _textures_fleur.has(nom):
+		_textures_fleur[nom] = ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path("res://assets/tuiles/%s.png" % nom)))
+	return _textures_fleur[nom]
+
+
+## La nuit, chaque fleur se rouvre (même celles déjà cueillies : le pollen revient avec la lune).
+func _ouvrir_fleurs(oui: bool) -> void:
+	for f in _fleurs:
+		f[2] = oui
+		f[0].texture = _tex_fleur("fleur_lune" if oui else "fleur_lune_fermee")
+		f[1].enabled = oui
+
+
+func _vivre_fleurs() -> void:
+	if _fleurs.is_empty() or dedans != null or combat != null or dialogue.visible or not est_nuit():
+		return
+	for f in _fleurs:
+		if f[2] and joueur.position.distance_to(f[0].position) < 26.0:
+			if not Sac.peut_ajouter(quetes, "sac_pollen"):
+				hud.dire("Une fleur-luciole, grande ouverte. Ton sac est plein : fais-y de la place.", "sac")
+				return
+			f[2] = false
+			f[0].texture = _tex_fleur("fleur_lune_fermee")
+			f[1].enabled = false
+			quetes["sac_pollen"] = int(quetes.get("sac_pollen", 0)) + 1
+			Style.jouer("ramasser", -6.0)
+			if int(quetes.get("fleurs_lune", 0)) == 1 and int(quetes.get("pollen_cueilli", 0)) < 3:
+				quetes["pollen_cueilli"] = int(quetes.get("pollen_cueilli", 0)) + 1
+				var n := int(quetes["pollen_cueilli"])
+				hud.dire("La fleur se referme doucement sur tes doigts. Pollen de fleur-luciole × 1 (%d/3)%s" % [n, "  Retourne voir Nadia." if n >= 3 else ""], "journal")
+			else:
+				hud.dire("Pollen de fleur-luciole × 1. La fleur se referme ; elle se rouvrira à la prochaine lune.", "sac")
+			sauver()
+			return
+
+
+## L'onguent de veille : un halo pâle autour de l'aventurier, qui ne se voit que la nuit.
+func _appliquer_onguent() -> void:
+	_onguent_reste = ONGUENT_SECONDES
+	if _halo_onguent == null:
+		_halo_onguent = PointLight2D.new()
+		var g := GradientTexture2D.new()
+		g.fill = GradientTexture2D.FILL_RADIAL
+		g.fill_from = Vector2(0.5, 0.5)
+		g.fill_to = Vector2(0.5, 0.0)
+		g.gradient = Gradient.new()
+		g.gradient.set_color(0, Color(1, 1, 1, 1))
+		g.gradient.set_color(1, Color(1, 1, 1, 0))
+		g.width = 256
+		g.height = 256
+		_halo_onguent.texture = g
+		_halo_onguent.texture_scale = 1.1
+		_halo_onguent.color = Color(0.8, 0.9, 1.0)
+		_halo_onguent.energy = 0.8
+		_halo_onguent.position = Vector2(0, -16)
+		joueur.add_child(_halo_onguent)
+	_halo_onguent.enabled = true
+	hud.dire("L'onguent de Nadia sur les paupières : la nuit s'éclaircit autour de toi." if est_nuit()
+		else "L'onguent de Nadia sur les paupières. En plein jour, rien ne change : il attend la nuit.", "potion")
+	sauver()
+
+
+func _vivre_onguent(delta: float) -> void:
+	if _onguent_reste <= 0.0:
+		return
+	_onguent_reste -= delta
+	if _onguent_reste <= 0.0 and _halo_onguent != null:
+		_halo_onguent.enabled = false
+		hud.dire("L'onguent de veille s'est dissipé.", "potion")
 
 
 # ------------------------------------------------------------------ Le chant des dunes

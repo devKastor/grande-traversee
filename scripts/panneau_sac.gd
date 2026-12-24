@@ -227,7 +227,7 @@ func _confirmer_jet(cle: String, nom: String, pile: int) -> void:
 	p.add_child(col)
 	var t := Label.new()
 	var boisson: bool = cle in Sac.BOISSONS
-	t.text = ("%s : le boire ou le jeter ?" % nom) if boisson else ("Jeter : %s ?" % nom)
+	t.text = ("%s : %s ou le jeter ?" % [nom, Sac.BOISSONS[cle][1]]) if boisson else ("Jeter : %s ?" % nom)
 	t.add_theme_font_size_override("font_size", 22)
 	t.add_theme_color_override("font_color", Style.OR_VIF)
 	col.add_child(t)
@@ -242,7 +242,7 @@ func _confirmer_jet(cle: String, nom: String, pile: int) -> void:
 	col.add_child(rang)
 	if boisson:
 		var boire := Button.new()
-		boire.text = "Boire"
+		boire.text = Sac.BOISSONS[cle][0]
 		boire.pressed.connect(func(): _boire(cle))
 		rang.add_child(boire)
 		boire.grab_focus.call_deferred()

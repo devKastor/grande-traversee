@@ -10,7 +10,7 @@ const OBJETS := [["potions", "Potion de soin", "potion"], ["sac_branche", "Branc
 	["sac_mousse", "Mousse lumineuse", "mousse"], ["sac_palme", "Palme d'aube", "palme"],
 	["sac_racine", "Racine-de-mirage", "racine"], ["sac_argile", "Argile de l'oued", "argile"],
 	["sac_epices", "Paquet d'épices", "epices"], ["sac_gourde", "Gourde de Nour", "fiole"], ["sac_sel", "Fleur de sel", "sel"],
-	["sac_armoise", "Armoise des dunes", "armoise"], ["sac_the", "Thé du désert", "the"], ["sac_huile", "Huile de graine des dunes", "huile"], ["sac_meche", "Mèche de coton tressé", "meche"], ["sac_trefle", "Trèfle des landes", "trefle"], ["sac_lotus", "Lotus du lac", "lotus"], ["sac_ecaille", "Écaille de Khamsin", "ecaille"], ["sac_sauge", "Sauge-du-vent", "sauge"], ["sac_fougere_argent", "Fougère d'argent", "fougere_argent"], ["sac_lunaire", "Lunaire", "lunaire"], ["sac_veilleuse", "Veilleuse", "veilleuse"], ["sac_argent_roche", "Argent-de-roche", "argent_roche"], ["sac_pierre_givre", "Pierre de givre", "pierre_givre"], ["sac_feuille", "Feuille scellée de la Sylve", "feuille"],
+	["sac_armoise", "Armoise des dunes", "armoise"], ["sac_the", "Thé du désert", "the"], ["sac_huile", "Huile de graine des dunes", "huile"], ["sac_meche", "Mèche de coton tressé", "meche"], ["sac_pollen", "Pollen de fleur-luciole", "pollen"], ["sac_onguent", "Onguent de veille", "onguent"], ["sac_trefle", "Trèfle des landes", "trefle"], ["sac_lotus", "Lotus du lac", "lotus"], ["sac_ecaille", "Écaille de Khamsin", "ecaille"], ["sac_sauge", "Sauge-du-vent", "sauge"], ["sac_fougere_argent", "Fougère d'argent", "fougere_argent"], ["sac_lunaire", "Lunaire", "lunaire"], ["sac_veilleuse", "Veilleuse", "veilleuse"], ["sac_argent_roche", "Argent-de-roche", "argent_roche"], ["sac_pierre_givre", "Pierre de givre", "pierre_givre"], ["sac_feuille", "Feuille scellée de la Sylve", "feuille"],
 	["sac_cuivre", "Cuivre", "cuivre"], ["sac_fer", "Minerai de fer", "fer"],
 	["sac_arcanium", "Éclat d'arcanium", "arcanium"], ["sac_obsidienne", "Obsidienne", "obsidienne"],
 	["sac_fiole", "Fiole de verre", "fiole"], ["sac_lingot_cuivre", "Lingot de cuivre", "lingot_cuivre"],
@@ -33,6 +33,8 @@ const NOTES := {
 	"sac_gourde": "La gourde de Nour, à lui rapporter.",
 	"sac_huile": "L'huile pressée par Nadia, pour la lanterne du quai. Elle brûle clair et sans fumée.",
 	"sac_meche": "La mèche tressée par Zineb, pour la lanterne du quai. Trois brins : un pour chaque vent.",
+	"sac_pollen": "Cueilli la nuit, dans la palmeraie de Sablerive : il luit encore dans la bourse.",
+	"sac_onguent": "Sur les paupières, la nuit s'éclaircit autour de toi pendant trois minutes. Inutile en plein jour.",
 	"sac_sel": "Fleur de sel des grèves : verre, conserves, et quelques remèdes.",
 	"sac_armoise": "Herbe amère des dunes. Les alchimistes la distillent.",
 	"sac_trefle": "Un trèfle des landes : base de bien des potions.",
@@ -64,8 +66,8 @@ const NOTES := {
 
 
 ## Ce qu'un marchand donne pour une unité ; 0 : objet de quête, il ne se vend pas.
-## Ce qui se boit depuis le sac (clic : « Boire » ou « Jeter »).
-const BOISSONS := ["sac_the"]
+## Ce qui s'utilise depuis le sac (clic : « Boire », « Appliquer »… ou « Jeter ») : [bouton, question].
+const BOISSONS := {"sac_the": ["Boire", "le boire"], "sac_onguent": ["Appliquer", "l'appliquer"]}
 const QUETE := ["sac_epices", "sac_gourde", "sac_feuille", "sac_huile", "sac_meche"]
 const PRECIEUX := ["sac_ecaille", "sac_arcanium", "sac_eclat_fil", "sac_eclat_envers", "sac_encre_runique", "sac_lingot_arcanium", "sac_lingot_argent"]
 static func valeur(cle: String) -> int:

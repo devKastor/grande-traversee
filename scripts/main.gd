@@ -426,6 +426,15 @@ func _ready() -> void:
 			m._camera(true)
 			await get_tree().create_timer(1.5).timeout
 			print("SUIVIES=", m.quetes.get("empreintes_suivies"), " QUETE=", m.quetes.get("empreintes"), " ECAILLES=", m.quetes.get("sac_ecaille"))
+		if "--fleurs" in args:     # avec --etat fleurs_lune=1 : la nuit tombe, près de la première fleur ; --cueillir : dessus ; --onguent : halo
+			m._horloge = m.JOUR_SECONDES - 0.2
+			await get_tree().create_timer(3.5).timeout
+			m.joueur.position = m._fleurs[0][0].position + (Vector2(0, 4) if "--cueillir" in args else Vector2(-60, 30))
+			m._camera(true)
+			if "--onguent" in args:
+				m._appliquer_onguent()
+			await get_tree().create_timer(1.0).timeout
+			print("NUIT=", m.est_nuit(), " POLLEN=", m.quetes.get("sac_pollen"), " CUEILLI=", m.quetes.get("pollen_cueilli"))
 		if "--lanterne" in args:     # avec --etat eau=2,lanterne=2,lanterne_allumee=1 : la scène du soir, au bout du quai
 			m._fin_dialogue()
 			await get_tree().create_timer(float(args[args.find("--lanterne") + 1]) if args.size() > args.find("--lanterne") + 1 and args[args.find("--lanterne") + 1].is_valid_float() else 4.0).timeout

@@ -46,10 +46,12 @@ Nadia: Quand tu voudras apprendre l'herboristerie pour de bon, reviens me voir. 
 => FIN
 
 ~ fini
+[si fleurs_lune == 1] => lune_attente
 [si cueillette == 2] => herbo_fini
 [si cueillette == 1] => cueillette_attente
 Nadia: La palmeraie te salue, {nom}. Elle se souvient de ceux qui la respectent.
 - Apprends-moi l'herboristerie. => apprendre
+[si !fleurs_lune] - Tu cueilles aussi la nuit ? => lune
 - Au revoir. => FIN
 
 ~ apprendre
@@ -88,5 +90,32 @@ set sac_huile += 1
 Nadia: La lanterne du quai ? Rahim t'envoie. Il n'ose jamais demander lui-même, cet homme-là.
 Nadia: Les graines des dunes, je les presse à froid, sous la palme. L'huile brûle clair et ne fume pas : c'est pour ça que les marins l'aiment.
 Nadia: Tiens, une fiole pleine. Et dis-lui que la palmeraie veut voir la lumière, elle aussi.
+=> FIN
+
+~ lune
+Nadia: La nuit ? Tu as l'œil. Oui. Quand la lune monte, certaines fleurs de la palmeraie s'ouvrent et s'allument, comme des lucioles posées sur une tige.
+Nadia: Les fleurs-lucioles. Leur pollen garde un peu de lumière. Broyé dans l'armoise, il fait un onguent qui éclaircit la nuit autour de qui le porte.
+Nadia: Les caravaniers en mettaient sur leurs paupières avant les longues marches nocturnes. Plus personne ne sait le faire, à part moi.
+- Apprends-moi. => lune_accepte
+- Une autre fois. => FIN
+
+~ lune_accepte
+set fleurs_lune = 1
+Nadia: Reviens à la palmeraie quand la nuit tombe. Les fleurs s'ouvrent tout autour du bassin.
+Nadia: Cueille le pollen de trois d'entre elles, doucement : du bout des doigts, sans arracher. La fleur se referme, et se rouvre à la lune suivante.
+=> FIN
+
+~ lune_attente
+[si pollen_cueilli >= 3] => lune_rendre
+Nadia: Trois fleurs-lucioles, la nuit, autour du bassin. Du bout des doigts.
+=> FIN
+
+~ lune_rendre
+set fleurs_lune = 2
+set onguent_appris = 1
+set sac_onguent += 1
+Nadia: Montre… Oui, il luit encore. Tu as cueilli sans écraser : la fleur t'a fait confiance.
+Nadia: Deux pincées de pollen, une botte d'armoise, broyées à l'alambic. Ilyas te prêtera le sien : dis-lui que tu viens de ma part.
+Nadia: Celui-ci, je l'ai fait pour toi. Sur les paupières, à la nuit tombée. Et la palmeraie, la nuit… elle est à toi aussi, maintenant.
 => FIN
 
