@@ -12,6 +12,7 @@ var gite := Vector2.ZERO
 var compagne := false
 var en_combat := false         # figée sur la scène de combat : elle respire, sans marcher
 var cible := Vector2.ZERO      # point à rejoindre (compagne : sa place dans la file)
+var traque := Vector2.INF      # une bête défaite qui a flairé la marque de la Brèche : la position du marqué
 var direction := 2
 var _sprite: Sprite2D
 var _lueur: Sprite2D
@@ -94,6 +95,14 @@ func _process(delta: float) -> void:
 			var v := minf(ecart.length() * 3.0, 160.0)
 			position += ecart.normalized() * v * delta
 			bouge = true
+	elif traque != Vector2.INF:
+		# Elle a flairé la marque : elle vient droit sur le marqué, plus vite, et s'arrête à deux pas.
+		ecart = traque - position
+		if ecart.length() > 40.0:
+			var pas := ecart.normalized() * VITESSE * 1.6 * delta
+			if ile.marchable_px(position + pas):
+				position += pas
+				bouge = true
 	else:
 		if _pause > 0.0:
 			_pause -= delta

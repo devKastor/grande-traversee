@@ -234,6 +234,15 @@ func _ready() -> void:
 			m.quetes["vol"] = 1
 			m._fin_dialogue()
 			print("MARQUE=", m.marque(), " CLE=", m.quetes.get("marque"), " TITRE=", m.hud.qui.text)
+			if "--flair" in args:
+				# Place le marqué au milieu des terres grises et regarde les bêtes défaites venir.
+				var bd: Array = m.sauvages.filter(func(c): return c.fiche.get("defaite", false))
+				if not bd.is_empty():
+					m.joueur.position = bd[0].position + Vector2(160, 0)
+				var avant: float = bd[0].position.distance_to(m.joueur.position) if not bd.is_empty() else -1.0
+				await get_tree().create_timer(3.0).timeout
+				var apres: float = bd[0].position.distance_to(m.joueur.position) if not bd.is_empty() else -1.0
+				print("FLAIR AVANT=", int(avant), " APRES=", int(apres), " TRAQUE=", bd.filter(func(c): return c.traque != Vector2.INF).size())
 			if not "--garder" in args:
 				m.quetes["repenti"] = 1
 				m._fin_dialogue()

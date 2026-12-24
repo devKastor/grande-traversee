@@ -86,6 +86,7 @@ var objets: Array = []
 var entites: Node2D
 var fiches_creatures: Dictionary = {}
 var sauvages: Array = []
+var _flairee := false          # le message « elles ont flairé ta marque » n'est dit qu'une fois par carte
 var equipe: Array = []        # [{id, niveau}] : les créatures qui suivent l'aventurier (6 au plus)
 var compagnes: Array = []
 var morceaux: Array = []     # [texture, position] : la carte, pour le décor des combats
@@ -346,8 +347,17 @@ func _suivre_compagnes() -> void:
 
 
 func _voir_creatures() -> void:
+	var marque_ := int(quetes.get("marque", 0)) == 1
 	for c in sauvages:
 		var dist: float = c.position.distance_to(joueur.position)
+		# La marque de la Brèche attire les bêtes défaites : elles la sentent de loin et viennent.
+		if marque_ and c.fiche.get("defaite", false) and dist < 280.0:
+			c.traque = joueur.position
+			if not _flairee:
+				_flairee = true
+				hud.dire("Les bêtes défaites ont flairé ta marque. Elles viennent.", "lieu")
+		else:
+			c.traque = Vector2.INF
 		# Dans les hautes herbes d'Orvent, une bête ne se voit que de près : l'herbe frémit, c'est tout.
 		if ile.steppe and ile.zone_px(c.position) == Ile.Zone.HAUTES_HERBES:
 			c.modulate.a = clampf((150.0 - dist) / 90.0, 0.18, 1.0)
