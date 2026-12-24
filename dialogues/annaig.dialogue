@@ -1,5 +1,13 @@
 # Annaig, ramendeuse de filets : la vie de Varech, les Pincegrèves qui rongent les mailles, le bouillon d'algue.
 ~ debut
+[si aieux_annaig == 0] => aieux_test
+=> suite
+
+~ aieux_test
+[si epave_noms == 1] => aieux
+=> suite
+
+~ suite
 [si mailles == 2] => fini
 [si mailles == 1] => attente
 Annaig: Attention où tu marches, ce filet m'a pris trois jours.
@@ -37,4 +45,31 @@ Annaig: Le sel, on l'envoie à Azuréa par Erwan. En échange, ils nous envoient
 
 ~ fini
 Annaig: Mes filets reviennent pleins. Tu es toujours la bienvenue à ma table, tu sais.
+=> FIN
+
+~ aieux
+Annaig: Tu me regardes bizarrement. J'ai un fil dans les cheveux ?
+- Sur l'épave, il y a un nom : « la petite Tifenn, trois ans ». => aieux_nom
+- Rien. Pardon. => suite
+
+~ aieux_nom
+Annaig: Tifenn... C'était ma grand-mère. Elle me chantait une chanson des Monts que personne ici ne connaissait. Elle disait qu'elle venait « d'un bateau qui s'est cassé ».
+[si mailles < 2] => pas_encore
+[si repeches_retrouves < 2] => autres
+=> traversee
+
+~ pas_encore
+Annaig: Des Exilés, à la Hurlante, qui ont gardé une chaise pour nous... Je voudrais les voir. Mais pas avant d'avoir fini ce filet : Varech mange grâce à lui.
+=> FIN
+
+~ autres
+Annaig: Il y a d'autres noms, sur ce banc ? Alors d'autres à Varech en descendent. Va leur dire, d'abord. Je ne veux pas être la seule à savoir.
+=> FIN
+
+~ traversee
+Annaig: Tanguy, Loïc, et moi... Trois familles de Varech qui viennent du même bateau, et on ne le savait pas.
+Annaig: Une chaise, à la Hurlante. Ils l'ont gardée pendant des années. Quelqu'un devrait aller s'y asseoir. Je prends la prochaine cogue, voyageur. Mes filets attendront.
+set aieux_annaig = 1
+set repeches_retrouves += 1
+set annaig_traversee = 1
 => FIN

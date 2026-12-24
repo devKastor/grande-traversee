@@ -1,5 +1,13 @@
 # Tanguy, vieux conteur de Varech : l'histoire du dragon qui a dit non.
 ~ debut
+[si aieux_tanguy == 0] => aieux_test
+=> suite
+
+~ aieux_test
+[si epave_noms == 1] => aieux
+=> suite
+
+~ suite
 Tanguy: Assieds-toi ! Tu connais l'histoire du dragon qui a dit non ?
 - Raconte. => histoire
 - Pas maintenant. => FIN
@@ -14,4 +22,16 @@ Tanguy: Alors le chant l'a quitté. Et avec le chant, la force. Un dragon sans c
 ~ suite
 Tanguy: Ensuite ? Il s'est posé sur nos falaises. Ressac, on l'appelle. Il réapprend à vivre seul, et peut-être qu'un jour sa force reviendra autrement.
 Tanguy: On dit que les parias finissent par suivre quelqu'un. Quelqu'un de patient. Quelqu'un qui a vu du pays.
+=> FIN
+
+~ aieux
+Tanguy: Tu as l'air de quelqu'un qui revient de l'épave. On l'a tous vue au moins une fois, à marée basse, petits.
+- J'y ai lu onze noms. Hervelin, c'est un nom d'ici ? => aieux_nom
+- Rien, je passais. => suite
+
+~ aieux_nom
+Tanguy: Hervelin... C'était mon grand-père. Il ne parlait jamais du bateau. Il disait seulement qu'il était « arrivé par le mauvais côté de la mer ».
+Tanguy: Et moi qui raconte des histoires à tout Varech depuis quarante ans, je n'avais jamais su la sienne. Merci, voyageur. Je la raconterai, maintenant.
+set aieux_tanguy = 1
+set repeches_retrouves += 1
 => FIN

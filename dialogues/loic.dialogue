@@ -1,5 +1,13 @@
 # Loïc, pêcheur à pied des grèves : la perle de la Houle, les algues, les dragonnets des mares.
 ~ debut
+[si aieux_loic == 0] => aieux_test
+=> suite
+
+~ aieux_test
+[si epave_noms == 1] => aieux
+=> suite
+
+~ suite
 [si algues == 2] => fini
 [si algues == 1] => attente
 Loïc: Marée basse ! C'est le meilleur moment. Regarde où tu poses les pieds.
@@ -36,4 +44,16 @@ Loïc: Pas si tu reviens avant la marée. Et pas si tu laisses tranquilles les M
 
 ~ fini
 Loïc: La perle ? Toujours pas. Mais j'ai trouvé un ami qui cueille vite. C'est déjà ça.
+=> FIN
+
+~ aieux
+Loïc: Toi, tu as fouillé l'épave. Tu as du sel jusqu'aux genoux.
+- Sur le banc, il y a un nom : Fragan. Ça te dit quelque chose ? => aieux_nom
+- Bonne pêche. => FIN
+
+~ aieux_nom
+Loïc: Fragan ! Mon arrière-grand-père. On dit qu'il a appris la pêche à pied à toute la Houle. Lui venait des Monts, il n'avait jamais vu la mer avant de manquer s'y noyer.
+Loïc: Alors c'est pour ça que je marche sur les grèves comme sur un chemin de montagne... Ha ! Je le dirai à ma mère.
+set aieux_loic = 1
+set repeches_retrouves += 1
 => FIN

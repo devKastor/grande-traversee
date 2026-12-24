@@ -183,6 +183,10 @@
   "secours": [
    "Un filet bien noué tient dix ans.",
    "Les bêtes des grèves rongent tout. Même la patience."
+  ],
+  "sauf": [
+   "annaig_traversee",
+   1
   ]
  },
  {

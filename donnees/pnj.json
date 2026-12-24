@@ -217,5 +217,40 @@
    "style": "normale",
    "fantaisie": ""
   }
+ },
+ {
+  "id": "annaig_ambiosse",
+  "nom": "Annaig",
+  "role": "ramendeuse venue de Varech",
+  "lieu": [
+   "halle",
+   5,
+   7
+  ],
+  "rayon": 1,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "barde",
+   "peau": "olive",
+   "coiffure": "ch_chignon",
+   "cheveux": "chestnut",
+   "yeux": "brown",
+   "barbe": "",
+   "tenue": "forest",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Patiente, émue, elle regarde la halle comme on regarde un visage.",
+  "raison": "S'asseoir à la place qu'on avait gardée pour les siens.",
+  "quotidien": "Elle répare les filets d'Ambiosse et écoute les vieux parler de la traversée.",
+  "salut": "Alors c'est ici. C'est ici qu'ils sont arrivés.",
+  "secours": [
+   "La quille de l'Aube-Têtue... je l'ai touchée. Elle est tiède.",
+   "Ma grand-mère aurait aimé voir ça."
+  ],
+  "si": [
+   "annaig_traversee",
+   1
+  ]
  }
 ]

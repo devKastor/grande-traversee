@@ -1,0 +1,11 @@
+# Annaig, petite-fille de Tifenn, venue de Varech s'asseoir à Ambiosse.
+~ debut
+Annaig: Tu vois, je l'ai fait. La traversée. J'ai été malade du premier au dernier jour, comme ma grand-mère, je suppose.
+Annaig: Maëlle m'a montré la place. Elle n'a rien dit. Elle a posé une assiette devant moi, et tout le monde s'est tu.
+- Tu vas rester ? => rester
+- Je suis content pour toi. => FIN
+
+~ rester
+Annaig: Un temps. Je répare les filets d'ici, ils sont dans un état ! Et j'apprends la chanson des Monts en entier : il manquait la fin, à celle de ma grand-mère.
+Annaig: Après, je rentrerai à Varech. Avec la fin de la chanson. Il faut bien que quelqu'un fasse le chemin dans l'autre sens.
+=> FIN

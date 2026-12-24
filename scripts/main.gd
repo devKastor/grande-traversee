@@ -1132,6 +1132,11 @@ func _lancer_monde(d: Dictionary):
 	var partie := {"region": args[args.find("--region") + 1]} if "--region" in args else {}
 	if "--bastion" in args:     # le chantier de Merrick fini : le camp des marches fortifié
 		partie["quetes"] = {"bastion": 2, "seuil": 2 if "--aubert" in args else 0, "hf_batisseur": 1}
+	if "--avant" in args:     # des clés de quête dès le chargement (les habitants qui n'arrivent qu'avec l'histoire) : --avant cle=1,autre=2
+		var q: Dictionary = partie.get("quetes", {})
+		for kv in args[args.find("--avant") + 1].split(","):
+			q[kv.split("=")[0]] = int(kv.split("=")[1])
+		partie["quetes"] = q
 	m.preparer(d, partie)
 	return m
 
