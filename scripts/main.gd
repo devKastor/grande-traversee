@@ -167,6 +167,17 @@ func _ready() -> void:
 				m._repit = 0.0
 				m._rencontre(m.gardiens[0])
 				await get_tree().create_timer(3.5).timeout
+		if "--fadil" in args:     # à côté de la caravane de Fadil, sur la route du sel (après 6 s de marche)
+			for i in 10:
+				await get_tree().process_frame
+			m._repit = 9999.0
+			m.joueur.position = Vector2(30, 30) * 32
+			await get_tree().create_timer(6.0).timeout
+			var f = m.habitants.filter(func(h): return h.donnees["id"] == "fadil")[0]
+			print("CARAVANE=", m._caravane.size(), " FADIL=", f.position / 32.0, " I=", m._caravane_i)
+			m.joueur.position = f.position + Vector2(90, 30)
+			m._camera(true)
+			await get_tree().create_timer(0.6).timeout
 		if "--fin-dialogue" in args:     # fin d'une conversation avec un ranch déjà établi (--ranch-neuf : établi à l'instant)
 			for i in 10:
 				await get_tree().process_frame
@@ -572,7 +583,7 @@ func _ready() -> void:
 			m.quetes["pieces"] = 80
 		if "--vol" in args:     # un aventurier marqué : les prix montent
 			m.quetes["marque_jusqu"] = Time.get_unix_time_from_system() + 600
-		m._ouvrir_sac("--boutique" in args)
+		m._ouvrir_sac("--boutique" in args, "--colporteur" in args)
 		await get_tree().create_timer(1.0).timeout
 		if "--vendre" in args:
 			m.combat._vendre("sac_branche", 2, 5)

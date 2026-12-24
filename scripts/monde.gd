@@ -339,6 +339,87 @@ func _terres_grises() -> void:
 
 
 var _borne4_vue := false
+
+# ------------------------------------------------------------------ La caravane de Fadil (Sablerive)
+var _caravane: Array = []          # le chemin (points) de la route du sel, calculé une fois
+var _caravane_i := 0.0             # où en est Fadil sur ce chemin
+var _caravane_sens := 1.0
+var _chameaux: Array = []
+
+
+## Le chemin de la route du sel, d'étape en étape, en contournant les maisons (A* sur la carte).
+func _preparer_caravane() -> void:
+	var fadil = habitants.filter(func(h): return h.donnees["id"] == "fadil")
+	if region != "sablerive" or fadil.is_empty():
+		return
+	var g := AStarGrid2D.new()
+	g.region = Rect2i(0, 0, ile.W, ile.H)
+	g.cell_size = Vector2(ile.T, ile.T)
+	g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	g.update()
+	for y in ile.H:
+		for x in ile.W:
+			g.set_point_solid(Vector2i(x, y), not joueur._libre(Vector2(x, y) * ile.T + Vector2(16, 22)))
+			var s: int = ile.sol[ile.idx(x, y)]
+			g.set_point_weight_scale(Vector2i(x, y), 1.0 if s in [Ile.Sol.CHEMIN, Ile.Sol.PAVE] else 2.5)
+	var etapes: Array = TRACES["sablerive"][1]
+	for k in range(1, etapes.size()):
+		var a := Vector2i(ile.lieu(etapes[k - 1], 0, 2) / float(ile.T))
+		var b := Vector2i(ile.lieu(etapes[k], 0, 2) / float(ile.T))
+		g.set_point_solid(a, false)
+		g.set_point_solid(b, false)
+		for id in g.get_id_path(a, b, true):
+			_caravane.append(Vector2(id) * ile.T + Vector2(16, 22))
+	var tex := ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path("res://assets/tuiles/desert_chameau.png")))
+	for n in 2:
+		var c := Sprite2D.new()
+		c.texture = tex
+		c.offset = Vector2(0, -tex.get_height() / 2.0 + 6)
+		entites.add_child(c)
+		_chameaux.append(c)
+
+
+## À chaque image : Fadil avance (aller-retour), ses chameaux le suivent ; il s'arrête près du voyageur.
+var _caravane_prete := false
+
+
+func _vivre_caravane(delta: float) -> void:
+	if not _caravane_prete and dedans == null:
+		_caravane_prete = true
+		_preparer_caravane()
+	if _caravane.size() < 2:
+		return
+	var fadil = habitants.filter(func(h): return h.donnees["id"] == "fadil")[0]
+	fadil.pause = 1.0    # sa propre flânerie est suspendue : c'est la route qui le mène
+	var arret: bool = fadil.occupe or dialogue.visible or joueur.position.distance_to(fadil.position) < 70.0
+	if not arret:
+		_caravane_i += _caravane_sens * delta * 1.1    # environ une case par seconde : un pas de chameau
+		if _caravane_i >= _caravane.size() - 1 or _caravane_i <= 0.0:
+			_caravane_sens = -_caravane_sens
+			_caravane_i = clampf(_caravane_i, 0.0, _caravane.size() - 1.0)
+	var avant: Vector2 = fadil.position
+	fadil.position = _point_caravane(_caravane_i)
+	fadil.perso.marche = not arret
+	var v: Vector2 = fadil.position - avant
+	if v.length() > 0.01:
+		if absf(v.x) > absf(v.y):
+			fadil.perso.direction = 3 if v.x > 0.0 else 1
+		else:
+			fadil.perso.direction = 2 if v.y > 0.0 else 0
+	for n in _chameaux.size():
+		var c: Sprite2D = _chameaux[n]
+		var p := _point_caravane(_caravane_i - _caravane_sens * (1.8 + n * 2.6))    # un chameau fait deux cases de long
+		if absf(p.x - c.position.x) > 0.05:
+			c.flip_h = p.x < c.position.x    # l'image regarde à droite : on la retourne quand la caravane va vers l'ouest
+		c.position = p
+		c.z_index = int(p.y) - int(fadil.position.y)    # tri simple : les chameaux restent derrière ou devant selon la hauteur
+
+
+func _point_caravane(i: float) -> Vector2:
+	var k := clampf(i, 0.0, _caravane.size() - 1.0)
+	var a := int(floor(k))
+	var b := mini(a + 1, _caravane.size() - 1)
+	return _caravane[a].lerp(_caravane[b], k - a)
 const COURSE_SECONDES := 60
 var _course_debut := -1
 var _chrono: Label = null
@@ -685,7 +766,7 @@ func _repeupler(fiche: Dictionary, gite: Vector2) -> void:
 	sauvages.append(c)
 
 
-func _ouvrir_sac(boutique: bool) -> void:
+func _ouvrir_sac(boutique: bool, colporteur := false) -> void:
 	var p = PanneauSac.new()
 	combat = p
 	add_child(p)
@@ -700,6 +781,10 @@ func _ouvrir_sac(boutique: bool) -> void:
 		p.ventes = []
 		p.matieres = [["sac_fer", "Minerai de fer", 12, "fer"], ["sac_branche", "Branche de vrai bois", 6, "branche"]]
 		p.nom_boutique = "L'atelier de Merrick"
+	if colporteur:    # la caravane de Fadil, sur la route du sel
+		p.ventes = [["sandales", 28], ["turban", 42]]
+		p.matieres = [["sac_sel", "Fleur de sel", 8, "sel"], ["sac_argile", "Argile de l'oued", 5, "argile"], ["sac_fer", "Minerai de fer", 14, "fer"]]
+		p.nom_boutique = "Les bosses de Fadil"
 	if marque() and region != "hurlante":
 		p.surcout = 1.5    # la marque de la Brèche : les marchands haussent leurs prix ; les Exilés, eux, restent neutres
 	p.ouvrir(quetes, boutique)
@@ -1447,9 +1532,10 @@ func _fin_dialogue() -> void:
 		joueur.position = ile.lieu("relais_" + dest, 0, 2)
 		_camera(true)
 		hud.dire("Un galop d'une traite, cramponné à la ceinture : relais %s." % {"camp": "du camp", "gue": "du gué", "collines": "des collines", "sud": "du sud"}.get(dest, dest), "lieu")
-	if int(quetes.get("boutique", 0)) == 1:
+	if int(quetes.get("boutique", 0)) >= 1:
+		var colp: bool = int(quetes["boutique"]) == 2
 		quetes["boutique"] = 0
-		_ouvrir_sac(true)
+		_ouvrir_sac(true, colp)
 	if int(quetes.get("vol", 0)) == 1:
 		quetes["vol"] = 0
 		quetes["marque_jusqu"] = Time.get_unix_time_from_system() + MARQUE_DUREE
@@ -1559,6 +1645,7 @@ func _process(_delta: float) -> void:
 	if joueur == null:
 		return
 	quetes["temps_jeu"] = float(quetes.get("temps_jeu", 0.0)) + _delta    # le temps de la partie, montré à l'accueil
+	_vivre_caravane(_delta)
 	_maj_niveau_joueur()
 	_verifier_hauts_faits(_delta)
 	_reposer_ranch(_delta)

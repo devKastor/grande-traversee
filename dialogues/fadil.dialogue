@@ -1,0 +1,18 @@
+# Fadil, colporteur : il fait l'aller-retour sur la route du sel avec ses deux chameaux, et vend en chemin.
+~ debut
+[si tete_terre == 1] Fadil: {creature} et mes chameaux s'entendent bien : personne ne se presse.
+Fadil: Ho, Pistache ! Ho, Datte ! … Pardon, voyageur. Elles s'arrêtent quand elles veulent, pas quand je veux.
+Fadil: Fadil, colporteur. Du quai au relais, du relais au quai. Ce que le souk ne vend pas, je l'ai peut-être sur le dos d'une bosse.
+- Montre-moi ta marchandise. => boutique
+- Tu ne te lasses pas de la même route ? => route
+- Bonne route. => FIN
+
+~ boutique
+set boutique = 2
+Fadil: Regarde, touche, mais ne marchande pas trop : Datte n'aime pas les disputes.
+=> FIN
+
+~ route
+Fadil: La même route ? Jamais. Le sable change chaque nuit. Hier, il y avait une dune là où il y a un creux aujourd'hui.
+Fadil: Et puis, les gens. Les caravanes de Hamid, les mineurs de Dagna, les voyageurs comme toi. On ne s'ennuie pas sur la route du sel.
+=> FIN

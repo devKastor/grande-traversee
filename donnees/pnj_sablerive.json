@@ -382,5 +382,28 @@
    "Les Marcheurs veulent voir le Sceau de Zahir avant de partager l'eau de la grande piste.",
    "Néfra, c'est une ville de palmes au milieu du sable."
   ]
+ },
+ {
+  "id": "fadil",
+  "nom": "Fadil",
+  "role": "colporteur de la route du sel",
+  "lieu": [
+   "souk",
+   0,
+   2
+  ],
+  "rayon": 0,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barde",
+   "peau": "bronze",
+   "coiffure": "ch_courte",
+   "cheveux": "black",
+   "yeux": "brown",
+   "barbe": "",
+   "tenue": "brown",
+   "style": "legere",
+   "fantaisie": ""
+  }
  }
 ]
