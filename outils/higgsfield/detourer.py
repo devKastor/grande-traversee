@@ -16,14 +16,23 @@ def detourer(entree: str, sortie: str, taille_max: int = 512) -> tuple[int, int]
     coins = np.concatenate([im[:12, :12].reshape(-1, 3), im[:12, -12:].reshape(-1, 3),
                             im[-12:, :12].reshape(-1, 3), im[-12:, -12:].reshape(-1, 3)])
     fond = np.median(coins, axis=0)
-    # « Verdeur » : de combien le vert dépasse le plus fort des deux autres canaux.
-    verdeur = g - np.maximum(r, b)
-    ref = max(float(fond[1] - max(fond[0], fond[2])), 0.2)
-    alpha = 1.0 - np.clip((verdeur - ref * 0.25) / (ref * 0.55), 0.0, 1.0)
-    # Retirer le vert qui déborde sur les bords et la fumée.
-    plafond = np.maximum(r, b)
-    g2 = np.where(g > plafond, plafond, g)
-    rgba = np.dstack([r, g2, b, alpha])
+    if fond[1] > max(fond[0], fond[2]):
+        # Fond vert. « Verdeur » : de combien le vert dépasse le plus fort des deux autres canaux.
+        verdeur = g - np.maximum(r, b)
+        ref = max(float(fond[1] - max(fond[0], fond[2])), 0.2)
+        alpha = 1.0 - np.clip((verdeur - ref * 0.25) / (ref * 0.55), 0.0, 1.0)
+        # Retirer le vert qui déborde sur les bords et la fumée.
+        plafond = np.maximum(r, b)
+        g = np.where(g > plafond, plafond, g)
+    else:
+        # Fond magenta (pour un sujet vert) : rouge et bleu forts ensemble, vert faible.
+        magenta = np.minimum(r, b) - g
+        ref = max(float(min(fond[0], fond[2]) - fond[1]), 0.2)
+        alpha = 1.0 - np.clip((magenta - ref * 0.25) / (ref * 0.55), 0.0, 1.0)
+        plafond = g + 0.1
+        r = np.where(np.minimum(r, b) > plafond, np.minimum(r, plafond + (r - b).clip(0)), r)
+        b = np.where(b > plafond, plafond, b)
+    rgba = np.dstack([r, g, b, alpha])
     img = Image.fromarray((rgba * 255).astype(np.uint8), "RGBA")
     # Un léger adoucissement du masque évite l'escalier.
     a = img.getchannel("A").filter(ImageFilter.GaussianBlur(0.6))

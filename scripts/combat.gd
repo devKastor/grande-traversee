@@ -218,7 +218,7 @@ func _fiche_vie(pos: Vector2) -> Dictionary:
 	icone.custom_minimum_size = Vector2(24, 24)
 	icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icone.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icone.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	ligne.add_child(icone)
 	var nom := Label.new()
 	nom.add_theme_font_size_override("font_size", 20)
@@ -226,14 +226,20 @@ func _fiche_vie(pos: Vector2) -> Dictionary:
 	ligne.add_child(nom)
 	var barre := ProgressBar.new()
 	barre.show_percentage = false
-	barre.custom_minimum_size = Vector2(330, 14)
+	barre.custom_minimum_size = Vector2(330, 16)
 	var fond := StyleBoxFlat.new()
-	fond.bg_color = Color(0, 0, 0, 0.5)
-	fond.set_corner_radius_all(4)
+	fond.bg_color = Color(0.05, 0.03, 0.02, 0.75)
+	fond.set_corner_radius_all(5)
+	fond.set_border_width_all(1)
+	fond.border_color = Color("8a6a3a")    # un filet de laiton autour du creux
 	barre.add_theme_stylebox_override("background", fond)
 	var plein := StyleBoxFlat.new()
 	plein.bg_color = Color("6fd46a")
-	plein.set_corner_radius_all(4)
+	plein.set_corner_radius_all(5)
+	plein.border_width_top = 5             # le reflet clair sur le haut de la barre
+	plein.border_color = Color("6fd46a").lightened(0.35)
+	plein.expand_margin_top = -1
+	plein.expand_margin_bottom = -1
 	barre.add_theme_stylebox_override("fill", plein)
 	col.add_child(barre)
 	var chiffres := Label.new()
@@ -254,7 +260,8 @@ func _maj_vie(info: Dictionary, c: Dictionary, anime := true) -> void:
 	info["nom"].text = "%s   niv. %d" % [c["nom"], c["niveau"]] + ("   (%s)" % ", ".join(etats) if etats else "")
 	info["barre"].max_value = c["pv_max"]
 	var ratio := float(c["pv"]) / float(c["pv_max"])
-	info["plein"].bg_color = Color("6fd46a") if ratio > 0.5 else (Color("e8c547") if ratio > 0.2 else Color("e0553f"))
+	info["plein"].bg_color = Color("5cc456") if ratio > 0.5 else (Color("e8b947") if ratio > 0.2 else Color("d9473a"))
+	info["plein"].border_color = info["plein"].bg_color.lightened(0.35)
 	info["chiffres"].text = "%d / %d PV" % [c["pv"], c["pv_max"]]
 	if anime:
 		create_tween().tween_property(info["barre"], "value", c["pv"], 0.35)
@@ -336,6 +343,8 @@ func _bouton(parent: Control, txt: String, f: Callable, actif_ := true, icone :=
 		b.icon = Style.icone(icone)
 		b.expand_icon = true
 		b.add_theme_constant_override("icon_max_width", 22)
+		if icone.begins_with("elements/"):
+			b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		# Un nom long ne doit pas écraser l'icône : le texte se coupe avec des points de suspension.
 		b.clip_text = true
 		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

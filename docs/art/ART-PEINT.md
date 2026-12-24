@@ -35,6 +35,7 @@ La clé de l'API vit dans `.env.local`, ignoré par Git. Lancer depuis la racine
 - `scripts/bete_hd.gd` : la créature peinte au combat. Elle respire, les ailées et les esprits planent au-dessus de leur ombre, une poussière de la couleur de leur lueur monte autour d'elles ; l'attaque se ramasse puis bondit, étirée.
 - Le combat prend le fond peint du lieu (zone, donjon ou maison) ; sans fond peint, il garde la vue de la carte.
 - Chaque coup fait jaillir une gerbe d'étincelles de la couleur de son élément.
+- L'interface : `Style.peint()` découpe `assets/ui/cadre.webp` et `assets/ui/bouton.webp` en neuf morceaux pour tous les panneaux et boutons ; les icônes d'élément sont des médaillons peints (`assets/icones/elements/`).
 - Une créature sans image peinte garde son ancien dessin : rien ne casse pendant le chantier.
 
 ## Ce que ça a coûté
@@ -46,6 +47,7 @@ La clé de l'API vit dans `.env.local`, ignoré par Git. Lancer depuis la racine
 | Fonds de combat | 53 | 0,53 $ |
 | Accueil (3 essais) | 3 | 0,03 $ |
 | Variété (A2) | 27 | 0,27 $ |
+| Interface (A3) : cadres, boutons, médaillons | 16 | 0,11 $ |
 
 ## Licence des images
 

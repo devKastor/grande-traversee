@@ -123,7 +123,7 @@ func _icone(el: String, aide: String, taille := 26) -> TextureRect:
 	t.custom_minimum_size = Vector2(taille, taille)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR    # médaillons peints, réduits en douceur
 	t.tooltip_text = aide
 	return t
 

@@ -215,7 +215,29 @@ static func boite(fond: Color, bord: Color, largeur := 2, rayon := 5) -> StyleBo
 	return s
 
 
-static func panneau() -> StyleBoxFlat:
+## Une texture peinte de l'interface (assets/ui/), découpée en neuf morceaux ; null si elle manque.
+static func peint(nom: String, marges: Vector4, contenu: Vector4, teinte := Color.WHITE) -> StyleBoxTexture:
+	var chemin := "res://assets/ui/%s.webp" % nom
+	if not FileAccess.file_exists(chemin):
+		return null
+	var s := StyleBoxTexture.new()
+	s.texture = ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path(chemin)))
+	s.texture_margin_left = marges.x
+	s.texture_margin_top = marges.y
+	s.texture_margin_right = marges.z
+	s.texture_margin_bottom = marges.w
+	s.content_margin_left = contenu.x
+	s.content_margin_top = contenu.y
+	s.content_margin_right = contenu.z
+	s.content_margin_bottom = contenu.w
+	s.modulate_color = teinte
+	return s
+
+
+static func panneau() -> StyleBox:
+	var p := peint("cadre", Vector4(24, 24, 24, 24), Vector4(22, 20, 22, 20))
+	if p:
+		return p
 	var s := boite(Color(0.13, 0.1, 0.08, 0.95), OR, 2, 8)
 	s.set_content_margin_all(16)
 	s.shadow_color = Color(0, 0, 0, 0.45)
@@ -252,12 +274,19 @@ static func theme() -> Theme:
 	focus.expand_margin_right = 3
 	focus.expand_margin_top = 3
 	focus.expand_margin_bottom = 3
+	# Les boutons en planche de noyer peinte, cerclée de laiton ; repli : les boîtes dessinées.
+	var marge := Vector4(16, 12, 16, 12)
+	var contenu := Vector4(9, 6, 9, 8)
+	var b: Array = [normal, survol, appui, inactif]
+	if peint("bouton", marge, contenu):
+		b = [peint("bouton", marge, contenu), peint("bouton", marge, contenu, Color(1.35, 1.25, 1.1)),
+				peint("bouton", marge, contenu, Color(0.75, 0.7, 0.65)), peint("bouton", marge, contenu, Color(0.6, 0.6, 0.6, 0.6))]
 	for k in ["Button", "OptionButton"]:
-		t.set_stylebox("normal", k, normal)
-		t.set_stylebox("hover", k, survol)
-		t.set_stylebox("pressed", k, appui)
-		t.set_stylebox("hover_pressed", k, appui)
-		t.set_stylebox("disabled", k, inactif)
+		t.set_stylebox("normal", k, b[0])
+		t.set_stylebox("hover", k, b[1])
+		t.set_stylebox("pressed", k, b[2])
+		t.set_stylebox("hover_pressed", k, b[2])
+		t.set_stylebox("disabled", k, b[3])
 		t.set_stylebox("focus", k, focus)
 		t.set_color("font_color", k, PARCHEMIN)
 		t.set_color("font_hover_color", k, Color("fff4d6"))
