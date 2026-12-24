@@ -11,6 +11,9 @@ var boutique := false
 var nom_boutique := "La Halle des Exilés"
 var aventurier: Dictionary = {}
 var surcout := 1.0              # 1,5 pour un aventurier marqué : les marchands se méfient
+## Les trois dernières ventes, à racheter au même prix (un clic de trop se répare) : [genre, clé, nombre, prix].
+## Gardées tant que le jeu tourne, d'un marchand à l'autre : la bourse et le sac, eux, sont sauvegardés.
+static var rachats: Array = []
 var matieres: Array = []        # des matières à vendre : [clé du sac, nom, prix, icône]
 var ventes: Array = []          # l'équipement à vendre : [pièce, prix]
 const Equipement = preload("res://scripts/equipement.gd")
@@ -163,6 +166,7 @@ func _maj() -> void:
 					etat["pieces"] = pieces - prix_eq
 					Equipement.ajouter(aventurier, id))
 		_ventes_paquetage()
+		_rachats()
 
 
 ## Vendre une unité, ou une pile entière (Maj + clic) : le total s'affiche sous les pièces.
@@ -172,9 +176,54 @@ func _vendre(cle: String, prix: int, combien := 1) -> void:
 		return
 	etat[cle] = int(etat[cle]) - combien
 	etat["pieces"] = int(etat.get("pieces", 0)) + prix * combien
+	_garder_rachat(["objet", cle, combien, prix * combien])
 	Style.jouer("piece", -6.0)
 	_maj()
 	_annoncer("+%d pièce%s" % [prix * combien, "s" if prix * combien > 1 else ""])
+
+
+func _garder_rachat(r: Array) -> void:
+	rachats.push_front(r)
+	if rachats.size() > 3:
+		rachats.resize(3)
+
+
+## Racheter ce qu'on vient de vendre, au prix exact de la vente.
+func _rachats() -> void:
+	if rachats.is_empty():
+		return
+	var t := Label.new()
+	t.text = "Racheter (tes trois dernières ventes, au même prix)"
+	t.add_theme_font_size_override("font_size", 15)
+	t.add_theme_color_override("font_color", Color("f0cf7f"))
+	_achats.add_child(t)
+	var pieces := int(etat.get("pieces", 0))
+	for r in rachats.duplicate():
+		var nom: String = Equipement.PIECES[r[1]][0] if r[0] == "piece" else _nom_objet(str(r[1]))
+		var ic: String = Equipement.icone(r[1]) if r[0] == "piece" else _icone_objet(str(r[1]))
+		var txt := "Racheter %s%s — %d pièces" % [nom, " ×%d" % r[2] if int(r[2]) > 1 else "", r[3]]
+		var place: bool = r[0] == "piece" or Sac.peut_ajouter(etat, str(r[1]))
+		_achat(txt, ic, pieces >= int(r[3]) and place, func():
+			etat["pieces"] = int(etat.get("pieces", 0)) - int(r[3])
+			if r[0] == "piece":
+				Equipement.ajouter(aventurier, str(r[1]))
+			else:
+				etat[r[1]] = int(etat.get(r[1], 0)) + int(r[2])
+			rachats.erase(r))
+
+
+static func _nom_objet(cle: String) -> String:
+	for o in Sac.OBJETS:
+		if o[0] == cle:
+			return o[1]
+	return cle
+
+
+static func _icone_objet(cle: String) -> String:
+	for o in Sac.OBJETS:
+		if o[0] == cle:
+			return o[2]
+	return "sac"
 
 
 ## Un « +N pièces » doré qui monte depuis la bourse, puis s'efface.
@@ -216,6 +265,7 @@ func _ventes_paquetage() -> void:
 			func():
 				aventurier["equipements"].erase(id)
 				etat["pieces"] = int(etat.get("pieces", 0)) + gain
+				_garder_rachat(["piece", id, 1, gain])
 				Style.jouer("piece", -6.0)
 				_annoncer.call_deferred("+%d pièces" % gain))
 

@@ -469,6 +469,7 @@ func _ready() -> void:
 		await get_tree().create_timer(1.0).timeout
 		if "--vendre" in args:
 			m.combat._vendre("sac_branche", 2, 5)
+			m.combat._vendre("potions", 5, 1)
 			print("VENTE branches=", m.quetes["sac_branche"], " pieces=", m.quetes["pieces"])
 		await _capturer(args[args.find("--capture-sac") + 1])
 		return

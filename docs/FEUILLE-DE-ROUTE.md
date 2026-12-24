@@ -123,7 +123,10 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 93. Hauts faits de l'acte II : « Sous le seuil » (ramener Aubert), « Mana sauvage » (vaincre le Seuil sous chacun des trois effets), et le Seuil compté dans la zone des marches.
 - [x] 94. L'infirmerie du Bastion : une tente près d'Aubert, une soigneuse des éclaireurs qui remet toute l'équipe sur pied contre quelques pièces (gratuit pour qui a ramené Aubert), lits et bassines dessinés.
 - [x] 95. Le Seuil, deuxième étage : les marches taillées qu'Aubert a vues, deux salles de plus après le cœur (bâties, très anciennes, plus défaites), un nouvel objet à lire gravé dans la pierre ; rien sur l'origine de la Brèche.
-- [ ] 96. Racheter une vente : le marchand garde les trois dernières choses vendues, à leur prix de vente, pour réparer un clic de trop.
+- [x] 96. Racheter une vente : le marchand garde les trois dernières choses vendues, à leur prix de vente, pour réparer un clic de trop.
+- [ ] 97. La boutique défile : quand les achats, ventes et rachats dépassent l'écran, la liste passe dans un cadre qui défile (molette, manette), le sac restant toujours visible en haut.
+- [ ] 98. Les Terres grises, premier pas (bloc 12, provisoire) : au-delà du Seuil, la carte déteint ; une zone au nord-est des marches où l'herbe perd sa couleur à mesure qu'on avance, et une rencontre unique avec une bête défaite blessée qui ne fuit pas (prépare la question « apaiser » posée à l'auteur, sans la trancher).
+- [ ] 99. Le journal rappelle les questions ouvertes de l'acte II (apaiser, cathédrale, second continent) dans une note « Ce que le Conclave se demande », pour que l'auteur les retrouve en jouant.
 
 ## Journal
 - 2026-12-22 : feuille créée. État : île LPC, création de perso, 6 PNJ (IA locale), carte.
@@ -243,3 +246,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-24 : tâche 93, hauts faits « Sous le seuil » (Aubert ramené) et « Mana sauvage » (cœur du Seuil vaincu sous les trois effets, compté à chaque victoire), avec leurs titres ; les quêtes du Bastion et du Seuil comptent déjà dans la zone des marches ; tâches 94 à 96 ajoutées.
 - 2026-12-24 : tâche 94, l'infirmerie du Bastion : tente blanchie à l'emblème de feuille (pas de croix), intérieur à trois couchettes, herbes qui sèchent, linges, bassines et table des remèdes ; Linette soigne toute l'équipe et l'aventurier pour 15 pièces, gratuitement pour qui a ramené Aubert.
 - 2026-12-24 : tâche 95, le Seuil a un second étage : après le cœur (la grille se lève désormais aussi après un cœur), les marches taillées (trois défaites niv. 52-53, un coffre) puis la salle des porteurs de lampe, sans combat, avec une frise gravée à lire (« … garder … seuil … retour … »), comptée dans la zone des marches.
+- 2026-12-24 : tâche 96, racheter une vente : les trois dernières ventes (objets ou équipement) restent rachetables au prix exact de la vente, d'un marchand à l'autre tant que le jeu tourne ; tâches 97 à 99 ajoutées.
