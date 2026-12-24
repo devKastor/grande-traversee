@@ -768,6 +768,8 @@ func _cible(q: Dictionary) -> Vector2:
 			for r in recoltes:
 				if r.def[0] == "fer" and r.pret() and joueur.position.distance_to(r.position) < joueur.position.distance_to(meilleur):
 					meilleur = r.position
+			if meilleur == Vector2.INF and ile.lieux.has("dents_rouges"):
+				meilleur = ile.lieu("dents_rouges", 0, 3)    # tous piochés : au pied des mesas, le temps qu'ils repoussent
 		_ when q.has("def") and q["def"].get("region", region) != region:
 			return Vector2.INF
 		_ when q.has("def") and q["def"].has("noeud"):
@@ -801,6 +803,9 @@ func _quete_suivie() -> Dictionary:
 	for q in l:
 		if q["id"] == quetes.get("suivie", ""):
 			return q
+	for q in l:    # rien de choisi : la première quête qui a une cible ici
+		if _cible(q) != Vector2.INF:
+			return q
 	return l[0]
 
 
@@ -819,11 +824,16 @@ func _changer_suivie() -> void:
 
 func _maj_suivi() -> void:
 	var q := _quete_suivie()
-	var c := _cible(q) if not q.is_empty() else Vector2.INF
-	if q.is_empty() or c == Vector2.INF or combat != null:
+	if q.is_empty() or combat != null:
 		suivi.visible = false
 		return
-	suivi.montrer(q["titre"], q["but"], c - joueur.position, auto_marche, _a_suivre().size() > 1)
+	# Sans cible ici (autre région, filons tous piochés…), le suivi reste affiché, sans flèche.
+	var c := _cible(q)
+	var ailleurs := ""
+	var r_q: String = q.get("def", {}).get("region", region)
+	if c == Vector2.INF and r_q != region:
+		ailleurs = PanneauBestiaire.REGIONS.get(r_q, r_q.capitalize())
+	suivi.montrer(q["titre"], q["but"], c - joueur.position if c != Vector2.INF else Vector2.INF, auto_marche, _a_suivre().size() > 1, ailleurs)
 
 
 ## Repères des quêtes de lieu, calculés une fois : la côte noire, et le cœur de chaque coin de l'île.

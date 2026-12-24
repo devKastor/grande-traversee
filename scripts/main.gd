@@ -630,6 +630,8 @@ func _ready() -> void:
 			m.quetes["minage_rang"] = 1
 			print("AVEC_PIOCHE=", m._cible(m._quete_suivie()) / 32.0)
 			m.quetes.erase("minage_rang")
+		if "--ailleurs" in args:     # la quête suivie est dans une autre région : le suivi reste, sans flèche
+			m.quetes.merge({"source": 1, "suivie": "source"}, true)
 		if "--auto" in args:
 			m._basculer_auto()
 			await get_tree().create_timer(6.0).timeout
