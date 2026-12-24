@@ -33,6 +33,12 @@ const AMENAGEMENTS := {
 	# La tente de Garance, aux marches : une couchette, la table des cartes, le coffre du camp.
 	"tente": [Vector2i(9, 7), [["lit_bleu", 1, 4], ["table", 5, 5], ["chaise", 4, 4], ["coffre", 7, 6],
 		["panier", 1, 6], ["lampe", 7, 3]]],
+	# La Maison de la Houle : la grande salle des marins de Varech (filets, cartes, maquettes, la cloche).
+	"houle": [Vector2i(14, 9), [["table", 3, 7], ["table", 9, 7], ["tabouret", 2, 6], ["tabouret", 5, 6],
+		["tabouret", 8, 6], ["tabouret", 11, 6], ["coffre", 12, 8], ["panier", 1, 8], ["etagere", 11, 3]]],
+	# Une maison de Varech : le lit, le poêle, le séchoir à poissons et les rames (dessinés au mur).
+	"varech": [Vector2i(9, 8), [["lit_bleu", 1, 4], ["poele", 7, 3], ["fourneau", 8, 3], ["table", 4, 6],
+		["tabouret", 3, 5], ["coffre", 8, 6], ["panier", 7, 7]]],
 	# La salle du Conclave : la table ronde du conseil (dessinée), les étagères des archives.
 	"conclave": [Vector2i(14, 10), [["etagere", 1, 3], ["etagere", 11, 3],
 		["vase", 1, 8], ["vase", 12, 8], ["plante", 3, 8], ["plante", 10, 8]]],
@@ -93,6 +99,10 @@ func construire(genre: String, p_origine: Vector2, desert_: bool) -> void:
 		_tente()
 	elif genre == "conclave":
 		_conclave()
+	elif genre == "houle":
+		_houle()
+	elif genre == "varech":
+		_varech()
 	image.fill_rect(Rect2i(porte.x * T - 4, lh * T, T + 8, 24), Color("3a2a1c"))
 	image.fill_rect(Rect2i(porte.x * T, lh * T, T, 24), Color("c8a46a") if desert_ else (Color("8a8690") if pierre else Color("6b8f4a")))
 	for m in def[1]:
@@ -183,6 +193,93 @@ func _tente() -> void:
 	image.fill_rect(Rect2i(tx + 20, 34, 1, 14), Color("6a4a2a"))
 	for k in 4:
 		image.fill_rect(Rect2i(tx + 15, 36 + k * 3, 6, 1), Color("6a4a2a"))
+
+
+## Un filet de pêche tendu : des mailles en losange, une ralingue en haut, des flotteurs de liège.
+func _filet(r: Rect2i, flotteurs := true) -> void:
+	for y in r.size.y:
+		for x in r.size.x:
+			if (x + y) % 7 == 0 or (x - y + 700) % 7 == 0:
+				var p := r.position + Vector2i(x, y)
+				image.set_pixelv(p, image.get_pixelv(p).lerp(Color("c8b48a"), 0.8))
+	image.fill_rect(Rect2i(r.position.x, r.position.y - 2, r.size.x, 2), Color("8a6a40"))
+	if flotteurs:
+		for k in range(4, r.size.x, 14):
+			image.fill_rect(Rect2i(r.position.x + k, r.position.y - 4, 5, 5), Color("d87a3a"))
+
+
+## Une maquette de bateau sur l'étagère : coque, mât, voile.
+func _maquette(p: Vector2i, voile: Color) -> void:
+	image.fill_rect(Rect2i(p.x, p.y + 8, 20, 4), Color("6a4226"))
+	image.fill_rect(Rect2i(p.x + 3, p.y + 12, 14, 2), Color("4a2c18"))
+	image.fill_rect(Rect2i(p.x + 9, p.y - 6, 2, 14), Color("3a2414"))
+	for k in 8:
+		image.fill_rect(Rect2i(p.x + 11, p.y - 5 + k, 7 - k * 3 / 4, 1), voile)
+
+
+## La Maison de la Houle : filets tendus au mur, la grande carte marine des Sept Mers, les maquettes
+## des bateaux de Varech, la cloche des tempêtes, et des coquillages semés sur le plancher.
+func _houle() -> void:
+	_filet(Rect2i(8, 20, 120, 50))
+	_filet(Rect2i(lw * T - 130, 22, 120, 46))
+	# La carte marine : un parchemin bleu-vert, des côtes, une rose des vents, des routes en pointillé.
+	var cx := 5 * T - 8
+	image.fill_rect(Rect2i(cx - 2, 16, 116, 62), Color("3a2a1c"))
+	image.fill_rect(Rect2i(cx, 18, 112, 58), Color("d8cca8"))
+	for y in range(18, 76):
+		for x in range(cx, cx + 112):
+			var mer := sin(x * 0.05) * 8.0 + (y - 18)
+			if x > cx + 60 + int(sin(y * 0.2) * 6.0) or mer > 46:
+				image.set_pixel(x, y, Color("9ac0c0"))
+	for k in 12:
+		image.fill_rect(Rect2i(cx + 18 + k * 7, 30 + int(sin(k) * 6.0), 3, 1), Color("8a3a2a"))
+	var rose := Vector2i(cx + 90, 32)
+	for k in 6:
+		image.fill_rect(Rect2i(rose.x - k, rose.y, 1 + k * 2, 1), Color("4a3a2a"))
+		image.fill_rect(Rect2i(rose.x, rose.y - k, 1, 1 + k * 2), Color("4a3a2a"))
+	image.fill_rect(Rect2i(rose.x - 1, rose.y - 9, 3, 3), Color("b02a20"))
+	# La cloche des tempêtes : une potence de bois, une cloche de bronze, sa corde.
+	var bx := 2 * T + 8
+	image.fill_rect(Rect2i(bx, 70, 4, 26), Color("5a3e26"))
+	image.fill_rect(Rect2i(bx, 70, 22, 4), Color("5a3e26"))
+	for k in 12:
+		var w := 6 + k
+		image.fill_rect(Rect2i(bx + 17 - w / 2, 74 + k, w, 1), Color("b8862a").lightened(0.15 if k < 3 else 0.0))
+	image.fill_rect(Rect2i(bx + 16, 86, 3, 3), Color("6a4a1a"))
+	image.fill_rect(Rect2i(bx + 17, 89, 1, 10), Color("c8b48a"))
+	# Les maquettes, posées sur l'étagère de droite.
+	_maquette(Vector2i(11 * T + 6, 52), Color("f0e8d8"))
+	_maquette(Vector2i(12 * T + 6, 52), Color("c86a4a"))
+	# Des coquillages sur le plancher, et un filet roulé près de la porte.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 73
+	for k in 14:
+		var p := Vector2i(rng.randi_range(T, lw * T - T), rng.randi_range(4 * T, lh * T - 8))
+		image.fill_rect(Rect2i(p.x, p.y, 4, 3), [Color("f0dcc8"), Color("e8b8a0"), Color("d8d0c0")][k % 3])
+		image.set_pixel(p.x + 1, p.y + 1, Color("a88870"))
+	_filet(Rect2i(9 * T + 4, 8 * T + 6, 40, 18), false)
+
+
+## Une maison de Varech : le séchoir à poissons au mur, deux rames croisées, un filet à raccommoder,
+## et l'odeur du sel qu'on devine aux coquillages du seuil.
+func _varech() -> void:
+	# Le séchoir : une perche, des poissons pendus, argentés.
+	image.fill_rect(Rect2i(4 * T - 6, 24, 84, 3), Color("6a4a2a"))
+	for k in 7:
+		var x := 4 * T - 2 + k * 12
+		image.fill_rect(Rect2i(x + 3, 27, 1, 5), Color("c8b48a"))
+		image.fill_rect(Rect2i(x, 32, 7, 16), Color("a8b4b8"))
+		image.fill_rect(Rect2i(x + 1, 33, 2, 14), Color("d8e0e4"))
+		image.fill_rect(Rect2i(x - 1, 46, 9, 3), Color("8894a0"))
+	# Les rames croisées, près du lit.
+	for k in 30:
+		image.fill_rect(Rect2i(T + 4 + k, 30 + k, 3, 2), Color("8a6034"))
+		image.fill_rect(Rect2i(T + 34 - k, 30 + k, 3, 2), Color("7a5430"))
+	image.fill_rect(Rect2i(T + 30, 58, 10, 8), Color("8a6034"))
+	image.fill_rect(Rect2i(T, 58, 10, 8), Color("7a5430"))
+	_filet(Rect2i(6 * T + 8, 56, 50, 30), false)
+	for k in 6:
+		image.fill_rect(Rect2i(porte.x * T - 20 + k * 11, (lh - 1) * T + 10 + (k % 2) * 6, 4, 3), Color("f0dcc8") if k % 2 else Color("e8b8a0"))
 
 
 ## La salle du Conclave : un dallage chaud, les six pierres des peuples contre le mur du fond,

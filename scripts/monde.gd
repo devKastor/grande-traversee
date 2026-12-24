@@ -1239,7 +1239,7 @@ func _lister_portes() -> void:
 		"khazdur_maison": "maison", "khazdur_maison2": "maison2", "khazdur_hall": "halle",
 		"azurea_maison": "maison", "azurea_maison2": "maison2", "azurea_tour": "halle",
 		"nordhal_maison": "maison", "nordhal_maison2": "maison2", "nordhal_hall": "halle",
-		"houle_maison": "maison", "houle_maison2": "maison2", "houle_halle": "halle", "conclave_salle": "conclave", "breche_tente_cheffe": "tente", "tal_ashir": "donjon", "citernes": "donjon", "racines": "donjon", "mine_est": "donjon", "voutes": "donjon", "caverne_givre": "donjon", "faille_envers": "donjon", "desert_arene": "arene"}
+		"houle_maison": "varech", "houle_maison2": "maison2", "houle_halle": "houle", "conclave_salle": "conclave", "breche_tente_cheffe": "tente", "tal_ashir": "donjon", "citernes": "donjon", "racines": "donjon", "mine_est": "donjon", "voutes": "donjon", "caverne_givre": "donjon", "faille_envers": "donjon", "desert_arene": "arene"}
 	for i in ile.batiments.size():
 		var b: Array = ile.batiments[i]
 		var genre := ""
@@ -1258,7 +1258,7 @@ func _lister_portes() -> void:
 					continue
 				genre = DESERT[str(b[3])]
 				case = Vector2i(b[1] + int(b[4]) / 2, b[2] + int(b[5]))
-				if genre == "halle" or genre == "conclave":
+				if genre == "halle" or genre == "conclave" or genre == "houle":
 					lieu = "capitainerie"
 				elif genre == "tente":
 					lieu = "tente"
