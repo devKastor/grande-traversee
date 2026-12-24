@@ -3308,6 +3308,7 @@
  {
   "id": "fondelune",
   "nuit": true,
+  "indice_nuit": "Sur la grève du quai d'Ambiosse, le matin qui suit une passe de nuit.",
   "nom": "Fondelune",
   "famille": "Esprits",
   "element": "esprit",
@@ -3344,6 +3345,7 @@
  {
   "id": "lanternelle",
   "nuit": true,
+  "indice_nuit": "Au souk de nuit de Sablerive, entre les étals et les lampes.",
   "nom": "Lanternelle",
   "famille": "Insectes",
   "element": "lumiere",
@@ -3380,6 +3382,7 @@
  {
   "id": "lapelune",
   "nuit": true,
+  "indice_nuit": "Au bord du lac de Néfra, sous les lampes de l'oasis.",
   "nom": "Lapelune",
   "famille": "Gelées",
   "element": "lumiere",
@@ -3418,6 +3421,7 @@
  {
   "id": "braiseline",
   "nuit": true,
+  "indice_nuit": "Dans les collines d'Orvent, autour des feux du clan.",
   "nom": "Braiseline",
   "famille": "Insectes",
   "element": "feu",
@@ -3455,6 +3459,7 @@
  {
   "id": "nivelune",
   "nuit": true,
+  "indice_nuit": "Sur la route du col de Khazdur, quand les braseros des portes brûlent.",
   "nom": "Nivelune",
   "famille": "Esprits",
   "element": "air",
@@ -3491,6 +3496,7 @@
  {
   "id": "hulune",
   "nuit": true,
+  "indice_nuit": "Dans les clairières de la Sylve d'Elenwë, là où dansent les lucioles.",
   "nom": "Hulune",
   "famille": "Ailés",
   "element": "lumiere",
@@ -3527,6 +3533,7 @@
  {
   "id": "stellaine",
   "nuit": true,
+  "indice_nuit": "Dans les jardins d'Azuréa, sous les lanternes.",
   "nom": "Stellaine",
   "famille": "Insectes",
   "element": "lumiere",
@@ -3564,6 +3571,7 @@
  {
   "id": "aurorin",
   "nuit": true,
+  "indice_nuit": "Sur les glaces du Nordhal, quand l'aurore danse.",
   "nom": "Aurorin",
   "famille": "Esprits",
   "element": "lumiere",
@@ -3601,6 +3609,7 @@
  {
   "id": "phosphorelle",
   "nuit": true,
+  "indice_nuit": "Sur les grèves des Sept Mers, à la lueur du phare.",
   "nom": "Phosphorelle",
   "famille": "Gelées",
   "element": "lumiere",
@@ -3637,6 +3646,7 @@
  {
   "id": "rode_sans_nom",
   "nuit": true,
+  "indice_nuit": "Dans les terres grises des marches, quand plus rien ne brille.",
   "nom": "Rôde-sans-nom",
   "famille": "Esprits",
   "element": "esprit",

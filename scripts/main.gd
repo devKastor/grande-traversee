@@ -943,6 +943,8 @@ func _ready() -> void:
 			m.quetes["vu_" + id] = 1
 		m.quetes["pris_creature_lucibee"] = 1
 		m.quetes["pris_creature_lanternelle"] = 1
+		if "--almanach" in args:     # l'almanach de Soraya : un indice sous chaque bête de nuit pas encore vue
+			m.quetes["almanach"] = 1
 		m.quetes["pris_creature_braisille"] = 1
 		if "--defaite" in args:
 			for id in ["sablovore_defait", "harfroid_defait", "lucibee_defaite", "azurine_defaite", "echo_envers"]:
@@ -951,8 +953,9 @@ func _ready() -> void:
 		await get_tree().create_timer(1.0).timeout
 		if "--nuit" in args:     # le bestiaire déroulé jusqu'à la lanternelle, bête de nuit apprivoisée
 			for b in m.combat._grille.get_children():
-				if b.tooltip_text.begins_with("Lanternelle"):
+				if b.tooltip_text.begins_with("Bête de nuit inconnue" if "--almanach" in args else "Lanternelle"):
 					b.grab_focus()
+					break
 			await get_tree().create_timer(0.5).timeout
 		await _capturer(args[args.find("--capture-bestiaire") + 1])
 		return

@@ -111,13 +111,13 @@ func ouvrir(p_fiches: Dictionary, p_etat: Dictionary, onglet := 0) -> void:
 		prises += 1 if prise else 0
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(84, 84)
-		b.tooltip_text = f["nom"] if vue else "Espèce inconnue"
+		b.tooltip_text = f["nom"] if vue else ("Bête de nuit inconnue" if _almanach(f) else "Espèce inconnue")
 		b.focus_entered.connect(_montrer.bind(f))
 		b.mouse_entered.connect(_montrer.bind(f))
 		var face := visage(f, vue)
 		face.position = (b.custom_minimum_size - face.size) / 2.0
 		b.add_child(face)
-		if vue and f.get("nuit", false):
+		if (vue and f.get("nuit", false)) or _almanach(f):
 			var lune := TextureRect.new()
 			lune.texture = Style.icone("lune")
 			lune.scale = Vector2(0.55, 0.55)
@@ -222,6 +222,11 @@ func _vue(f: Dictionary) -> bool:
 	return etat.has("vu_" + f["id"]) or _prise(f)
 
 
+## L'almanach des nuits (acheté à Soraya) donne un indice pour chaque bête de nuit pas encore vue.
+func _almanach(f: Dictionary) -> bool:
+	return f.has("indice_nuit") and int(etat.get("almanach", 0)) >= 1 and not _vue(f)
+
+
 func _prise(f: Dictionary) -> bool:
 	return etat.has("pris_creature_" + f["id"])
 
@@ -265,7 +270,11 @@ func _montrer(f: Dictionary) -> void:
 	nom.add_theme_color_override("font_color", Style.OR_VIF)
 	_detail.add_child(nom)
 	if not vue:
-		_ligne("Approche-toi d'une créature pour la noter ici.", Color("9a8a6c"))
+		if _almanach(f):
+			_ligne("Bête de nuit, d'après l'almanach de Soraya :", Color("c8c0f0"))
+			_ligne(f["indice_nuit"], Style.PARCHEMIN)
+		else:
+			_ligne("Approche-toi d'une créature pour la noter ici.", Color("9a8a6c"))
 		return
 	_ligne("%s · %s" % [f["famille"], ELEMENTS.get(f["element"], f["element"])], Color("c9b48a"))
 	var forts: Array = R.FORT.get(f["element"], []).map(func(e): return ELEMENTS.get(e, e))

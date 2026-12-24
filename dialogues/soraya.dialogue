@@ -52,8 +52,21 @@ set lunette = 1
 ~ avec_lunette
 Soraya: La lunette te va bien. Tu as déjà pris le pli de plisser l'œil gauche.
 - Montons sur le toit, regardons la mer. => regarder
+[si almanach == 0] - Tu n'aurais pas un almanach des nuits ? => almanach
 [si eclats_etoile >= 10] - J'ai trouvé dix éclats, Soraya. => maitre
 - Plus tard. => FIN
+
+~ almanach
+Soraya: L'almanach ? Mon père le tenait, je le recopie. Chaque bête qui ne sort que la nuit, et l'endroit où on l'a vue le plus souvent : le souk, l'oasis, les feux d'Orvent, les glaces du Nord...
+Soraya: Ce n'est pas un livre de chasse. C'est un livre de patience. Les bêtes de nuit ne se cherchent pas : on va là où elles vivent, et on attend.
+[si pieces >= 120] - Je le prends (120 pièces). => almanach_achat
+- Trop cher pour moi, pour l'instant. => FIN
+
+~ almanach_achat
+Soraya: Tiens. L'encre est fraîche sur les trois dernières pages : ne les frotte pas. Ouvre ton bestiaire, tu verras : chaque bête de nuit que tu n'as pas encore croisée a maintenant son indice.
+set pieces += -120
+set almanach = 1
+=> FIN
 
 ~ regarder
 Soraya: Montons. Attention à la troisième marche : elle grince comme un vieux chameau.
