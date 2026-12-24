@@ -82,10 +82,14 @@ func _ambiosse() -> void:
 			["nordhal_feu", vx - 3, vy - 11, 2, 2], ["nordhal_feu", vx + 2, vy - 11, 2, 2],    # deux feux pour piliers de la porte
 			["breche_atelier", vx - 13, vy + 2, 3, 2],    # l'atelier du chantier
 		])
+	if bastion:
+		poses.append(["seuil", vx - 2, vy - 17, 4, 3])    # le Seuil : la rampe gardée, au nord de la porte
 	for p in poses:
 		_occuper(p[1], p[2], p[3], p[4])
 		batiments.append(["sprite", p[1], p[2], p[0], p[3], p[4]])
 	_abords.append(Rect2i(vx - 17, vy - 12, 34, 22))
+	if bastion:
+		_abords.append(Rect2i(vx - 5, vy - 19, 10, 8))
 	# La Faille aux Disparus : au bout du sentier, là où les éclaireurs ont planté leur échelle.
 	var faille := Vector2i(vx - 1, int(H * 0.22) - 5)
 	for y in range(faille.y - 2, faille.y + 6):
@@ -124,6 +128,8 @@ func _ambiosse() -> void:
 	lieux = {"sac": Vector2i(sac.x, sac.y + 2), "camp": Vector2i(vx, vy + 3), "village": Vector2i(vx, vy + 3), "feu": Vector2i(vx, vy + 2),
 		"tour": Vector2i(vx - 11, vy - 5), "capitainerie": Vector2i(vx, vy - 4), "entree": Vector2i(vx, H - 6),
 		"terres": Vector2i(int(W * 0.3), int(H * 0.55)), "fissures": Vector2i(vx, int(H * 0.22)), "faille": Vector2i(faille.x + 2, faille.y + 2)}
+	if bastion:
+		lieux["seuil"] = Vector2i(vx, vy - 13)
 	depart = Vector2(vx * T + 16, (H - 6) * T + 28)
 
 

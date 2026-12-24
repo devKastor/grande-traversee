@@ -1381,7 +1381,7 @@ func _lister_portes() -> void:
 		"khazdur_maison": "maison", "khazdur_maison2": "maison2", "khazdur_hall": "hall_nain",
 		"azurea_maison": "maison", "azurea_maison2": "maison2", "azurea_tour": "tour_azur",
 		"nordhal_maison": "maison", "nordhal_maison2": "maison2", "nordhal_hall": "hall_nord",
-		"houle_maison": "varech", "houle_maison2": "maison2", "houle_halle": "houle", "conclave_salle": "conclave", "breche_tente_cheffe": "tente", "breche_atelier": "atelier", "tal_ashir": "donjon", "citernes": "donjon", "racines": "donjon", "mine_est": "donjon", "voutes": "donjon", "caverne_givre": "donjon", "faille_envers": "donjon", "desert_arene": "arene"}
+		"houle_maison": "varech", "houle_maison2": "maison2", "houle_halle": "houle", "conclave_salle": "conclave", "breche_tente_cheffe": "tente", "breche_atelier": "atelier", "tal_ashir": "donjon", "citernes": "donjon", "racines": "donjon", "mine_est": "donjon", "voutes": "donjon", "caverne_givre": "donjon", "faille_envers": "donjon", "seuil": "donjon", "desert_arene": "arene"}
 	for i in ile.batiments.size():
 		var b: Array = ile.batiments[i]
 		var genre := ""
@@ -1445,7 +1445,12 @@ func _entrer(p: Dictionary) -> void:
 	_retour = joueur.position
 	if p["genre"] == "donjon":
 		_donjon = p.get("donjon", "tal_ashir")
+		Regles.mana_seuil = ""
+		if _donjon == "seuil":
+			Regles.mana_seuil = Regles.MANAS.keys()[randi() % Regles.MANAS.size()]
 		_entrer_salle(0)
+		if Regles.mana_seuil != "":
+			hud.dire(Regles.MANAS[Regles.mana_seuil], "lieu")
 		return
 	dedans = Arene.new() if p["genre"] == "arene" else Interieur.new()
 	dedans.sylve = ile.sylve
@@ -1490,6 +1495,7 @@ func _entrer(p: Dictionary) -> void:
 
 
 func _sortir() -> void:
+	Regles.mana_seuil = ""
 	for h in _dresseurs:
 		habitants.erase(h)
 		h.queue_free()

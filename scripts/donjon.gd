@@ -153,6 +153,22 @@ const FAILLE := [
 		"colonnes": [[2, 4], [11, 4], [2, 8], [11, 8]], "rochers": []},
 ]
 const TRESORS_FAILLE := {1: "cape_eclaireur", 2: "anneau_echo"}
+## Le Seuil, premier étage sous la Brèche (acte II, provisoire) : derrière la porte du Bastion.
+const SEUIL := [
+	{"nom": "Le Seuil — la rampe des pieux", "etage": 1,
+		"texte": "Les éclaireurs ont planté des pieux tout le long de la rampe, comme une rampe d'escalier. Plus bas, les couleurs s'effacent.",
+		"gardiens": [["harfroid_defait", 46, 3, 5], ["venturne_defaite", 46, 10, 6]], "coffre": null,
+		"colonnes": [[2, 4], [11, 4]], "rochers": [[6, 8]]},
+	{"nom": "Le Seuil — la salle sans couleur", "etage": 2,
+		"texte": "Ici, même ta torche brûle gris. Le mana tremble dans l'air comme une corde trop tendue.",
+		"gardiens": [["echo_envers", 47, 3, 5], ["gueulombre_defaite", 47, 10, 5], ["echo_envers", 48, 7, 4]], "coffre": [12, 8],
+		"colonnes": [[4, 4], [9, 4]], "rochers": [[1, 8], [12, 6]], "bivouac": true},
+	{"nom": "Le Seuil — là où Aubert attendait", "etage": 2,
+		"texte": "Une voix connue t'appelle par ton nom. Tu l'as déjà fait taire une fois. Elle a appris de nouvelles voix.",
+		"gardiens": [["appeleur", 50, 7, 4]], "coffre": null, "boss": true,
+		"colonnes": [[2, 4], [11, 4], [2, 8], [11, 8]], "rochers": []},
+]
+const TRESORS_SEUIL := {1: "anneau"}
 ## Ce que chaque donjon dit de lui-même : son nom, le premier butin du cœur, les coffres, la chute.
 const RECITS := {
 	"tal_ashir": {"nom": "les Ruines de Tal-Ashir", "butin": "masque", "coffre": "Le coffre d'un scribe de Tal-Ashir : %s.",
@@ -177,9 +193,13 @@ const RECITS := {
 		"boss": "L'Appeleur se replie dans la fissure, et les voix se taisent d'un coup. +%d pièces", "tombe": "%s se défait en poussière grise.",
 		"sortie": "Tu remontes l'échelle. Là-haut, le vent des marches te semble presque doux.",
 		"suite": "Contre la paroi, deux éclaireurs s'éveillent, hagards. Le troisième, Aubert, n'est pas là : ses traces descendent plus bas, au-delà du seuil."},
+	"seuil": {"nom": "le Seuil", "butin": "broche_aubert", "coffre": "Une cache d'éclaireur, sous une pierre grise : %s.",
+		"boss": "L'Appeleur se défait cette fois pour de bon, en poussière de voix. +%d pièces", "tombe": "%s se défait en poussière grise.",
+		"sortie": "Tu remontes la rampe des pieux. Au-dessus, les feux du Bastion t'attendent.",
+		"suite": "Contre la paroi du fond, Aubert, vivant, amaigri, sa broche d'éclaireur à la main : « Une voix m'a dit d'attendre. Pas celle-là. Une voix plus vieille, plus calme. Elle savait mon nom avant moi. »"},
 }
 ## Teinte de la pierre de chaque donjon (le grès doré de Tal-Ashir, la pierre bleue des citernes).
-const PIERRE := {"tal_ashir": [0.085, 0.4, 0.28], "citernes": [0.57, 0.22, 0.12], "racines": [0.075, 0.62, 0.22, 0.62], "mine_est": [0.6, 0.12, 0.04, 0.7], "voutes": [0.6, 0.1, 0.3, 1.15], "caverne_givre": [0.56, 0.3, 0.2, 1.2], "faille_envers": [0.76, 0.18, 0.02, 0.62]}   # [teinte, saturation, ajout, clarté]
+const PIERRE := {"tal_ashir": [0.085, 0.4, 0.28], "citernes": [0.57, 0.22, 0.12], "racines": [0.075, 0.62, 0.22, 0.62], "mine_est": [0.6, 0.12, 0.04, 0.7], "voutes": [0.6, 0.1, 0.3, 1.15], "caverne_givre": [0.56, 0.3, 0.2, 1.2], "faille_envers": [0.76, 0.18, 0.02, 0.62], "seuil": [0.8, 0.08, 0.04, 0.68]}   # [teinte, saturation, ajout, clarté]
 
 
 static func salles(id: String) -> Array:
@@ -190,6 +210,7 @@ static func salles(id: String) -> Array:
 		"voutes": return VOUTES
 		"caverne_givre": return CAVERNE
 		"faille_envers": return FAILLE
+		"seuil": return SEUIL
 	return SALLES
 
 
@@ -201,6 +222,7 @@ static func tresors(id: String) -> Dictionary:
 		"voutes": return TRESORS_VOUTES
 		"caverne_givre": return TRESORS_CAVERNE
 		"faille_envers": return TRESORS_FAILLE
+		"seuil": return TRESORS_SEUIL
 	return TRESORS
 
 var n := 0
@@ -257,7 +279,7 @@ func construire_salle(num: int, p_origine: Vector2, p_donjon := "tal_ashir") -> 
 		_trame(rng)
 	elif donjon == "caverne_givre":
 		_givre(rng)
-	elif donjon == "faille_envers":
+	elif donjon == "faille_envers" or donjon == "seuil":
 		_envers(rng, def.get("bivouac", false))
 	# La porte du fond : une arche de grès, noire dedans.
 	if haut.x >= 0:
@@ -365,7 +387,7 @@ func _congere(c: Vector2, rx: float, ry: float) -> void:
 						gl = Color("9a7ad8")
 					image.set_pixel(x, y, fond.lerp(gl, 0.8))
 					continue
-				if donjon == "faille_envers":
+				if donjon == "faille_envers" or donjon == "seuil":
 					# Des éclats noirs tombés de la voûte, une arête violette ; plus vifs au second étage.
 					var ec := Color("1e1428") if d < 0.6 else Color("3a2a48")
 					if absf(x - c.x) < 1.5 and y < c.y:

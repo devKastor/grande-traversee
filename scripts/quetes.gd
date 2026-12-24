@@ -111,6 +111,8 @@ const QUETES := [
 		"but": "Porter au Conclave le récit de la Faille : Hesper et les Gardiens attendent au dais.", "compte": "conseil_tenu", "sur": 1},
 	{"id": "bastion", "titre": "Le Bastion des Marches", "qui": "Merrick", "region": "marches", "cap": "camp",
 		"but": "Rapporter à Merrick 8 branches de vrai bois (pas les troncs gris d'ici) et 4 fers, pour fermer la palissade.", "compte": "sac_branche", "sur": 8},
+	{"id": "seuil", "titre": "Sous le seuil", "qui": "Merrick", "region": "marches", "cap": "seuil",
+		"but": "Descendre au Seuil, derrière la porte du Bastion, et ramener Aubert, le troisième éclaireur.", "compte": "seuil_boss", "sur": 1},
 	{"id": "faille", "titre": "Les disparus de la Faille", "qui": "Garance", "region": "marches", "cap": "faille",
 		"but": "Descendre l'échelle des éclaireurs dans la Faille aux Disparus, au nord des marches, et trouver ce qui les a pris.", "compte": "faille_envers_boss", "sur": 1},
 	{"id": "maitrise_alchimie", "titre": "L'épreuve de l'encre", "qui": "Mirelle", "region": "azurea",

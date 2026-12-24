@@ -140,6 +140,11 @@ static func force_dragon(sceaux: int) -> float:
 ## Le repos au ranch : une créature blessée y reprend ses forces seule, toute sa vie en REPOS_PLEIN secondes.
 ## Le temps compte aussi quand le jeu est fermé : le ranch vit sans l'aventurier.
 const REPOS_PLEIN := 600.0
+## Le mana instable du Seuil : un effet tiré à l'entrée, vidé à la sortie.
+const MANAS := {"esprit": "Le mana vibre : les attaques d'Esprit frappent plus fort ici.",
+	"soins": "Le mana boit la vie : les potions soignent moitié moins ici.",
+	"vif": "Le mana s'emballe : tous les coups portent plus fort ici, les tiens comme les leurs."}
+static var mana_seuil := ""
 ## La part d'expérience des créatures de l'équipe restées hors du combat.
 const PART_EQUIPE := 0.5
 static func reposer(entree: Dictionary, fiche: Dictionary, secondes: float) -> void:
@@ -222,6 +227,8 @@ static func degats(att: Dictionary, def: Dictionary, attaque: Array, alea := 1.0
 		base *= 2.0
 	if int(def.get("bouclier", 0)) > 0:
 		base *= 0.5
+	if (mana_seuil == "esprit" and attaque[1] == "esprit") or mana_seuil == "vif":
+		base *= 1.25
 	return maxi(1, int(base * efficacite(attaque[1], def["element"]) * alea))
 
 

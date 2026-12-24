@@ -116,7 +116,7 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 86. Acte II, premier pas : le Bastion des Marches. Le camp de Garance devient un chantier ; une quête du maçon (pierre, bois) bâtit la palissade, visible sur la carte une fois finie (bloc 11 du plan, provisoire).
 - [x] 87. Les habitants remarquent ton équipe : quelques répliques selon la première créature qui te suit (sa famille ou son élément), et un mot pour un dragon paria.
 - [x] 88. L'atelier du Bastion : l'intérieur de la nouvelle tente (établi, pieux, plans de Merrick), Merrick y vend potions et fers au prix juste, et un haut fait « Bâtisseur » pour le chantier fini.
-- [ ] 89. Le Seuil, premier étage (bloc 13 du plan, provisoire) : un donjon de trois salles derrière la porte du Bastion, un effet de mana instable tiré au hasard à l'entrée, et le récit d'Aubert retrouvé au fond.
+- [x] 89. Le Seuil, premier étage (bloc 13 du plan, provisoire) : un donjon de trois salles derrière la porte du Bastion, un effet de mana instable tiré au hasard à l'entrée, et le récit d'Aubert retrouvé au fond.
 - [ ] 90. Au ranch, les créatures blessées se reposent pour de vrai : un petit « z » au-dessus d'elles, et leurs PV dans une bulle quand on s'approche.
 
 ## Journal
@@ -230,3 +230,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-23 : tâche 87, les habitants remarquent la première créature de l'équipe : douze répliques selon son élément ou un dragon paria, {creature} dans les dialogues, clés « tete_* » retirées à la fin de la conversation ; tâches 88 à 90 ajoutées.
 - 2026-12-23 : tâche 88, l'atelier du Bastion : tente de chantier (toile écrue, pieux, fanion), intérieur avec établi, outils pendus, plans de Merrick (objet à lire) et pile de pieux ; Merrick y travaille et vend fer, vrai bois et potions au prix juste ; haut fait « Bâtisseur ».
 - 2026-12-23 : vente chez les marchands : un clic sur un objet du sac en vend une unité (2 à 12 pièces selon l'objet ; objets de quête invendables), et l'équipement non porté se vend selon ses bonus ; les marchands paient moins un marqué.
+- 2026-12-24 : tâche 89, le Seuil (acte II, provisoire) : entrée gardée de pieux derrière la porte du Bastion, trois salles (rampe des pieux, salle sans couleur avec bivouac, l'Appeleur revenu niv. 50), mana instable tiré à l'entrée (Esprit renforcé, soins réduits ou coups plus forts), quête « Sous le seuil » de Merrick, Aubert retrouvé et sa broche (bijou).

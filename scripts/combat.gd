@@ -508,7 +508,7 @@ func _agir(action: Dictionary) -> void:
 			_montrer_actif()
 		"potion":
 			monde.quetes["potions"] = int(monde.quetes.get("potions", 0)) - 1
-			actif["pv"] = mini(actif["pv_max"], actif["pv"] + 25)
+			actif["pv"] = mini(actif["pv_max"], actif["pv"] + (12 if R.mana_seuil == "soins" else 25))
 			_maj_vie(info_actif, actif)
 			Style.jouer("ramasser")
 			await _dire("%s boit une potion de soin." % actif["nom"] if actif.get("aventurier", false)

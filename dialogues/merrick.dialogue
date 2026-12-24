@@ -49,8 +49,11 @@ Merrick: Les éclaireurs vont planter, je vais clouer. Dans trois jours, la pali
 => FIN
 
 ~ bastion_fini
+[si seuil == 1] => seuil_attente
+[si seuil == 2] => seuil_fini
 Merrick: Tu vois cette porte ? Pour la première fois, la palissade n'a pas reculé. Elle a avancé.
 Merrick: On l'appelle le Bastion, maintenant. Garance fait semblant de ne pas aimer le nom.
+[si !seuil] - Et maintenant ? => seuil
 - Tu vends quelque chose ? => atelier
 - Pourquoi ? => bois
 - Au revoir. => FIN
@@ -59,3 +62,33 @@ Merrick: On l'appelle le Bastion, maintenant. Garance fait semblant de ne pas ai
 set boutique = 1
 Merrick: Du fer, du vrai bois, des potions de l'infirmerie. Au prix juste : ici, on ne s'enrichit pas sur ceux qui descendent.
 => FIN
+
+~ seuil
+Merrick: Maintenant, on descend. Derrière la porte, les éclaireurs ont planté des pieux tout le long d'une rampe : le Seuil.
+Merrick: Les traces d'Aubert y entrent. Elles n'en ressortent pas. Garance n'en dort plus.
+Merrick: Fais attention : en bas, le mana ne tient pas en place. Un jour il te sert, un jour il te mord.
+- J'y vais. => seuil_accepte
+- Plus tard. => FIN
+
+~ seuil_accepte
+set seuil = 1
+Merrick: Les feux de la porte resteront allumés. Reviens par là, avec lui si tu peux.
+=> FIN
+
+~ seuil_attente
+[si seuil_boss >= 1] => seuil_rendre
+Merrick: Aubert est encore en bas. La rampe est derrière la porte, entre les deux feux.
+- Tu vends quelque chose ? => atelier
+- Au revoir. => FIN
+
+~ seuil_rendre
+set seuil = 2
+set pieces += 80
+Merrick: Tu l'as ramené. Il dort à l'infirmerie, Garance assise à côté. Elle fait semblant de lire.
+Merrick: Il répète qu'une voix lui a dit d'attendre. Une voix plus vieille que l'Appeleur. Je n'aime pas les choses qui attendent, je te l'ai dit.
+=> FIN
+
+~ seuil_fini
+Merrick: Aubert remarche. Il regarde souvent vers la porte, comme s'il écoutait quelque chose.
+- Tu vends quelque chose ? => atelier
+- Au revoir. => FIN
