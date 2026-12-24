@@ -49,6 +49,9 @@ const AMENAGEMENTS := {
 	# La Tour d'Azur : les rayonnages de grimoires, le métier du Fil (dessiné), le cercle runique au sol.
 	"tour_azur": [Vector2i(14, 9), [["etagere", 1, 3], ["etagere", 3, 3], ["etagere", 9, 3], ["etagere", 11, 3],
 		["lampe", 5, 3], ["lampe", 8, 3], ["coffre", 12, 8], ["vase", 1, 8]]],
+	# La Halle des Exilés, à Ambiosse : la grande table commune, le foyer, la carte de l'exil (dessinés).
+	"halle_exiles": [Vector2i(14, 9), [["etagere", 11, 3], ["buffet", 1, 3], ["coffre", 12, 8], ["panier", 1, 8],
+		["plante", 12, 3], ["tabouret", 2, 6], ["tabouret", 11, 6]]],
 	# La salle du Conclave : la table ronde du conseil (dessinée), les étagères des archives.
 	"conclave": [Vector2i(14, 10), [["etagere", 1, 3], ["etagere", 11, 3],
 		["vase", 1, 8], ["vase", 12, 8], ["plante", 3, 8], ["plante", 10, 8]]],
@@ -115,6 +118,8 @@ func construire(genre: String, p_origine: Vector2, desert_: bool) -> void:
 		_chapelle()
 	elif genre == "hall_nord":
 		_hall_nord()
+	elif genre == "halle_exiles":
+		_halle_exiles()
 	elif genre == "hall_nain":
 		_hall_nain()
 	elif genre == "tour_azur":
@@ -347,6 +352,83 @@ func _hall_nord() -> void:
 				image.fill_rect(Rect2i(x, y + 10, 4, 8), Color("3a2414"))
 			for x in range(x0, x0 + 4):
 				bloque[(y / T) * lw + x] = 1
+
+
+## La Halle des Exilés : la carte de l'exil (l'Illgarde au nord-ouest, la Hurlante au sud-est, la route
+## des bateaux en pointillé), les bannières des familles venues du continent, le foyer de pierre, et la
+## grande table commune où tout le village mange les soirs de fête.
+func _halle_exiles() -> void:
+	# La carte : un parchemin, la mer, deux terres, la route de l'exil.
+	var cx := int(4.2 * T)
+	var r := Rect2i(cx, 14, 120, 72)
+	image.fill_rect(r.grow(3), Color("3a2a1c"))
+	image.fill_rect(r, Color("8ab0c0"))
+	for y in r.size.y:
+		for x in r.size.x:
+			var p := Vector2(x, y)
+			var ill := Vector2((p.x - 34) / 34.0, (p.y - 26) / 22.0).length() + sin(p.x * 0.3 + p.y * 0.2) * 0.08
+			var hur := Vector2((p.x - 96) / 12.0, (p.y - 56) / 9.0).length()
+			if ill < 1.0:
+				image.set_pixel(r.position.x + x, r.position.y + y, Color("c8b888") if ill < 0.85 else Color("a89868"))
+			elif hur < 1.0:
+				image.set_pixel(r.position.x + x, r.position.y + y, Color("6a8a4a") if hur > 0.35 else Color("8a4a3a"))
+	for k in 9:
+		var t := k / 8.0
+		var p := Vector2(56, 38).lerp(Vector2(88, 52), t) + Vector2(0, -sin(t * PI) * 6.0)
+		image.fill_rect(Rect2i(r.position.x + int(p.x), r.position.y + int(p.y), 3, 2), Color("b02a20"))
+	image.fill_rect(Rect2i(r.position.x + 26, r.position.y + 20, 14, 2), Color("6a5a3a"))
+	image.fill_rect(Rect2i(r.position.x + 30, r.position.y + 26, 8, 2), Color("6a5a3a"))
+	# Les bannières des familles, pendues à des hampes.
+	var couleurs := [["7a2a2a", "d8b048"], ["2a4a7a", "e8e0d0"], ["3a6a3a", "e8d8a0"], ["5a3a6a", "d8c8e0"]]
+	for k in 4:
+		var bx: int = [int(1.4 * T), int(2.8 * T), int(9.6 * T), int(10.9 * T)][k]
+		image.fill_rect(Rect2i(bx - 3, 16, 26, 3), Color("5a3e26"))
+		var c0 := Color(couleurs[k][0])
+		var c1 := Color(couleurs[k][1])
+		for y in 44:
+			var w := 20 if y < 36 else 20 - (y - 36) * 2
+			image.fill_rect(Rect2i(bx + (20 - w) / 2, 19 + y, w, 1), c0)
+		match k % 4:
+			0: image.fill_rect(Rect2i(bx + 6, 30, 8, 8), c1)
+			1:
+				for i in 8:
+					image.fill_rect(Rect2i(bx + 6 + i, 28 + i, 2, 2), c1)
+			2: image.fill_rect(Rect2i(bx + 9, 26, 2, 18), c1)
+			3:
+				for i in 5:    # un losange : la vague des Exilés
+					image.fill_rect(Rect2i(bx + 10 - i, 29 + i, 1 + i * 2, 1), c1)
+					image.fill_rect(Rect2i(bx + 10 - i, 39 - i, 1 + i * 2, 1), c1)
+	# Le foyer : une hotte de pierre, l'âtre noir, des bûches et leur feu.
+	var fx := int(7.6 * T)
+	image.fill_rect(Rect2i(fx, 10, 60, 86), Color("6a6660"))
+	image.fill_rect(Rect2i(fx + 4, 10, 52, 8), Color("8a8680"))
+	image.fill_rect(Rect2i(fx + 10, 52, 40, 44), Color("1a1210"))
+	image.fill_rect(Rect2i(fx + 14, 84, 32, 6), Color("5a3a22"))
+	image.fill_rect(Rect2i(fx + 18, 70, 24, 14), Color("ff8a2a"))
+	image.fill_rect(Rect2i(fx + 23, 62, 14, 10), Color("ffd27a"))
+	image.fill_rect(Rect2i(fx, 48, 60, 5), Color("8a8680"))
+	for y in range(0, 86, 10):
+		image.fill_rect(Rect2i(fx, 10 + y, 60, 1), Color("4a4640"))
+	# La grande table commune, ses bancs, ses écuelles.
+	var t := Rect2i(3 * T, int(5.4 * T), 8 * T, 40)
+	for y in range(t.end.y, t.end.y + 6):
+		for x in range(t.position.x + 4, t.end.x - 4):
+			image.set_pixel(x, y, image.get_pixel(x, y).darkened(0.3))
+	image.fill_rect(t, Color("6a4628"))
+	image.fill_rect(Rect2i(t.position.x, t.position.y, t.size.x, 4), Color("8a6038"))
+	for k in range(0, t.size.x, 32):
+		image.fill_rect(Rect2i(t.position.x + k, t.position.y, 1, t.size.y), Color("5a3a20"))
+	for k in 8:
+		var e := Vector2i(t.position.x + 14 + k * 30, t.position.y + 8 + (k % 2) * 18)
+		image.fill_rect(Rect2i(e.x, e.y, 10, 6), Color("c8b48a"))
+		image.fill_rect(Rect2i(e.x + 2, e.y + 1, 6, 3), Color("8a5a2a") if k % 3 else Color("e8e0c8"))
+	image.fill_rect(Rect2i(t.position.x + 110, t.position.y + 12, 36, 14), Color("d8a860"))   # le pain du soir
+	image.fill_rect(Rect2i(t.position.x + 112, t.position.y + 12, 32, 3), Color("e8c080"))
+	for y in [t.position.y - 12, t.end.y + 6]:
+		image.fill_rect(Rect2i(t.position.x + 8, y, t.size.x - 16, 7), Color("5a3a20"))
+	for y in range(t.position.y / T, t.end.y / T + 1):
+		for x in range(3, 11):
+			bloque[y * lw + x] = 1
 
 
 ## Une rune gravée qui luit : trois traits et un chevron, dans la couleur donnée.

@@ -1259,7 +1259,7 @@ func _lister_portes() -> void:
 				genre = "maison" if i % 2 == 0 else "maison2"
 				case = Vector2i(b[1] + 2, b[2] + 5)
 			"halle":
-				genre = "halle"
+				genre = "halle_exiles" if region == "hurlante" else "halle"
 				case = Vector2i(b[1] + 3, b[2] + 6)
 				lieu = "halle"
 			"sprite":
