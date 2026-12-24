@@ -15,6 +15,7 @@ Hamid: Toujours fermée, la piste. Le sable n'a pas fini de danser.
 => questions
 
 ~ questions
+[si !trace_sel] - Par où passe la caravane, d'ordinaire ? => route
 - Parle-moi de Néfra. => nefra
 - On parle d'un dragon, dans les dunes ? => khamsin
 - À bientôt, Hamid. => FIN
@@ -39,3 +40,10 @@ Hamid: Et tu as de la chance : la tempête est tombée cette nuit. La piste de N
 Hamid: Remplis tes outres, voyageur. Six jours de sable, et pas un arbre pour s'abriter.
 set caravane = 1
 => FIN
+
+~ route
+Hamid: La route du sel ! Du quai au souk, où l'on charge. Puis au puits, où l'on remplit les outres, et à l'ouest, le long des Dents Rouges.
+Hamid: Au bout, le relais, au bord du sable. C'est là qu'on attend que le vent veuille bien nous laisser passer.
+Hamid: Tiens, je te la trace sur ta carte. Un voyageur qui connaît la route du sel ne se perd jamais deux fois.
+set trace_sel = 1
+=> questions

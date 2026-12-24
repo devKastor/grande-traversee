@@ -135,7 +135,10 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 105. Le sentier de Tilda dessiné sur la carte du monde (M) et sur la minicarte : pointillés entre les bornes et le camp, visibles seulement une fois la quête rendue.
 - [x] 106. La Lampe de porteur s'allume : portée, elle éclaire d'un halo bleu dans les fissures et les Terres grises (le gris recule un peu autour de l'aventurier), et les bêtes défaites la remarquent dans leur fiche (« elle se tourne vers la lampe »).
 - [x] 107. Lucan vexé : le guide du camp réagit au sentier de Tilda (dialogue), propose un pari de vitesse entre le camp et la troisième borne (chrono affiché), avec une petite récompense et un haut fait.
-- [ ] 108. Les traces sur la carte pour d'autres régions : réutiliser ile.traces pour la route des caravanes de Sablerive et le sentier des chasseurs d'Orvent, appris par dialogue auprès de leur guide.
+- [x] 108. Les traces sur la carte pour d'autres régions : réutiliser ile.traces pour la route des caravanes de Sablerive et le sentier des chasseurs d'Orvent, appris par dialogue auprès de leur guide.
+- [ ] 109. Les relais d'Orvent sur la carte : chaque relais de poste visité s'ajoute à une trace des courriers (relayeurs), et parler aux quatre donne un sac de messager (+2 places).
+- [ ] 110. La caravane du sel en mouvement : quelques chameaux et marchands qui font l'aller-retour sur la route du sel de Sablerive, avec un marchand ambulant (achats et ventes) qui suit la piste.
+- [ ] 111. Le journal des routes : une page du journal (J) qui liste les sentiers appris, par région, avec qui les a appris et ce qu'ils relient.
 
 ## Journal
 - 2026-12-22 : feuille créée. État : île LPC, création de perso, 6 PNJ (IA locale), carte.
@@ -271,3 +274,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-24 : tâche 107, le pari de Lucan : vexé par le sentier de Tilda, il parie qu'on n'atteint pas la troisième borne depuis l'entrée en moins d'une minute (environ 31 s en ligne droite) ; chrono en haut de l'écran, rouge sous 15 s, revanche possible, 30 pièces et le haut fait « Pied léger » (titre). Les étiquettes marquées « chiffres » gardent la police courante.
 - 2026-12-24 : demande de l'auteur, apprivoiser avec une équipe pleine : permis dès qu'on a un ranch (de n'importe quelle région). Après la capture, « L'inclure dans l'équipe ? » : Oui → choisir parmi les six (vignettes) qui part au ranch ; Non → la nouvelle part au ranch. Sans ranch, le bouton reste grisé avec l'explication.
 - 2026-12-24 : demande de l'auteur, le suivi disparaissait : dès que la quête suivie n'avait pas de cible (autre région, filons de fer tous piochés), tout le panneau se cachait. Il reste maintenant affiché, sans flèche, avec « À faire à <région> » ; sans quête choisie, le suivi prend la première qui a une cible ici ; la forge mène au pied des Dents Rouges quand aucun filon n'est prêt.
+- 2026-12-24 : tâche 108, traces génériques (TRACES dans monde.gd : région, clé qui l'apprend, étapes) : la route du sel de Sablerive, apprise auprès de Hamid (quai, souk, puits, Dents Rouges, relais), et les sentiers de chasse d'Orvent, appris auprès de Korrun une fois la traque finie (foyer, camp, gué, rivière, collines) ; la carte se redessine à la fin du dialogue. Trois tâches suivantes ajoutées.

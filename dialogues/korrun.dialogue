@@ -35,6 +35,14 @@ set equipe_lance_vents = 1
 ~ fini
 [si arene_4 >= 1] => course
 Korrun: Chasseur ! Viens, le feu est à toi aussi maintenant.
+[si !trace_chasseurs] - Montre-moi vos sentiers de chasse. => sentiers
+- À plus tard. => FIN
+
+~ sentiers
+Korrun: Nos sentiers ne sont pas des routes. Ce sont des habitudes : du foyer au camp, puis au gué, où les bêtes boivent.
+Korrun: Ensuite, la rivière vers le sud, et retour par les collines du nord-ouest, là où le vent couche l'herbe dans le bon sens.
+Korrun: Je te les marque sur ta carte. Ne les montre pas aux gens des villes : ils en feraient des routes.
+set trace_chasseurs = 1
 => FIN
 
 ~ course

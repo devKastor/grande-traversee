@@ -201,7 +201,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 func _hud() -> void:
 	hud = Hud.new()
 	add_child(hud)
-	_sentier_tilda()
+	_traces_connues()
 	hud.preparer(ile, "%s — %s" % [donnees["nom"], donnees.get("classe_nom", "")])
 	_appliquer_lien()
 	hud.quitter.connect(func():
@@ -380,18 +380,29 @@ func _vivre_course() -> void:
 		hud.dire("Le temps est écoulé. Lucan doit déjà sourire. Retourne le voir pour une revanche.", "lieu")
 var _halo_lampe: Sprite2D = null
 
-## Le sentier de Tilda, sur la carte une fois la quête des bornes rendue : du camp aux trois bornes,
-## puis à la quatrième quand elle est relevée.
-func _sentier_tilda() -> void:
+## Les sentiers appris, pointillés sur la carte (ile.traces) : par région, la clé qui l'apprend et ses étapes.
+const TRACES := {
+	"marches": ["bornes", ["camp", "borne1", "borne2", "borne3"]],    # le sentier de Tilda (quête des bornes rendue : 2)
+	"sablerive": ["trace_sel", ["capitainerie", "souk", "puits", "dents_rouges", "relais"]],    # la route du sel, de Hamid
+	"orvent": ["trace_chasseurs", ["foyer", "camp", "gue", "riviere", "collines"]],    # les sentiers de Korrun
+}
+
+
+func _traces_connues() -> void:
 	ile.traces = []
-	if region != "marches" or int(quetes.get("bornes", 0)) < 2 or not ile.lieux.has("camp"):
+	if not TRACES.has(region):
 		return
-	var t: Array = [ile.lieux["camp"]]
-	for k in 3:
-		t.append(ile.lieux["borne%d" % (k + 1)])
-	if quetes.has("borne4_relevee"):
+	var cle: String = TRACES[region][0]
+	if int(quetes.get(cle, 0)) < (2 if cle == "bornes" else 1):
+		return
+	var t: Array = []
+	for l in TRACES[region][1]:
+		if ile.lieux.has(l):
+			t.append(ile.lieux[l])
+	if region == "marches" and quetes.has("borne4_relevee") and ile.lieux.has("borne4"):
 		t.append(ile.lieux["borne4"])
-	ile.traces = [t]
+	if t.size() >= 2:
+		ile.traces = [t]
 
 ## La quatrième borne (signalée par le croquis de Tilda) : une inscription de porteur de lampe, et la
 ## cache creusée dessous.
@@ -400,7 +411,7 @@ func _relever_borne4() -> void:
 	quetes["pieces"] = int(quetes.get("pieces", 0)) + 60
 	Equipement.ajouter(aventurier_etat, "lampe_porteur")
 	Style.jouer("ramasser", -4.0)
-	_sentier_tilda()
+	_traces_connues()
 	hud.maj_carte()
 	_lire([0, 0, "borne_quatre", "La quatrième borne"])
 	hud.dire("Sous la borne, une cache : 60 pièces et une Lampe de porteur.", "piece")
@@ -1310,8 +1321,8 @@ func _fin_dialogue() -> void:
 			Style.jouer("quete", -4.0)
 	if int(quetes.get("ranch", 0)) == 1 and ranch_lieu == null:
 		_installer_ranch()
-	if region == "marches" and int(_avant_dialogue.get("bornes", 0)) != int(quetes.get("bornes", 0)):
-		_sentier_tilda()
+	if TRACES.has(region) and int(_avant_dialogue.get(TRACES[region][0], 0)) != int(quetes.get(TRACES[region][0], 0)):
+		_traces_connues()
 		hud.maj_carte()
 		hud.dire("Ton ranch est prêt, au sud-ouest du village. Tes créatures en trop y vivront.", "quete")
 		Style.jouer("quete", -4.0)
