@@ -1,25 +1,24 @@
 extends Control
 ## Le sélecteur de parties : les aventuriers des parties en demi-cercle autour d'un feu de camp.
-## Sept places, une par classe, dans l'ordre des classes ; une place libre reste une souche vide.
-## Un grand « + » crée une nouvelle partie. Flèches ou clic pour choisir, Entrée ou double clic pour partir.
+## Sept places, autant que de classes ; on y assoit qui l'on veut, deux fois la même classe si on le souhaite.
+## Une place libre est une souche vide avec un « + » : on y crée une nouvelle partie. Flèches ou clic pour choisir,
+## Entrée ou double clic pour partir.
 
 signal partir(partie: Dictionary)
-signal nouvelle
+signal nouvelle(siege: int)
 
 const Personnage = preload("res://scripts/personnage.gd")
-const Apparence = preload("res://scripts/apparence.gd")
 const Sauvegarde = preload("res://scripts/sauvegarde.gd")
 const Style = preload("res://scripts/style.gd")
 
 var parties: Array = []        # telles que Sauvegarde.parties() les rend
 var messages: Array = []
-var _places: Array = []        # [classe, partie ou {}, position du pied, personnage ou null]
+var _places: Array = []        # [index, partie ou {}, position du pied, personnage ou null, bouton « + » ou null]
 var _choisie := -1
 var _t := 0.0
 var _etoiles: Array = []
 var _fiche: Label
 var _bouton_partir: Button
-var _bouton_plus: Button
 var _braises: Array = []       # [position, vitesse, vie]
 var _fond: Texture2D           # la lande peinte, la nuit (assets/decor/accueil.webp)
 
@@ -34,11 +33,25 @@ func _ready() -> void:
 	rng.seed = 7
 	for i in 90:
 		_etoiles.append([Vector2(rng.randf(), rng.randf() * 0.5), rng.randf_range(0.6, 1.8), rng.randf() * TAU])
-	var par_classe := {}
+	# Chaque partie garde sa souche (« siege ») ; une partie sans souche prend la première libre.
+	var assis: Array = []
+	assis.resize(Sauvegarde.PLACES)
+	assis.fill({})
+	var sans: Array = []
 	for p in parties:
-		par_classe[p["_classe"]] = p
-	for c in Apparence.CLASSES:
-		var p: Dictionary = par_classe.get(c[0], {})
+		var s := int(p["apparence"].get("siege", -1))
+		if s >= 0 and s < Sauvegarde.PLACES and assis[s].is_empty():
+			assis[s] = p
+		else:
+			sans.append(p)
+	for p in sans:
+		var s := assis.find({})
+		if s < 0:
+			break
+		p["apparence"]["siege"] = s
+		assis[s] = p
+	for i in Sauvegarde.PLACES:
+		var p: Dictionary = assis[i]
 		var perso = null
 		if not p.is_empty():
 			perso = Personnage.new()
@@ -46,24 +59,38 @@ func _ready() -> void:
 			if p["_trop_recente"]:
 				perso.modulate = Color(0.55, 0.55, 0.6, 0.8)
 			add_child(perso)
-		_places.append([c[0], p, Vector2.ZERO, perso])
+		var plus: Button = null
+		if p.is_empty():
+			plus = _plus(i)
+		_places.append([i, p, Vector2.ZERO, perso, plus])
 	_interface()
 	resized.connect(_placer)
 	_placer()
 	# La partie la plus récente qu'on peut jouer est choisie d'office.
 	for p in parties:
 		if not p["_trop_recente"]:
-			_choisir(_index_de(p["_classe"]))
+			_choisir(int(p["apparence"]["siege"]))
 			break
 	if _choisie < 0:
 		_choisir(-1)
 
 
-func _index_de(classe: String) -> int:
-	for i in _places.size():
-		if _places[i][0] == classe:
-			return i
-	return -1
+## Le « + » posé sur une souche libre : il crée une partie à cette place.
+func _plus(i: int) -> Button:
+	var b := Button.new()
+	b.text = "+"
+	b.custom_minimum_size = Vector2(44, 44)
+	b.size = b.custom_minimum_size
+	b.add_theme_font_size_override("font_size", 28)
+	b.add_theme_stylebox_override("normal", Style.boite(Color("3a2a1c", 0.85), Color("e8c27a"), 2, 22))
+	b.add_theme_stylebox_override("hover", Style.boite(Color("5a4026", 0.95), Color("ffe2a0"), 2, 22))
+	b.add_theme_stylebox_override("pressed", Style.boite(Color("6a4a2a"), Color("ffe2a0"), 2, 22))
+	b.add_theme_stylebox_override("focus", Style.boite(Color(0, 0, 0, 0), Color("ffe2a0"), 2, 22))
+	b.focus_mode = Control.FOCUS_NONE
+	b.tooltip_text = "Nouvelle partie à cette place"
+	b.pressed.connect(func(): nouvelle.emit(i))
+	add_child(b)
+	return b
 
 
 func _interface() -> void:
@@ -92,31 +119,6 @@ func _interface() -> void:
 	_bouton_partir.pressed.connect(_lancer)
 	_bouton_partir.focus_mode = Control.FOCUS_NONE    # les flèches choisissent une place, pas un bouton
 	add_child(_bouton_partir)
-	_bouton_plus = Button.new()
-	_bouton_plus.text = "+"
-	_bouton_plus.custom_minimum_size = Vector2(76, 76)
-	_bouton_plus.add_theme_font_size_override("font_size", 46)
-	_bouton_plus.add_theme_stylebox_override("normal", Style.boite(Color("3a2a1c", 0.85), Color("e8c27a"), 3, 38))
-	_bouton_plus.add_theme_stylebox_override("hover", Style.boite(Color("5a4026", 0.95), Color("ffe2a0"), 3, 38))
-	_bouton_plus.add_theme_stylebox_override("pressed", Style.boite(Color("6a4a2a"), Color("ffe2a0"), 3, 38))
-	_bouton_plus.add_theme_stylebox_override("disabled", Style.boite(Color("2a2018", 0.6), Color("6a5a44"), 3, 38))
-	_bouton_plus.add_theme_stylebox_override("focus", Style.boite(Color(0, 0, 0, 0), Color("ffe2a0"), 2, 38))
-	_bouton_plus.pressed.connect(func(): nouvelle.emit())
-	_bouton_plus.focus_mode = Control.FOCUS_NONE
-	var libres := _places.filter(func(p): return p[1].is_empty()).size()
-	if libres == 0:
-		_bouton_plus.disabled = true    # une partie par classe : les sept sont prises, rien ne s'écrase
-		_bouton_plus.tooltip_text = "Une partie par classe : les sept sont déjà en route."
-	else:
-		_bouton_plus.tooltip_text = "Nouvelle partie (%d place%s libre%s autour du feu)" % [libres, "s" if libres > 1 else "", "s" if libres > 1 else ""]
-	add_child(_bouton_plus)
-	var plus_texte := Label.new()
-	plus_texte.name = "PlusTexte"
-	plus_texte.text = "Nouvelle partie"
-	plus_texte.add_theme_font_size_override("font_size", 15)
-	plus_texte.add_theme_color_override("font_color", Color("c9b48a") if libres > 0 else Color("6a5a44"))
-	plus_texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(plus_texte)
 	if not messages.is_empty():
 		var l := Label.new()
 		l.name = "Messages"
@@ -164,10 +166,9 @@ func _placer() -> void:
 	var y_fiche := size.y * (0.845 if _fond else 0.80)
 	_fiche.position = Vector2(0, y_fiche)
 	_bouton_partir.position = Vector2(size.x * 0.5 - 180, y_fiche + (38 if _fond else 54))
-	_bouton_plus.position = Vector2(size.x - 130, size.y - 150)
-	var pt: Label = get_node("PlusTexte")
-	pt.size = Vector2(160, 0)
-	pt.position = Vector2(size.x - 172, size.y - 68)
+	for pl in _places:
+		if pl[4]:
+			pl[4].position = pl[2] + Vector2(-22, -62)    # le « + » se tient sur la souche
 	if has_node("Messages"):
 		var m: Label = get_node("Messages")
 		m.size = Vector2(minf(size.x - 360, 760), 0)
@@ -178,9 +179,9 @@ func _placer() -> void:
 func _choisir(i: int) -> void:
 	_choisie = i
 	if i < 0 or _places[i][1].is_empty():
-		_fiche.text = ("La place %s attend son aventurier." % Sauvegarde.de_la_classe(_places[i][0])) if i >= 0 else "Personne n'est encore assis au feu."
+		_fiche.text = "Une place libre au coin du feu." if i >= 0 else "Personne n'est encore assis au feu."
 		_bouton_partir.text = "Nouvelle partie"
-		_bouton_partir.disabled = _bouton_plus.disabled
+		_bouton_partir.disabled = i < 0
 		_bouton_partir.set_meta("nouvelle", true)
 	else:
 		var p: Dictionary = _places[i][1]
@@ -200,7 +201,7 @@ func _lancer() -> void:
 	if _bouton_partir.disabled:
 		return
 	if _bouton_partir.get_meta("nouvelle", false):
-		nouvelle.emit()
+		nouvelle.emit(_choisie)
 	else:
 		partir.emit(_places[_choisie][1])
 
@@ -316,9 +317,9 @@ func _reste(c: Vector2, vacille: float) -> void:
 	for i in _places.size():
 		var pied: Vector2 = _places[i][2]
 		var p: Dictionary = _places[i][1]
-		var texte: String = p["apparence"].get("nom", "") if not p.is_empty() else Sauvegarde.nom_classe(_places[i][0])
+		var texte: String = p["apparence"].get("nom", "") if not p.is_empty() else "Place libre"
 		var coul := Color("f0dcae") if not p.is_empty() else Color("8a7a60", 0.8)
-		var hauteur := 60.0 * e if not p.is_empty() else 30.0
+		var hauteur := 60.0 * e if not p.is_empty() else 70.0
 		var taille := 16 if not p.is_empty() else 13
 		var w := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
 		draw_string_outline(police, pied + Vector2(-w * 0.5, -hauteur), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, 4, Color("1a120c"))

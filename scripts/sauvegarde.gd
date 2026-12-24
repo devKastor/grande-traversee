@@ -1,11 +1,14 @@
 extends RefCounted
-## Les parties sauvegardées : une par classe, dans user://parties/<classe>.json (aventurier, position, quêtes…).
+## Les parties sauvegardées : sept places autour du feu, une partie par place, dans user://parties/<place>.json
+## (aventurier, position, quêtes…). La place est notée dans l'apparence (« place », et « siege » pour la souche) ;
+## les toutes premières parties portent le nom de leur classe, et le gardent.
 ## Au lancement du jeu, chaque partie est copiée dans user://secours/ (les cinq dernières copies sont gardées),
 ## une partie illisible est mise de côté au lieu d'être écrasée, et l'ancienne partie unique
 ## (user://sauvegarde.json) devient la partie de sa classe : copiée, jamais déplacée ni modifiée.
 
 const Apparence = preload("res://scripts/apparence.gd")
 const VERSION := 1
+const PLACES := 7    # autant de places que de classes : un même compte peut tenir tous les rôles
 const COPIES := 5    # copies de secours gardées par partie, la plus récente en « -1 »
 ## Le dossier de travail : user:// pour le jeu, un bac à sable pour les tests et les captures.
 static var racine := "user://"
@@ -17,8 +20,22 @@ static func _chemin(sous: String) -> String:
 	return ProjectSettings.globalize_path(racine + sous)
 
 
-static func fichier(classe: String) -> String:
-	return _chemin("parties/%s.json" % classe)
+static func fichier(place: String) -> String:
+	return _chemin("parties/%s.json" % place)
+
+
+## Le nom de fichier d'une partie : sa place, ou sa classe pour les toutes premières.
+static func place_de(donnees: Dictionary) -> String:
+	var app: Dictionary = donnees.get("apparence", {})
+	return str(app.get("place", app.get("classe", "aventurier")))
+
+
+## Une place encore libre pour une nouvelle partie (« partie_1 », « partie_2 »…).
+static func nouvelle_place() -> String:
+	var n := 1
+	while FileAccess.file_exists(fichier("partie_%d" % n)):
+		n += 1
+	return "partie_%d" % n
 
 
 ## Toutes les parties lisibles, la plus récente d'abord, chacune avec sa classe (« _classe »). Une partie d'une
@@ -34,7 +51,9 @@ static func parties() -> Array:
 		var d := _lire_fichier(dossier.path_join(f))
 		if d.is_empty():
 			continue
-		d["_classe"] = f.get_basename()
+		d["_classe"] = str(d.get("apparence", {}).get("classe", f.get_basename()))
+		d["_place"] = f.get_basename()
+		d["apparence"]["place"] = f.get_basename()    # rechargée puis sauvée, elle retourne dans son propre fichier
 		d["_trop_recente"] = int(d.get("version", 0)) > VERSION
 		l.append(d)
 	l.sort_custom(func(a, b): return str(a.get("date", "")) > str(b.get("date", "")))
@@ -50,12 +69,13 @@ static func lire(classe: String) -> Dictionary:
 static func ecrire(donnees: Dictionary) -> bool:
 	if muette:
 		return true
-	var chemin := fichier(str(donnees.get("apparence", {}).get("classe", "aventurier")))
+	var chemin := fichier(place_de(donnees))
 	if int(_lire_fichier(chemin).get("version", 0)) > VERSION:
 		return false    # une partie d'une version plus récente du jeu : on ne l'écrase pas
 	DirAccess.make_dir_recursive_absolute(chemin.get_base_dir())
 	var d := donnees.duplicate(true)
 	d.erase("_classe")
+	d.erase("_place")
 	d.erase("_trop_recente")
 	d["version"] = VERSION
 	d["date"] = Time.get_datetime_string_from_system()

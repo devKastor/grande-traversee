@@ -2,6 +2,7 @@ extends Control
 ## Menu de création de l'aventurier : nom, sexe, classe et apparence.
 
 signal termine(donnees: Dictionary)
+signal retour    # « Retour au feu » : on s'est trompé de souche, on revient sans rien créer
 
 const Apparence = preload("res://scripts/apparence.gd")
 const Apercu = preload("res://scripts/apercu.gd")
@@ -23,7 +24,7 @@ var champ_nom: LineEdit
 var apercu
 var role: Label
 ## Les classes qui ont déjà leur partie : une seule partie par classe, pour ne jamais en écraser une.
-var prises: Array = []
+var retour_possible := false    # ouverte depuis le feu de camp : le bouton Retour s'affiche
 
 
 func _ready() -> void:
@@ -82,16 +83,7 @@ func _ready() -> void:
 	col.add_child(ligne_nom)
 
 	col.add_child(_choix("Sexe", "sexe", Apparence.SEXES))
-	# Une partie par classe : les classes qui ont déjà la leur ne se choisissent pas (rien ne s'écrase).
-	var libres := Apparence.CLASSES.filter(func(c): return not prises.has(c[0]))
-	if not libres.is_empty() and prises.has(d["classe"]):
-		d["classe"] = libres[0][0]
-	col.add_child(_choix("Classe", "classe", libres if not libres.is_empty() else Apparence.CLASSES))
-	if not prises.is_empty():
-		var noms := Apparence.CLASSES.filter(func(c): return prises.has(c[0])).map(func(c): return c[1])
-		var deja := _texte("Une partie par classe. Déjà en route : %s." % ", ".join(PackedStringArray(noms)), 14)
-		deja.add_theme_color_override("font_color", Color("a8946c"))
-		col.add_child(deja)
+	col.add_child(_choix("Classe", "classe", Apparence.CLASSES))
 	col.add_child(_choix("Peau", "peau", Apparence.PEAUX))
 	col.add_child(_choix("Yeux", "yeux", Apparence.YEUX))
 	col.add_child(_choix("Coiffure", "coiffure", Apparence.COIFFURES))
@@ -107,7 +99,19 @@ func _ready() -> void:
 	partir.custom_minimum_size = Vector2(420, 48)
 	partir.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	partir.pressed.connect(_partir)
-	col.add_child(partir)
+	if retour_possible:
+		var bas := HBoxContainer.new()
+		bas.add_theme_constant_override("separation", 12)
+		var arriere := Button.new()
+		arriere.text = "Retour au feu"
+		arriere.add_theme_font_size_override("font_size", 18)
+		arriere.custom_minimum_size = Vector2(180, 48)
+		arriere.pressed.connect(func(): retour.emit())
+		bas.add_child(arriere)
+		bas.add_child(partir)
+		col.add_child(bas)
+	else:
+		col.add_child(partir)
 
 	var droite := PanelContainer.new()
 	rangee.add_child(droite)
@@ -212,8 +216,6 @@ func _afficher(cle: String) -> void:
 
 
 func _partir() -> void:
-	if prises.has(d["classe"]):
-		return    # cette classe a déjà sa partie : on ne l'écrase pas
 	if d["nom"].strip_edges() == "":
 		d["nom"] = "Voyageuse" if d["sexe"] == "femme" else "Voyageur"
 	termine.emit(d)

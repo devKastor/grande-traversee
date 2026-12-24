@@ -467,6 +467,13 @@ func _sauvegarde() -> void:
 	verifier(not S.ecrire({"apparence": {"nom": "X", "classe": "barde"}}) and S.lire("barde").is_empty(), "une partie d'une version plus récente n'est ni chargée ni écrasée")
 	verifier(S.parties().filter(func(p): return p["_trop_recente"]).size() == 1, "elle reste visible, marquée")
 	verifier(S.de_la_classe("archer") == "de l'archer" and S.de_la_classe("paladin") == "du paladin", "les phrases suivent la classe")
+	# Deux parties de la même classe, chacune à sa place (décision de l'auteur : le choix du joueur).
+	var p1: String = S.nouvelle_place()
+	verifier(S.ecrire({"apparence": {"nom": "Bo", "classe": "archer", "place": p1, "siege": 3}, "quetes": {"x": 1}}), "une deuxième archère s'écrit")
+	verifier(S.nouvelle_place() != p1 and int(S.lire(p1)["quetes"]["x"]) == 1 and S.lire("archer")["apparence"]["nom"] == "Lia",
+		"deux parties de la même classe, chacune dans son fichier")
+	var relue: Array = S.parties().filter(func(p): return p["_place"] == "paladin")
+	verifier(relue.size() == 1 and relue[0]["apparence"]["place"] == "paladin", "une ancienne partie garde son fichier quand on la recharge")
 	S.racine = "user://"
 	_vider(ProjectSettings.globalize_path(bac))
 

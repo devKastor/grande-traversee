@@ -1115,17 +1115,22 @@ func _accueil() -> void:
 		var m = Monde.new()
 		add_child(m)
 		m.preparer(partie["apparence"], partie))
-	feu.nouvelle.connect(func():
+	feu.nouvelle.connect(func(siege: int):
 		feu.queue_free()
-		_ouvrir_creation())
+		_ouvrir_creation(siege, true))
 	add_child(feu)
 
-func _ouvrir_creation() -> void:
+func _ouvrir_creation(siege := 0, depuis_le_feu := false) -> void:
 	var c = Creation.new()
-	c.prises = Sauvegarde.parties().map(func(p): return p["_classe"])    # une partie par classe : jamais d'écrasement
+	c.retour_possible = depuis_le_feu
 	c.termine.connect(func(d: Dictionary):
 		c.queue_free()
+		d["place"] = Sauvegarde.nouvelle_place()    # un fichier neuf : aucune partie n'est jamais écrasée
+		d["siege"] = siege
 		_lancer_monde(d))
+	c.retour.connect(func():
+		c.queue_free()
+		_accueil())
 	add_child(c)
 
 
