@@ -295,6 +295,28 @@ var _blessee = null
 func _terres_grises() -> void:
 	_gris = CanvasModulate.new()
 	add_child(_gris)
+	# Le halo de la Lampe de porteur : une lueur bleue autour de l'aventurier, quand il la porte.
+	var g := Gradient.new()
+	g.set_color(0, Color(0.42, 0.69, 1.0, 0.42))
+	g.set_color(1, Color(0.42, 0.69, 1.0, 0.0))
+	g.add_point(0.55, Color(0.42, 0.69, 1.0, 0.16))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 256
+	tex.height = 256
+	_halo_lampe = Sprite2D.new()
+	_halo_lampe.texture = tex
+	_halo_lampe.scale = Vector2(1.2, 0.9)
+	_halo_lampe.position = Vector2(0, 8)
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_halo_lampe.material = mat
+	_halo_lampe.show_behind_parent = true
+	_halo_lampe.visible = false
+	joueur.add_child(_halo_lampe)
 	var but := Vector2i(int(ile.W * 0.8), int(ile.H * 0.32))
 	for r in 30:
 		for k in 16:
@@ -316,6 +338,7 @@ func _terres_grises() -> void:
 
 
 var _borne4_vue := false
+var _halo_lampe: Sprite2D = null
 
 ## Le sentier de Tilda, sur la carte une fois la quête des bornes rendue : du camp aux trois bornes,
 ## puis à la quatrième quand elle est relevée.
@@ -349,6 +372,13 @@ func _vivre_terres_grises() -> void:
 		return
 	var n: Vector2 = joueur.position / Vector2(ile.W * ile.T, ile.H * ile.T)
 	var t := clampf((n.x - 0.5) / 0.3, 0.0, 1.0) * clampf((0.62 - n.y) / 0.3, 0.0, 1.0)
+	var lampe: bool = aventurier_etat.get("porte", {}).get("bijou", "") == "lampe_porteur"
+	if lampe and dedans == null:
+		t *= 0.55    # la lampe des porteurs fait reculer le gris autour de qui la porte
+		quetes["lampe_allumee"] = 1
+	if _halo_lampe:
+		_halo_lampe.visible = lampe and dedans == null
+		_halo_lampe.modulate.a = 0.85 + 0.15 * sin(Time.get_ticks_msec() / 400.0)
 	_gris.color = Color.WHITE if dedans != null else Color.WHITE.lerp(Color(0.66, 0.66, 0.72), t)
 	if dedans == null and int(quetes.get("bornes", 0)) == 1:
 		for k in 3:

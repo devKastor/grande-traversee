@@ -264,6 +264,8 @@ func _montrer(f: Dictionary) -> void:
 		_ligne("Craint : " + ", ".join(craint), Color("e08a6a"))
 	_ligne("Vit dans %s (%s), niveaux %d à %d." % [ZONES.get(f["zone"], f["zone"]), REGIONS.get(f.get("region", "hurlante"), ""),
 		f["niveaux"][0], f["niveaux"][1]], Style.PARCHEMIN)
+	if f.has("perdu") and etat.has("lampe_allumee") and _vue(f):
+		_ligne("Elle se tourne vers la lampe des porteurs, comme vers quelque chose qu'elle aurait perdu.", Color("9fc8ff"))
 	var texte := Label.new()
 	texte.text = f["texte"]
 	texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

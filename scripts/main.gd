@@ -333,6 +333,9 @@ func _ready() -> void:
 			m.quetes.merge({"bornes": 1, "bornes_relevees": 2, "borne1_relevee": 1, "borne2_relevee": 1})
 			if "--quatre" in args:     # la quête rendue : la quatrième borne, dans les fissures
 				m.quetes.merge({"bornes": 2, "bornes_relevees": 3, "seuil": 2}, true)
+			if "--lampe" in args:     # la Lampe de porteur au cou, la quatrième borne déjà relevée
+				m.quetes.merge({"bornes": 2, "bornes_relevees": 3, "borne4_relevee": 1, "hf_sous_le_seuil": 1}, true)
+				m.aventurier_etat["porte"] = {"bijou": "lampe_porteur"}
 			var b: String = "borne4" if "--quatre" in args else "borne3"
 			m.joueur.position = Vector2(m.ile.lieux[b]) * m.ile.T + Vector2(40, 20)
 			m._camera(true)
