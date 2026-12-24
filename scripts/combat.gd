@@ -33,6 +33,7 @@ var vue_actif
 var info_ennemi: Dictionary
 var info_actif: Dictionary
 var texte: RichTextLabel
+var _droite: VBoxContainer    # les boutons ; caché quand il n'y en a pas, pour que le texte prenne toute la largeur
 var actions: GridContainer
 var liste: VBoxContainer
 
@@ -170,6 +171,7 @@ func _interface() -> void:
 	var droite := VBoxContainer.new()
 	droite.custom_minimum_size.x = 780
 	rangee.add_child(droite)
+	_droite = droite
 	actions = GridContainer.new()
 	actions.columns = 4    # première rangée : les quatre attaques ; ensuite les actions
 	actions.add_theme_constant_override("h_separation", 8)
@@ -281,9 +283,11 @@ func _vider() -> void:
 		b.queue_free()
 	for b in liste.get_children():
 		b.queue_free()
+	_droite.visible = false
 
 
 func _bouton(parent: Control, txt: String, f: Callable, actif_ := true, icone := "") -> Button:
+	_droite.visible = true
 	var b := Button.new()
 	b.text = txt
 	b.disabled = not actif_
@@ -354,6 +358,7 @@ func _choisir_creature(force: bool) -> void:
 	grille.add_theme_constant_override("h_separation", 14)
 	grille.add_theme_constant_override("v_separation", 4)
 	liste.add_child(grille)
+	_droite.visible = true
 	var premier: Button = null
 	for c in equipe:
 		var cc: Dictionary = c
