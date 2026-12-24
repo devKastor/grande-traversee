@@ -229,6 +229,13 @@ func _ready() -> void:
 			for e in get_children():
 				if e.get("region") != null and is_instance_valid(e) and not e.is_queued_for_deletion():
 					print("REGION=", e.region, " POS=", e.joueur.position, " PNJ=", e.habitants.size())
+		if "--conseil" in args:
+			# Le conseil du Conclave après la Faille : la cinématique, puis l'état de la quête.
+			m.quetes["conseil"] = 2
+			m.quetes["conseil_scene"] = 1
+			m._fin_dialogue()
+			await get_tree().create_timer(9.0).timeout
+			print("CONSEIL SCENE=", m.quetes.get("conseil_scene"), " CINE=", m.combat != null)
 		if "--vol" in args:
 			# La marque de la Brèche : le vol la pose, le repentir l'efface.
 			m.quetes["vol"] = 1

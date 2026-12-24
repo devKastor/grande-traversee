@@ -107,6 +107,8 @@ const QUETES := [
 		"but": "Cueillir 4 algues des grèves sur le sable, au sud de Varech, pour Loïc.", "compte": "sac_algue_greve", "sur": 4},
 	{"id": "caverne", "titre": "Le cœur de l'hiver", "qui": "Hrolf", "region": "nordhal", "cap": "caverne",
 		"but": "Descendre dans la Caverne figée, au nord-est des glaces, et y affronter le froid de la Brèche qui s'éveille.", "compte": "caverne_givre_boss", "sur": 1},
+	{"id": "conseil", "titre": "Le récit de la Faille", "qui": "Hesper", "region": "conclave", "cap": "dais",
+		"but": "Porter au Conclave le récit de la Faille : Hesper et les Gardiens attendent au dais.", "compte": "conseil_tenu", "sur": 1},
 	{"id": "faille", "titre": "Les disparus de la Faille", "qui": "Garance", "region": "marches", "cap": "faille",
 		"but": "Descendre l'échelle des éclaireurs dans la Faille aux Disparus, au nord des marches, et trouver ce qui les a pris.", "compte": "faille_envers_boss", "sur": 1},
 	{"id": "maitrise_alchimie", "titre": "L'épreuve de l'encre", "qui": "Mirelle", "region": "azurea",

@@ -43,6 +43,7 @@ Garance: Sefa. Ivo. Vivants. Ils ne se souviennent de rien après l'échelle… 
 Garance: Et Aubert est descendu plus bas, tu dis ? Plus bas que la faille… Il n'y a pas de plus bas. Il ne devrait pas y en avoir.
 Garance: Prends ça. C'est la paie de trois éclaireurs. Ils seraient d'accord.
 set faille = 2
+set conseil = 1
 set pieces += 300
 set potions += 4
 Garance: Ce que tu as vu au seuil, il faut que le Conclave l'entende. Une fissure qui descend, ce n'est plus une fissure. C'est un chemin.

@@ -98,6 +98,38 @@ const HESPER := {"nom": "Hesper", "sexe": "femme", "classe": "pretre", "peau": "
 
 
 ## La fin du premier acte : la Doyenne s'incline, le feu du dais monte, Ovox paraît au Conclave.
+const SARKAN := {"nom": "Sarkan", "sexe": "homme", "classe": "paladin", "peau": "brown", "coiffure": "ch_rase", "cheveux": "black", "yeux": "yellow", "barbe": "barbe_courte", "tenue": "yellow", "style": "normale", "fantaisie": ""}
+const BROM := {"nom": "Brom", "sexe": "homme", "classe": "barbare", "peau": "light", "coiffure": "ch_courte", "cheveux": "gray", "yeux": "brown", "barbe": "barbe_hiver", "tenue": "gray", "style": "normale", "fantaisie": ""}
+const VAELLE := {"nom": "Vaëlle", "sexe": "femme", "classe": "mage", "peau": "light", "coiffure": "ch_longue_raie", "cheveux": "platinum", "yeux": "purple", "barbe": "", "tenue": "blue", "style": "normale", "fantaisie": "oreilles_elfiques"}
+
+
+## Le conseil du Conclave, après la Faille : les Gardiens entendent le récit de Garance.
+## La suite est annoncée (suivre Aubert sous le seuil) sans rien dire de ce qui a ouvert la Brèche.
+static func conseil(aventurier: Dictionary) -> Array:
+	var nom: String = aventurier["nom"]
+	return [
+		{"fond": ["0a0814", "1e1a2a"]},
+		{"etoiles": true},
+		{"acteur": "hesper", "apparence": HESPER, "x": 0.5, "dir": 2},
+		{"acteur": "sarkan", "apparence": SARKAN, "x": 0.3, "dir": 3},
+		{"acteur": "brom", "apparence": BROM, "x": 0.7, "dir": 1},
+		{"acteur": "vaelle", "apparence": VAELLE, "x": 0.82, "dir": 1},
+		{"acteur": "moi", "apparence": aventurier, "x": 0.16, "dir": 3},
+		{"jour": 1.0},
+		{"qui": "Hesper", "dit": "Garance a écrit. Deux éclaireurs vivants, une voix qui imite les morts, et des traces qui descendent sous le seuil."},
+		{"qui": "Brom", "dit": "Sous le seuil, il n'y a rien. Il n'y a jamais rien eu. C'est ce qu'on nous a appris au Nordhal."},
+		{"qui": "Vaëlle", "dit": "Les plus vieux livres d'Azuréa parlent d'un seuil, et de marches taillées dessous. Ils ne disent pas qui les a taillées."},
+		{"qui": "Sarkan", "dit": "Alors quelqu'un est descendu avant nous. Il y a très longtemps."},
+		{"qui": "Hesper", "dit": "Ou quelque chose est monté."},
+		{"dit": "Personne ne répond. Dehors, Iselde frappe la dalle d'un sabot, une fois, comme pour dire qu'elle a entendu."},
+		{"pause": 0.6},
+		{"qui": "Hesper", "dit": "%s, tu as ramené ceux qu'on croyait perdus. Le Conclave te demandera de descendre encore. Pas aujourd'hui." % nom},
+		{"qui": "Hesper", "dit": "Deviens plus fort. Remplis ton bestiaire. Quand le seuil s'ouvrira, il faudra plus qu'un seul voyageur."},
+		{"noir": 1.4},
+		{"dit": "La suite du voyage : sous le seuil, sur les traces d'Aubert."},
+	]
+
+
 static func acte1(aventurier: Dictionary) -> Array:
 	var nom: String = aventurier["nom"]
 	return [

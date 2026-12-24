@@ -1056,6 +1056,10 @@ func _fin_dialogue() -> void:
 	elif int(quetes.get("nord", 0)) == 1:
 		quetes["nord"] = 0
 		_voyager("nordhal" if region == "khazdur" else "khazdur")
+	elif int(quetes.get("conseil_scene", 0)) == 1:
+		quetes["conseil_scene"] = 0
+		await _cinematique(ScenesOvox.conseil(donnees), "aventure")
+		sauver()
 	elif int(quetes.get("breche", 0)) == 1:
 		quetes["breche"] = 0
 		_voyager("marches" if region == "conclave" else "conclave")

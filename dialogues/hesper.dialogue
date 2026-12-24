@@ -1,5 +1,7 @@
 # Hesper, Doyenne du Conclave, près du dais : ce qu'est le Conclave, les deux pierres sans Gardien.
 ~ debut
+[si conseil == 1] => conseil
+[si conseil == 2] => apres_conseil
 [si acte1 == 1] => fini
 [si ligue_annoncee == 1] => pret
 Hesper: Approche. Laisse-moi voir tes sceaux… Oui. Six peuples. C'est rare.
@@ -40,6 +42,24 @@ Hesper: Sarkan, avance. Que le désert parle le premier.
 ~ fini
 Hesper: Le feu se souvient de toi. Les six pierres aussi.
 Hesper: Les marches de la Brèche, au nord-est. Ovox l'a dit ; je n'en sais pas davantage. Personne n'y va, et personne n'en revient changé de la même façon.
+- Rejouer la Ligue. => ligue
+- Pourquoi deux pierres sans Gardien ? => vides
+- À plus tard. => FIN
+
+~ conseil
+Hesper: Garance m'a fait porter un mot par le dernier convoi. Mais je veux l'entendre de toi. Les Gardiens aussi.
+- Raconter la Faille. => conseil_tenir
+- Plus tard. => FIN
+
+~ conseil_tenir
+set conseil = 2
+set conseil_tenu = 1
+set conseil_scene = 1
+=> FIN
+
+~ apres_conseil
+Hesper: Les Gardiens veillent sur le seuil, à tour de rôle. Brom n'en dort plus. Vaëlle relit ses vieux livres.
+Hesper: Deviens plus fort, {nom}. Quand il faudra descendre, ce ne sera pas seul.
 - Rejouer la Ligue. => ligue
 - Pourquoi deux pierres sans Gardien ? => vides
 - À plus tard. => FIN
