@@ -18,7 +18,7 @@ Merci de vouloir aider ! Les idées sont les bienvenues, tant qu'elles servent l
 - **Une idée ?** Ouvre une *issue* : décris le besoin du joueur avant la solution.
 - **Du code ?** Prends une tâche de [`docs/FEUILLE-DE-ROUTE.md`](docs/FEUILLE-DE-ROUTE.md) ou une *issue*, puis propose une *pull request* petite et ciblée.
 - **De l'art ?** Seulement des images libres (CC0, CC-BY, CC-BY-SA, OGA-BY, GPL), avec leurs crédits dans `CREDITS-LPC.md`.
-- **Les tests** doivent passer avant une *pull request* : `godot --headless --path . -s tests/test_regles.gd`, puis `tests/test_dialogues.gd` et `tests/test_touches.gd` de la même façon.
+- **Les tests** doivent passer avant une *pull request* : `godot --headless --path . -s tests/test_regles.gd`, puis `tests/test_dialogues.gd` et `tests/test_touches.gd` de la même façon. Ils tournent aussi seuls sur GitHub, à chaque poussée et à chaque *pull request*.
 - **Godot 4.3**, GDScript. Le code et les commentaires sont en français ; l'anglais est accepté dans les échanges.
 - En envoyant une contribution, tu acceptes qu'elle soit publiée sous GPL-3.0 (code) ou sous la licence de l'image (art), et que les éléments d'univers deviennent partie de l'univers d'Héréga (voir `LICENSE-UNIVERS.md`).
 
@@ -42,6 +42,6 @@ Thanks for wanting to help! Ideas are welcome as long as they serve the game's d
 - **An idea?** Open an issue: describe the player's need before the solution.
 - **Code?** Pick a task from `docs/FEUILLE-DE-ROUTE.md` or an issue, and send a small, focused pull request.
 - **Art?** Free licenses only (CC0, CC-BY, CC-BY-SA, OGA-BY, GPL), credited in `CREDITS-LPC.md`.
-- **Tests** must pass before a pull request: `godot --headless --path . -s tests/test_regles.gd`, then `tests/test_dialogues.gd` and `tests/test_touches.gd` the same way.
+- **Tests** must pass before a pull request: `godot --headless --path . -s tests/test_regles.gd`, then `tests/test_dialogues.gd` and `tests/test_touches.gd` the same way. They also run on GitHub, on every push and pull request.
 - **Godot 4.3**, GDScript. Code and comments are in French; English is fine in discussions.
 - By contributing, you agree your work is published under GPL-3.0 (code) or the art's license, and that setting elements become part of the Héréga setting (see `LICENSE-UNIVERS.md`).

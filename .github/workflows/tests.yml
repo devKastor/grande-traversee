@@ -1,0 +1,33 @@
+# Les tests du jeu, sans écran, à chaque poussée et à chaque proposition (pull request).
+# Les mêmes commandes qu'en local : voir CONTRIBUTING.md.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Godot 4.3
+        run: |
+          curl -sSfL -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          mv Godot_v4.3-stable_linux.x86_64 godot
+          ./godot --version
+
+      - name: Import des images et des sons
+        run: ./godot --headless --path . --import
+
+      - name: Règles
+        run: ./godot --headless --path . -s tests/test_regles.gd
+
+      - name: Dialogues
+        run: ./godot --headless --path . -s tests/test_dialogues.gd
+
+      - name: Touches
+        run: ./godot --headless --path . -s tests/test_touches.gd
