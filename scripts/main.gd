@@ -412,6 +412,25 @@ func _ready() -> void:
 				await get_tree().create_timer(0.5).timeout
 				print("BETE=", m.quetes.get("puits_bete"), " LIBRE=", m._bete_puits == null, " SAUVAGES_PUITS=", m.sauvages.filter(func(c): return c.fiche["id"] == "scorbrase_defaite").size())
 			print("PUITS=", m.quetes.get("pierres_degagees"), " COMBAT=", m.combat != null, " PV=", m.equipe[0].get("pv"))
+		if "--halte" in args:     # Fadil arrive au relais et y fait halte ; l'aventurier l'attend près du feu
+			for i in 20:
+				await get_tree().process_frame
+			m._caravane_i = m._caravane.size() - 1.5
+			m._caravane_sens = 1.0
+			m.joueur.position = m._caravane[-1] + Vector2(-20, 110)
+			m._camera(true)
+			await get_tree().create_timer(2.0).timeout
+			var f = m.habitants.filter(func(h): return h.donnees["id"] == "fadil")[0]
+			m.joueur.position = f.position + Vector2(10, 36)
+			m._camera(true)
+			if "--conte" in args:
+				m.quetes["fadil_conte"] = 2
+			if "--raconte" in args:     # « Raconte. » vient d'être choisi : le conte s'ouvre comme une lecture
+				m.quetes["fadil_conte"] = 1
+				m._fin_dialogue()
+				await get_tree().create_timer(0.5).timeout
+				print("CONTE=", m.quetes.get("lu_conte_fadil"), " FC=", m.quetes.get("fadil_conte"))
+			print("HALTE=", m._halte > 0.0, " Q=", m.quetes.get("fadil_halte"))
 		if "--parler" in args:     # parler à un habitant, avec --tete <créature> en tête de l'équipe
 			for i in 10:
 				await get_tree().process_frame

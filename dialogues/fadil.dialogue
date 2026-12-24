@@ -1,5 +1,6 @@
 # Fadil, colporteur : il fait l'aller-retour sur la route du sel avec ses deux chameaux, et vend en chemin.
 ~ debut
+[si fadil_halte == 1] => halte
 [si tete_terre == 1] Fadil: {creature} et mes chameaux s'entendent bien : personne ne se presse.
 Fadil: Ho, Pistache ! Ho, Datte ! … Pardon, voyageur. Elles s'arrêtent quand elles veulent, pas quand je veux.
 Fadil: Fadil, colporteur. Du quai au relais, du relais au quai. Ce que le souk ne vend pas, je l'ai peut-être sur le dos d'une bosse.
@@ -15,4 +16,35 @@ Fadil: Regarde, touche, mais ne marchande pas trop : Datte n'aime pas les disput
 ~ route
 Fadil: La même route ? Jamais. Le sable change chaque nuit. Hier, il y avait une dune là où il y a un creux aujourd'hui.
 Fadil: Et puis, les gens. Les caravanes de Hamid, les mineurs de Dagna, les voyageurs comme toi. On ne s'ennuie pas sur la route du sel.
+=> FIN
+
+~ halte
+Fadil: Tiens, voyageur ! Tu m'as attendu jusqu'ici ? Assieds-toi. Pistache et Datte dorment déjà, regarde-les ronfler.
+[si fadil_conte >= 1] => halte_revu
+Fadil: Au relais, la nuit, chacun raconte une histoire. C'est la loi de la route. Tu veux celle du premier sel ?
+- Raconte. => conte
+[si !trace_sel] - On dit que tu as une carte de la route ? => carte
+- Une autre nuit. => FIN
+
+~ conte
+set fadil_conte = 1
+Fadil: Alors écoute bien, et ne m'interromps pas : à mon âge, on perd vite le fil.
+=> FIN
+
+~ halte_revu
+Fadil: Le feu tient bien, ce soir. Le vent dort aussi.
+- Montre-moi ta marchandise. => boutique
+[si !trace_sel] - On dit que tu as une carte de la route ? => carte
+- Bonne nuit, Fadil. => FIN
+
+~ carte
+Fadil: Ma carte ? Dessinée de ma main : chaque puits, chaque pierre, chaque endroit où Datte s'est couchée sans prévenir.
+Fadil: Vingt pièces, et elle est à toi. Je ne la vends qu'ici, au feu : sur la route, j'en ai besoin.
+[si pieces >= 20] - Marché conclu. => carte_achat
+- C'est trop pour moi. => FIN
+
+~ carte_achat
+set pieces += -20
+set trace_sel = 2
+Fadil: Voilà. Ne la mouille pas : l'encre de seiche coule comme une rivière. Enfin… comme une rivière d'ailleurs.
 => FIN

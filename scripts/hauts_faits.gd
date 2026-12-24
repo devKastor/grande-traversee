@@ -10,7 +10,7 @@ const ZONES := {"hurlante": "La Hurlante", "sablerive": "Sablerive", "nefra": "N
 	"elenwe": "Elenwë", "khazdur": "Khazdur", "azurea": "Azuréa", "nordhal": "le Nordhal",
 	"septmers": "les Sept Mers", "conclave": "le Conclave", "marches": "les marches de la Brèche"}
 ## Les objets à lire de chaque zone (leurs id, comme dans donnees/lectures.json).
-const LECTURES_ZONE := {"hurlante": ["carte_exil", "registre_familles", "registre_aveux"], "sablerive": ["livre_caravane"],
+const LECTURES_ZONE := {"hurlante": ["carte_exil", "registre_familles", "registre_aveux"], "sablerive": ["livre_caravane", "conte_fadil"],
 	"elenwe": ["cernes_aieul"], "khazdur": ["enclume_ancetres"], "azurea": ["metier_fil"], "nordhal": ["boucliers"],
 	"septmers": ["carte_marine", "cloche_tempetes"], "conclave": ["six_pierres"], "marches": ["liste_disparus", "croquis_tilda", "plans_merrick", "frise_porteurs", "borne_quatre"]}
 ## Le titre que donne chaque zone complétée.

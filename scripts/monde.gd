@@ -345,12 +345,16 @@ var _borne4_vue := false
 var _caravane: Array = []          # le chemin (points) de la route du sel, calculé une fois
 var _caravane_i := 0.0             # où en est Fadil sur ce chemin
 var _caravane_sens := 1.0
+const HALTE_SECONDES := 45.0      # « une nuit » au relais du désert, à l'échelle du jeu
+var _halte := 0.0                 # secondes de halte qui restent à Fadil
+var _feu_halte: Node2D = null
 var _chameaux: Array = []
 
 
 ## Le chemin de la route du sel, d'étape en étape, en contournant les maisons (A* sur la carte).
 func _preparer_caravane() -> void:
 	var fadil = habitants.filter(func(h): return h.donnees["id"] == "fadil")
+	quetes["fadil_halte"] = 0    # une halte ne survit pas à un départ : Fadil reprend la route au retour
 	if region != "sablerive" or fadil.is_empty():
 		return
 	var g := AStarGrid2D.new()
@@ -393,9 +397,17 @@ func _vivre_caravane(delta: float) -> void:
 	var fadil = habitants.filter(func(h): return h.donnees["id"] == "fadil")[0]
 	fadil.pause = 1.0    # sa propre flânerie est suspendue : c'est la route qui le mène
 	var arret: bool = fadil.occupe or dialogue.visible or joueur.position.distance_to(fadil.position) < 70.0
-	if not arret:
+	if _halte > 0.0:    # la nuit au relais : on ne repart qu'à la fin, et pas au milieu d'une histoire
+		arret = true
+		if not dialogue.visible:
+			_halte -= delta
+			if _halte <= 0.0:
+				_fin_halte()
+	elif not arret:
 		_caravane_i += _caravane_sens * delta * 1.1    # environ une case par seconde : un pas de chameau
 		if _caravane_i >= _caravane.size() - 1 or _caravane_i <= 0.0:
+			if _caravane_i >= _caravane.size() - 1:
+				_debut_halte(fadil)    # au bout de la route du sel, le relais : Fadil y passe la nuit
 			_caravane_sens = -_caravane_sens
 			_caravane_i = clampf(_caravane_i, 0.0, _caravane.size() - 1.0)
 	var avant: Vector2 = fadil.position
@@ -414,6 +426,49 @@ func _vivre_caravane(delta: float) -> void:
 			c.flip_h = p.x < c.position.x    # l'image regarde à droite : on la retourne quand la caravane va vers l'ouest
 		c.position = p
 		c.z_index = int(p.y) - int(fadil.position.y)    # tri simple : les chameaux restent derrière ou devant selon la hauteur
+
+
+## Fadil arrive au relais : il allume un feu, et qui l'attend là entend une histoire de la route.
+func _debut_halte(fadil) -> void:
+	_halte = HALTE_SECONDES
+	quetes["fadil_halte"] = 1
+	_feu_halte = Node2D.new()
+	_feu_halte.position = fadil.position + Vector2(-54, 14)
+	var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tuiles/nordhal_feu.png"))
+	var s := Sprite2D.new()
+	s.texture = ImageTexture.create_from_image(img)
+	s.offset = Vector2(0, -img.get_height() / 2.0 + 4)
+	s.scale = Vector2(0.5, 0.5)    # un feu de colporteur, pas le grand feu des Nordhal
+	_feu_halte.add_child(s)
+	var lueur := Sprite2D.new()
+	var g := GradientTexture2D.new()
+	g.fill = GradientTexture2D.FILL_RADIAL
+	g.fill_from = Vector2(0.5, 0.5)
+	g.fill_to = Vector2(0.5, 0.0)
+	g.gradient = Gradient.new()
+	g.gradient.set_color(0, Color(1.0, 0.65, 0.25, 0.5))
+	g.gradient.set_color(1, Color(1.0, 0.45, 0.1, 0.0))
+	g.width = 128
+	g.height = 96
+	lueur.texture = g
+	lueur.position = Vector2(0, -6)
+	lueur.material = CanvasItemMaterial.new()
+	lueur.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_feu_halte.add_child(lueur)
+	var tw := _feu_halte.create_tween().set_loops()
+	tw.tween_property(lueur, "modulate:a", 0.6, 0.3)
+	tw.tween_property(lueur, "modulate:a", 1.0, 0.4)
+	entites.add_child(_feu_halte)
+	if dedans == null and joueur.position.distance_to(fadil.position) < 360.0:
+		hud.dire("Fadil fait halte au relais pour la nuit. Il allume un feu ; les chameaux se couchent.", "lieu")
+
+
+func _fin_halte() -> void:
+	_halte = 0.0
+	quetes["fadil_halte"] = 0
+	if _feu_halte != null:
+		_feu_halte.queue_free()
+		_feu_halte = null
 
 
 func _point_caravane(i: float) -> Vector2:
@@ -1448,7 +1503,7 @@ func _lire(l: Array) -> void:
 	if not quetes.has("lu_" + str(l[2])):
 		quetes["lu_" + str(l[2])] = 1
 		quetes["lectures"] = int(quetes.get("lectures", 0)) + 1
-	dialogue.ouvrir({"id": "lire_" + str(l[2]), "nom": str(l[3]), "role": "à examiner", "apparence": donnees,
+	dialogue.ouvrir({"id": "lire_" + str(l[2]), "nom": str(l[3]), "role": "une histoire au coin du feu" if str(l[2]).begins_with("conte_") else "à examiner", "apparence": donnees,
 		"salut": ""}, donnees, quetes)
 
 
@@ -1489,6 +1544,9 @@ func _fin_dialogue() -> void:
 		_ouvrir_atelier(quel)
 	if int(quetes.get("forge", 0)) == 2 and int(_avant_dialogue.get("forge", 0)) == 1:
 		_batir_forge()
+	if int(quetes.get("fadil_conte", 0)) == 1:    # Fadil commence son histoire : on l'écoute comme on lit
+		quetes["fadil_conte"] = 2
+		_lire.call_deferred([0, 0, "conte_fadil", "Le conte du sel"])
 	if int(quetes.get("puits_sec", 0)) == 2 and int(_avant_dialogue.get("puits_sec", 0)) == 1:
 		_poser_puits()
 		hud.dire("La nuit suivante, les garçons de Hamid creusent la rigole. L'eau revient au relais du désert.", "lieu")
@@ -1609,7 +1667,8 @@ func _page_routes() -> String:
 		for cle in str(r[4]).split("|"):
 			su = su or int(quetes.get(cle, 0)) >= int(r[5])
 		if su:
-			connues += "[b][color=#e8c27a]%s[/color][/b] — %s\nAppris de %s. Relie %s.\n\n" % [r[0], r[1], r[2], r[3]]
+			var de: String = "Fadil, le colporteur (sa carte, achetée à la halte)" if r[4] == "trace_sel" and int(quetes.get("trace_sel", 0)) == 2 else r[2]
+			connues += "[b][color=#e8c27a]%s[/color][/b] — %s\nAppris de %s. Relie %s.\n\n" % [r[0], r[1], de, r[3]]
 		else:
 			a_trouver += "[color=#9a8f78]? %s — %s[/color]\n" % [r[1], r[6]]
 	var t := "Les sentiers appris paraissent en pointillés clairs sur la carte (M).\n\n"
