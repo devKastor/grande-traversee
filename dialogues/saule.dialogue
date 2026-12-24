@@ -59,3 +59,12 @@ Saule: Mais la fente reste. La ronce n'était qu'une bouche. Ce qui avait soif, 
 
 ~ fini
 Saule: L'Aïeul dort mieux. Moi aussi. Mais j'écoute toujours, la nuit.
+[si filet_lucioles == 0] - Les lucioles de la Sylve, la nuit... on peut en garder ? => filet
+- À bientôt, Saule. => FIN
+
+~ filet
+Saule: En garder ? On ne garde pas une luciole. On l'emprunte.
+Saule: Tiens : mon filet de crin, et un bocal à la bouche large. Une nuit, sous la Sylve, laisse l'essaim venir à toi. Ne cours pas, reste immobile : elles entrent d'elles-mêmes.
+Saule: Au matin, elles dorment dans le verre. Le soir, elles se réveillent et t'éclairent, où que tu sois. Le jour où tu voudras les relâcher, fais-le ici.
+set filet_lucioles = 1
+=> FIN

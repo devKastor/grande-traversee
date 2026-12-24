@@ -2258,6 +2258,8 @@ func _process(_delta: float) -> void:
 		_jour_et_nuit(_delta)
 		if region == "septmers":
 			_vivre_maree()
+		if region == "elenwe":
+			_remplir_bocal(_delta)
 		if is_instance_valid(_lucioles):
 			_lucioles.position = joueur.position
 	elif region == "sablerive":
@@ -3699,6 +3701,8 @@ func _souk_de_nuit(oui: bool) -> void:
 			sauvages.erase(n)
 			n.queue_free()
 	_souk_nuit.clear()
+	if oui and int(quetes.get("bocal_lucioles", 0)) >= 1:
+		_lumiere_bocal()
 	if not oui:
 		_fin_veillee_ranch()
 	if oui and region == "hurlante":
@@ -4452,6 +4456,47 @@ func _poser_pousse() -> void:
 	_pousse = _sprite_tuile("arbre_exiles" if grand else "pousse_exiles")
 	_pousse.position = _pres_libre("vieil_arbre", -3, 1)
 	entites.add_child(_pousse)
+
+
+# ------------------------------------------------------------------ Le bocal de lucioles
+
+## Avec le filet de Saule, une nuit sous la Sylve, immobile dans l'essaim : le bocal se remplit.
+## Ensuite, chaque nuit et partout, une petite lumière suit le héros (elle éclaire, rien de plus).
+var _bocal_t := 0.0
+var _bocal_pos := Vector2.ZERO
+
+
+func _remplir_bocal(delta: float) -> void:
+	if int(quetes.get("filet_lucioles", 0)) < 1 or int(quetes.get("bocal_lucioles", 0)) >= 1 \
+			or not est_nuit() or dedans != null or combat != null or dialogue.visible:
+		_bocal_t = 0.0
+		return
+	if joueur.position.distance_to(_bocal_pos) > 2.0:    # elles n'entrent que si l'on ne bouge plus
+		_bocal_pos = joueur.position
+		_bocal_t = 0.0
+		return
+	_bocal_t += delta
+	if _bocal_t < 5.0:
+		return
+	quetes["bocal_lucioles"] = 1
+	_lumiere_bocal()
+	Style.jouer("quete", -4.0)
+	hud.dire("Les lucioles entrent une à une dans le bocal. Il luit doucement contre ta hanche.", "veilleuse")
+	sauver()
+
+
+func _lumiere_bocal() -> void:
+	var l := PointLight2D.new()
+	l.texture = _texture_halo()
+	l.texture_scale = 0.8
+	l.color = Color(0.85, 1.0, 0.55)
+	l.energy = 0.9
+	l.position = Vector2(8, -6)    # à la hanche
+	joueur.add_child(l)
+	_souk_nuit.append(l)
+	var tw := l.create_tween().set_loops()    # le bocal respire, comme les lucioles dedans
+	tw.tween_property(l, "energy", 0.65, 1.4).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(l, "energy", 0.95, 1.4).set_trans(Tween.TRANS_SINE)
 
 
 # ------------------------------------------------------------------ La veillée du ranch

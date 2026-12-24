@@ -289,12 +289,18 @@ func _ready() -> void:
 				await get_tree().process_frame
 			m.joueur.position = m._feu_ranch.position + Vector2(-60, 30)
 			print("VEILLEE betes=", m._ranch_betes.size(), " dite=", m._veillee_dite)
+		if "--bocal" in args:     # le filet de Saule : on reste immobile la nuit sous la Sylve, le bocal se remplit
+			m.quetes["filet_lucioles"] = 1
 		if "--souk-nuit" in args:     # la nuit tombe d'office : lanternes, Nassim, Yara, lanternelles
 			m._horloge = m.JOUR_SECONDES + 5.0
 			m._cycle_nuit = true
 			m._souk_nuit_voulu = true
 			m._nuit(true, 0.1)
 			m._souk_de_nuit(true)
+			if "--bocal" in args:
+				for i in 400:
+					m._remplir_bocal(0.016)
+				print("BOCAL ", m.quetes.get("bocal_lucioles", 0))
 			print("NUIT ", m.region, " objets=", m._souk_nuit.size(), " ", m._souk_nuit.map(func(n): return n.position if n is Node2D else null))
 		if "--maree" in args:     # la marée basse : le héros sur la grève, près de la barque
 			print("MAREE flaques=", m._flaques.size(), " coffre=", m._coffre_barque != null)
