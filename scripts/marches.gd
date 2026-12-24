@@ -43,7 +43,7 @@ func _terrain(graine: int) -> void:
 			if y < H * 0.36 + b * 10.0:
 				# Les fissures : le sol défait domine, la terre cendrée entre les failles.
 				z = Zone.FISSURES
-				s = Sol.TERRE_ARIDE if f < 0.6 else Sol.ROCHE
+				s = Sol.TERRE_ARIDE    # pas de roche ici : une case de roche seule se dessine comme un pilier de falaise sombre
 			else:
 				# Les terres grises : herbe morte, terre cendrée, quelques taches défaites.
 				z = Zone.TERRES_GRISES
