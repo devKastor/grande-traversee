@@ -104,6 +104,9 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 75. Ménage des tests : quatre erreurs « 'eau' » s'affichent pendant `tests/test_regles.gd` (un élément qui n'existe plus) ; les trouver et les corriger, pour que les tests tournent sans aucune erreur.
 - [x] 76. Le Grand Hall du Nordhal sur mesure : le long feu au milieu, les trophées de la Grande Chasse aux murs, les boucliers des familles, les bancs des Guerriers.
 - [x] 77. Le Grand Hall de Khazdur et la Tour d'Azur sur mesure : l'enclume des ancêtres et les runes de la forge chez les Nains ; les rayonnages de grimoires et le métier du Fil chez les Arcanistes.
+- [ ] 78. La Halle des Exilés, à Ambiosse, sur mesure (la toute première pièce que voit le joueur) : la carte de l'exil depuis l'Illgarde, la grande table commune, les bannières des familles exilées, le foyer.
+- [ ] 79. Le caravansérail (Sablerive et Néfra) et le Grand Arbre d'Elenwë sur mesure : tapis, coussins et jarres des caravanes ; la salle creusée dans le tronc, les racines aux murs, les lanternes de la Sylve.
+- [ ] 80. Des objets à examiner dans les pièces : une lettre, un livre, un trophée racontent un morceau du lore quand on s'en approche (comme le sac de l'éclaireur, mais à l'intérieur), deux ou trois par région.
 
 ## Journal
 - 2026-12-22 : feuille créée. État : île LPC, création de perso, 6 PNJ (IA locale), carte.
