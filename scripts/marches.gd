@@ -7,6 +7,7 @@ extends "res://scripts/ile.gd"
 
 var _abords: Array = []
 var _bornes: Array = []
+var _borne4 := Vector2i.ZERO
 var bastion := false    # le chantier de Merrick est fini : la palissade est fermée, l'atelier debout
 
 
@@ -111,6 +112,14 @@ func _ambiosse() -> void:
 		batiments.append(["sprite", p.x, p.y - 1, "borne_ancienne", 1, 2])
 		_abords.append(Rect2i(p.x - 2, p.y - 2, 5, 5))
 		_bornes.append(p)
+	# La quatrième, plus au nord, dans les fissures : seul le croquis complété de Tilda la signale.
+	_borne4 = Vector2i(int(W * 0.78), int(H * 0.2))
+	for y in range(_borne4.y - 2, _borne4.y + 3):
+		for x in range(_borne4.x - 2, _borne4.x + 3):
+			_poser(x, y, Sol.TERRE_ARIDE, Zone.FISSURES)
+	_occuper(_borne4.x, _borne4.y, 1, 1)
+	batiments.append(["sprite", _borne4.x, _borne4.y - 1, "borne_ancienne", 1, 2])
+	_abords.append(Rect2i(_borne4.x - 2, _borne4.y - 2, 5, 5))
 	# Les fissures : de plus en plus serrées vers le nord. Elles bloquent le passage.
 	var rf := RandomNumberGenerator.new()
 	rf.seed = 777
@@ -142,6 +151,7 @@ func _ambiosse() -> void:
 		"terres": Vector2i(int(W * 0.3), int(H * 0.55)), "fissures": Vector2i(vx, int(H * 0.22)), "faille": Vector2i(faille.x + 2, faille.y + 2)}
 	for k in _bornes.size():
 		lieux["borne%d" % (k + 1)] = _bornes[k] + Vector2i(0, 1)
+	lieux["borne4"] = _borne4 + Vector2i(0, 1)
 	if bastion:
 		lieux["seuil"] = Vector2i(vx, vy - 13)
 		lieux["infirmerie"] = Vector2i(vx + 6, vy + 6)

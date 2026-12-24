@@ -82,6 +82,8 @@ const PIECES := {
 		"La cape grise des éclaireurs du Conclave. Elle sent la cendre et le vent des marches ; on la porte pour ceux qui ne l'ont plus."],
 	"anneau_echo": ["Anneau de l'écho", "bijou", {"attaque": 4, "vitesse": 3}, "Faille aux Disparus",
 		"Une perle noire sertie d'argent terni. Parfois, elle murmure ; ce n'est jamais ta voix."],
+	"lampe_porteur": ["Lampe de porteur", "bijou", {"defense": 3, "vitesse": 3, "pv_max": 8}, "les fissures",
+		"Une lampe des anciens porteurs, trouvée sous la quatrième borne. Vide d'huile, elle garde pourtant une lueur bleue."],
 	"broche_aubert": ["Broche d'Aubert", "bijou", {"attaque": 5, "defense": 5, "pv_max": 10}, "le Seuil",
 		"La broche d'un éclaireur revenu d'en bas. Aubert te l'a donnée sans un mot ; elle est froide, et elle te rassure."],
 	"lame_seuil": ["Lame du seuil", "arme", {"attaque": 15, "vitesse": 2}, "Faille aux Disparus",

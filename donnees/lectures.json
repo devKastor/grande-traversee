@@ -112,5 +112,13 @@
    "frise_porteurs",
    "La frise des porteurs de lampe"
   ]
+ ],
+ "dehors": [
+  [
+   0,
+   0,
+   "borne_quatre",
+   "La quatrième borne"
+  ]
  ]
 }

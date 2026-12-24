@@ -319,10 +319,13 @@ func _ready() -> void:
 				await get_tree().process_frame
 			m._repit = 9999.0
 			m.quetes.merge({"bornes": 1, "bornes_relevees": 2, "borne1_relevee": 1, "borne2_relevee": 1})
-			m.joueur.position = Vector2(m.ile.lieux["borne3"]) * m.ile.T + Vector2(40, 20)
+			if "--quatre" in args:     # la quête rendue : la quatrième borne, dans les fissures
+				m.quetes.merge({"bornes": 2, "bornes_relevees": 3, "seuil": 2}, true)
+			var b: String = "borne4" if "--quatre" in args else "borne3"
+			m.joueur.position = Vector2(m.ile.lieux[b]) * m.ile.T + Vector2(40, 20)
 			m._camera(true)
 			await get_tree().create_timer(1.5).timeout
-			print("BORNES=", m.quetes.get("bornes_relevees"))
+			print("BORNES=", m.quetes.get("bornes_relevees"), " B4=", m.quetes.get("borne4_relevee"), " EQ=", m.aventurier_etat.get("equipements"))
 		if "--parler" in args:     # parler à un habitant, avec --tete <créature> en tête de l'équipe
 			for i in 10:
 				await get_tree().process_frame

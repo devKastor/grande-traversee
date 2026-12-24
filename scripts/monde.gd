@@ -314,6 +314,20 @@ func _terres_grises() -> void:
 				return
 
 
+var _borne4_vue := false
+
+## La quatrième borne (signalée par le croquis de Tilda) : une inscription de porteur de lampe, et la
+## cache creusée dessous.
+func _relever_borne4() -> void:
+	quetes["borne4_relevee"] = 1
+	quetes["pieces"] = int(quetes.get("pieces", 0)) + 60
+	Equipement.ajouter(aventurier_etat, "lampe_porteur")
+	Style.jouer("ramasser", -4.0)
+	_lire([0, 0, "borne_quatre", "La quatrième borne"])
+	hud.dire("Sous la borne, une cache : 60 pièces et une Lampe de porteur.", "piece")
+	sauver()
+
+
 func _vivre_terres_grises() -> void:
 	if _gris == null:
 		return
@@ -330,6 +344,13 @@ func _vivre_terres_grises() -> void:
 				quetes["bornes_relevees"] = int(quetes.get("bornes_relevees", 0)) + 1
 				Style.jouer("quete", -6.0)
 				hud.dire("Borne relevée (%d/3) : une lampe bleue gravée, à moitié effacée, et un chiffre que Tilda saura lire." % quetes["bornes_relevees"], "journal")
+	if dedans == null and ile.lieux.has("borne4") and not quetes.has("borne4_relevee") \
+			and joueur.position.distance_to(Vector2(ile.lieux["borne4"]) * ile.T + Vector2(16, 0)) < 56.0:
+		if int(quetes.get("bornes", 0)) >= 2:
+			_relever_borne4()
+		elif not _borne4_vue:
+			_borne4_vue = true
+			hud.dire("Une pierre levée, rongée par la lueur. Sans plan, impossible d'y voir autre chose qu'une pierre.", "lieu")
 	if _blessee == null or dedans != null:
 		return
 	var d: float = _blessee.position.distance_to(joueur.position)

@@ -68,7 +68,11 @@ func _ready() -> void:
 	# la police par défaut, plus lisible en petit (en pixel, un 5 ressemble à un S).
 	var police := FontFile.new()
 	if police.load_dynamic_font(ProjectSettings.globalize_path("res://assets/polices/PixelifySans.ttf")) == OK:
-		police_titre = police
+		# Sans ligatures : le « fi » de Pixelify se dessine comme un A (« fissures » lu « Assures »).
+		var sans_lig := FontVariation.new()
+		sans_lig.base_font = police
+		sans_lig.opentype_features = {TextServerManager.get_primary_interface().name_to_tag("liga"): 0}
+		police_titre = sans_lig
 	# Curseur : une épée ; dorée au-dessus de ce qui se clique.
 	var epee := icone("curseur")
 	if epee:

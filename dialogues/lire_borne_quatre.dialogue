@@ -1,0 +1,8 @@
+# La quatrième borne, dans les fissures : la dernière du compte à rebours, et une inscription de porteur de lampe.
+~ debut
+La quatrième borne: Pas de chiffre sur celle-ci. À la place, une lampe gravée, plus grande que les autres, flamme vers le bas.
+La quatrième borne: Dessous, la même écriture que la frise du Seuil. Un porteur l'a taillée vite, les traits sont mal finis.
+La quatrième borne: Quelques mots se devinent : « … ici la dernière … qui descend porte la lampe … qui remonte la rend … ».
+[si seuil == 2] La quatrième borne: Tu penses à la porte inachevée, au fond du Seuil. Ceux qui l'ont taillée comptaient revenir.
+La quatrième borne: Au pied de la pierre, la terre sonne creux.
+=> FIN
