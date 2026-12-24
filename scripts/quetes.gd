@@ -26,7 +26,7 @@ const QUETES := [
 	{"id": "cueillette", "titre": "Premières cueillettes", "qui": "Nadia", "region": "sablerive", "noeud": "herbo",
 		"but": "Cueillir 5 plantes avec la serpe (fleur de sel sur la grève, armoise dans les dunes).", "compte": "plantes_cueillies", "sur": 5},
 	{"id": "forge", "titre": "La forge de Kadir", "qui": "Oumar", "region": "sablerive",
-		"but": "Rapporter à Oumar 4 fers des Dents Rouges et 3 branches de lande de La Hurlante.", "compte": "sac_fer", "sur": 4},
+		"but": "Rapporter à Oumar 4 fers des Dents Rouges et 3 branches de lande de La Hurlante. Pour piocher, Dagna t'apprend, au pied des Dents Rouges, à l'ouest.", "compte": "sac_fer", "sur": 4},
 	{"id": "fioles", "titre": "Des fioles pour Ilyas", "qui": "Ilyas", "region": "sablerive",
 		"but": "Souffler 3 fioles à la forge (obsidienne du volcan et fleur de sel).", "compte": "sac_fiole", "sur": 3},
 	{"id": "filons", "titre": "Premiers filons", "qui": "Dagna", "region": "sablerive", "noeud": "minage",

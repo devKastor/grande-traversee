@@ -663,6 +663,15 @@ func _cible(q: Dictionary) -> Vector2:
 			for o in objets:
 				if is_instance_valid(o) and o.compteur == compteur and joueur.position.distance_to(o.position) < joueur.position.distance_to(meilleur):
 					meilleur = o.position
+		"forge" when region == "sablerive":
+			# Le fer d'abord : sans pioche, on mène à Dagna ; ensuite, au filon de fer prêt le plus proche.
+			if Metiers.rang(quetes, "minage") < 1:
+				for h in habitants:
+					if h.donnees["nom"] == "Dagna":
+						return h.position + Vector2(0, 30)
+			for r in recoltes:
+				if r.def[0] == "fer" and r.pret() and joueur.position.distance_to(r.position) < joueur.position.distance_to(meilleur):
+					meilleur = r.position
 		_ when q.has("def") and q["def"].get("region", region) != region:
 			return Vector2.INF
 		_ when q.has("def") and q["def"].has("noeud"):

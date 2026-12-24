@@ -589,6 +589,12 @@ func _ready() -> void:
 			await get_tree().process_frame
 		m._repit = 9999.0
 		m.quetes.merge({"tuto_fait": 1, "bois": 1, "mousses": 1, "carte": 1}, true)
+		if "--forge" in args:     # la forge de Kadir suivie : vers Dagna sans pioche, puis vers le fer
+			m.quetes.merge({"forge": 1, "suivie": "forge"}, true)
+			print("SANS_PIOCHE=", m._cible(m._quete_suivie()) / 32.0, " DAGNA=", m.ile.lieux.get("dents_rouges"))
+			m.quetes["minage_rang"] = 1
+			print("AVEC_PIOCHE=", m._cible(m._quete_suivie()) / 32.0)
+			m.quetes.erase("minage_rang")
 		if "--auto" in args:
 			m._basculer_auto()
 			await get_tree().create_timer(6.0).timeout
