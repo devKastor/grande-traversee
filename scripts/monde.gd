@@ -60,6 +60,8 @@ var _retour := Vector2.ZERO    # où ressortir
 var _portes: Array = []        # {n, genre, px, qui, nom}
 var _porte_proche: Dictionary = {}
 var _pres_coffre := false
+var _lecture: Array = []        # l'objet à lire tout près, dans une pièce : [x, y, id, nom]
+var _lectures := {}             # donnees/lectures.json : les objets à lire, par genre de pièce
 var _salle := -1               # la salle du donjon où l'on se trouve (-1 : pas dans un donjon)
 var gardiens: Array = []       # les gardiens de cette salle
 var _grille: Sprite2D = null
@@ -855,6 +857,8 @@ func _indice() -> String:
 	if dedans != null:
 		if _pres_coffre:
 			return Touches.texte("{parler} : ouvrir le coffre" + ("" if _salle >= 0 else " du voyageur"))
+		if not _lecture.is_empty():
+			return Touches.texte("{parler} : examiner — %s") % _lecture[3]
 		if _salle >= 0:
 			if not gardiens.is_empty():
 				return "Les gardiens barrent le passage. Le seuil, en bas, ramène à l'air libre"
@@ -1010,6 +1014,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_recolter(_recolte_proche)
 		elif dedans != null and _pres_coffre and not hud.ouvert():
 			_fouiller()
+		elif dedans != null and not _lecture.is_empty() and not hud.ouvert():
+			_lire(_lecture)
 		elif dedans == null and not _porte_proche.is_empty() and not hud.ouvert() and combat == null:
 			_entrer(_porte_proche)
 		elif _arbre_proche.x >= 0 and not hud.ouvert() and combat == null and _coupe <= 0.0:
@@ -1023,6 +1029,18 @@ func parler(h) -> void:
 	hud.indice.text = ""
 	_avant_dialogue = quetes.duplicate()
 	dialogue.ouvrir(h.donnees, donnees, quetes)
+
+
+## Lire un objet dans une pièce : le panneau de dialogue montre son texte (dialogues/lire_<id>.dialogue).
+func _lire(l: Array) -> void:
+	joueur.bloque = true
+	hud.indice.text = ""
+	_avant_dialogue = quetes.duplicate()
+	if not quetes.has("lu_" + str(l[2])):
+		quetes["lu_" + str(l[2])] = 1
+		quetes["lectures"] = int(quetes.get("lectures", 0)) + 1
+	dialogue.ouvrir({"id": "lire_" + str(l[2]), "nom": str(l[3]), "role": "à examiner", "apparence": donnees,
+		"salut": ""}, donnees, quetes)
 
 
 func _fin_dialogue() -> void:
@@ -1419,6 +1437,13 @@ func _vivre_dedans() -> void:
 	var cle := "coffre_%s_%d" % [region, _porte_active["n"]]
 	_pres_coffre = proche == null and dedans.coffre.x >= 0 and not quetes.has(cle) \
 		and joueur.position.distance_to(dedans.case_px(dedans.coffre)) < 48.0
+	_lecture = []
+	if proche == null and not _pres_coffre:
+		if _lectures.is_empty():
+			_lectures = JSON.parse_string(FileAccess.get_file_as_string("res://donnees/lectures.json"))
+		for l in _lectures.get(_porte_active.get("genre", ""), []):
+			if joueur.position.distance_to(dedans.case_px(Vector2i(int(l[0]), int(l[1])))) < 52.0:
+				_lecture = l
 	if not dialogue.visible:
 		hud.indice.text = "" if hud.ouvert() else _indice()
 

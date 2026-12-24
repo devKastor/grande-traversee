@@ -120,6 +120,15 @@ func _ready() -> void:
 			for i in 20:
 				await get_tree().process_frame
 			print("PORTES=", m._portes.size(), " DEDANS=", m._porte_active["nom"], " COFFRE=", m.dedans.coffre)
+			if "--lire" in args:
+				# S'approche du premier objet à lire de la pièce et l'examine.
+				var ls: Array = JSON.parse_string(FileAccess.get_file_as_string("res://donnees/lectures.json")).get(m._porte_active["genre"], [])
+				if not ls.is_empty():
+					m.joueur.position = m.dedans.case_px(Vector2i(int(ls[0][0]), int(ls[0][1]) + 1))
+					for i in 5:
+						await get_tree().process_frame
+					print("LECTURE=", m._lecture, " INDICE=", m.hud.indice.text)
+					m._lire(m._lecture)
 			if "--sortie" in args:
 				m._fouiller()
 				m.joueur.position = m.dedans.case_px(Vector2i(m.dedans.porte.x, m.dedans.lh)) + Vector2(0, 4)

@@ -1,0 +1,100 @@
+{
+ "halle_exiles": [
+  [
+   6,
+   2,
+   "carte_exil",
+   "La carte de l'exil"
+  ],
+  [
+   2,
+   3,
+   "registre_familles",
+   "Le registre des familles"
+  ]
+ ],
+ "chapelle": [
+  [
+   7,
+   4,
+   "registre_aveux",
+   "Le registre des aveux"
+  ]
+ ],
+ "tente": [
+  [
+   5,
+   2,
+   "liste_disparus",
+   "La liste des disparus"
+  ],
+  [
+   7,
+   2,
+   "croquis_tilda",
+   "Le croquis de Tilda"
+  ]
+ ],
+ "conclave": [
+  [
+   7,
+   2,
+   "six_pierres",
+   "Les six pierres"
+  ]
+ ],
+ "houle": [
+  [
+   6,
+   2,
+   "carte_marine",
+   "La carte marine"
+  ],
+  [
+   2,
+   3,
+   "cloche_tempetes",
+   "La cloche des tempêtes"
+  ]
+ ],
+ "hall_nord": [
+  [
+   5,
+   2,
+   "boucliers",
+   "Les boucliers des familles"
+  ]
+ ],
+ "hall_nain": [
+  [
+   7,
+   5,
+   "enclume_ancetres",
+   "L'enclume des ancêtres"
+  ]
+ ],
+ "tour_azur": [
+  [
+   7,
+   2,
+   "metier_fil",
+   "Le métier du Fil"
+  ]
+ ],
+ "caravanserail": [
+  [
+   10,
+   3,
+   "livre_caravane",
+   "Le livre de bord d'une caravane"
+  ]
+ ],
+ "grand_arbre": [
+  [
+   7,
+   2,
+   "cernes_aieul",
+   "Les cernes du Grand Arbre"
+  ]
+ ]
+}
