@@ -1,5 +1,6 @@
 # Bastien, charpentier de marine : quête du bois des landes.
 ~ debut
+[si tete_air == 1] Bastien: {creature} a le vent dans les plumes. Sur une cogue, une bête pareille vaut un mousse.
 [si bois == 2] => fini
 [si bois == 1] => attente
 Bastien: Hé, attention aux copeaux ! Tu viens voir la cogue ?

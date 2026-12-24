@@ -295,6 +295,15 @@ func _ready() -> void:
 					" ENCLUMES=", m.quetes.get("enclumes_gagnees"), " ENCLUME=", m.quetes.get("sceau_enclume"),
 					" FILS=", m.quetes.get("fils_gagnes"), " FIL=", m.quetes.get("sceau_fil"),
 					" NORDS=", m.quetes.get("nords_gagnes"), " NORD=", m.quetes.get("sceau_nord"), " HOULES=", m.quetes.get("houles_gagnees"), " HOULE=", m.quetes.get("sceau_houle"), " GARDIENS=", m.quetes.get("gardiens_gagnes"), " ACTE1=", m.quetes.get("acte1"))
+		if "--parler" in args:     # parler à un habitant, avec --tete <créature> en tête de l'équipe
+			for i in 10:
+				await get_tree().process_frame
+			if "--tete" in args:
+				m.equipe = [{"id": args[args.find("--tete") + 1], "niveau": 5}]
+			for h in m.habitants:
+				if h.donnees["id"] == args[args.find("--parler") + 1]:
+					m.parler(h)
+			await get_tree().create_timer(1.5).timeout
 		await _capturer(args[args.find("--capture-monde") + 1])
 		return
 	if "--capture-dialogue" in args:

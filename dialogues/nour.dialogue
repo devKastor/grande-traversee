@@ -1,5 +1,6 @@
 # Nour, conteuse de Néfra : les dragons des sept mers, et la gourde pour Leïla.
 ~ debut
+[si tete_dragon == 1] Nour: Un dragon… qui te suit ? Les parias n'obéissent plus à la Matriarche. Mais il t'a choisi, toi. Prends-en soin : il retrouvera sa force.
 [si gourde == 2] => fini
 [si gourde == 1] => attente
 Nour: Assieds-toi. Une histoire, ça ne se raconte pas debout.

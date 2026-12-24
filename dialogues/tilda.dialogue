@@ -1,5 +1,6 @@
 # Tilda, cartographe des éclaireurs, au pied de la tour : la carte qui change.
 ~ debut
+[si tete_esprit == 1] Tilda: {creature} regarde vers les fissures sans avoir peur. Les esprits sentent l'Envers mieux que nous.
 Tilda: Ne marche pas sur mes croquis. Ils sont déjà faux de toute façon.
 - Pourquoi faux ? => faux
 - Que voit-on de la tour ? => tour

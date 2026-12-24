@@ -94,7 +94,7 @@ func ouvrir(p: Dictionary, j: Dictionary, quetes: Dictionary) -> void:
 		_montrer({"type": "ligne", "qui": p["nom"], "texte": p["salut"]})
 		lecteur.noeuds["debut"] = []
 		return
-	_montrer(lecteur.commencer("debut", quetes, {"nom": j["nom"], "classe": j.get("classe_nom", j["classe"])}))
+	_montrer(lecteur.commencer("debut", quetes, {"nom": j["nom"], "classe": j.get("classe_nom", j["classe"]), "creature": j.get("creature", "ta créature")}))
 
 
 func _apparaitre() -> void:

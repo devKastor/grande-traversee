@@ -1,5 +1,6 @@
 # Talwë, maîtresse herboriste d'Elenwë : la lunaire, puis l'épreuve de la veilleuse et le rang maître.
 ~ debut
+[si tete_lumiere == 1] Talwë: {creature} éclaire le sous-bois. Les lunaires poussent mieux à sa lumière.
 [si herbo_rang == 0] => profane
 [si maitrise == 2] => maitre
 [si maitrise == 1] => epreuve_attente

@@ -1,5 +1,6 @@
 # Orla, sœur d'Orvald : des nouvelles de son frère, parti au désert chercher du fer.
 ~ debut
+[si tete_lumiere == 1] Orla: {creature} brille comme les lanternes du port. Orvald aimerait voir ça.
 [si orla_merci == 1] => apres
 [si fer_nain == 2] => nouvelles
 Orla: Tu viens d'en bas ? Tu n'aurais pas croisé un nain qui se plaint de la chaleur ?

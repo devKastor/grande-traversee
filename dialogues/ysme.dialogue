@@ -1,5 +1,6 @@
 # Ysmé, chamane du vent : la sauge des collines, et ce que dit le vent.
 ~ debut
+[si tete_air == 1] Ysmé: Le vent parle à {creature}. Écoute ta bête : elle entend ce qu'il dit avant toi.
 [si sauge == 2] => fini
 [si sauge == 1] => attente
 Ysmé: Le vent m'a dit ton nom avant toi. Il l'a mal prononcé.

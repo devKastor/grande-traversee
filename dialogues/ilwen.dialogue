@@ -1,5 +1,6 @@
 # Ilwen, gardien du Grand Arbre : l'histoire de la Sylve et l'inquiétude du vieil arbre.
 ~ debut
+[si tete_plante == 1] Ilwen: Le Grand Arbre frémit : il reconnaît {creature}. Ce qui pousse est de sa famille.
 Ilwen: Un voyageur des Steppes. Le Grand Arbre t'a vu venir de loin.
 - Qui sont les Sylvains ? => sylvains
 - Le vieil arbre du nord ? => vieil

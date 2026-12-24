@@ -1,5 +1,6 @@
 # Lucan, éclaireur, à l'entrée des marches de la Brèche : l'accueil, et le retour vers le Conclave.
 ~ debut
+[si tete_dragon == 1] Lucan: Un petit dragon aux marches ? Les bêtes défaites le craignent encore. Garde-le près de toi.
 Lucan: Parle bas. Ici, on ne sait jamais ce qui écoute. Le campement est au nord, derrière la palissade.
 - Qu'y a-t-il plus loin ? => loin
 - Ramène-moi au Conclave. => retour

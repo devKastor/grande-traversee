@@ -1,5 +1,6 @@
 # Mirelle, maître alchimiste d'Azuréa : l'épreuve de maître en alchimie, et son alambic.
 ~ debut
+[si tete_poison == 1] Mirelle: {creature} a du venin, ça se voit à sa couleur. Une goutte, et je t'en fais un remède.
 [si alchimie_rang == 0] => profane
 [si maitrise_alchimie == 2] => maitre
 [si maitrise_alchimie == 1] => attente

@@ -1035,8 +1035,25 @@ func parler(h) -> void:
 	h.occupe = true
 	h.regarder(joueur.position)
 	hud.indice.text = ""
+	_marquer_tete(true)
 	_avant_dialogue = quetes.duplicate()
 	dialogue.ouvrir(h.donnees, donnees, quetes)
+
+
+## La première créature de l'équipe, pour que les habitants la remarquent : « tete_<élément> »,
+## « tete_dragon » et {creature} dans les répliques. Retiré à la fin de la conversation.
+func _marquer_tete(oui: bool) -> void:
+	for k in quetes.keys():
+		if str(k).begins_with("tete_"):
+			quetes.erase(k)
+	donnees.erase("creature")
+	if not oui or equipe.is_empty() or not fiches_creatures.has(equipe[0]["id"]):
+		return
+	var f: Dictionary = fiches_creatures[equipe[0]["id"]]
+	quetes["tete_" + str(f["element"])] = 1
+	if f["famille"] == "Dragons":
+		quetes["tete_dragon"] = 1
+	donnees["creature"] = str(f["nom"])
 
 
 ## Lire un objet dans une pièce : le panneau de dialogue montre son texte (dialogues/lire_<id>.dialogue).
@@ -1053,6 +1070,7 @@ func _lire(l: Array) -> void:
 
 func _fin_dialogue() -> void:
 	joueur.bloque = false
+	_marquer_tete(false)
 	for q in Quetes.QUETES:
 		var avant := int(_avant_dialogue.get(q["id"], 0))
 		var apres := int(quetes.get(q["id"], 0))

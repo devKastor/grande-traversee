@@ -1,5 +1,6 @@
 # Kadir, forgeron sans forge.
 ~ debut
+[si tete_feu == 1] Kadir: {creature}… ça chauffe, cette bête-là ? Approche-la de mon foyer, qu'on voie.
 [si forge == 2] => forge_ok
 [si forge == 1] => attente
 [si argile == 2] => espoir

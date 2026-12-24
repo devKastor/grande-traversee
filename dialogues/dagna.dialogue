@@ -1,5 +1,6 @@
 # Dagna, mineuse des Dents Rouges.
 ~ debut
+[si tete_terre == 1] Dagna: {creature} renifle la roche. Si ta bête trouve un filon, on partage.
 [si filon == 2] => fini
 [si filon == 1] => rendre
 Dagna: Ho ! Pas trop près, ça tombe ! Tu viens voir les Dents Rouges ?
