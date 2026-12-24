@@ -41,6 +41,8 @@ const AMENAGEMENTS := {
 		["tabouret", 3, 5], ["coffre", 8, 6], ["panier", 7, 7]]],
 	# La maison des aveux de Frère Aldric : l'autel, les bancs, le registre (dessinés), deux vases, un panier d'offrandes.
 	"chapelle": [Vector2i(10, 9), [["vase", 1, 3], ["vase", 8, 3], ["panier", 1, 8]]],
+	# Le Grand Hall du Nordhal : le long feu, les bancs des Guerriers (dessinés), les trophées et les boucliers.
+	"hall_nord": [Vector2i(14, 10), [["coffre", 12, 9], ["panier", 1, 9], ["tabouret", 3, 9], ["tabouret", 10, 9]]],
 	# La salle du Conclave : la table ronde du conseil (dessinée), les étagères des archives.
 	"conclave": [Vector2i(14, 10), [["etagere", 1, 3], ["etagere", 11, 3],
 		["vase", 1, 8], ["vase", 12, 8], ["plante", 3, 8], ["plante", 10, 8]]],
@@ -105,6 +107,8 @@ func construire(genre: String, p_origine: Vector2, desert_: bool) -> void:
 		_houle()
 	elif genre == "chapelle":
 		_chapelle()
+	elif genre == "hall_nord":
+		_hall_nord()
 	elif genre == "varech":
 		_varech()
 	image.fill_rect(Rect2i(porte.x * T - 4, lh * T, T + 8, 24), Color("3a2a1c"))
@@ -258,6 +262,81 @@ func _chapelle() -> void:
 			image.fill_rect(Rect2i(cote + w - 5, y + 8, 3, 6), Color("4a3220"))
 			for x in range(ceili(cote / float(T)), (cote + w) / T):
 				bloque[(5 + rang * 2) * lw + x] = 1
+
+
+## Le Grand Hall du Nordhal : au milieu, le long feu dans sa fosse de pierres ; aux murs, les trophées
+## de la Grande Chasse (bois de cerf, peaux tendues) et les boucliers ronds des familles ; deux longs bancs.
+func _hall_nord() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 76
+	# Des planches sombres au mur, sous les trophées.
+	for x in lw * T:
+		for y in range(10, 3 * T):
+			var c := Color("4a3020") if (x / 22) % 2 == 0 else Color("553826")
+			if x % 22 == 0:
+				c = Color("2e1e14")
+			image.set_pixel(x, y, c.darkened(0.15 * (1.0 - y / (3.0 * T))))
+	image.fill_rect(Rect2i(0, 6, lw * T, 6), Color("2e1e14"))
+	# Les boucliers ronds des familles, peints de deux couleurs, un umbo de fer au centre.
+	var couleurs := [["b03a2a", "e8d8b0"], ["2a5a9a", "e8d8b0"], ["3a7a3a", "d8b048"], ["e8d8b0", "6a2a6a"], ["d8b048", "2a2a2a"]]
+	for k in 5:
+		var c := Vector2(int((1.6 + k * 2.7) * T), 40)
+		for y in range(-15, 16):
+			for x in range(-15, 16):
+				var d := Vector2(x, y).length()
+				if d < 15:
+					var moitie := x < 0 if k % 2 == 0 else y < 0
+					var col := Color(couleurs[k][0] if moitie else couleurs[k][1])
+					if d > 12.5:
+						col = Color("6a6460")
+					elif d < 4:
+						col = Color("9a948c") if d < 2.5 else Color("4a4440")
+					image.set_pixel(int(c.x) + x, int(c.y) + y, col)
+	# Les trophées, entre les boucliers : un crâne de cerf et ses bois, une peau tendue.
+	for k in 4:
+		var c := Vector2i(int((2.95 + k * 2.7) * T), 70)
+		if k % 2 == 0:
+			image.fill_rect(Rect2i(c.x - 5, c.y - 4, 10, 12), Color("e8e0cc"))
+			image.fill_rect(Rect2i(c.x - 3, c.y + 1, 2, 2), Color("2a2420"))
+			image.fill_rect(Rect2i(c.x + 1, c.y + 1, 2, 2), Color("2a2420"))
+			for s in [-1, 1]:
+				for i in 14:
+					image.fill_rect(Rect2i(c.x + s * (4 + i), c.y - 4 - i / 2, 2, 2), Color("d8c8a0"))
+					if i % 5 == 3:
+						image.fill_rect(Rect2i(c.x + s * (4 + i), c.y - 10 - i / 2, 2, 6), Color("d8c8a0"))
+		else:
+			image.fill_rect(Rect2i(c.x - 12, c.y - 12, 24, 20), Color("8a6a48"))
+			image.fill_rect(Rect2i(c.x - 16, c.y - 14, 6, 6), Color("8a6a48"))
+			image.fill_rect(Rect2i(c.x + 10, c.y - 14, 6, 6), Color("8a6a48"))
+			image.fill_rect(Rect2i(c.x - 8, c.y - 8, 16, 12), Color("a8885e"))
+	# Le long feu : une fosse cerclée de pierres, des braises, des flammes.
+	var f := Rect2i(4 * T, int(5.2 * T), 6 * T, int(1.6 * T))
+	image.fill_rect(f.grow(6), Color("5a5650"))
+	for k in 30:
+		var p := Vector2i(f.position.x - 6 + rng.randi_range(0, f.size.x + 12), f.position.y - 6 + (0 if k % 2 else f.size.y + 6))
+		image.fill_rect(Rect2i(p.x, p.y, 6, 5), Color("7a766e") if k % 3 else Color("46423c"))
+	image.fill_rect(f, Color("2a1810"))
+	for k in 60:
+		var p := Vector2i(f.position.x + rng.randi_range(2, f.size.x - 4), f.position.y + rng.randi_range(4, f.size.y - 4))
+		image.fill_rect(Rect2i(p.x, p.y, 3, 2), [Color("ff6a1a"), Color("c83a10"), Color("ffb040")][k % 3])
+	for k in 9:
+		var x := f.position.x + 12 + k * 20
+		var h := rng.randi_range(14, 26)
+		for i in h:
+			var w := maxi(1, 8 - i * 8 / h)
+			image.fill_rect(Rect2i(x + 4 - w / 2, f.position.y + 20 - i, w, 1), Color("ff9a2a") if i < h * 0.6 else Color("ffd27a"))
+	for y in range(int(f.position.y / T), int(f.end.y / T) + 1):
+		for x in range(f.position.x / T, f.end.x / T):
+			bloque[y * lw + x] = 1
+	# Les longs bancs, de part et d'autre du feu ; une allée au milieu, du seuil jusqu'au feu.
+	for y in [4 * T + 6, 7 * T + 18]:
+		for x0 in [2, 8]:
+			image.fill_rect(Rect2i(x0 * T, y, 4 * T, 10), Color("6a4628"))
+			image.fill_rect(Rect2i(x0 * T, y, 4 * T, 3), Color("8a6038"))
+			for x in [x0 * T + 4, (x0 + 4) * T - 8]:
+				image.fill_rect(Rect2i(x, y + 10, 4, 8), Color("3a2414"))
+			for x in range(x0, x0 + 4):
+				bloque[(y / T) * lw + x] = 1
 
 
 ## Un filet de pêche tendu : des mailles en losange, une ralingue en haut, des flotteurs de liège.
