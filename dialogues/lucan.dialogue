@@ -1,7 +1,14 @@
 # Lucan, éclaireur, à l'entrée des marches de la Brèche : l'accueil, et le retour vers le Conclave.
 ~ debut
 [si tete_dragon == 1] Lucan: Un petit dragon aux marches ? Les bêtes défaites le craignent encore. Garde-le près de toi.
+[si course == 2] => course_rendre
+[si course == 1] => course_attente
+[si bornes == 2] => vexe
+=> accueil
+
+~ accueil
 Lucan: Parle bas. Ici, on ne sait jamais ce qui écoute. Le campement est au nord, derrière la palissade.
+[si course_gagnee] - Encore une course ! => course_encore
 - Qu'y a-t-il plus loin ? => loin
 - Ramène-moi au Conclave. => retour
 - Merci. => FIN
@@ -9,9 +16,37 @@ Lucan: Parle bas. Ici, on ne sait jamais ce qui écoute. Le campement est au nor
 ~ loin
 Lucan: Les terres grises, d'abord. Rien n'y pousse, mais rien n'y meurt tout à fait non plus. Puis les fissures, au nord : là, l'Envers affleure.
 Lucan: Ne touche pas à la lueur violette. Ni avec les mains, ni avec l'envie.
-=> debut
+=> accueil
 
 ~ retour
 set breche = 1
 Lucan: Suis-moi. Et ne te retourne pas avant d'avoir revu de l'herbe verte.
+=> FIN
+
+~ vexe
+[si course_gagnee] => accueil
+Lucan: Alors comme ça, Tilda a trouvé un « vieux sentier ». Douze ans que je guide dans ces marches, et c'est une dessinatrice qui me l'apprend.
+Lucan: Bon. Un sentier, ça ne vaut que si on le court. Je te parie que tu n'atteins pas la troisième borne depuis ici en moins d'une minute.
+- Pari tenu. => course_depart
+- Une autre fois. => FIN
+
+~ course_encore
+Lucan: Ha ! On y retourne. Même borne, même temps. Le sentier ne raccourcit pas tout seul.
+=> course_depart
+
+~ course_depart
+set course = 1
+Lucan: Je compte. Va !
+=> FIN
+
+~ course_attente
+Lucan: Qu'est-ce que tu fais encore là ? La troisième borne, au nord-est ! Le temps file.
+=> FIN
+
+~ course_rendre
+set course = 0
+set course_gagnee = 1
+set pieces += 30
+Lucan: … D'accord. D'accord ! Tu l'as eue. Le sentier de Tilda est bon, et toi, tu as de bonnes jambes.
+Lucan: Trente pièces, comme promis. Et ne le dis pas à Tilda.
 => FIN

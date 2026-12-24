@@ -196,8 +196,9 @@ func _nouveau(n: Node) -> void:
 
 
 ## Une étiquette de 20 px ou plus est un titre ou un nom : elle prend la police pixel.
+## Sauf les chiffres (meta « chiffres ») : en pixel, un 5 ressemble à un S.
 func _titrer(l: Label) -> void:
-	if is_instance_valid(l) and l.get_theme_font_size("font_size") >= TAILLE_TITRE:
+	if is_instance_valid(l) and l.get_theme_font_size("font_size") >= TAILLE_TITRE and not l.has_meta("chiffres"):
 		l.add_theme_font_override("font", police_titre)
 
 

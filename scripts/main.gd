@@ -326,6 +326,16 @@ func _ready() -> void:
 					break
 			m._camera(true)
 			await get_tree().create_timer(1.0).timeout
+		if "--pari" in args:     # le pari de Lucan en cours ; --arrivee : à la borne, le pari gagné
+			for i in 10:
+				await get_tree().process_frame
+			m._repit = 9999.0
+			m.quetes.merge({"bornes": 2, "course": 1}, true)
+			var dx := 10 if "--arrivee" in args else 400
+			m.joueur.position = Vector2(m.ile.lieux["borne3"]) * m.ile.T + Vector2(-dx, 20)
+			m._camera(true)
+			await get_tree().create_timer(2.0).timeout
+			print("COURSE=", m.quetes.get("course"), " ENTREE=", m.ile.lieux.get("entree"), " B3=", m.ile.lieux.get("borne3"))
 		if "--bornes" in args:     # à deux pas de la troisième borne
 			for i in 10:
 				await get_tree().process_frame

@@ -338,6 +338,45 @@ func _terres_grises() -> void:
 
 
 var _borne4_vue := false
+const COURSE_SECONDES := 60
+var _course_debut := -1
+var _chrono: Label = null
+
+
+## Le pari de Lucan : un compte à rebours de l'entrée des marches jusqu'à la troisième borne.
+func _vivre_course() -> void:
+	if int(quetes.get("course", 0)) != 1:
+		if _chrono:
+			_chrono.visible = false
+		_course_debut = -1
+		return
+	if _course_debut < 0:
+		_course_debut = Time.get_ticks_msec()
+		if _chrono == null:
+			_chrono = Label.new()
+			_chrono.set_meta("chiffres", true)    # garde la police courante : en pixel, un 5 ressemble à un S
+			_chrono.add_theme_font_size_override("font_size", 30)
+			_chrono.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+			_chrono.add_theme_constant_override("outline_size", 6)
+			_chrono.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+			_chrono.offset_left = -120
+			_chrono.offset_right = 120
+			_chrono.offset_top = 64
+			_chrono.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			hud.add_child(_chrono)
+	var reste := COURSE_SECONDES - (Time.get_ticks_msec() - _course_debut) / 1000.0
+	_chrono.visible = true
+	_chrono.text = "%.1f s" % maxf(reste, 0.0)
+	_chrono.add_theme_color_override("font_color", Color("f3dc8e") if reste > 15.0 else Color("ff7a5a"))
+	if dedans == null and ile.lieux.has("borne3") \
+			and joueur.position.distance_to(Vector2(ile.lieux["borne3"]) * ile.T + Vector2(16, 0)) < 56.0:
+		quetes["course"] = 2
+		Style.jouer("quete", -4.0)
+		hud.dire("La troisième borne, avec %.1f secondes d'avance ! Va le dire à Lucan." % reste, "quete")
+	elif reste <= 0.0:
+		quetes["course"] = 0
+		Style.jouer("rate", -6.0)
+		hud.dire("Le temps est écoulé. Lucan doit déjà sourire. Retourne le voir pour une revanche.", "lieu")
 var _halo_lampe: Sprite2D = null
 
 ## Le sentier de Tilda, sur la carte une fois la quête des bornes rendue : du camp aux trois bornes,
@@ -372,6 +411,7 @@ func _vivre_terres_grises() -> void:
 		return
 	var n: Vector2 = joueur.position / Vector2(ile.W * ile.T, ile.H * ile.T)
 	var t := clampf((n.x - 0.5) / 0.3, 0.0, 1.0) * clampf((0.62 - n.y) / 0.3, 0.0, 1.0)
+	_vivre_course()
 	var lampe: bool = aventurier_etat.get("porte", {}).get("bijou", "") == "lampe_porteur"
 	if lampe and dedans == null:
 		t *= 0.55    # la lampe des porteurs fait reculer le gris autour de qui la porte

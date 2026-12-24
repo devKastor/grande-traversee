@@ -49,6 +49,7 @@ const LISTE := [
 	["faille", "eclat_envers", "La Faille aux Disparus", "Faire taire l'Appeleur.", "faille_envers_boss", 1, "Celui qui revient"],
 	["sous_le_seuil", "eclat_envers", "Sous le seuil", "Ramener Aubert du Seuil.", "seuil", 2, "Celui qui ramène"],
 	["mana_sauvage", "eclat_fil", "Mana sauvage", "Vaincre le cœur du Seuil sous chacun des trois mana instables.", "seuil_manas", 3, "Dompteur de mana"],
+	["pied_leger", "equipement/bottes", "Pied léger", "Gagner le pari de Lucan : la troisième borne avant la fin du compte.", "course_gagnee", 1, "Pied léger"],
 	["batisseur", "branche", "Bâtisseur", "Fermer la palissade du Bastion des Marches avec Merrick.", "bastion", 2, "Bâtisseur du Bastion"],
 	["conseil", "journal", "Le récit de la Faille", "Raconter la Faille au Conclave.", "conseil_tenu", 1, ""],
 	["defaites", "eclat_envers", "Contre l'Envers", "Abattre 25 bêtes défaites.", "defaites_vaincues", 25, ""],

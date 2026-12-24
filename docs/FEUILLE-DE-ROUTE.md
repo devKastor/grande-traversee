@@ -134,7 +134,7 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 104. Le chiffre des bornes : une quatrième borne, cachée dans les fissures, que seul le croquis complété de Tilda signale ; la relever révèle une inscription de porteur de lampe (objet à lire) et un coffre.
 - [x] 105. Le sentier de Tilda dessiné sur la carte du monde (M) et sur la minicarte : pointillés entre les bornes et le camp, visibles seulement une fois la quête rendue.
 - [x] 106. La Lampe de porteur s'allume : portée, elle éclaire d'un halo bleu dans les fissures et les Terres grises (le gris recule un peu autour de l'aventurier), et les bêtes défaites la remarquent dans leur fiche (« elle se tourne vers la lampe »).
-- [ ] 107. Lucan vexé : le guide du camp réagit au sentier de Tilda (dialogue), propose un pari de vitesse entre le camp et la troisième borne (chrono affiché), avec une petite récompense et un haut fait.
+- [x] 107. Lucan vexé : le guide du camp réagit au sentier de Tilda (dialogue), propose un pari de vitesse entre le camp et la troisième borne (chrono affiché), avec une petite récompense et un haut fait.
 - [ ] 108. Les traces sur la carte pour d'autres régions : réutiliser ile.traces pour la route des caravanes de Sablerive et le sentier des chasseurs d'Orvent, appris par dialogue auprès de leur guide.
 
 ## Journal
@@ -268,3 +268,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-24 : tâche 105, le sentier de Tilda sur la minicarte et le plan (M) : pointillé clair du camp aux bornes, point bleu à chaque borne, la quatrième ajoutée une fois relevée ; la carte se redessine dès la quête rendue (ile.traces, hud.maj_carte). Trois tâches suivantes ajoutées.
 - 2026-12-24 : demande de l'auteur, Dagna introuvable : la quête « La forge de Kadir » n'avait aucune cible, la flèche du suivi ne menait nulle part. Elle mène maintenant à Dagna (Dents Rouges, à l'ouest de Sablerive) tant qu'on ne sait pas piocher, puis au filon de fer prêt le plus proche ; le texte de la quête nomme Dagna.
 - 2026-12-24 : tâche 106, la Lampe de porteur portée (bijou) dans les marches : halo bleu qui respire autour de l'aventurier, le gris recule de moitié près de lui ; la première fois, les fiches des bêtes défaites gagnent la ligne « Elle se tourne vers la lampe des porteurs… ».
+- 2026-12-24 : tâche 107, le pari de Lucan : vexé par le sentier de Tilda, il parie qu'on n'atteint pas la troisième borne depuis l'entrée en moins d'une minute (environ 31 s en ligne droite) ; chrono en haut de l'écran, rouge sous 15 s, revanche possible, 30 pièces et le haut fait « Pied léger » (titre). Les étiquettes marquées « chiffres » gardent la police courante.
