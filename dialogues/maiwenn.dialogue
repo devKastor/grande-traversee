@@ -3,6 +3,7 @@
 Maïwenn: Pas trop près de la flamme, {nom}. La lentille concentre tout : un pas de travers et tu repars avec un sourcil en moins.
 - Pourquoi le phare respire-t-il ainsi ? => phare
 - Tu vois des choses, d'ici, la nuit ? => voir
+[si souffles_appris == 0] - Apprends-moi à lire les souffles. => souffles
 - Bonne garde, Maïwenn. => FIN
 
 ~ phare
@@ -20,3 +21,11 @@ Maïwenn: Je crois qu'elle regarde le phare comme je la regarde, elle. Deux viei
 ~ ciel
 Maïwenn: Trois étoiles en triangle, et une traînée qui file vers le large : la Voile. Les marins de Varech la saluent en partant. Ceux qui l'oublient reviennent moins souvent.
 => FIN
+
+~ souffles
+Maïwenn: Lire les souffles ? Il faut d'abord apprendre à se taire. Regarde la flamme, ne compte pas tout de suite : laisse-la respirer trois fois, puis compte la quatrième.
+Maïwenn: Le nôtre, tu le connais : deux temps lents. À Sablerive, la lanterne du quai parle comme les caravanes. À la Hurlante, celle des Exilés... va voir toi-même. Elle a un drôle de caractère.
+Maïwenn: Un souffle reconnu, tu ne l'oublies plus. Et un jour, perdu en mer, ça te ramènera.
+set souffles_appris = 1
+=> FIN
+

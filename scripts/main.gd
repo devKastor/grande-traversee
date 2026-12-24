@@ -297,6 +297,14 @@ func _ready() -> void:
 			m._souk_nuit_voulu = true
 			m._nuit(true, 0.1)
 			m._souk_de_nuit(true)
+			if "--souffle" in args:     # Maïwenn a appris les souffles : le héros devant la flamme de port
+				m.quetes["souffles_appris"] = 1
+				var src: Vector2 = m._source_souffle()
+				m.joueur.position = src + Vector2(-60, 50)
+				m._camera(true)
+				for i in 300:
+					m._lire_souffle(0.016)
+				print("SOUFFLE ", m.region, " ", m.quetes.get("souffle_" + m.region, 0), " ", m._page_souffles().length())
 			if "--bocal" in args:
 				for i in 400:
 					m._remplir_bocal(0.016)

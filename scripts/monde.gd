@@ -2086,7 +2086,7 @@ func _page_routes() -> String:
 	t += connues if connues != "" else "Aucun sentier appris pour l'instant. Les guides de chaque région en connaissent.\n\n"
 	if a_trouver != "":
 		t += "[b]À découvrir[/b]\n" + a_trouver
-	return t
+	return t + _page_souffles()
 
 
 ## 2000 → « 2 000 » : les milliers séparés par une espace insécable, à la française.
@@ -2256,6 +2256,7 @@ func _process(_delta: float) -> void:
 		_jour_et_nuit(_delta)
 	elif region in ["hurlante", "orvent", "khazdur", "elenwe", "azurea", "nordhal", "septmers", "marches"]:
 		_jour_et_nuit(_delta)
+		_lire_souffle(_delta)
 		if region == "septmers":
 			_vivre_maree()
 		if region == "elenwe":
@@ -2268,6 +2269,7 @@ func _process(_delta: float) -> void:
 		_vent_de_khamsin(_delta)
 		_jour_et_nuit(_delta)
 		_guetter_etoiles(_delta)
+		_lire_souffle(_delta)
 		_vivre_maree()
 		_vivre_fleurs()
 		_vivre_tonte()
@@ -4245,7 +4247,8 @@ func _nuit_ambiosse() -> void:    # « quai » est calculé par l'île (la côte
 	h.donnees = LOIG
 	h.ile = ile
 	h.position = _pres_libre("quai", 2, 1)
-	_lanterne_nuit(h.position + Vector2(36, -6))    # la lanterne, à portée de main du veilleur
+	_souffle_ambiosse = h.position + Vector2(36, -6)
+	_lanterne_nuit(_souffle_ambiosse)    # la lanterne, à portée de main du veilleur
 	h.maison = h.position
 	entites.add_child(h)
 	habitants.append(h)
@@ -4456,6 +4459,60 @@ func _poser_pousse() -> void:
 	_pousse = _sprite_tuile("arbre_exiles" if grand else "pousse_exiles")
 	_pousse.position = _pres_libre("vieil_arbre", -3, 1)
 	entites.add_child(_pousse)
+
+
+# ------------------------------------------------------------------ Le souffle des phares
+
+## Maïwenn apprend à lire le rythme des flammes de port ; la nuit, quatre secondes devant une flamme
+## suffisent à reconnaître son souffle, gardé ensuite dans l'onglet Routes du journal.
+const SOUFFLES := {
+	"septmers": ["le phare de Varech", "deux temps lents, comme une poitrine endormie"],
+	"sablerive": ["la lanterne du quai de Sablerive", "trois éclats brefs et un long, le signal des caravanes"],
+	"hurlante": ["la lanterne des Exilés, à Ambiosse", "une flamme qui ne bat pas : têtue, celle qu'on ne laisse jamais s'éteindre"]}
+var _souffle_ambiosse := Vector2.INF
+var _souffle_t := 0.0
+
+
+func _source_souffle() -> Vector2:
+	match region:
+		"septmers":
+			return ile.lieu("phare", 0, 0)
+		"sablerive":
+			return _lanterne.position if _lanterne != null and int(quetes.get("lanterne", 0)) == 2 else Vector2.INF
+		"hurlante":
+			return _souffle_ambiosse if _souk_nuit_ouvert else Vector2.INF
+	return Vector2.INF
+
+
+func _lire_souffle(delta: float) -> void:
+	if int(quetes.get("souffles_appris", 0)) < 1 or not SOUFFLES.has(region) or quetes.has("souffle_" + region) \
+			or not est_nuit() or dedans != null or combat != null or dialogue.visible:
+		_souffle_t = 0.0
+		return
+	var p := _source_souffle()
+	if p == Vector2.INF or joueur.position.distance_to(p) > 130.0:
+		_souffle_t = 0.0
+		return
+	_souffle_t += delta
+	if _souffle_t < 4.0:
+		return
+	quetes["souffle_" + region] = 1
+	quetes["souffles"] = int(quetes.get("souffles", 0)) + 1
+	Style.jouer("quete", -6.0)
+	hud.dire("Souffle reconnu — %s : %s." % SOUFFLES[region], "journal")
+	sauver()
+
+
+func _page_souffles() -> String:
+	if int(quetes.get("souffles_appris", 0)) < 1:
+		return ""
+	var t := "\n[b]Souffles des phares[/b] (appris de Maïwenn)\n"
+	for r in SOUFFLES:
+		if quetes.has("souffle_" + r):
+			t += "[color=#e8c27a]%s[/color] — %s\n" % SOUFFLES[r]
+		else:
+			t += "[color=#9a8f78]? %s — à lire, une nuit, devant sa flamme[/color]\n" % SOUFFLES[r][0]
+	return t
 
 
 # ------------------------------------------------------------------ Le bocal de lucioles
