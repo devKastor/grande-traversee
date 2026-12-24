@@ -130,7 +130,7 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 100. La tache sombre carrée sous un arbre des Terres grises (vue à la tâche 98) : trouver le sprite fautif et le corriger, puis passer toute la carte des marches en revue.
 - [x] 101. Tilda et les Terres grises : une quête pour relever trois bornes anciennes dans la zone qui déteint, qui complète sa carte des marches (objet à lire mis à jour) et ouvre un raccourci vers le Bastion.
 - [x] 102. La faune des Terres grises : deux bêtes défaites de plus, recolorées et nommées (provisoire), qui n'apparaissent qu'au nord-est, avec leur fiche au bestiaire.
-- [ ] 103. Les confins gris dans le bestiaire : une page « faune défaite » qui regroupe toutes les bêtes défaites rencontrées, avec ce que la couleur perdue leur a pris (un mot par bête), pour préparer la question d'apaiser.
+- [x] 103. Les confins gris dans le bestiaire : une page « faune défaite » qui regroupe toutes les bêtes défaites rencontrées, avec ce que la couleur perdue leur a pris (un mot par bête), pour préparer la question d'apaiser.
 - [ ] 104. Le chiffre des bornes : une quatrième borne, cachée dans les fissures, que seul le croquis complété de Tilda signale ; la relever révèle une inscription de porteur de lampe (objet à lire) et un coffre.
 - [ ] 105. Le sentier de Tilda dessiné sur la carte du monde (M) et sur la minicarte : pointillés entre les bornes et le camp, visibles seulement une fois la quête rendue.
 
@@ -260,3 +260,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-24 : tâche 101, les bornes de Tilda : trois bornes anciennes (lampe bleue gravée) au nord-est des Terres grises, relevées en passant à côté ; Tilda les lit (elles comptent vers le Seuil), son croquis se complète, et le vieux sentier fait arriver aux marches directement au camp.
 
 - 2026-12-24 : tâche 102, les confins gris : nouvelle zone au nord-est des Terres grises, seule à abriter la Lucibée défaite (Insectes, esprit) et l'Oasélia défaite (Flores, poison), noms provisoires ; fiches au bestiaire, drapeau de capture --vers <id> pour se placer près d'une bête.
+- 2026-12-24 : tâche 103, onglet « Faune défaite » du bestiaire (Tab fait le tour des trois onglets) : une ligne par bête défaite, avec sa zone et ce que le gris lui a pris (champ « perdu » des fiches, un mot ou deux), silhouettes pour celles jamais vues, et la question du Conclave en chapeau.

@@ -59,9 +59,9 @@ func ouvrir(p_fiches: Dictionary, p_etat: Dictionary, onglet := 0) -> void:
 	barre.add_theme_constant_override("separation", 6)
 	col.add_child(barre)
 	var groupe := ButtonGroup.new()
-	for i in 2:
+	for i in 3:
 		var o := Button.new()
-		o.text = ["Créatures", "Éléments"][i]
+		o.text = ["Créatures", "Éléments", "Faune défaite"][i]
 		o.toggle_mode = true
 		o.button_group = groupe
 		o.focus_mode = Control.FOCUS_NONE
@@ -75,7 +75,9 @@ func ouvrir(p_fiches: Dictionary, p_etat: Dictionary, onglet := 0) -> void:
 	col.add_child(corps)
 	var tableau = TableauElements.new()
 	col.add_child(tableau)
-	_pages = [corps, tableau]
+	var defaite := _page_defaite()
+	col.add_child(defaite)
+	_pages = [corps, tableau, defaite]
 	_grille = GridContainer.new()
 	_grille.columns = 4
 	_grille.add_theme_constant_override("h_separation", 8)
@@ -134,6 +136,71 @@ func ouvrir(p_fiches: Dictionary, p_etat: Dictionary, onglet := 0) -> void:
 	if premier:
 		premier.grab_focus.call_deferred()
 	_onglet(onglet, false)
+
+
+## L'onglet « Faune défaite » : chaque bête que la Brèche a vidée, et ce que la couleur perdue lui a pris.
+## Une ligne par espèce ; celles jamais vues restent des silhouettes. Prépare la question d'apaiser (acte II).
+func _page_defaite() -> Control:
+	var defile := ScrollContainer.new()
+	defile.custom_minimum_size = Vector2(790, 420)
+	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var liste := VBoxContainer.new()
+	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	liste.add_theme_constant_override("separation", 6)
+	defile.add_child(liste)
+	var chapeau := Label.new()
+	chapeau.text = "Ce que la couleur perdue leur a pris. Le Conclave se demande si ce qui a été pris peut être rendu."
+	chapeau.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	chapeau.add_theme_font_size_override("font_size", 14)
+	chapeau.add_theme_color_override("font_color", Color("c9b98f"))
+	liste.add_child(chapeau)
+	var vues := 0
+	var total := 0
+	for f in fiches:
+		if not f.has("perdu"):
+			continue
+		total += 1
+		var vue := _vue(f)
+		vues += 1 if vue else 0
+		var ligne := PanelContainer.new()
+		var fond := StyleBoxFlat.new()
+		fond.bg_color = Color(0.1, 0.08, 0.12, 0.55)
+		fond.border_color = Color(f["lueur"]).darkened(0.35) if vue else Color("3a3440")
+		fond.set_border_width_all(1)
+		fond.set_corner_radius_all(8)
+		fond.set_content_margin_all(6)
+		ligne.add_theme_stylebox_override("panel", fond)
+		liste.add_child(ligne)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 12)
+		ligne.add_child(h)
+		var case := Control.new()
+		case.custom_minimum_size = Vector2(56, 56)
+		var face := visage(f, vue)
+		face.size = Vector2(52, 52) if face.size.x > 48 else Vector2(40, 40)
+		face.position = (case.custom_minimum_size - face.size) / 2.0
+		case.add_child(face)
+		h.add_child(case)
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		h.add_child(v)
+		var nom := Label.new()
+		nom.text = (f["nom"] + "   · " + ZONES.get(f.get("zone", ""), "lieu inconnu")) if vue else "Espèce inconnue"
+		nom.add_theme_font_size_override("font_size", 15)
+		nom.add_theme_color_override("font_color", Color("f0e2bf") if vue else Color("7a7080"))
+		v.add_child(nom)
+		var pris := Label.new()
+		pris.text = ("Le gris lui a pris : " + f["perdu"]) if vue else "Pas encore rencontrée."
+		pris.add_theme_font_size_override("font_size", 14)
+		pris.add_theme_color_override("font_color", Color(f["lueur"]).lightened(0.25) if vue else Color("5e5666"))
+		v.add_child(pris)
+	var pied := Label.new()
+	pied.text = "%d / %d bêtes défaites rencontrées" % [vues, total]
+	pied.add_theme_font_size_override("font_size", 13)
+	pied.add_theme_color_override("font_color", Color("9a8a6c"))
+	liste.add_child(pied)
+	return defile
 
 
 func _vue(f: Dictionary) -> bool:
@@ -228,7 +295,10 @@ func _onglet(i: int, son := true) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_pressed() and not event.is_echo() and event.physical_keycode == KEY_TAB:
 		get_viewport().set_input_as_handled()
-		_onglet(1 if _pages[0].visible else 0)
+		for k in _pages.size():
+			if _pages[k].visible:
+				_onglet((k + 1) % _pages.size())
+				break
 		return
 	if event is InputEventKey and event.is_pressed() and not event.is_echo() \
 			and (event.physical_keycode == KEY_ESCAPE or event.physical_keycode == Touches.touche("bestiaire")):

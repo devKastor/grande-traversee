@@ -538,7 +538,10 @@ func _ready() -> void:
 			m.quetes["vu_" + id] = 1
 		m.quetes["pris_creature_lucibee"] = 1
 		m.quetes["pris_creature_braisille"] = 1
-		m._ouvrir_bestiaire(1 if "--elements" in args else 0)
+		if "--defaite" in args:
+			for id in ["sablovore_defait", "harfroid_defait", "lucibee_defaite", "azurine_defaite", "echo_envers"]:
+				m.quetes["vu_" + id] = 1
+		m._ouvrir_bestiaire(2 if "--defaite" in args else (1 if "--elements" in args else 0))
 		await get_tree().create_timer(1.0).timeout
 		await _capturer(args[args.find("--capture-bestiaire") + 1])
 		return

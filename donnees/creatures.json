@@ -710,7 +710,8 @@
   "nombre": 0,
   "region": "sablerive",
   "donjon": true,
-  "capturable": false
+  "capturable": false,
+  "perdu": "son chemin"
  },
  {
   "id": "ombre_citerne",
@@ -2222,7 +2223,8 @@
   },
   "texte": "Une rune dont le sens s'est effacé. Elle répète un mot que personne ne comprend, de plus en plus fort.",
   "region": "azurea",
-  "donjon": true
+  "donjon": true,
+  "perdu": "son sens"
  },
  {
   "id": "tisserand",
@@ -2856,7 +2858,8 @@
   },
   "texte": "Un Sablovore passé par la Brèche. Il ne mange plus le sable : il le défait, et ce qu'il touche devient gris.",
   "region": "marches",
-  "defaite": true
+  "defaite": true,
+  "perdu": "la faim"
  },
  {
   "id": "venturne_defaite",
@@ -2892,7 +2895,8 @@
   },
   "texte": "Elle vole sans bruit, à rebours du vent. Ses ailes laissent derrière elles une traînée qui ne se dissipe pas.",
   "region": "marches",
-  "defaite": true
+  "defaite": true,
+  "perdu": "le bruit"
  },
  {
   "id": "roccaille_defaite",
@@ -2928,7 +2932,8 @@
   },
   "texte": "Sa carapace s'est fendue, et la lueur violette suinte par les fentes. Elle ne sent plus la douleur, ni rien d'autre.",
   "region": "marches",
-  "defaite": true
+  "defaite": true,
+  "perdu": "le toucher"
  },
  {
   "id": "azurine_defaite",
@@ -2964,7 +2969,8 @@
   },
   "texte": "Une Azurine d'Azuréa, venue trop près des fissures. Son chant est devenu un cri qui se répète, toujours le même.",
   "region": "marches",
-  "defaite": true
+  "defaite": true,
+  "perdu": "le chant"
  },
  {
   "id": "harfroid_defait",
@@ -3001,7 +3007,8 @@
   },
   "texte": "Le froid du Nordhal et le gris de la Brèche, ensemble. Il gèle ce qu'il frôle, et le gel ne fond plus.",
   "region": "marches",
-  "defaite": true
+  "defaite": true,
+  "perdu": "le dégel"
  },
  {
   "id": "lucibee_defaite",
@@ -3039,7 +3046,8 @@
   },
   "texte": "Une Lucibée qui a butiné trop près du gris. Sa lumière n'éclaire plus : elle prend. Là où elle passe, les fleurs pâlissent d'un ton.",
   "region": "marches",
-  "defaite": true
+  "defaite": true,
+  "perdu": "la lumière"
  },
  {
   "id": "oaselia_defaite",
@@ -3076,7 +3084,8 @@
   },
   "texte": "Une fleur d'oasis qui ne sait plus d'où vient l'eau. Ses pétales sont devenus cendre, mais elle s'ouvre encore à l'aube, par habitude.",
   "region": "marches",
-  "defaite": true
+  "defaite": true,
+  "perdu": "le souvenir de l'eau"
  },
  {
   "id": "gueulombre_defaite",
@@ -3112,7 +3121,8 @@
   },
   "texte": "Elle a pris racine au bord d'une fissure et s'est nourrie de la lueur. Sa fleur s'ouvre vers le nord, jamais vers le soleil.",
   "region": "marches",
-  "defaite": true
+  "defaite": true,
+  "perdu": "le soleil"
  },
  {
   "id": "echo_envers",
@@ -3147,7 +3157,8 @@
   "texte": "Une ombre mince qui répète les voix qu'elle a entendues. Elle n'a rien à dire ; elle attire, c'est tout.",
   "region": "marches",
   "donjon": true,
-  "defaite": true
+  "defaite": true,
+  "perdu": "sa propre voix"
  },
  {
   "id": "appeleur",
@@ -3184,6 +3195,7 @@
   "donjon": true,
   "boss": true,
   "capturable": false,
-  "defaite": true
+  "defaite": true,
+  "perdu": "son nom"
  }
 ]
