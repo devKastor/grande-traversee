@@ -167,8 +167,16 @@ const SEUIL := [
 		"texte": "Une voix connue t'appelle par ton nom. Tu l'as déjà fait taire une fois. Elle a appris de nouvelles voix.",
 		"gardiens": [["appeleur", 50, 7, 4]], "coffre": null, "boss": true,
 		"colonnes": [[2, 4], [11, 4], [2, 8], [11, 8]], "rochers": []},
+	{"nom": "Le Seuil — les marches taillées", "etage": 3,
+		"texte": "Derrière le cœur, la roche cède la place à des marches. Taillées, usées au milieu par des pas que personne n'a vus.",
+		"gardiens": [["harfroid_defait", 52, 3, 5], ["echo_envers", 52, 10, 5], ["sablovore_defait", 53, 7, 7]], "coffre": [1, 8],
+		"colonnes": [[3, 4], [10, 4]], "rochers": [[12, 8]]},
+	{"nom": "Le Seuil — la salle des porteurs de lampe", "etage": 3,
+		"texte": "Une salle ronde, comme balayée. Au fond, une frise. Ici, rien n'attaque : on dirait qu'on t'attendait.",
+		"gardiens": [], "coffre": null, "lire": [7, 3, "frise_porteurs", "La frise des porteurs de lampe"],
+		"colonnes": [[2, 4], [11, 4], [2, 8], [11, 8]], "rochers": []},
 ]
-const TRESORS_SEUIL := {1: "anneau"}
+const TRESORS_SEUIL := {1: "anneau", 3: "bottes"}
 ## Ce que chaque donjon dit de lui-même : son nom, le premier butin du cœur, les coffres, la chute.
 const RECITS := {
 	"tal_ashir": {"nom": "les Ruines de Tal-Ashir", "butin": "masque", "coffre": "Le coffre d'un scribe de Tal-Ashir : %s.",
@@ -200,6 +208,27 @@ const RECITS := {
 }
 ## Teinte de la pierre de chaque donjon (le grès doré de Tal-Ashir, la pierre bleue des citernes).
 const PIERRE := {"tal_ashir": [0.085, 0.4, 0.28], "citernes": [0.57, 0.22, 0.12], "racines": [0.075, 0.62, 0.22, 0.62], "mine_est": [0.6, 0.12, 0.04, 0.7], "voutes": [0.6, 0.1, 0.3, 1.15], "caverne_givre": [0.56, 0.3, 0.2, 1.2], "faille_envers": [0.76, 0.18, 0.02, 0.62], "seuil": [0.8, 0.08, 0.04, 0.68]}   # [teinte, saturation, ajout, clarté]
+
+
+## La frise des porteurs de lampe, gravée au mur du fond : une file qui descend, des lampes bleues.
+func _frise(cx: int) -> void:
+	var x0 := (cx - 2) * T
+	var w := 5 * T
+	image.fill_rect(Rect2i(x0 - 4, 24, w + 8, 64), Color("2a2630"))
+	image.fill_rect(Rect2i(x0, 28, w, 56), Color("6a6470"))
+	image.fill_rect(Rect2i(x0, 28, w, 3), Color("8a8490"))
+	for k in 9:
+		# Chaque porteur un marche plus bas que le précédent : l'escalier.
+		var px := x0 + 10 + k * 16
+		var py := 40 + k * 3
+		image.fill_rect(Rect2i(px, py + 6, 6, 16), Color("3a3640"))       # le corps
+		image.fill_rect(Rect2i(px + 1, py, 4, 5), Color("3a3640"))        # la tête
+		image.fill_rect(Rect2i(px + 6, py + 6, 3, 2), Color("3a3640"))    # le bras tendu
+		image.fill_rect(Rect2i(px + 8, py + 3, 4, 4), Color("6ab0ff"))    # la lampe, d'un bleu qui brille encore
+		image.fill_rect(Rect2i(px + 9, py + 4, 2, 2), Color("d8ecff"))
+	image.fill_rect(Rect2i(x0 + w - 18, 46, 12, 32), Color("1e1a22"))     # la porte inachevée
+	for k in 6:
+		image.fill_rect(Rect2i(x0 + 12 + k * 22, 78, 14, 2), Color("4a4650"))    # l'écriture effacée
 
 
 static func salles(id: String) -> Array:
@@ -281,6 +310,8 @@ func construire_salle(num: int, p_origine: Vector2, p_donjon := "tal_ashir") -> 
 		_givre(rng)
 	elif donjon == "faille_envers" or donjon == "seuil":
 		_envers(rng, def.get("bivouac", false))
+	if def.has("lire"):
+		_frise(int(def["lire"][0]))
 	# La porte du fond : une arche de grès, noire dedans.
 	if haut.x >= 0:
 		var px := haut.x * T

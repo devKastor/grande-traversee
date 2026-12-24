@@ -104,5 +104,13 @@
    "plans_merrick",
    "Les plans de Merrick"
   ]
+ ],
+ "seuil": [
+  [
+   7,
+   3,
+   "frise_porteurs",
+   "La frise des porteurs de lampe"
+  ]
  ]
 }

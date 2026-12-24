@@ -2070,6 +2070,13 @@ func _vivre_salle() -> void:
 		return
 	_pres_coffre = dedans.coffre.x >= 0 and not quetes.has("%s_coffre_%d" % [_donjon, _salle]) \
 		and joueur.position.distance_to(dedans.case_px(dedans.coffre)) < 48.0
+	# Une salle peut porter un objet à lire (la frise du Seuil) : on l'examine comme dans une maison.
+	var def_salle: Dictionary = Donjon.salles(_donjon)[_salle]
+	_lecture = []
+	if def_salle.has("lire") and gardiens.is_empty():
+		var l: Array = def_salle["lire"]
+		if joueur.position.distance_to(dedans.case_px(Vector2i(int(l[0]), int(l[1])))) < 56.0:
+			_lecture = l
 	if not dialogue.visible:
 		hud.indice.text = "" if hud.ouvert() else _indice()
 
@@ -2082,7 +2089,7 @@ func _gardien_tombe(fiche: Dictionary) -> void:
 		return
 	if fiche.get("boss", false):
 		_boss_vaincu()
-	elif _grille != null:
+	if _grille != null:
 		var tw := create_tween()
 		tw.tween_property(_grille, "position:y", _grille.position.y - 70.0, 1.2).set_trans(Tween.TRANS_SINE)
 		tw.parallel().tween_property(_grille, "modulate:a", 0.0, 1.2)

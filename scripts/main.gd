@@ -627,7 +627,7 @@ func _lancer_monde(d: Dictionary):
 	var args := OS.get_cmdline_user_args()
 	var partie := {"region": args[args.find("--region") + 1]} if "--region" in args else {}
 	if "--bastion" in args:     # le chantier de Merrick fini : le camp des marches fortifié
-		partie["quetes"] = {"bastion": 2, "seuil": 2 if "--aubert" in args else 0}
+		partie["quetes"] = {"bastion": 2, "seuil": 2 if "--aubert" in args else 0, "hf_batisseur": 1}
 	m.preparer(d, partie)
 	return m
 

@@ -122,7 +122,7 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 92. Vendre plus vite : Maj + clic vend toute la pile d'un objet, avec le total annoncé ; un petit son de pièces à chaque vente.
 - [x] 93. Hauts faits de l'acte II : « Sous le seuil » (ramener Aubert), « Mana sauvage » (vaincre le Seuil sous chacun des trois effets), et le Seuil compté dans la zone des marches.
 - [x] 94. L'infirmerie du Bastion : une tente près d'Aubert, une soigneuse des éclaireurs qui remet toute l'équipe sur pied contre quelques pièces (gratuit pour qui a ramené Aubert), lits et bassines dessinés.
-- [ ] 95. Le Seuil, deuxième étage : les marches taillées qu'Aubert a vues, deux salles de plus après le cœur (bâties, très anciennes, plus défaites), un nouvel objet à lire gravé dans la pierre ; rien sur l'origine de la Brèche.
+- [x] 95. Le Seuil, deuxième étage : les marches taillées qu'Aubert a vues, deux salles de plus après le cœur (bâties, très anciennes, plus défaites), un nouvel objet à lire gravé dans la pierre ; rien sur l'origine de la Brèche.
 - [ ] 96. Racheter une vente : le marchand garde les trois dernières choses vendues, à leur prix de vente, pour réparer un clic de trop.
 
 ## Journal
@@ -242,3 +242,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-24 : tâche 92, Maj + clic vend toute la pile d'un objet, un « +N pièces » doré monte sous la bourse, et un tintement de pièces synthétisé (aucun fichier son ajouté) accompagne chaque vente.
 - 2026-12-24 : tâche 93, hauts faits « Sous le seuil » (Aubert ramené) et « Mana sauvage » (cœur du Seuil vaincu sous les trois effets, compté à chaque victoire), avec leurs titres ; les quêtes du Bastion et du Seuil comptent déjà dans la zone des marches ; tâches 94 à 96 ajoutées.
 - 2026-12-24 : tâche 94, l'infirmerie du Bastion : tente blanchie à l'emblème de feuille (pas de croix), intérieur à trois couchettes, herbes qui sèchent, linges, bassines et table des remèdes ; Linette soigne toute l'équipe et l'aventurier pour 15 pièces, gratuitement pour qui a ramené Aubert.
+- 2026-12-24 : tâche 95, le Seuil a un second étage : après le cœur (la grille se lève désormais aussi après un cœur), les marches taillées (trois défaites niv. 52-53, un coffre) puis la salle des porteurs de lampe, sans combat, avec une frise gravée à lire (« … garder … seuil … retour … »), comptée dans la zone des marches.
