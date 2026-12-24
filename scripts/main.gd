@@ -412,6 +412,19 @@ func _ready() -> void:
 				await get_tree().create_timer(0.5).timeout
 				print("BETE=", m.quetes.get("puits_bete"), " LIBRE=", m._bete_puits == null, " SAUVAGES_PUITS=", m.sauvages.filter(func(c): return c.fiche["id"] == "scorbrase_defaite").size())
 			print("PUITS=", m.quetes.get("pierres_degagees"), " COMBAT=", m.combat != null, " PV=", m.equipe[0].get("pv"))
+		if "--pas" in args:     # la route du sel apprise : l'aventurier va du souk au puits, case par case
+			for i in 10:
+				await get_tree().process_frame
+			m.quetes.merge({"trace_sel": 1}, true)
+			m._traces_connues()
+			var a: Vector2 = Vector2(m.ile.lieux["souk"]) * m.ile.T
+			var b: Vector2 = Vector2(m.ile.lieux["dents_rouges"]) * m.ile.T
+			for k in 41:
+				m.joueur.position = a.lerp(b, k / 40.0)
+				await get_tree().process_frame
+			m.joueur.position = Vector2(m.ile.lieux["souk"]) * m.ile.T + Vector2(0, 600)    # loin du tracé
+			await get_tree().process_frame
+			print("PAS=", m.quetes.get("pas_trace_sel"), " TOTAL=", m.quetes.get("pas_sentiers"), " CASES=", int(a.distance_to(b) / 32))
 		if "--halte" in args:     # Fadil arrive au relais et y fait halte ; l'aventurier l'attend près du feu
 			for i in 20:
 				await get_tree().process_frame
@@ -474,7 +487,7 @@ func _ready() -> void:
 			m.quetes.merge({"bastion": 2, "bete_blessee": 1})
 			m.hud.pages_journal = m._pages_journal()
 		if "--routes" in args:     # deux sentiers appris, deux à découvrir
-			m.quetes.merge({"trace_sel": 1, "bornes": 2}, true)
+			m.quetes.merge({"trace_sel": 1, "bornes": 2, "pas_trace_sel": 1412, "pas_bornes": 1, "pas_sentiers": 1413}, true)
 			m.hud.pages_journal = m._pages_journal()
 		m.hud._page_journal("Routes" if "--routes" in args else ("Quêtes" if "--questions" in args else ("Zones" if "--zones" in args else ("Lectures" if "--lectures" in args else "Hauts faits"))))
 		if "--relire" in args:

@@ -528,6 +528,7 @@ const TRACES := {
 
 func _traces_connues() -> void:
 	ile.traces = []
+	_traces_cles = []
 	_traces_relais()
 	if not TRACES.has(region):
 		return
@@ -542,6 +543,38 @@ func _traces_connues() -> void:
 		t.append(ile.lieux["borne4"])
 	if t.size() >= 2:
 		ile.traces.append(t)
+		_traces_cles.append(cle)
+
+
+## Le carnet de route : chaque case franchie le long d'un sentier appris compte un pas, par sentier.
+var _traces_cles: Array = []      # la clé de chaque trace de ile.traces (« trace_sel », « bornes », « relais »…)
+var _case_pas := Vector2i(-1, -1)
+const PAS_CARAVANIER := 2000
+
+
+func _compter_pas() -> void:
+	if dedans != null or ile.traces.is_empty():
+		return
+	var c := Vector2i(joueur.position / float(ile.T))
+	if c == _case_pas:
+		return
+	var premier := _case_pas == Vector2i(-1, -1)
+	_case_pas = c
+	if premier:
+		return    # l'arrivée dans la région n'est pas un pas
+	var p := Vector2(c)
+	var compte := false
+	for i in ile.traces.size():
+		var t: Array = ile.traces[i]
+		for k in range(1, t.size()):
+			var q := Geometry2D.get_closest_point_to_segment(p, Vector2(t[k - 1]), Vector2(t[k]))
+			if p.distance_to(q) <= 2.0:    # à deux cases du tracé : on suit le sentier
+				var cle := "pas_" + str(_traces_cles[i] if i < _traces_cles.size() else "sentier")
+				quetes[cle] = int(quetes.get(cle, 0)) + 1
+				compte = true
+				break
+	if compte:
+		quetes["pas_sentiers"] = int(quetes.get("pas_sentiers", 0)) + 1
 
 
 ## Orvent : chaque relais de poste visité trace la piste des courriers depuis le relais du camp.
@@ -551,6 +584,7 @@ func _traces_relais() -> void:
 	for r in RELAIS:
 		if r != "camp" and quetes.has("relais_" + r) and ile.lieux.has("relais_" + r):
 			ile.traces.append([ile.lieux["relais_camp"], ile.lieux["relais_" + r]])
+			_traces_cles.append("relais")
 
 
 ## Ce qui change les traces : on redessine la carte quand cette empreinte bouge.
@@ -1668,14 +1702,28 @@ func _page_routes() -> String:
 			su = su or int(quetes.get(cle, 0)) >= int(r[5])
 		if su:
 			var de: String = "Fadil, le colporteur (sa carte, achetée à la halte)" if r[4] == "trace_sel" and int(quetes.get("trace_sel", 0)) == 2 else r[2]
-			connues += "[b][color=#e8c27a]%s[/color][/b] — %s\nAppris de %s. Relie %s.\n\n" % [r[0], r[1], de, r[3]]
+			var pas := int(quetes.get("pas_" + ("relais" if "|" in str(r[4]) else str(r[4])), 0))
+			var carnet := "Pas encore foulé." if pas == 0 else ("%s pas sur ce sentier." % _milliers(pas) if pas > 1 else "Un pas sur ce sentier.")
+			connues += "[b][color=#e8c27a]%s[/color][/b] — %s\nAppris de %s. Relie %s.\n[color=#b8ab8c]%s[/color]\n\n" % [r[0], r[1], de, r[3], carnet]
 		else:
 			a_trouver += "[color=#9a8f78]? %s — %s[/color]\n" % [r[1], r[6]]
-	var t := "Les sentiers appris paraissent en pointillés clairs sur la carte (M).\n\n"
+	var t := "Les sentiers appris paraissent en pointillés clairs sur la carte (M).\n"
+	var total := int(quetes.get("pas_sentiers", 0))
+	t += "Carnet de route : %s pas sur des sentiers appris%s.\n\n" % [_milliers(total), "" if total >= PAS_CARAVANIER else " (Pied de caravanier à %s)" % _milliers(PAS_CARAVANIER)]
 	t += connues if connues != "" else "Aucun sentier appris pour l'instant. Les guides de chaque région en connaissent.\n\n"
 	if a_trouver != "":
 		t += "[b]À découvrir[/b]\n" + a_trouver
 	return t
+
+
+## 2000 → « 2 000 » : les milliers séparés par une espace insécable, à la française.
+func _milliers(n: int) -> String:
+	var s := str(n)
+	var r := ""
+	while s.length() > 3:
+		r = "\u00a0" + s.substr(s.length() - 3) + r
+		s = s.substr(0, s.length() - 3)
+	return s + r
 
 
 ## id → [x, y, id, nom] de chaque objet à lire, toutes pièces confondues.
@@ -1762,6 +1810,7 @@ func _process(_delta: float) -> void:
 	_reposer_ranch(_delta)
 	_vivre_terres_grises()
 	_vivre_puits()
+	_compter_pas()
 	_coupe = maxf(0.0, _coupe - _delta)
 	joueur.bloque = dialogue.visible or hud.ouvert() or combat != null or _coupe > 0.0
 	if combat != null:
