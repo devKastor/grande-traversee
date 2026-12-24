@@ -391,5 +391,32 @@
    "Les Pierrebises descendent des monts et se prennent pour des rochers.",
    "Orvald ? Le marchand ? Il doit encore se plaindre de la chaleur, là-bas."
   ]
+ },
+ {
+  "id": "garin_orvent",
+  "nom": "Garin",
+  "role": "aventurier d'Orvent, chez lui",
+  "lieu": [
+   "camp",
+   -2,
+   4
+  ],
+  "rayon": 1,
+  "si": [
+   "rivalite_garin",
+   1
+  ],
+  "apparence": {
+   "sexe": "homme",
+   "classe": "paladin",
+   "peau": "bronze",
+   "coiffure": "ch_courte",
+   "cheveux": "black",
+   "yeux": "brown",
+   "barbe": "barbe_courte",
+   "tenue": "white",
+   "style": "normale",
+   "fantaisie": ""
+  }
  }
 ]

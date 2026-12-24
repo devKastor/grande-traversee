@@ -279,7 +279,7 @@ static func journal(etat: Dictionary, suivie := "") -> String:
 			faites += "[color=#9a8f78]✓ %s — %s[/color]\n" % [q["titre"], q["qui"]]
 	if en_cours == "" and faites == "":
 		return "Aucune quête pour l'instant. Parle aux habitants : chacun a besoin d'un coup de main."
-	return en_cours + ("[b]Accomplies[/b]\n" + faites if faites != "" else "") + questions_ouvertes(etat)
+	return en_cours + ("[b]Accomplies[/b]\n" + faites if faites != "" else "") + preload("res://scripts/duels.gd").tableau(etat) + questions_ouvertes(etat)
 
 
 ## L'acte II est provisoire : ses questions ouvertes, telles que les gens du Bastion se les posent,

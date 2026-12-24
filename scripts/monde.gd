@@ -180,6 +180,8 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 			continue
 		if f["id"] == "ewen" and int(quetes.get("commis", 0)) >= 2:
 			continue    # il voyage avec l'aventurier (_poser_commis)
+		if f.has("sauf") and int(quetes.get(f["sauf"][0], 0)) >= int(f["sauf"][1]):
+			continue    # parti ailleurs (les rivaux, après un premier duel)
 		var h = Pnj.new()
 		h.donnees = f
 		h.ile = ile
@@ -2706,7 +2708,7 @@ func _duel(n: int) -> void:
 	if refus != "":
 		hud.dire(refus, "quete")
 		return
-	var liste := Duels.equipe(r, niv)
+	var liste := Duels.equipe(r, niv, region != "sablerive")
 	var premier = Creature.new()
 	premier.fiche = fiches_creatures[liste[0][0]]
 	premier.niveau = int(liste[0][1])
@@ -2742,6 +2744,7 @@ func _fin_duel(resultat: String, n: int, premier, niv: int) -> void:
 	if resultat == "victoire":
 		quetes["potions"] = maxi(0, int(quetes.get("potions", 0)) - 1)
 		quetes["duels_gagnes"] = int(quetes.get("duels_gagnes", 0)) + 1
+		quetes["duel_gagne_" + r["id"]] = int(quetes.get("duel_gagne_" + r["id"], 0)) + 1
 		var texte := "Tu tends une potion à %s et l'aides à se relever." % r["nom"]
 		if str(quetes.get("duel_jour_" + r["id"], "")) != jour:
 			quetes["duel_jour_" + r["id"]] = jour
@@ -2755,9 +2758,13 @@ func _fin_duel(resultat: String, n: int, premier, niv: int) -> void:
 	else:
 		# Le rival relève le vaincu avec une potion, puis prend son dû.
 		aventurier_etat["pv"] = mini(pv_max, maxi(int(aventurier_etat.get("pv", 1)), 1) + 25)
+		quetes["duel_perdu_" + r["id"]] = int(quetes.get("duel_perdu_" + r["id"], 0)) + 1
 		var du := mini(int(quetes.get("pieces", 0)), Duels.prime(niv, siennes))
 		quetes["pieces"] = int(quetes.get("pieces", 0)) - du
 		hud.dire("%s te tend une potion et le bras : « Debout. Tu reviendras plus fort. » Tu lui remets %d pièces." % [r["nom"], du], "potion")
+	if region == "sablerive" and int(quetes["rivalite_" + r["id"]]) == 1:    # après le premier duel, il reprend la route
+		await get_tree().create_timer(4.0).timeout
+		hud.dire("%s ramasse son sac : « %s »" % [r["nom"], r["adieu"]], "quete")
 	sauver()
 
 

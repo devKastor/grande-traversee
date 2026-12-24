@@ -16,14 +16,17 @@ const ECART_MAX := 5
 const RIVAUX := [
 	{"id": "varek", "nom": "Varek", "classe": "barbare", "ecart": -1, "profil": {"force": 2, "endurance": 2},
 		"equipe": [["roccaille", -2], ["picassier", -1]], "origine": "les monts de Khazdur",
+		"loin": "khazdur", "renfort": ["glacivore", 0], "adieu": "On se reverra là-haut, dans les monts de Khazdur. Chez moi, je frappe plus fort.",
 		"apparence": {"sexe": "homme", "classe": "barbare", "peau": "light", "coiffure": "ch_ebouriffee", "cheveux": "ginger",
 			"yeux": "blue", "barbe": "barbe_pleine", "tenue": "maroon", "style": "normale", "fantaisie": ""}},
 	{"id": "lunelle", "nom": "Lunelle", "classe": "mage", "ecart": 1, "profil": {"force": 2, "agilite": 1},
 		"equipe": [["azurine", -1], ["lacrimel", -1], ["mantelac", 0]], "origine": "les jardins d'Azurea",
+		"loin": "nefra", "renfort": ["lacelune", 1], "adieu": "Je pars pour Néfra : on dit que le lac y chante la nuit. Viens m'y trouver.",
 		"apparence": {"sexe": "femme", "classe": "mage", "peau": "olive", "coiffure": "ch_longue_raie", "cheveux": "platinum",
 			"yeux": "purple", "barbe": "", "tenue": "navy", "style": "normale", "fantaisie": ""}},
 	{"id": "garin", "nom": "Garin", "classe": "paladin", "ecart": 2, "profil": {"garde": 2, "endurance": 1, "force": 1},
 		"equipe": [["pierrebise", -1], ["venturne", 0], ["brumeval", 0], ["ecorcier", 1]], "origine": "les collines d'Orvent",
+		"loin": "orvent", "renfort": ["sinuherbe", 1], "adieu": "Je rentre à Orvent, près des hardes. Si tu passes la Porte, je t'attendrai au camp.",
 		"apparence": {"sexe": "homme", "classe": "paladin", "peau": "bronze", "coiffure": "ch_courte", "cheveux": "black",
 			"yeux": "brown", "barbe": "barbe_courte", "tenue": "white", "style": "normale", "fantaisie": ""}},
 ]
@@ -62,13 +65,25 @@ static func heros_rival(r: Dictionary, niveau_heros: int) -> Dictionary:
 	return h
 
 
-## Son équipe : [[créature, niveau]…], suivie de son niveau.
-static func equipe(r: Dictionary, niveau_heros: int) -> Array:
+## Son équipe : [[créature, niveau]…]. Loin de Sablerive, chez lui, il a recruté une créature de plus.
+static func equipe(r: Dictionary, niveau_heros: int, loin := false) -> Array:
 	var niv := niveau(r, niveau_heros)
 	var l: Array = []
-	for c in r["equipe"]:
+	for c in r["equipe"] + ([r["renfort"]] if loin else []):
 		l.append([c[0], maxi(1, niv + int(c[1]))])
 	return l
+
+
+## Le tableau des rivalités, pour le journal : un rival qu'on a déjà affronté, ses victoires et les nôtres.
+static func tableau(etat: Dictionary) -> String:
+	var t := ""
+	for r in RIVAUX:
+		var id: String = r["id"]
+		if int(etat.get("rivalite_" + id, 0)) < 1:
+			continue
+		t += "· [b]%s[/b], %s — tes victoires %d, les siennes %d ; dernier duel au niveau %d.\n" % [r["nom"], r["classe"],
+			int(etat.get("duel_gagne_" + id, 0)), int(etat.get("duel_perdu_" + id, 0)), int(etat.get("duel_niv_" + id, 0))]
+	return "" if t == "" else "\n[b]Rivalités[/b]\n[color=#c9b48a]" + t + "[/color]"
 
 
 ## La prime du vainqueur : elle grandit avec les créatures encore debout à la fin.

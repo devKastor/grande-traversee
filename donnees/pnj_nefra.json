@@ -254,5 +254,32 @@
    "Les centaures comptent en lunes, pas en jours.",
    "Au-delà de la Porte, l'herbe monte jusqu'au poitrail d'un cheval."
   ]
+ },
+ {
+  "id": "lunelle_nefra",
+  "nom": "Lunelle",
+  "role": "aventurière d'Azurea",
+  "lieu": [
+   "lac",
+   2,
+   -3
+  ],
+  "rayon": 1,
+  "si": [
+   "rivalite_lunelle",
+   1
+  ],
+  "apparence": {
+   "sexe": "femme",
+   "classe": "mage",
+   "peau": "olive",
+   "coiffure": "ch_longue_raie",
+   "cheveux": "platinum",
+   "yeux": "purple",
+   "barbe": "",
+   "tenue": "navy",
+   "style": "normale",
+   "fantaisie": ""
+  }
  }
 ]

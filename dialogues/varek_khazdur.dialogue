@@ -1,0 +1,30 @@
+# Varek chez lui, au village des Monts Khazdur, après un premier duel à Sablerive (duels.gd, rival 1, avec un renfort).
+~ debut
+[si duel_gagne_varek > duel_perdu_varek] => mene
+[si duel_perdu_varek > duel_gagne_varek] => devant
+Varek: Te voilà dans mes monts ! Une victoire chacun, ou rien du tout : c'est à égalité qu'on se bat le mieux.
+=> offre
+
+~ mene
+Varek: Te voilà dans mes monts. Tu m'as battu à Sablerive, je ne l'ai pas oublié. Personne n'oublie rien, ici : le froid conserve.
+=> offre
+
+~ devant
+Varek: Encore toi ! La dernière fois, c'est moi qui t'ai tendu la potion. Tu as pris des forces depuis ?
+=> offre
+
+~ offre
+Varek: Là-haut, j'ai trouvé un glacivore qui s'ennuyait. Il se bat avec nous, maintenant. Trois créatures, puis toi et moi.
+- En garde ! => duel
+- Comment vont les monts ? => monts
+- Pas aujourd'hui. => FIN
+
+~ monts
+Varek: Ils tiennent. Les mineurs de Brann creusent plus profond chaque année, et chaque année, les bêtes défaites remontent un peu plus haut.
+Varek: C'est pour ça que je cherche des gens comme toi. Le jour où ça craquera, il faudra être nombreux, et pas manchots.
+=> offre
+
+~ duel
+Varek: Ha ! Sur la neige, on glisse. Regarde où tu poses les pieds.
+set duel = 1
+=> FIN

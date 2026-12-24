@@ -522,7 +522,11 @@
    "tenue": "maroon",
    "style": "normale",
    "fantaisie": ""
-  }
+  },
+  "sauf": [
+   "rivalite_varek",
+   1
+  ]
  },
  {
   "id": "lunelle",
@@ -545,7 +549,11 @@
    "tenue": "navy",
    "style": "normale",
    "fantaisie": ""
-  }
+  },
+  "sauf": [
+   "rivalite_lunelle",
+   1
+  ]
  },
  {
   "id": "garin",
@@ -568,6 +576,10 @@
    "tenue": "white",
    "style": "normale",
    "fantaisie": ""
-  }
+  },
+  "sauf": [
+   "rivalite_garin",
+   1
+  ]
  }
 ]

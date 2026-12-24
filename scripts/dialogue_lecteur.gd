@@ -127,11 +127,13 @@ func _vrai(cond: String) -> bool:
 		return true
 	if cond.begins_with("!"):
 		return int(etat.get(cond.substr(1).strip_edges(), 0)) == 0
-	var m := RegEx.create_from_string("^(\\w+)\\s*(>=|<=|==|!=|>|<)\\s*(-?\\d+)$").search(cond)
+	# À droite, un nombre ou une autre variable : « duel_gagne_varek > duel_perdu_varek ».
+	var m := RegEx.create_from_string("^(\\w+)\\s*(>=|<=|==|!=|>|<)\\s*(-?\\d+|\\w+)$").search(cond)
 	if m == null:
 		return int(etat.get(cond, 0)) != 0
 	var a := int(etat.get(m.get_string(1), 0))
-	var b := int(m.get_string(3))
+	var droite := m.get_string(3)
+	var b := int(droite) if droite.is_valid_int() else int(etat.get(droite, 0))
 	match m.get_string(2):
 		">=": return a >= b
 		"<=": return a <= b

@@ -350,5 +350,32 @@
    "Azuréa est à l'est, au bord du lac de mana.",
    "L'arcanium, c'est de la magie figée dans la pierre. La borne en a faim."
   ]
+ },
+ {
+  "id": "varek_khazdur",
+  "nom": "Varek",
+  "role": "aventurier de Khazdur, chez lui",
+  "lieu": [
+   "village",
+   2,
+   4
+  ],
+  "rayon": 1,
+  "si": [
+   "rivalite_varek",
+   1
+  ],
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barbare",
+   "peau": "light",
+   "coiffure": "ch_ebouriffee",
+   "cheveux": "ginger",
+   "yeux": "blue",
+   "barbe": "barbe_pleine",
+   "tenue": "maroon",
+   "style": "normale",
+   "fantaisie": ""
+  }
  }
 ]

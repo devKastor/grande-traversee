@@ -567,6 +567,18 @@ func _ready() -> void:
 				await get_tree().process_frame
 			if "--tete" in args:
 				m.equipe = [{"id": args[args.find("--tete") + 1], "niveau": 5}]
+			var voulu: String = args[args.find("--parler") + 1]
+			if m.habitants.filter(func(x): return x.donnees["id"] == voulu).is_empty():
+				# Un habitant qui n'arrive qu'avec l'histoire (« si ») : l'état fixé après coup, on le pose ici.
+				for f in JSON.parse_string(FileAccess.get_file_as_string(m.REGIONS[m.region][1])):
+					if f["id"] == voulu:
+						var h = m.Pnj.new()
+						h.donnees = f
+						h.ile = m.ile
+						h.position = m.ile.lieu(f["lieu"][0], int(f["lieu"][1]), int(f["lieu"][2]))
+						h.maison = h.position
+						m.entites.add_child(h)
+						m.habitants.append(h)
 			for h in m.habitants:
 				if h.donnees["id"] == args[args.find("--parler") + 1]:
 					m.joueur.position = h.position + Vector2(0, 40)    # face à lui, pour le voir dans la capture

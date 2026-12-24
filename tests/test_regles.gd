@@ -372,6 +372,9 @@ func _commis_et_duels() -> void:
 	verifier(D.refus(r1, {"potions": 1, "duel_niv_varek": 5}, 5, 2) != "", "un rival par niveau")
 	verifier(D.refus(r1, {"potions": 1, "duel_niv_varek": 4}, 5, 2) == "", "au niveau suivant, il accepte")
 	verifier(absi(D.niveau(D.rival(3), 10) - 10) <= D.ECART_MAX, "le rival reste à cinq niveaux au plus")
+	verifier(D.tableau({}) == "", "pas de rivalité avant le premier duel")
+	verifier(D.tableau({"rivalite_varek": 2, "duel_gagne_varek": 1, "duel_perdu_varek": 1, "duel_niv_varek": 9}).contains("Varek"), "le tableau des rivalités")
+	verifier(D.equipe(r1, 10, true).size() == D.equipe(r1, 10).size() + 1, "loin de Sablerive, un renfort")
 	var a: Dictionary = D.attributs(r1, 6)
 	verifier(int(a.get("force", 0)) + int(a.get("endurance", 0)) == 10, "le rival a réparti tous ses points")
 

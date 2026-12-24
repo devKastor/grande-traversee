@@ -1,0 +1,30 @@
+# Lunelle à Néfra, au bord du lac, après un premier duel à Sablerive (duels.gd, rival 2, avec un renfort).
+~ debut
+[si duel_gagne_lunelle > duel_perdu_lunelle] => mene
+[si duel_perdu_lunelle > duel_gagne_lunelle] => devant
+Lunelle: Tu es venue jusqu'ici. Ou venu. Le lac ne fait pas la différence ; moi non plus.
+=> offre
+
+~ mene
+Lunelle: Te voilà. J'ai repensé à notre duel de Sablerive toute la traversée du Grand Erg. J'ai changé trois sorts. Et je suis moins polie.
+=> offre
+
+~ devant
+Lunelle: Te voilà. Tu as gardé la potion que je t'ai donnée ? Non ? Tant mieux : ça veut dire que tu t'en es servi pour avancer.
+=> offre
+
+~ offre
+Lunelle: Le lac m'a confié une lacelune. Elle chante quand je prépare un sort. Quatre créatures, cette fois.
+- Un duel au bord du lac. => duel
+- Le lac chante vraiment ? => lac
+- Plus tard. => FIN
+
+~ lac
+Lunelle: La nuit, oui. Une note très basse, qu'on sent dans les dents plus qu'on ne l'entend. Leïla dit que c'est la source du fond du monde.
+Lunelle: À Azurea, on aurait écrit dix livres là-dessus. Ici, on remplit les jarres et on va dormir. Je crois que je préfère ici.
+=> offre
+
+~ duel
+Lunelle: Garde les yeux sur l'eau. Le premier sort viendra de là.
+set duel = 2
+=> FIN

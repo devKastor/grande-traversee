@@ -1,0 +1,30 @@
+# Garin chez lui, au camp d'Orvent, après un premier duel à Sablerive (duels.gd, rival 3, avec un renfort).
+~ debut
+[si duel_gagne_garin > duel_perdu_garin] => mene
+[si duel_perdu_garin > duel_gagne_garin] => devant
+Garin: Tu as passé la Porte. Bien. Ici, l'herbe cache tout : les pierres, les bêtes, et les gens qui t'attendent.
+=> offre
+
+~ mene
+Garin: Tu m'as battu à Sablerive. Je l'ai raconté au foyer ; Korrun a ri pendant une semaine. Il me faut ma revanche, pour le principe.
+=> offre
+
+~ devant
+Garin: Te voilà mieux armé, on dirait. Tant mieux. Je n'aime pas tendre deux fois la potion au même voyageur.
+=> offre
+
+~ offre
+Garin: Une sinuherbe s'est attachée à moi, dans les hautes herbes. Cinq créatures, et ma garde.
+- Que la lumière juge. => duel
+- Comment vont les hardes ? => hardes
+- Pas aujourd'hui. => FIN
+
+~ hardes
+Garin: La moitié a noirci, l'an passé. Les autres courent plus vite qu'avant, comme si elles savaient. Aëla dit qu'il faut les laisser courir.
+Garin: Moi, je les garde quand même. C'est tout ce que je sais faire.
+=> offre
+
+~ duel
+Garin: En garde, et pas de pitié : ici, on se respecte en frappant fort.
+set duel = 3
+=> FIN
