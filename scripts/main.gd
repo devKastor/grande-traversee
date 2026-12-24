@@ -271,6 +271,13 @@ func _ready() -> void:
 			m._souk_nuit_voulu = true
 			m._nuit(true, 0.1)
 			m._souk_de_nuit(true)
+		if "--khamsin" in args:     # le vent de Khamsin se lève tout de suite, le héros hors des rues
+			if "--lieu" not in args:
+				m.joueur.position = m.ile.lieu("relais", 6, 4)
+			m._lever_khamsin(60.0)
+			for i in 90:
+				m._vent_de_khamsin(0.016)
+			print("KHAMSIN ecailles=", m._ecailles_vent.size())
 		if "--malle" in args:     # la malle de la caravane perdue, le héros à quelques pas
 			m.quetes["malle_perdue"] = 1
 			m._poser_malle()

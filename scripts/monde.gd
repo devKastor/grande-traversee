@@ -2184,6 +2184,7 @@ func _process(_delta: float) -> void:
 	elif region == "sablerive":
 		_guetter_khamsin(_delta, z)    # au-dessus des dunes et du relais, il passe aussi, plus rarement
 		_vent_des_dunes(_delta, z)
+		_vent_de_khamsin(_delta)
 		_jour_et_nuit(_delta)
 		_vivre_fleurs()
 		_vivre_tonte()
@@ -2501,7 +2502,7 @@ func _meteo(delta: float, z: int) -> void:
 	_voile(dans_tempete)
 
 
-func _voile(oui: bool) -> void:
+func _voile(oui: bool, force := 0.62) -> void:
 	if _voile_tempete == null:
 		_voile_tempete = CanvasLayer.new()
 		_voile_tempete.layer = 0
@@ -2528,7 +2529,7 @@ func _voile(oui: bool) -> void:
 		_voile_tempete.add_child(sable)
 		add_child(_voile_tempete)
 	var r: ColorRect = _voile_tempete.get_child(0)
-	var cible := 0.62 if oui else 0.0
+	var cible := force if oui else 0.0
 	r.color.a = move_toward(r.color.a, cible, 0.01)
 	(_voile_tempete.get_child(1) as CPUParticles2D).emitting = r.color.a > 0.2
 
@@ -3881,6 +3882,107 @@ func _poser_cretes() -> void:
 		add_child(s)
 		move_child(s, entites.get_index())
 		_cretes.append([s, "crete%d" % (k + 1)])
+
+
+# ------------------------------------------------------------------ Le vent de Khamsin (Sablerive, le jour)
+
+## De temps en temps, le jour, le Khamsin souffle sur Sablerive : un voile ocre, la vue réduite, et hors
+## des rues pavées le sable freine le pas. Le dragon passe dans la tempête et sème des écailles sur le
+## sable ; le vent les remporte quand il retombe. Les habitants s'arrêtent, dos au vent.
+const ECAILLES_VENT := 3
+const SOLS_ECAILLES := [Ile.Sol.SABLE, Ile.Sol.SABLE_NOIR, Ile.Sol.TERRE_ARIDE, Ile.Sol.HERBE_SECHE]
+var _vent_k := 0.0                # positif : secondes avant le prochain coup de vent ; négatif : secondes restantes
+var _ecailles_vent: Array = []    # Sprite2D posés sur le sable le temps du vent
+
+
+func khamsin_souffle() -> bool:
+	return region == "sablerive" and _vent_k < 0.0
+
+
+func _vent_de_khamsin(delta: float) -> void:
+	if _vent_k == 0.0:
+		_vent_k = randf_range(200.0, 340.0)
+	if _vent_k > 0.0:
+		if _cycle_nuit or dedans != null or combat != null or dialogue.visible:
+			return    # le Khamsin est un vent de jour ; il n'interrompt personne
+		_vent_k = maxf(0.001, _vent_k - delta)
+		if _vent_k <= 0.001:
+			_lever_khamsin(randf_range(45.0, 60.0))
+	else:
+		_vent_k += delta
+		if _vent_k >= 0.0:
+			_vent_k = randf_range(240.0, 400.0)
+			hud.dire("Le Khamsin retombe. Sablerive secoue ses tapis.", "lieu")
+			_abriter(false)
+			for s in _ecailles_vent:
+				var tw: Tween = s.create_tween()
+				tw.tween_property(s, "modulate:a", 0.0, 1.5)
+				tw.tween_callback(s.queue_free)
+			_ecailles_vent.clear()
+	var souffle: bool = _vent_k < 0.0 and dedans == null
+	if souffle or _voile_tempete != null:
+		var c := Vector2i(joueur.position / float(ile.T))
+		var pave: bool = ile.dans(c.x, c.y) and ile.sol[ile.idx(c.x, c.y)] in [Ile.Sol.PAVE, Ile.Sol.PONTON]
+		joueur.bonus_vitesse = _vitesse(souffle and not pave)
+		_voile(souffle, 0.55)
+	_ramasser_ecailles_vent()
+
+
+func _lever_khamsin(duree: float) -> void:
+	_vent_k = -duree
+	_ombre_khamsin()    # le dragon passe dans la tempête : son message d'abord, celui du vent ensuite
+	hud.dire("Le Khamsin se lève ! Les auvents claquent. Hors des rues pavées, le sable freine le pas.", "lieu")
+	Style.jouer("lieu", -4.0)
+	_abriter(true)
+	# Les écailles tombent sur le sable, à quelques pas du héros, jamais sur les pavés ni dans l'eau.
+	var poses := 0
+	for essai in 40:
+		if poses >= ECAILLES_VENT:
+			break
+		var p: Vector2 = joueur.position + Vector2(randf_range(-9.0, 9.0), randf_range(-6.0, 6.0)) * ile.T
+		var c := Vector2i(p / float(ile.T))
+		if not ile.dans(c.x, c.y) or ile.sol[ile.idx(c.x, c.y)] not in SOLS_ECAILLES \
+				or ile.deco[ile.idx(c.x, c.y)] != Ile.Deco.RIEN or p.distance_to(joueur.position) < 3.0 * ile.T:
+			continue
+		var s := Sprite2D.new()
+		s.texture = Style.icone("ecaille")
+		s.position = Vector2(c) * ile.T + Vector2(16, 20)
+		s.scale = Vector2(0.5, 0.5)    # l'icône du sac, à la taille d'une écaille tombée
+		entites.add_child(s)
+		var tw := s.create_tween().set_loops()    # elle accroche ce qui reste de soleil
+		tw.tween_property(s, "modulate", Color(1.5, 1.4, 1.2), 0.4)
+		tw.tween_property(s, "modulate", Color.WHITE, 0.8)
+		_ecailles_vent.append(s)
+		poses += 1
+
+
+## Pendant le vent, ceux qui flânent s'arrêtent et tournent le dos à l'est, d'où il souffle.
+func _abriter(oui: bool) -> void:
+	for h in habitants:
+		if h.suit or h.rayon <= 0:
+			continue
+		h.pause = absf(_vent_k) + 1.0 if oui else 0.5
+		if oui:
+			h.perso.direction = 1
+			h.perso.marche = false
+
+
+func _ramasser_ecailles_vent() -> void:
+	if _ecailles_vent.is_empty() or combat != null or dialogue.visible:
+		return
+	for s in _ecailles_vent.duplicate():
+		if joueur.position.distance_to(s.position) < 34.0:
+			if not Sac.peut_ajouter(quetes, "sac_ecaille"):
+				hud.dire("Une écaille de Khamsin dans le sable, mais ton sac est plein.", "sac")
+				return
+			quetes["sac_ecaille"] = int(quetes.get("sac_ecaille", 0)) + 1
+			quetes["ecailles_vent"] = int(quetes.get("ecailles_vent", 0)) + 1
+			_ecailles_vent.erase(s)
+			s.queue_free()
+			Style.jouer("ramasser", -4.0)
+			hud.dire("Écaille de Khamsin × 1, tombée dans le vent.", "sac")
+			sauver()
+			return
 
 
 func grand_vent() -> bool:
