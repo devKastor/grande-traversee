@@ -259,6 +259,13 @@ func _ready() -> void:
 			for i in 40:
 				m.joueur.position += Vector2(2, 0)
 				await get_tree().process_frame
+			if "--trouve" in args:     # Ewen ramasse ce qui pousse là (on insiste jusqu'à la trouvaille)
+				for i in 40:
+					m._ewen_cherche = 0.0
+					m._ewen_trouve(0.016)
+					if m.quetes.has("ewen_trouve_" + m.region):
+						break
+				print("TROUVE zone=", m.ile.Zone.keys()[m.ile.zone_px(m.joueur.position)], " cle=", m.quetes.get("ewen_trouve_" + m.region), " sel=", m.quetes.get("sac_sel"))
 			if "--panneau" in args:
 				m._ouvrir_commis()
 				await get_tree().create_timer(0.6).timeout

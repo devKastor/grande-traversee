@@ -879,6 +879,35 @@ func _poser_commis() -> void:
 		habitants.append(_ewen)
 
 
+## En chemin, Ewen ramasse ce qui pousse ou se mine là où l'on passe : une trouvaille par région et par jour du jeu.
+var _ewen_cherche := 30.0
+
+func _ewen_trouve(delta: float) -> void:
+	if _ewen == null or not _ewen.visible or dedans != null or combat != null or dialogue.visible:
+		return
+	_ewen_cherche -= delta
+	if _ewen_cherche > 0.0:
+		return
+	_ewen_cherche = 40.0
+	var jour := int(float(quetes.get("temps_jeu", 0.0)) / (JOUR_SECONDES + NUIT_SECONDES))
+	var cle := "ewen_trouve_" + region
+	if int(quetes.get(cle, -1)) == jour or randf() > 0.5:
+		return
+	var zone: String = Ile.Zone.keys()[ile.zone_px(joueur.position)]
+	var ici: Array = Metiers.RESSOURCES.filter(func(r): return r[3] == zone)
+	if ici.is_empty():
+		return    # rien à ramasser dans ce coin : il cherchera plus loin
+	var r: Array = ici[randi() % ici.size()]
+	if not Sac.peut_ajouter(quetes, "sac_" + str(r[0])):
+		return
+	var n := 1 + randi() % 2
+	quetes["sac_" + str(r[0])] = int(quetes.get("sac_" + str(r[0]), 0)) + n
+	quetes[cle] = jour
+	Style.jouer("ramasser", -6.0)
+	hud.dire("Ewen : « Regarde ce que j'ai trouvé ! » — %s × %d" % [r[1], n], str(r[0]))
+	sauver()
+
+
 func _suivre_commis() -> void:
 	if _ewen == null:
 		return
@@ -2171,6 +2200,7 @@ func _process(_delta: float) -> void:
 	_vivre_jarres()
 	_vivre_malle()
 	_vivre_veillee()
+	_ewen_trouve(_delta)
 	_vivre_course_greve(_delta)
 	_vivre_the(_delta)
 	_compter_pas()
