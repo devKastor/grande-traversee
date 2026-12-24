@@ -170,6 +170,14 @@ func _montrer() -> void:
 	xp.add_theme_stylebox_override("background", Style.boite(Color(0, 0, 0, 0.5), Color("3a2c1e"), 1, 3))
 	xp.add_theme_stylebox_override("fill", Style.boite(Color("6fa8dc"), Color("9cc8f0"), 1, 3))
 	info.add_child(xp)
+	# Le chiffre, sous la barre : où elle en est, et ce qu'il manque pour le niveau suivant.
+	var x := int(e.get("xp", 0))
+	var seuil := R.seuil(int(e["niveau"]))
+	var xt := Label.new()
+	xt.text = "XP %d / %d — encore %d pour le niveau %d" % [x, seuil, maxi(0, seuil - x), int(e["niveau"]) + 1]
+	xt.add_theme_font_size_override("font_size", 11)
+	xt.add_theme_color_override("font_color", Color("9cc8f0"))
+	info.add_child(xt)
 
 	_titre(_detail, "Statistiques")
 	_ligne("Points de vie", "%d / %d" % [c["pv"], c["pv_max"]])
