@@ -66,7 +66,17 @@ func ouvrir(p_etat: Dictionary, p_boutique := false) -> void:
 	col.add_child(_grille)
 	_achats = VBoxContainer.new()
 	_achats.add_theme_constant_override("separation", 8)
-	col.add_child(_achats)
+	_achats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if boutique:
+		# Achats, ventes et rachats défilent dans leur cadre (molette, manette) : le sac reste visible en haut.
+		var defile := ScrollContainer.new()
+		defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		defile.follow_focus = true
+		defile.custom_minimum_size = Vector2(470, 330)
+		col.add_child(defile)
+		defile.add_child(_achats)
+	else:
+		col.add_child(_achats)
 	var aide := Label.new()
 	aide.text = ("Clic sur un objet du sac : le vendre  ·  Échap : partir" if boutique else Touches.texte("{sac} ou Échap : fermer"))
 	aide.add_theme_font_size_override("font_size", 13)
