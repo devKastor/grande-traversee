@@ -1,0 +1,53 @@
+# Soraya, astronome de la capitainerie de Sablerive : elle guette le ciel du toit, une lunette de cuivre
+# sous le bras. Elle apprend à guetter les étoiles filantes (quête etoiles) et tient le compte des éclats.
+~ debut
+[si etoiles == 1] => attente
+[si etoiles == 2] => compte
+Soraya: Chut... Pardon. Je compte. Quatre cent douze, quatre cent treize... Voilà, tu m'as fait perdre la quatre cent quatorzième.
+Soraya: Je suis Soraya. Les marins lisent la mer ; moi, je lis ce qui est au-dessus. C'est moi qui dis à Rahim quand les étoiles annoncent un vent.
+- Qu'est-ce que tu comptes ? => quoi
+- Je te laisse compter. => FIN
+
+~ quoi
+Soraya: Les étoiles qui tombent. Par nuit claire, loin des lanternes, il en file une de temps en temps. La plupart brûlent en l'air.
+Soraya: Mais certaines touchent le sol. Elles laissent un éclat, gros comme une datte, qui garde un peu de lumière jusqu'à l'aube.
+Soraya: À l'aube, il s'éteint et devient du verre ordinaire. Il faut donc courir. Moi, je n'ai plus les genoux pour courir dans le sable.
+- Apprends-moi à les guetter. => apprendre
+- Une autre nuit. => FIN
+
+~ apprendre
+Soraya: Trois choses. Un : sors des rues. Les lanternes mangent le ciel, tu ne verras rien depuis les pavés.
+Soraya: Deux : regarde où elle tombe, pas d'où elle vient. Une étoile qui file, c'est joli ; une étoile qui touche le sable, c'est utile.
+Soraya: Trois : ne la cherche pas les yeux en l'air. Cherche une lueur blanche au ras du sol, qui palpite.
+Soraya: Rapporte-moi ton premier éclat. Je te dirai s'il est vrai, ou si un marchand du souk de nuit t'a vendu du verre peint.
+set etoiles = 1
+=> FIN
+
+~ attente
+[si eclats_etoile >= 1] => premier
+Soraya: Pas encore d'éclat ? Les nuits claires reviennent. Sors des rues, et regarde où elle tombe, pas d'où elle vient.
+=> FIN
+
+~ premier
+Soraya: Montre... Oh. Il palpite encore un peu. C'est un vrai. Tu as couru, toi.
+Soraya: Garde-le. Je n'en veux pas : je veux le compte. Chaque éclat que tu ramasseras, viens me le dire. Mon registre aime les chiffres ronds.
+Soraya: Et prends ceci, pour tes yeux. Une lanterne sourde : elle éclaire tes pieds, pas le ciel.
+set pieces += 40
+set etoiles = 2
+=> FIN
+
+~ compte
+[si eclats_etoile >= 10] => maitre
+[si eclats_etoile >= 3] => bon
+Soraya: Un éclat de plus dans mon registre ? Reviens me voir quand tu en auras trois. Trois, c'est le début d'une habitude.
+=> FIN
+
+~ bon
+Soraya: Trois éclats, et plus ! Tu as l'œil. La plupart des gens voient l'étoile ; toi, tu vois où elle tombe.
+Soraya: On dit qu'au large, la Matriarche compte les étoiles qui tombent dans la mer. Si c'est vrai, vous êtes deux à tenir ce registre.
+=> FIN
+
+~ maitre
+Soraya: Dix éclats. Dix ! J'ai mis vingt ans à en trouver autant, et j'avais encore des genoux.
+Soraya: Le ciel de Sablerive te connaît, maintenant. Quand une étoile tombe, je parie qu'elle te cherche.
+=> FIN

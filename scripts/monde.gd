@@ -1223,6 +1223,8 @@ func _cible(q: Dictionary) -> Vector2:
 					meilleur = c[0].position
 			if meilleur != Vector2.INF:
 				return meilleur
+		"etoiles" when region == "sablerive" and _eclat != null:
+			return _eclat.position
 		"malle_perdue" when region == "sablerive" and _malle != null:
 			return _malle.position
 		"jarres" when region == "sablerive":    # la jarre restante la plus proche
@@ -2186,6 +2188,7 @@ func _process(_delta: float) -> void:
 		_vent_des_dunes(_delta, z)
 		_vent_de_khamsin(_delta)
 		_jour_et_nuit(_delta)
+		_guetter_etoiles(_delta)
 		_vivre_fleurs()
 		_vivre_tonte()
 	if not quetes.has("cote_sud_vue") and ile.sol_px(joueur.position) == Ile.Sol.SABLE_NOIR:
@@ -3983,6 +3986,113 @@ func _ramasser_ecailles_vent() -> void:
 			hud.dire("Écaille de Khamsin × 1, tombée dans le vent.", "sac")
 			sauver()
 			return
+
+
+# ------------------------------------------------------------------ Les étoiles filantes (Sablerive, la nuit)
+
+## Une fois que Soraya a appris au héros à guetter, chaque nuit a une chance de voir une étoile toucher le
+## sol, quelque part à quelques pas : son éclat palpite jusqu'à l'aube, puis s'éteint. Depuis les pavés,
+## les lanternes mangent le ciel : on ne voit rien tomber.
+const CHANCE_ETOILE := 0.6
+var _etoile_nuit := false     # le tirage de cette nuit est fait
+var _etoile_t := -1.0         # secondes avant la chute ; négatif : rien ne tombera cette nuit
+var _eclat: Sprite2D = null
+
+
+func _guetter_etoiles(delta: float) -> void:
+	if int(quetes.get("etoiles", 0)) < 1:
+		return
+	if not _cycle_nuit:
+		_etoile_nuit = false
+		if _eclat != null:
+			var s := _eclat
+			_eclat = null
+			var tw := s.create_tween()
+			tw.tween_property(s, "modulate:a", 0.0, 2.0)
+			tw.tween_callback(s.queue_free)
+			hud.dire("L'aube éteint l'éclat d'étoile. Il n'en reste qu'un peu de verre dans le sable.", "lieu")
+		return
+	if not _etoile_nuit:
+		_etoile_nuit = true
+		_etoile_t = randf_range(12.0, 60.0) if randf() < CHANCE_ETOILE else -1.0
+	var libre: bool = dedans == null and combat == null and not dialogue.visible
+	if _etoile_t > 0.0 and libre and not _sur_les_paves():
+		_etoile_t -= delta
+		if _etoile_t <= 0.0:
+			_etoile_t = -1.0
+			_faire_tomber_etoile()
+	if _eclat != null and libre and joueur.position.distance_to(_eclat.position) < 34.0:
+		if not Sac.peut_ajouter(quetes, "sac_eclat_etoile"):
+			hud.dire("L'éclat palpite à tes pieds, mais ton sac est plein.", "sac")
+			return
+		quetes["sac_eclat_etoile"] = int(quetes.get("sac_eclat_etoile", 0)) + 1
+		quetes["eclats_etoile"] = int(quetes.get("eclats_etoile", 0)) + 1
+		quetes["rares_trouves"] = int(quetes.get("rares_trouves", 0)) + 1
+		_eclat.queue_free()
+		_eclat = null
+		Style.jouer("quete", -4.0)
+		hud.dire("Éclat d'étoile × 1 (légendaire !). Il est encore tiède.", "sac")
+		sauver()
+
+
+func _sur_les_paves() -> bool:
+	var c := Vector2i(joueur.position / float(ile.T))
+	return ile.dans(c.x, c.y) and ile.sol[ile.idx(c.x, c.y)] in [Ile.Sol.PAVE, Ile.Sol.PONTON]
+
+
+func _faire_tomber_etoile() -> void:
+	var ou := Vector2.INF
+	for essai in 60:
+		var p: Vector2 = joueur.position + Vector2.from_angle(randf() * TAU) * randf_range(6.0, 11.0) * ile.T
+		var c := Vector2i(p / float(ile.T))
+		if ile.dans(c.x, c.y) and ile.sol[ile.idx(c.x, c.y)] in SOLS_ECAILLES and ile.deco[ile.idx(c.x, c.y)] == Ile.Deco.RIEN:
+			ou = Vector2(c) * ile.T + Vector2(16, 20)
+			break
+	if ou == Vector2.INF:
+		_etoile_t = 8.0    # rien de libre autour : elle tombera un peu plus tard
+		return
+	# La traînée : une ligne blanche qui file en biais vers le point de chute.
+	var traine := Line2D.new()
+	traine.width = 3.0
+	traine.default_color = Color(1.0, 0.97, 0.85)
+	traine.gradient = Gradient.new()
+	traine.gradient.set_color(0, Color(1, 1, 1, 0))
+	traine.gradient.set_color(1, Color(1.0, 0.97, 0.85, 1))
+	traine.points = PackedVector2Array([Vector2(-90, -70), Vector2.ZERO])
+	traine.position = ou + Vector2(-260, -420)
+	traine.z_index = 50
+	add_child(traine)
+	var tw := traine.create_tween()
+	tw.tween_property(traine, "position", ou, 0.9).set_ease(Tween.EASE_IN)
+	tw.tween_callback(traine.queue_free)
+	tw.tween_callback(_poser_eclat.bind(ou))
+	Style.jouer("lieu", -6.0)
+	hud.dire("Une étoile file... et touche le sable, %s !" % _cote(ou - joueur.position), "lieu")
+
+
+func _poser_eclat(ou: Vector2) -> void:
+	if _eclat != null or not _cycle_nuit:
+		return
+	_eclat = Sprite2D.new()
+	_eclat.texture = Style.icone("eclat_etoile")
+	_eclat.scale = Vector2(0.5, 0.5)
+	_eclat.position = ou
+	entites.add_child(_eclat)
+	var l := PointLight2D.new()
+	l.texture = _texture_halo()
+	l.texture_scale = 0.5
+	l.color = Color(0.9, 0.95, 1.0)
+	l.energy = 1.1
+	_eclat.add_child(l)
+	var tw := _eclat.create_tween().set_loops()    # il palpite, au ras du sol
+	tw.tween_property(_eclat, "modulate", Color(1.7, 1.7, 1.9), 0.5)
+	tw.tween_property(_eclat, "modulate", Color.WHITE, 0.7)
+
+
+## « au nord-est », « à l'ouest »… d'après un écart sur la carte (le nord en haut).
+func _cote(v: Vector2) -> String:
+	var noms := ["à l'est", "au sud-est", "au sud", "au sud-ouest", "à l'ouest", "au nord-ouest", "au nord", "au nord-est"]
+	return noms[int(round(v.angle() / (PI / 4.0))) % 8]
 
 
 func grand_vent() -> bool:

@@ -581,5 +581,28 @@
    "rivalite_garin",
    1
   ]
+ },
+ {
+  "id": "soraya",
+  "nom": "Soraya",
+  "role": "astronome de la capitainerie",
+  "lieu": [
+   "capitainerie",
+   -3,
+   2
+  ],
+  "rayon": 0,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "barde",
+   "peau": "brown",
+   "coiffure": "ch_longue_raie",
+   "cheveux": "gray",
+   "yeux": "amber",
+   "barbe": "",
+   "tenue": "maroon",
+   "style": "normale",
+   "fantaisie": ""
+  }
  }
 ]

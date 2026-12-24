@@ -271,6 +271,17 @@ func _ready() -> void:
 			m._souk_nuit_voulu = true
 			m._nuit(true, 0.1)
 			m._souk_de_nuit(true)
+		if "--etoile" in args:     # une étoile tombe tout de suite, le héros hors des rues
+			m.quetes["etoiles"] = 1
+			if "--lieu" not in args:
+				m.joueur.position = m.ile.lieu("relais", 6, 4)
+			m._faire_tomber_etoile()
+			await get_tree().create_timer(1.3).timeout    # la traînée met 0,9 s à toucher le sol
+			if "--prendre" in args and m._eclat != null:
+				m.joueur.position = m._eclat.position
+				for i in 10:
+					await get_tree().process_frame
+				print("ETOILE eclats=", m.quetes.get("eclats_etoile", 0), " sac=", m.quetes.get("sac_eclat_etoile", 0))
 		if "--khamsin" in args:     # le vent de Khamsin se lève tout de suite, le héros hors des rues
 			if "--lieu" not in args:
 				m.joueur.position = m.ile.lieu("relais", 6, 4)

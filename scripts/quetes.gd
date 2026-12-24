@@ -126,6 +126,8 @@ const QUETES := [
 		"but": "La tempête a semé trois jarres d'épices scellées : dans les dunes du nord-est, au pied des Dents Rouges et dans la steppe du sud. Les retrouver, puis revoir Mansour au souk.", "compte": "jarres_trouvees", "sur": 3, "nom_compte": "jarres"},
 	{"id": "malle_perdue", "titre": "La malle de la caravane perdue", "qui": "Nassim", "region": "sablerive",
 		"but": "Au bout des dunes du nord-est, là où trois crêtes se touchent, une malle cerclée de cuivre brille sous les étoiles. La chercher de nuit seulement, puis dire à Nassim comment finit son conte.", "compte": "malle_trouvee", "sur": 1, "nom_compte": "malle"},
+	{"id": "etoiles", "titre": "Les étoiles de Soraya", "qui": "Soraya", "region": "sablerive",
+		"but": "Par nuit claire, loin des rues pavées, guetter une étoile filante qui touche le sol et ramasser son éclat avant que l'aube ne l'éteigne. Le montrer à Soraya, à la capitainerie.", "compte": "eclats_etoile", "sur": 1, "nom_compte": "éclat"},
 	{"id": "chant_dunes", "titre": "Le chant des dunes", "qui": "Anwar", "region": "sablerive",
 		"but": "Par grand vent, monter sur les trois crêtes des dunes du nord où les caravaniers ont planté un roseau, et s'y tenir immobile pour écouter le sable.", "compte": "cretes_ecoutees", "sur": 3, "nom_compte": "crêtes"},
 	{"id": "empreintes", "titre": "Les empreintes de Khamsin", "qui": "", "region": "sablerive",
