@@ -121,3 +121,47 @@ Noms provisoires de ce bloc : la côte des Sept Mers (nom de lieu), le peuple de
 noms des habitants et créatures d'Azuréa (Cassien, Mirelle, Néra, Pell, Lysandre, Aubin, Thibaut,
 Solène, Corisande ; Azurine, Pétalune, Lacrimel, Mantelac, Glyphelin, Filandre, Trame noire, Glyphe
 défait, le Tisserand défait ; les Voûtes du Fil).
+
+## 10. Acte II, « Sous le seuil » (proposition, à valider par l'auteur)
+
+*Tout ce qui suit est provisoire : noms, ordre, règles. L'acte I se ferme au Conclave des Gardiens et au
+récit de la Faille aux Disparus. L'acte II part de là. Le mystère autour d'Ovox **s'épaissit** sans être
+résolu : on montre des traces, pas de réponse.*
+
+**Le fil.** Dans la Faille, deux éclaireurs de Garance se réveillent. Le troisième, Aubert, n'y est pas :
+ses traces descendent « au-delà du seuil ». Le Conclave décide alors d'aller voir ce qui vit sous la
+Brèche, au lieu d'attendre qu'elle déborde. L'aventurier n'y va pas en héros solitaire : il y va pour
+une **alliance de peuples**, et chaque bloc lui demande de rassembler, pas de conquérir.
+
+| Ordre | Bloc | Peuple | Ce qu'il apporte |
+|---|---|---|---|
+| 11 | **Le Bastion des Marches** (le camp de Garance, fortifié) | Éclaireurs, artisans de tous les peuples | Un chantier commun : le maçon, le forgeron et l'herboriste bâtissent palissade, forge et infirmerie avec ce que l'aventurier rapporte. Chaque bâtiment fini ouvre un service (réparation, potions, voyage rapide vers les autres blocs). |
+| 12 | **Les Terres grises**, au pied de la Brèche | — | Le paysage déteint : herbes sans couleur, ciel bas, sons étouffés. Les bêtes défaites y sont nombreuses. Nouveauté : une bête défaite vaincue peut être **apaisée** (une potion et un rite d'herboriste) au lieu d'être chassée. Elle retrouve ses couleurs et rejoint le bestiaire sous sa forme saine. |
+| 13 | **Le Seuil**, premier étage sous la Brèche | — | Un grand donjon par étages, à faire en plusieurs fois. Le mana y est instable : chaque étage tire un effet au hasard (attaques d'Esprit renforcées, soins réduits, créatures qui changent d'élément). Bivouacs entre les étages. Au fond : Aubert, vivant, qui « a entendu quelqu'un l'appeler par son nom ». |
+| 14 | **La Rive de la Matriarche** (côte des Sept Mers, au large) | Peuple de la mer, dragons parias | Le lien des dragons prend son sens : un dragon paria de l'équipe regagne de la force en revoyant la mer de sa mère. Quête : porter à la Matriarche la parole d'un paria. Elle ne répond pas encore. |
+| 15 | **Le port vers le second continent** | — | La traversée vers un autre continent de la carte du monde : la porte des actes suivants, fermée tant que l'acte II n'est pas fini. |
+
+**Les règles que l'acte II ajoute (proposition).**
+- **Apaiser au lieu de chasser** : un choix moral discret. Apaiser rend moins d'expérience, mais ouvre des
+  quêtes et la confiance des Exilés. La marque de la Brèche empêche d'apaiser : les bêtes défaites
+  sentent la cupidité.
+- **Le Bastion grandit avec tous les joueurs** (plus tard, en ligne) : en solo, il grandit avec
+  l'aventurier seul. Aucun code en ligne pour l'instant.
+- **Deuxième rang des métiers** : maître herboriste, maître forgeron, maître alchimiste. Les recettes
+  demandent des matières des Terres grises, « lavées » au Bastion.
+- **Arènes du second rang** : les Gardiens du Conclave rejouent leurs combats à un niveau plus haut.
+  Chaque victoire relève le plafond de niveau des créatures, comme les sceaux.
+- **Le repentir** reste chez frère Aldric, à Ambiosse, pour l'acte I. Une **cathédrale**, au Bastion ou
+  sur le second continent, pourra porter la version longue du jugement voulue par l'auteur.
+
+**Ce qu'on ne fait pas dans l'acte II.** On ne révèle pas l'origine de la Brèche. On n'ouvre pas le
+cratère d'Ovox. Ovox peut apparaître, comme au rite, pour relever un aventurier tombé sous le seuil :
+il ne dit rien de plus que d'habitude.
+
+**Questions pour l'auteur.**
+1. Apaiser les bêtes défaites : bonne idée, ou les défaites doivent-elles rester des ennemis ?
+2. La cathédrale : au Bastion (acte II) ou sur le second continent ?
+3. Le second continent : lequel des trois de la carte du monde vient en premier ?
+
+Noms provisoires de cette section : le Bastion des Marches, les Terres grises, le Seuil, la Rive de la
+Matriarche, « apaiser ».

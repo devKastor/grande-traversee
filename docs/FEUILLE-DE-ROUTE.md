@@ -110,7 +110,7 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 81. Les hauts faits (demande de l'auteur) : un onglet « Hauts faits » dans le journal (J), une icône et un titre pour chacun, une bannière dorée quand on en débloque un ; une quarantaine pour commencer (exploration, bestiaire, combats, métiers, histoire, secrets comme rendre le sac d'Aubert sans l'ouvrir) ; **un haut fait par zone complétée** (toutes ses quêtes, son épreuve, son donjon, ses créatures vues, ses objets lus), avec la progression de chaque zone visible ; des titres à porter à côté du nom (« le Repenti », « Ami des Exilés »…), choisis dans le journal.
 - [x] 81b. Le menu « Changer » du combat (demande de l'auteur) : chaque créature avec sa petite image dans un encadré arrondi devant son nom, rangées en deux colonnes de trois (six créatures toujours visibles) ; un clic sur l'image ouvre sa fiche : stats, attaques, forces et faiblesses face à la créature à battre.
 - [x] 82. Un onglet « Lectures » dans le journal (J) : relire chaque objet examiné, rangé par région, et voir combien il en reste à trouver (près des hauts faits de zone).
-- [ ] 83. Le plan de l'acte II, « Sous le seuil » : une section 10 dans `docs/gdd/01-illgarde-et-suite.md` (provisoire, à valider par l'auteur) qui découpe la suite en blocs, comme l'acte I ; sans rien révéler du secret d'Ovox.
+- [x] 83. Le plan de l'acte II, « Sous le seuil » : une section 10 dans `docs/gdd/01-illgarde-et-suite.md` (provisoire, à valider par l'auteur) qui découpe la suite en blocs, comme l'acte I ; sans rien révéler du secret d'Ovox.
 - [ ] 84. La marque se voit dans le monde : les habitants la remarquent (une réplique propre chez quelques-uns), les marchands haussent leurs prix pour un marqué, les Exilés d'Ambiosse restent neutres et le disent.
 
 ## Journal
@@ -217,3 +217,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-23 : repos au ranch : une créature blessée laissée au ranch reprend toute sa vie en 10 minutes, jeu fermé compris (heure gardée dans la sauvegarde).
 - 2026-12-23 : tâche 82, onglet « Lectures » du journal : objets examinés rangés par région (régions inconnues masquées), compte des objets lus, un clic relit le texte.
 - 2026-12-23 : expérience d'équipe : celles qui ont combattu gagnent tout, le reste de l'équipe debout la moitié (PART_EQUIPE), l'aventurier tout (sauf en épreuve).
+- 2026-12-23 : tâche 83, plan de l'acte II « Sous le seuil » (section 10 du plan) : Bastion des Marches, Terres grises (apaiser les bêtes défaites), le Seuil, la Rive de la Matriarche, le port vers le second continent ; trois questions pour l'auteur.
