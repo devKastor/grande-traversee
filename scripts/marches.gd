@@ -6,6 +6,7 @@ extends "res://scripts/ile.gd"
 
 
 var _abords: Array = []
+var _bornes: Array = []
 var bastion := false    # le chantier de Merrick est fini : la palissade est fermée, l'atelier debout
 
 
@@ -100,6 +101,14 @@ func _ambiosse() -> void:
 	_occuper(faille.x, faille.y, 4, 2)
 	batiments.append(["sprite", faille.x, faille.y, "faille_envers", 4, 2])
 	_abords.append(Rect2i(faille.x - 4, faille.y - 4, 12, 11))
+	# Trois bornes anciennes, au nord-est où le monde déteint : Tilda veut les relever pour sa carte.
+	_bornes = []
+	for b: Vector2 in [Vector2(0.7, 0.42), Vector2(0.84, 0.5), Vector2(0.9, 0.34)]:
+		var p := Vector2i(int(W * b.x), int(H * b.y))
+		_occuper(p.x, p.y, 1, 1)
+		batiments.append(["sprite", p.x, p.y - 1, "borne_ancienne", 1, 2])
+		_abords.append(Rect2i(p.x - 2, p.y - 2, 5, 5))
+		_bornes.append(p)
 	# Les fissures : de plus en plus serrées vers le nord. Elles bloquent le passage.
 	var rf := RandomNumberGenerator.new()
 	rf.seed = 777
@@ -129,6 +138,8 @@ func _ambiosse() -> void:
 	lieux = {"sac": Vector2i(sac.x, sac.y + 2), "camp": Vector2i(vx, vy + 3), "village": Vector2i(vx, vy + 3), "feu": Vector2i(vx, vy + 2),
 		"tour": Vector2i(vx - 11, vy - 5), "capitainerie": Vector2i(vx, vy - 4), "entree": Vector2i(vx, H - 6),
 		"terres": Vector2i(int(W * 0.3), int(H * 0.55)), "fissures": Vector2i(vx, int(H * 0.22)), "faille": Vector2i(faille.x + 2, faille.y + 2)}
+	for k in _bornes.size():
+		lieux["borne%d" % (k + 1)] = _bornes[k] + Vector2i(0, 1)
 	if bastion:
 		lieux["seuil"] = Vector2i(vx, vy - 13)
 		lieux["infirmerie"] = Vector2i(vx + 6, vy + 6)

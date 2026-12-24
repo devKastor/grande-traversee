@@ -302,6 +302,15 @@ func _ready() -> void:
 			m.joueur.position = m._blessee.position + Vector2(54, 6)
 			m._camera(true)
 			await get_tree().create_timer(1.0).timeout
+		if "--bornes" in args:     # à deux pas de la troisième borne
+			for i in 10:
+				await get_tree().process_frame
+			m._repit = 9999.0
+			m.quetes.merge({"bornes": 1, "bornes_relevees": 2, "borne1_relevee": 1, "borne2_relevee": 1})
+			m.joueur.position = Vector2(m.ile.lieux["borne3"]) * m.ile.T + Vector2(40, 20)
+			m._camera(true)
+			await get_tree().create_timer(1.5).timeout
+			print("BORNES=", m.quetes.get("bornes_relevees"))
 		if "--parler" in args:     # parler à un habitant, avec --tete <créature> en tête de l'équipe
 			for i in 10:
 				await get_tree().process_frame

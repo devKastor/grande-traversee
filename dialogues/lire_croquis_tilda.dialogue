@@ -2,4 +2,5 @@
 ~ debut
 Le croquis de Tilda: La fente, l'échelle, deux piquets. Au fond, Tilda a dessiné une lueur, puis l'a raturée, puis l'a redessinée.
 Le croquis de Tilda: Dans le coin : « Je l'ai vue bouger. Les autres disent que c'est la fatigue. »
+[si bornes == 2] Le croquis de Tilda: Ajouté d'une encre fraîche : trois bornes au nord-est, numérotées trois, deux, un, et un sentier en pointillé jusqu'au camp.
 => FIN

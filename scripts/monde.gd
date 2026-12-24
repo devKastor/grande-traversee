@@ -320,6 +320,16 @@ func _vivre_terres_grises() -> void:
 	var n: Vector2 = joueur.position / Vector2(ile.W * ile.T, ile.H * ile.T)
 	var t := clampf((n.x - 0.5) / 0.3, 0.0, 1.0) * clampf((0.62 - n.y) / 0.3, 0.0, 1.0)
 	_gris.color = Color.WHITE if dedans != null else Color.WHITE.lerp(Color(0.66, 0.66, 0.72), t)
+	if dedans == null and int(quetes.get("bornes", 0)) == 1:
+		for k in 3:
+			var cle := "borne%d" % (k + 1)
+			if quetes.has(cle + "_relevee") or not ile.lieux.has(cle):
+				continue
+			if joueur.position.distance_to(Vector2(ile.lieux[cle]) * ile.T + Vector2(16, 0)) < 56.0:
+				quetes[cle + "_relevee"] = 1
+				quetes["bornes_relevees"] = int(quetes.get("bornes_relevees", 0)) + 1
+				Style.jouer("quete", -6.0)
+				hud.dire("Borne relevée (%d/3) : une lampe bleue gravée, à moitié effacée, et un chiffre que Tilda saura lire." % quetes["bornes_relevees"], "journal")
 	if _blessee == null or dedans != null:
 		return
 	var d: float = _blessee.position.distance_to(joueur.position)
@@ -815,7 +825,7 @@ func _voyager(dest: String) -> void:
 	elif dest == "conclave":
 		partie["arrivee"] = "porte"
 	elif dest == "marches":
-		partie["arrivee"] = "camp" if region_avant == "marches" else "entree"
+		partie["arrivee"] = "camp" if region_avant == "marches" or int(quetes.get("bornes", 0)) >= 2 else "entree"    # le sentier de Tilda mène droit au camp
 	elif dest == "septmers":
 		partie["arrivee"] = "route"
 	elif dest == "orvent":

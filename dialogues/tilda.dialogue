@@ -1,7 +1,9 @@
 # Tilda, cartographe des éclaireurs, au pied de la tour : la carte qui change.
 ~ debut
 [si tete_esprit == 1] Tilda: {creature} regarde vers les fissures sans avoir peur. Les esprits sentent l'Envers mieux que nous.
+[si bornes == 1] => bornes_attente
 Tilda: Ne marche pas sur mes croquis. Ils sont déjà faux de toute façon.
+[si !bornes] - Je peux t'aider pour la carte ? => bornes
 - Pourquoi faux ? => faux
 - Que voit-on de la tour ? => tour
 - Pardon. => FIN
@@ -15,3 +17,31 @@ Tilda: Hier, j'en ai compté quarante-six. Ce matin, quarante-sept. Je recompte 
 Tilda: Les terres grises, jusqu'à l'horizon. Et au nord, quand le brouillard se lève, une lueur. Plus grosse que les autres. Comme un cœur qui bat.
 Tilda: Les disparus sont partis vers elle. Je n'aime pas cette lueur.
 => debut
+
+~ bornes
+[si !faille_envers_boss] => bornes_tot
+Tilda: Au nord-est, là où tout devient gris, il y a des bornes. Vieilles, taillées, avec une lampe gravée dessus. Trois, au moins.
+Tilda: Je n'arrive pas à y rester assez longtemps pour les dessiner : la couleur s'en va, puis l'envie. Toi, tu reviens de la Faille. Tu tiendras.
+- J'y vais. => bornes_accepte
+- Pas maintenant. => FIN
+
+~ bornes_accepte
+set bornes = 1
+Tilda: Passe juste à côté de chacune : regarde bien la lampe et le chiffre dessous. Je les reporterai.
+=> FIN
+
+~ bornes_attente
+[si bornes_relevees >= 3] => bornes_rendre
+Tilda: Les trois bornes, au nord-est. Si tu sens tes pensées devenir grises, reviens vers le feu.
+=> FIN
+
+~ bornes_rendre
+set bornes = 2
+set pieces += 50
+Tilda: Trois chiffres. Un, deux, trois… non : trois, deux, un. Elles comptent vers le bas. Vers le Seuil.
+Tilda: Et regarde : en les reliant, on trouve un vieux sentier qui mène droit au camp, sans passer par l'entrée. Lucan va être vexé.
+=> FIN
+
+~ bornes_tot
+Tilda: Gentil. Mais là-haut, la couleur s'en va, puis l'envie. Reviens quand tu auras tenu tête à la Faille : là, je saurai que tu tiendras.
+=> FIN

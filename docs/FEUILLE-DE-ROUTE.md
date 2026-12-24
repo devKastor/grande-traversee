@@ -128,7 +128,7 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 98. Les Terres grises, premier pas (bloc 12, provisoire) : au-delà du Seuil, la carte déteint ; une zone au nord-est des marches où l'herbe perd sa couleur à mesure qu'on avance, et une rencontre unique avec une bête défaite blessée qui ne fuit pas (prépare la question « apaiser » posée à l'auteur, sans la trancher).
 - [x] 99. Le journal rappelle les questions ouvertes de l'acte II (apaiser, cathédrale, second continent) dans une note « Ce que le Conclave se demande », pour que l'auteur les retrouve en jouant.
 - [x] 100. La tache sombre carrée sous un arbre des Terres grises (vue à la tâche 98) : trouver le sprite fautif et le corriger, puis passer toute la carte des marches en revue.
-- [ ] 101. Tilda et les Terres grises : une quête pour relever trois bornes anciennes dans la zone qui déteint, qui complète sa carte des marches (objet à lire mis à jour) et ouvre un raccourci vers le Bastion.
+- [x] 101. Tilda et les Terres grises : une quête pour relever trois bornes anciennes dans la zone qui déteint, qui complète sa carte des marches (objet à lire mis à jour) et ouvre un raccourci vers le Bastion.
 - [ ] 102. La faune des Terres grises : deux bêtes défaites de plus, recolorées et nommées (provisoire), qui n'apparaissent qu'au nord-est, avec leur fiche au bestiaire.
 
 ## Journal
@@ -254,3 +254,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-24 : tâche 98, les Terres grises : au nord-est des marches, le monde déteint progressivement (CanvasModulate selon la position, neutre dans les intérieurs) ; un Harfroid défait blessé y attend, immobile, sans fuir ni combattre, avec un message à la première approche ; rien de tranché sur « apaiser ». À voir : une tache sombre carrée sous un arbre au sud de la zone (sprite à vérifier).
 - 2026-12-24 : tâche 99, page Quêtes du journal : « Ce que le Conclave se demande » rappelle les trois questions ouvertes de l'acte II (apaiser, repentir loin d'Aldric, première terre au-delà des mers), dès que l'acte II commence ; tâches 100 à 102 ajoutées.
 - 2026-12-24 : tâche 100, la tache sombre venait d'une case de roche isolée dans les fissures, dessinée comme un pilier de falaise : plus de roche à l'intérieur des marches (seulement en bordure) ; carte entière revue sur l'export réduit, rien d'autre d'anormal.
+- 2026-12-24 : tâche 101, les bornes de Tilda : trois bornes anciennes (lampe bleue gravée) au nord-est des Terres grises, relevées en passant à côté ; Tilda les lit (elles comptent vers le Seuil), son croquis se complète, et le vieux sentier fait arriver aux marches directement au camp.
