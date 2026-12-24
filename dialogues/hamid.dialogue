@@ -1,6 +1,15 @@
 # Hamid, chef de la caravane du sel : il annonce la piste de Néfra (le bloc suivant de l'Illgarde).
 ~ debut
 [si tete_terre == 1] Hamid: {creature} marche comme un chameau : sans se presser, sans s'arrêter. Le désert aime ça.
+[si puits_bete == 1] => puits_verif
+=> accueil
+
+~ puits_verif
+# Le puits se rend avant tout le reste : sinon, le Sceau déjà montré cachait la remise.
+[si puits_sec == 1] => puits_rendre
+=> accueil
+
+~ accueil
 [si sceau == 2] => sceau
 [si puits_sec == 1] => puits_attente
 [si nefra_annonce == 1] => attente
