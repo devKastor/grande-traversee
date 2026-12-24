@@ -184,6 +184,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	_poser_forge()
 	_poser_puits()
 	_poser_empreintes()
+	_poser_greve(true)
 	_lister_portes()
 	_reperes()
 	_poser_creatures()
@@ -1619,6 +1620,9 @@ func _fin_dialogue() -> void:
 	if int(quetes.get("message_yselle", 0)) == 2 and int(_avant_dialogue.get("message_yselle", 0)) == 1:
 		Equipement.ajouter(aventurier_etat, "plume_relayeuse")
 		hud.dire("Pour Yselle, Rahim te remet une Plume de relayeuse (I : équipement).", "quete")
+		_poser_greve(false)    # la harde arrive dès la nuit suivante : la première nuit, c'est celle-ci
+	if int(quetes.get("course_greve", 0)) == 1 and _course_greve < 0.0:
+		_depart_course_greve()
 	if int(quetes.get("rune_demande", 0)) == 1:
 		quetes["rune_demande"] = 0
 		_graver_rune()
@@ -1863,6 +1867,7 @@ func _process(_delta: float) -> void:
 	_vivre_terres_grises()
 	_vivre_puits()
 	_vivre_empreintes()
+	_vivre_course_greve(_delta)
 	_compter_pas()
 	_coupe = maxf(0.0, _coupe - _delta)
 	joueur.bloque = dialogue.visible or hud.ouvert() or combat != null or _coupe > 0.0
@@ -3088,6 +3093,143 @@ func _graver_rune() -> void:
 	quetes["rune_gravee"] = 1
 	Style.jouer("coup", -4.0)
 	hud.dire("Bodrik grave sa rune à la lueur du feu : %s, +%d en attaque." % [Equipement.nom(aventurier_etat, arme), Equipement.RUNE_BODRIK], "quete")
+	sauver()
+
+
+# ------------------------------------------------------------------ La grève des centaures
+
+const GREVE := Vector2(0.82, 0.85)        # la grève du sud, que Rahim laisse à la harde des Collines
+const BUT_GREVE := Vector2(0.76, 0.95)    # le fanion, au bout de la grève
+const VITESSE_YSELLE := 96.0              # un peu moins que l'aventurier : il faut courir droit pour gagner
+const HARDE := [
+	["harde_alezan", "Corvel", "homme", "alezan", "ch_courte", Vector2(-80, -36)],
+	["harde_gris", "Maëra", "femme", "gris", "ch_tresse", Vector2(70, -56)],
+	["harde_noir", "Tobbe", "homme", "noir", "ch_longue", Vector2(-30, 76)],
+]
+var _greve: Array = []
+var _yselle_greve = null
+var _fanion_greve: Sprite2D = null
+var _course_greve := -1.0                 # secondes depuis le départ ; -1 : pas de course
+var _chemin_greve: Array = []             # le chemin d'Yselle jusqu'au fanion : elle contourne les falaises, comme toi
+var _chrono_greve: Label = null
+
+
+## Trois nuits : celle où le message est remis, puis les deux arrivées suivantes à Sablerive.
+func _poser_greve(compter: bool) -> void:
+	if region != "sablerive" or int(quetes.get("message_yselle", 0)) != 2 or not _greve.is_empty():
+		return
+	if compter:
+		quetes["greve_nuits"] = int(quetes.get("greve_nuits", 0)) + 1
+	else:
+		quetes["greve_nuits"] = maxi(1, int(quetes.get("greve_nuits", 0)))
+	if int(quetes["greve_nuits"]) > 3:
+		return    # la harde est rentrée aux Collines
+	var base := _case_libre_pres(GREVE)
+	var y = Pnj.new()
+	y.donnees = {"id": "yselle_greve", "nom": "Yselle", "role": "relayeuse centaure d'Orvent", "rayon": 0,
+		"apparence": INVITES_FEU[1][0]["apparence"].duplicate()}
+	y.ile = ile
+	y.position = base
+	y.maison = base
+	entites.add_child(y)
+	habitants.append(y)
+	_greve.append(y)
+	_yselle_greve = y
+	for c in HARDE:
+		var h = Pnj.new()
+		h.donnees = {"id": c[0], "nom": c[1], "role": "centaure de la harde des Collines", "rayon": 1,
+			"apparence": {"sexe": c[2], "classe": "archer", "peau": "olive", "coiffure": c[4], "cheveux": "chestnut",
+				"yeux": "green", "barbe": "", "tenue": "forest", "style": "normale", "fantaisie": "", "centaure": c[3]}}
+		h.ile = ile
+		h.position = base + c[5]
+		h.maison = h.position
+		entites.add_child(h)
+		habitants.append(h)
+		_greve.append(h)
+	_fanion_greve = _sprite_tuile("fanion_greve")
+	_fanion_greve.position = _case_libre_pres(BUT_GREVE)
+	entites.add_child(_fanion_greve)
+
+
+## Un chemin praticable d'un point à un autre (cases libres pour l'aventurier, falaises contournées).
+func _chemin_praticable(a: Vector2, b: Vector2) -> Array:
+	var g := AStarGrid2D.new()
+	g.region = Rect2i(0, 0, ile.W, ile.H)
+	g.cell_size = Vector2(ile.T, ile.T)
+	g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	g.update()
+	for y in ile.H:
+		for x in ile.W:
+			g.set_point_solid(Vector2i(x, y), not joueur._libre(Vector2(x, y) * ile.T + Vector2(16, 22)))
+	var ca := Vector2i(a / float(ile.T))
+	var cb := Vector2i(b / float(ile.T))
+	g.set_point_solid(ca, false)
+	g.set_point_solid(cb, false)
+	var pts: Array = []
+	for id in g.get_id_path(ca, cb, true):
+		pts.append(Vector2(id) * ile.T + Vector2(16, 22))
+	return pts
+
+
+func _depart_course_greve() -> void:
+	_course_greve = 0.0
+	_yselle_greve.maison = _yselle_greve.position
+	_chemin_greve = _chemin_praticable(_yselle_greve.position, _fanion_greve.position)
+	if _chrono_greve == null:
+		_chrono_greve = Label.new()
+		_chrono_greve.set_meta("chiffres", true)
+		_chrono_greve.add_theme_font_size_override("font_size", 30)
+		_chrono_greve.add_theme_color_override("font_color", Color("f3dc8e"))
+		_chrono_greve.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+		_chrono_greve.add_theme_constant_override("outline_size", 6)
+		_chrono_greve.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		_chrono_greve.offset_left = -120
+		_chrono_greve.offset_right = 120
+		_chrono_greve.offset_top = 64
+		_chrono_greve.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hud.add_child(_chrono_greve)
+	_chrono_greve.visible = true
+	Style.jouer("quete", -6.0)
+	hud.dire("Jusqu'au fanion vert, au bout de la grève ! Yselle part au galop.", "lieu")
+
+
+## La course : Yselle file droit vers le fanion ; le premier qui le touche gagne.
+func _vivre_course_greve(delta: float) -> void:
+	if _course_greve < 0.0 or _yselle_greve == null or _fanion_greve == null:
+		return
+	if dialogue.visible or combat != null:
+		return
+	_course_greve += delta
+	_chrono_greve.text = "%.1f s" % _course_greve
+	var but: Vector2 = _fanion_greve.position
+	while _chemin_greve.size() > 1 and _yselle_greve.position.distance_to(_chemin_greve[0]) < 4.0:
+		_chemin_greve.pop_front()
+	var v: Vector2 = (_chemin_greve[0] if not _chemin_greve.is_empty() else but) - _yselle_greve.position
+	_yselle_greve.pause = 1.0
+	_yselle_greve.perso.marche = true
+	if absf(v.x) > absf(v.y):
+		_yselle_greve.perso.direction = 3 if v.x > 0.0 else 1
+	else:
+		_yselle_greve.perso.direction = 2 if v.y > 0.0 else 0
+	_yselle_greve.position += v.limit_length(VITESSE_YSELLE * delta)
+	var gagne: bool = joueur.position.distance_to(but) < 40.0
+	var perdu: bool = _yselle_greve.position.distance_to(but) < 30.0
+	if not gagne and not perdu:
+		return
+	_course_greve = -1.0
+	_chrono_greve.visible = false
+	_yselle_greve.perso.marche = false
+	if gagne:
+		quetes["course_greve"] = 2
+		quetes["course_greve_gagnee"] = 1
+		Style.jouer("quete", -2.0)
+		hud.dire("Le fanion, le premier ! Derrière toi, Yselle éclate de rire et toute la harde frappe des sabots.", "quete")
+	else:
+		quetes["course_greve"] = 0
+		Style.jouer("rate", -6.0)
+		hud.dire("Yselle touche le fanion la première, sans même souffler. Elle t'attend pour une revanche.", "lieu")
+	var tw := create_tween()    # elle revient au pas vers la harde
+	tw.tween_property(_yselle_greve, "position", _yselle_greve.maison, 3.0)
 	sauver()
 
 

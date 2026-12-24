@@ -1,0 +1,19 @@
+# Yselle, sur la grève du sud de Sablerive : la harde des Collines voit la mer, trois nuits, grâce au message porté.
+~ debut
+[si course_greve == 2] => gagne
+Yselle: Te voilà ! Regarde-les. Quarante sabots dans l'écume, et pas un qui ose y entrer plus haut que le genou.
+Yselle: Rahim a tenu parole : pas un bateau, pas un cri. Les vieux pleurent devant la mer. Les jeunes font semblant de ne pas pleurer.
+Yselle: Tu as couru pour nous. Maintenant, cours contre moi ! Jusqu'au fanion vert, au bout de la grève.
+- On court ! => course
+- Une autre fois. => FIN
+
+~ course
+set course_greve = 1
+Yselle: À trois. Un… deux… Non, je triche : on part maintenant !
+=> FIN
+
+~ gagne
+Yselle: Plus vite qu'une relayeuse… On va chanter ça aux Collines. Mal, mais fort.
+Yselle: Garde la plume : elle a trouvé quelqu'un qui la mérite.
+- Une revanche ? => course
+- Bonne nuit, Yselle. => FIN

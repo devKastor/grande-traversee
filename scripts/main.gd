@@ -426,6 +426,29 @@ func _ready() -> void:
 			m._camera(true)
 			await get_tree().create_timer(1.5).timeout
 			print("SUIVIES=", m.quetes.get("empreintes_suivies"), " QUETE=", m.quetes.get("empreintes"), " ECAILLES=", m.quetes.get("sac_ecaille"))
+		if "--greve" in args:     # avec --etat message_yselle=2 : la harde sur la grève ; --courir : la course, droit au fanion
+			m._poser_greve(false)
+			m.joueur.position = m._yselle_greve.position + Vector2(40, 30)
+			m._camera(true)
+			if "--courir" in args:
+				m.quetes["course_greve"] = 1
+				m._depart_course_greve()
+				var but: Vector2 = m._fanion_greve.position
+				var t := 0.0
+				var chemin: Array = m._chemin_praticable(m.joueur.position, but)
+				while m._course_greve >= 0.0 and t < 30.0:
+					await get_tree().process_frame
+					var dt := get_process_delta_time()
+					t += dt
+					while chemin.size() > 1 and m.joueur.position.distance_to(chemin[0]) < 4.0:
+						chemin.pop_front()
+					var cible: Vector2 = chemin[0] if not chemin.is_empty() else but
+					m.joueur.position += (cible - m.joueur.position).limit_length(110.0 * dt)
+					if "--mi" in args and t > 2.5:
+						break
+				print("COURSE=", m.quetes.get("course_greve"), " T=", snappedf(t, 0.1), " DIST=", int(m._yselle_greve.position.distance_to(but)))
+			await get_tree().create_timer(1.0).timeout
+			print("NUITS=", m.quetes.get("greve_nuits"), " HARDE=", m._greve.size())
 		if "--pas" in args:     # la route du sel apprise : l'aventurier va du souk au puits, case par case
 			for i in 10:
 				await get_tree().process_frame
