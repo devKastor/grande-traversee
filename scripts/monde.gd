@@ -31,6 +31,7 @@ const Donjon = preload("res://scripts/donjon.gd")
 const Arene = preload("res://scripts/arene.gd")
 const Duels = preload("res://scripts/duels.gd")
 const Commis = preload("res://scripts/commis.gd")
+const Rarete = preload("res://scripts/rarete.gd")
 const PanneauCommis = preload("res://scripts/panneau_commis.gd")
 const Equipement = preload("res://scripts/equipement.gd")
 const Metiers = preload("res://scripts/metiers.gd")
@@ -990,6 +991,7 @@ func _fin_combat(resultat: String, c) -> void:
 				quetes["pieces"] = int(quetes.get("pieces", 0)) + gain
 				hud.dire("+%d pièces" % gain, "piece")
 				_butin_nature()
+				_butin_creature(c)
 			sauvages.erase(c)
 			var fiche: Dictionary = c.fiche
 			var gite: Vector2 = c.gite
@@ -3083,6 +3085,9 @@ func _fouiller_ruines() -> void:
 	if id != "":
 		Equipement.ajouter(aventurier_etat, id)
 		texte += " et %s" % Equipement.PIECES[id][0]
+	var rare := _tirer_butin(Rarete.BONUS_COFFRE, true)    # les coffres des donjons tirent bien mieux que la nature
+	if rare != "":
+		texte += ", et %s" % rare
 	hud.dire(Donjon.RECITS[_donjon]["coffre"] % texte, "piece")
 	Style.jouer("ramasser", -4.0)
 	sauver()
@@ -4165,6 +4170,41 @@ func _ouvrir_atelier(quel: String) -> void:
 	combat = null
 	_repit = 0.5
 	sauver()
+
+
+## Le butin d'une créature vaincue : une fois sur quatre, un objet tiré selon la rareté (rarete.gd) ;
+## un gardien défait par la Brèche tire bien mieux.
+func _butin_creature(c) -> void:
+	var gardien: bool = c.fiche.get("defaite", false) or not c.fiche.get("capturable", true)
+	if not gardien and randf() > Rarete.CHANCE_BUTIN:
+		return
+	var t := _tirer_butin(Rarete.BONUS_GARDIEN if gardien else 1.0, gardien)
+	if t != "":
+		hud.dire("%s laisse derrière elle : %s" % [c.fiche["nom"], t], "sac")
+
+
+## Tire un objet et le met au sac ; rend son nom (avec son degré s'il est rare), ou "" (rien, ou sac plein).
+## pas_commun : un coffre ou un gardien ne donne pas de simple brindille.
+func _tirer_butin(bonus: float, pas_commun := false) -> String:
+	var d := Rarete.tirer(bonus)
+	if pas_commun:
+		d = maxi(1, d)
+	var cle := Rarete.objet(region, d)
+	if cle == "":
+		return ""
+	var nom := ""
+	for o in Sac.OBJETS:
+		if o[0] == cle:
+			nom = o[1]
+	if not Sac.peut_ajouter(quetes, cle):
+		hud.dire("%s, mais ton sac est plein : tu dois le laisser." % nom, "sac")
+		return ""
+	quetes[cle] = int(quetes.get(cle, 0)) + 1
+	if Rarete.degre(cle) >= 2:
+		Style.jouer("quete", -4.0)
+		quetes["rares_trouves"] = int(quetes.get("rares_trouves", 0)) + 1
+		return "%s (%s !)" % [nom, Rarete.nom(cle).to_lower()]
+	return nom
 
 
 ## Le butin de la nature : rarement, une créature vaincue gardait près de son gîte une pièce

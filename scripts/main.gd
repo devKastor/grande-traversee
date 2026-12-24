@@ -794,6 +794,9 @@ func _ready() -> void:
 			m.quetes["marque_jusqu"] = Time.get_unix_time_from_system() + 600
 		if "--ranger" in args:     # un peu de tout : chaque objet dans son compartiment
 			m.quetes.merge({"sac_trefle": 7, "sac_armoise": 3, "sac_fer": 4, "sac_ecaille": 1, "sac_lingot_fer": 2, "sac_the": 2}, true)
+		if "--rares" in args:     # les cinq degrés au compartiment des arcanes
+			m.quetes.merge({"places_arcanes": 6, "sac_eclat_fil": 2, "sac_perle_cendre": 1, "sac_ambre_dune": 3, "sac_coeur_braise": 1,
+				"sac_verre_foudre": 1, "sac_eclat_etoile": 1}, true)
 		if "--places" in args:     # la boutique d'un maître de métier : les places de son compartiment
 			m.quetes["pieces"] = 200
 			m._ouvrir_sac(true, false, false, args[args.find("--places") + 1])

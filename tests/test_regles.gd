@@ -29,6 +29,7 @@ func _init() -> void:
 	_rune_bodrik()
 	_quetes_realisables()
 	_commis_et_duels()
+	_rarete()
 	print("TESTS : %s" % ("tous réussis" if echecs == 0 else "%d échec(s)" % echecs))
 	quit(1 if echecs > 0 else 0)
 
@@ -373,3 +374,23 @@ func _commis_et_duels() -> void:
 	verifier(absi(D.niveau(D.rival(3), 10) - 10) <= D.ECART_MAX, "le rival reste à cinq niveaux au plus")
 	var a: Dictionary = D.attributs(r1, 6)
 	verifier(int(a.get("force", 0)) + int(a.get("endurance", 0)) == 10, "le rival a réparti tous ses points")
+
+
+## La rareté : les chances, le bonus des gardiens, le prix, et le repli vers un degré qui existe.
+func _rarete() -> void:
+	var Ra = preload("res://scripts/rarete.gd")
+	verifier(Ra.tirer(1.0, 0.0) == 0 and Ra.tirer(1.0, 0.999999) == 4, "les deux bouts du tirage")
+	var n1 := 0
+	var n3 := 0
+	for i in 4000:
+		if Ra.tirer(1.0) >= 2:
+			n1 += 1
+		if Ra.tirer(3.0) >= 2:
+			n3 += 1
+	verifier(n1 > 200 and n1 < 450, "environ 8 %% de rares ou mieux (%d sur 4000)" % n1)
+	verifier(n3 > n1 * 1.5, "un gardien tire bien mieux (environ 15 %% contre 8)")
+	verifier(Ra.prix("sac_eclat_etoile") > Ra.prix("sac_ambre_dune") and Ra.prix("sac_branche") == 2, "le prix suit le degré")
+	verifier(Ra.objet("conclave", 2) == "", "là où rien de rare n'existe, rien")
+	verifier(Ra.objet("hurlante", 3) == "sac_coeur_braise", "le cœur de braise, sur La Hurlante")
+	for o in Ra.OBJETS:
+		verifier(FileAccess.file_exists("res://assets/icones/%s.png" % str(o).substr(4)) or o in ["sac_lingot_cuivre", "sac_lingot_fer", "sac_lingot_arcanium", "sac_lingot_argent", "sac_eclat_envers"], "icône de " + o)

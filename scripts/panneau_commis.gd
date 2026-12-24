@@ -96,6 +96,8 @@ func _maj() -> void:
 		var n := Label.new()
 		n.text = o[1]
 		n.custom_minimum_size = Vector2(190, 0)
+		if preload("res://scripts/rarete.gd").degre(o[0]) > 0:    # la couleur de sa rareté
+			n.add_theme_color_override("font_color", preload("res://scripts/rarete.gd").couleur(o[0]))
 		h.add_child(n)
 		var c := Label.new()
 		c.text = "sac %d · coffre %d" % [q, d]

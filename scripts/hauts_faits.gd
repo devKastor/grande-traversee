@@ -21,6 +21,8 @@ const TITRES_ZONE := {"hurlante": "Ami des Exilés", "sablerive": "Marcheur des 
 
 ## [id, icône, nom, texte, clé, seuil, titre] : débloqué quand int(état[clé]) >= seuil.
 const LISTE := [
+	["chanceux", "eclat_fil", "Main heureuse", "Trouver un objet rare ou mieux sur une créature ou dans un coffre.", "rares_trouves", 1, ""],
+	["tresorier", "eclat_fil", "Pie voleuse", "Trouver dix objets rares ou mieux.", "rares_trouves", 10, "la Pie"],
 	["duelliste", "piece", "Duelliste", "Gagner un duel d'aventuriers.", "duels_gagnes", 1, ""],
 	["fine_lame", "piece", "Fine lame", "Gagner dix duels d'aventuriers.", "duels_gagnes", 10, "la Fine Lame"],
 	["premier_pas", "lieu", "Premiers pas", "Poser le pied sur l'Illgarde.", "traversee", 2, ""],

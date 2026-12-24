@@ -5,6 +5,7 @@ signal ferme
 signal bu(cle: String)    # une boisson bue depuis le sac : le monde en applique l'effet
 
 const Sac = preload("res://scripts/sac.gd")
+const Rarete = preload("res://scripts/rarete.gd")
 const PRIX_POTION := 10
 
 var etat: Dictionary
@@ -154,6 +155,11 @@ func _maj() -> void:
 		if k < cases.size():
 			var o: Array = cases[k][0]
 			var note: String = Sac.NOTES.get(o[0], "")
+			var deg: int = Rarete.degre(o[0])
+			if deg > 0:    # la rareté se lit au bord de la case et en tête de l'infobulle
+				s.border_color = Rarete.couleur(o[0])
+				s.set_border_width_all(3)
+				note = "« %s »\n%s" % [Rarete.nom(o[0]), note]
 			case.tooltip_text = o[1]
 			var prix_vente := int(Sac.valeur(o[0]) / surcout)
 			if boutique and prix_vente > 0:

@@ -26,6 +26,9 @@ const RANGEMENT := {
 	"sac_fiole": "forge", "sac_lingot_cuivre": "forge", "sac_lingot_fer": "forge", "sac_lingot_arcanium": "forge", "sac_lingot_argent": "forge",
 	"sac_eclat_fil": "arcanes", "sac_encre_runique": "arcanes", "sac_eclat_envers": "arcanes",
 	"sac_branche": "materiaux", "sac_argile": "materiaux", "sac_laine": "materiaux", "sac_indigo": "materiaux",
+	"sac_plume_hurlevent": "materiaux", "sac_dent_scorbrase": "materiaux",
+	"sac_perle_cendre": "arcanes", "sac_ambre_dune": "arcanes", "sac_coeur_braise": "arcanes", "sac_verre_foudre": "arcanes",
+	"sac_eclat_etoile": "arcanes",
 }
 ## [clé dans l'état, nom, icône]
 const OBJETS := [["potions", "Potion de soin", "potion"], ["sac_branche", "Branche de lande", "branche"],
@@ -39,11 +42,22 @@ const OBJETS := [["potions", "Potion de soin", "potion"], ["sac_branche", "Branc
 	["sac_lingot_fer", "Lingot de fer", "lingot_fer"], ["sac_lingot_arcanium", "Lingot d'arcanium", "lingot_arcanium"],
 	["sac_lingot_argent", "Lingot d'argent-de-roche", "lingot_argent"],
 	["sac_eclat_fil", "Éclat du Fil", "eclat_fil"], ["sac_fleur_azur", "Fleur d'azur", "fleur_azur"],
-	["sac_encre_runique", "Encre runique", "encre_runique"], ["sac_lichen_givre", "Lichen de givre", "lichen_givre"], ["sac_algue_greve", "Algue des grèves", "algue_greve"], ["sac_eclat_envers", "Éclat de l'Envers", "eclat_envers"]]
+	["sac_encre_runique", "Encre runique", "encre_runique"], ["sac_lichen_givre", "Lichen de givre", "lichen_givre"], ["sac_algue_greve", "Algue des grèves", "algue_greve"],
+	["sac_plume_hurlevent", "Plume de hurlevent", "plume_hurlevent"], ["sac_dent_scorbrase", "Dent de scorbrase", "dent_scorbrase"],
+	["sac_perle_cendre", "Perle de cendre", "perle_cendre"], ["sac_ambre_dune", "Ambre des dunes", "ambre_dune"],
+	["sac_coeur_braise", "Cœur de braise", "coeur_braise"], ["sac_verre_foudre", "Verre de foudre", "verre_foudre"],
+	["sac_eclat_etoile", "Éclat d'étoile", "eclat_etoile"], ["sac_eclat_envers", "Éclat de l'Envers", "eclat_envers"]]
 
 
 ## La petite note affichée au survol d'un objet du sac : d'où il vient, à quoi il sert.
 const NOTES := {
+	"sac_plume_hurlevent": "Une rémige tombée d'un hurlevent, raide comme une lame. Les archers d'Ambiosse en empennent leurs flèches.",
+	"sac_dent_scorbrase": "Un croc de scorbrase, encore chaud au bout. Les Marcheurs en font des pendentifs contre la soif.",
+	"sac_perle_cendre": "Une perle grise née dans la cendre du volcan. Ilyas en tire un baume : quatre doses.",
+	"sac_ambre_dune": "Une goutte d'ambre où dort un insecte d'avant les dunes. Ilyas en fait un élixir : cinq doses.",
+	"sac_coeur_braise": "Une pierre qui bat comme un cœur, et qui chauffe la main. Cassien dit qu'une rune y tiendrait pour toujours.",
+	"sac_verre_foudre": "Là où la foudre frappe le sable, elle laisse une branche de verre. Les marchands de Sablerive en rêvent.",
+	"sac_eclat_etoile": "Un éclat tombé du ciel, qui luit sans flamme. On n'en trouve pas deux dans une vie. Ou peut-être que si.",
 	"sac_the": "Le thé de Fadil, armoise et fleur de sel. À boire (clic) : soigne un peu, et le pas porte mieux dans le sable.",
 	"potions": "Rend 25 PV à une créature, en combat ou depuis l'onglet Équipe.",
 	"sac_branche": "Du bois de lande de La Hurlante. Charpentiers et bâtisseurs en demandent.",
@@ -99,11 +113,12 @@ static func valeur(cle: String) -> int:
 		return 0
 	if cle == "potions":
 		return 5
+	var r: int = preload("res://scripts/rarete.gd").prix(cle)    # la rareté fixe le prix plancher
 	if cle in PRECIEUX:
-		return 12
+		return maxi(12, r)
 	if cle.begins_with("sac_lingot") or cle == "sac_fiole":
-		return 6
-	return 2
+		return maxi(6, r)
+	return r
 
 
 static func compartiment(cle: String) -> String:

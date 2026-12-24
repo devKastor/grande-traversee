@@ -58,6 +58,8 @@ const RECETTES := {
 			"Le secret de Nadia : le pollen des fleurs-lucioles, broyé dans l'armoise. La nuit s'éclaircit autour de toi.", "onguent_appris"],
 		["potions", "Onguent de trèfle", 2, {"sac_fiole": 1, "sac_trefle": 2}, 1, "Le trèfle des landes de La Hurlante : deux doses."],
 		["potions", "Élixir de palme", 2, {"sac_fiole": 1, "sac_palme": 1}, 1, "La palme d'aube, cueillie au lever du soleil : deux doses."],
+		["potions", "Baume de cendre", 4, {"sac_fiole": 1, "sac_perle_cendre": 1}, 1, "Une perle de cendre, pilée dans l'huile : quatre doses. (Rare)"],
+		["potions", "Élixir d'ambre", 5, {"sac_fiole": 1, "sac_ambre_dune": 1}, 2, "L'ambre des dunes, fondu au bain-marie : cinq doses. (Rare, rang compagnon)"],
 		["potions", "Remède des dunes", 3, {"sac_fiole": 1, "sac_racine": 1, "sac_sel": 1}, 2,
 			"Le remède d'Ilyas contre la fièvre des dunes. Trois doses ; rang compagnon."],
 		["potions", "Eau de lotus", 3, {"sac_fiole": 1, "sac_lotus": 2}, 2,
