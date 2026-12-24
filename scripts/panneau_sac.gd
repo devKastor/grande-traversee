@@ -100,13 +100,13 @@ func _maj() -> void:
 			case.tooltip_text = o[1]
 			var prix_vente := int(Sac.valeur(o[0]) / surcout)
 			if boutique and prix_vente > 0:
-				case.tooltip_text = "%s — clic : en vendre une pour %d pièce%s" % [o[1], prix_vente, "s" if prix_vente > 1 else ""]
+				case.tooltip_text = "%s — clic : en vendre une pour %d pièce%s ; Maj + clic : toute la pile" % [o[1], prix_vente, "s" if prix_vente > 1 else ""]
 				case.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 				dedans.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				var cle: String = o[0]
 				case.gui_input.connect(func(ev):
 					if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-						_vendre(cle, prix_vente))
+						_vendre(cle, prix_vente, mini(int(etat.get(cle, 0)), Sac.PAR_PLACE) if ev.shift_pressed else 1))
 			elif boutique:
 				case.tooltip_text = "%s — objet de quête : il ne se vend pas" % o[1]
 			var ic := TextureRect.new()
@@ -165,13 +165,33 @@ func _maj() -> void:
 		_ventes_paquetage()
 
 
-func _vendre(cle: String, prix: int) -> void:
-	if int(etat.get(cle, 0)) <= 0:
+## Vendre une unité, ou une pile entière (Maj + clic) : le total s'affiche sous les pièces.
+func _vendre(cle: String, prix: int, combien := 1) -> void:
+	combien = mini(combien, int(etat.get(cle, 0)))
+	if combien <= 0:
 		return
-	etat[cle] = int(etat[cle]) - 1
-	etat["pieces"] = int(etat.get("pieces", 0)) + prix
-	Style.jouer("ramasser", -4.0)
+	etat[cle] = int(etat[cle]) - combien
+	etat["pieces"] = int(etat.get("pieces", 0)) + prix * combien
+	Style.jouer("piece", -6.0)
 	_maj()
+	_annoncer("+%d pièce%s" % [prix * combien, "s" if prix * combien > 1 else ""])
+
+
+## Un « +N pièces » doré qui monte depuis la bourse, puis s'efface.
+func _annoncer(txt: String) -> void:
+	var l := Label.new()
+	l.text = txt
+	l.add_theme_font_size_override("font_size", 18)
+	l.add_theme_color_override("font_color", Color("f0cf7f"))
+	l.add_theme_color_override("font_outline_color", Color("1a120b"))
+	l.add_theme_constant_override("outline_size", 5)
+	l.top_level = true
+	l.position = _pieces.get_global_rect().position + Vector2(-64, 28)
+	add_child(l)
+	var tw := create_tween().set_parallel()
+	tw.tween_property(l, "position:y", l.position.y + 24, 1.1)
+	tw.tween_property(l, "modulate:a", 0.0, 1.1).set_delay(0.4)
+	tw.chain().tween_callback(l.queue_free)
 
 
 func _prix(base: int) -> int:
@@ -195,7 +215,9 @@ func _ventes_paquetage() -> void:
 		_achat("Vendre %s — +%d pièces" % [Equipement.PIECES[id][0], gain], Equipement.icone(id), true,
 			func():
 				aventurier["equipements"].erase(id)
-				etat["pieces"] = int(etat.get("pieces", 0)) + gain)
+				etat["pieces"] = int(etat.get("pieces", 0)) + gain
+				Style.jouer("piece", -6.0)
+				_annoncer.call_deferred("+%d pièces" % gain))
 
 
 func _achat(txt: String, icone: String, possible: bool, f: Callable) -> void:

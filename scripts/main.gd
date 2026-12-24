@@ -466,7 +466,7 @@ func _ready() -> void:
 		m._ouvrir_sac("--boutique" in args)
 		await get_tree().create_timer(1.0).timeout
 		if "--vendre" in args:
-			m.combat._vendre("sac_branche", 2)
+			m.combat._vendre("sac_branche", 2, 5)
 			print("VENTE branches=", m.quetes["sac_branche"], " pieces=", m.quetes["pieces"])
 		await _capturer(args[args.find("--capture-sac") + 1])
 		return

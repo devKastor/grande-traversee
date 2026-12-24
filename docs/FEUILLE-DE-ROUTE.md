@@ -119,7 +119,7 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 89. Le Seuil, premier étage (bloc 13 du plan, provisoire) : un donjon de trois salles derrière la porte du Bastion, un effet de mana instable tiré au hasard à l'entrée, et le récit d'Aubert retrouvé au fond.
 - [x] 90. Au ranch, les créatures blessées se reposent pour de vrai : un petit « z » au-dessus d'elles, et leurs PV dans une bulle quand on s'approche.
 - [x] 91. Aubert au Bastion : une fois ramené, il se tient près de l'infirmerie, avec ses propres répliques (la voix qui l'a fait attendre, ce qu'il a vu en bas) ; un indice de plus, jamais une réponse.
-- [ ] 92. Vendre plus vite : Maj + clic vend toute la pile d'un objet, avec le total annoncé ; un petit son de pièces à chaque vente.
+- [x] 92. Vendre plus vite : Maj + clic vend toute la pile d'un objet, avec le total annoncé ; un petit son de pièces à chaque vente.
 - [ ] 93. Hauts faits de l'acte II : « Sous le seuil » (ramener Aubert), « Mana sauvage » (vaincre le Seuil sous chacun des trois effets), et le Seuil compté dans la zone des marches.
 
 ## Journal
@@ -236,3 +236,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-24 : tâche 89, le Seuil (acte II, provisoire) : entrée gardée de pieux derrière la porte du Bastion, trois salles (rampe des pieux, salle sans couleur avec bivouac, l'Appeleur revenu niv. 50), mana instable tiré à l'entrée (Esprit renforcé, soins réduits ou coups plus forts), quête « Sous le seuil » de Merrick, Aubert retrouvé et sa broche (bijou).
 - 2026-12-24 : tâche 90, au ranch les créatures blessées dorment sur place (souffle lent, « z » qui s'élève), la plus proche montre son nom et « se repose — PV » au-dessus des voisins, mis à jour toutes les 20 s ; tâches 91 à 93 ajoutées.
 - 2026-12-24 : tâche 91, Aubert au Bastion une fois ramené du Seuil (habitants « si » : présents selon l'histoire) ; ses répliques : ce qu'il a vu en bas (des marches taillées), la voix lente qui lui a dit « Attends… Pas encore. », sa convalescence.
+- 2026-12-24 : tâche 92, Maj + clic vend toute la pile d'un objet, un « +N pièces » doré monte sous la bourse, et un tintement de pièces synthétisé (aucun fichier son ajouté) accompagne chaque vente.

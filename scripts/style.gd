@@ -32,6 +32,7 @@ func _ready() -> void:
 		var s = AudioStreamOggVorbis.load_from_file(ProjectSettings.globalize_path("res://assets/sons/%s.ogg" % n))
 		if s:
 			_sons[n] = s
+	_sons["piece"] = _tintement()
 	for i in 4:
 		var p := AudioStreamPlayer.new()
 		p.volume_db = -8.0
@@ -78,6 +79,28 @@ func _ready() -> void:
 	# Le thème posé à la racine ne passe pas les CanvasLayer : on le fond dans le thème par défaut.
 	ThemeDB.get_default_theme().merge_with(theme())
 	get_tree().node_added.connect(_nouveau)
+
+
+## Le tintement des pièces : synthétisé (deux notes claires qui s'éteignent, deux pièces qui se touchent),
+## faute d'encodeur ogg sous la main ; aucun fichier à fournir.
+static func _tintement() -> AudioStreamWAV:
+	var taux := 22050
+	var n := int(taux * 0.32)
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	for i in n:
+		var t := float(i) / taux
+		var v := 0.0
+		for coup in [[0.0, 1.0], [0.07, 0.7]]:
+			var dt: float = t - coup[0]
+			if dt >= 0.0:
+				v += coup[1] * exp(-dt * 18.0) * (sin(TAU * 2640.0 * dt) * 0.6 + sin(TAU * 3960.0 * dt) * 0.4)
+		data.encode_s16(i * 2, int(clampf(v * 0.45, -1.0, 1.0) * 32767.0))
+	var s := AudioStreamWAV.new()
+	s.format = AudioStreamWAV.FORMAT_16_BITS
+	s.mix_rate = taux
+	s.data = data
+	return s
 
 
 func jouer(nom: String, volume_db := -8.0) -> void:
