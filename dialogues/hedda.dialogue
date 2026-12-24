@@ -1,0 +1,19 @@
+# Hedda, veilleuse des portes de Khazdur : elle garde la porte la nuit, quand les forges rougeoient seules.
+~ debut
+Hedda: Halte. Ah, c'est toi. Approche du brasero, la nuit mord fort sur les Monts. Ici, même le fer a froid.
+- Pourquoi garder la porte la nuit ? Qui viendrait ? => porte
+- Les forges ne s'éteignent jamais ? => forges
+- Bonne garde, Hedda. => FIN
+
+~ porte
+Hedda: Personne, la plupart des nuits. C'est justement pour ça qu'on la garde : le jour où quelqu'un viendra, il ne faudra pas qu'on ait perdu l'habitude.
+Hedda: Les loups du col, parfois. Un marchand du Nordhal égaré dans la tourmente. Et des choses moins faciles à nommer, depuis que la Brèche s'agite au loin.
+Hedda: Tu vois cette poussière de neige qui marche au col, vers le nord ? Une nivelune. Elle ne fait de mal à personne. Mais elle ne revient jamais par le même chemin.
+=> debut
+
+~ forges
+Hedda: Une seule fois, de mémoire de Khazdur. L'hiver des trois tempêtes. Le charbon a manqué, et les feux sont tombés un à un.
+Hedda: Cette nuit-là, toute la cité s'est serrée dans le grand hall, autour de la dernière forge. Personne n'a dormi. On s'est raconté des histoires jusqu'à l'aube pour rester chauds.
+Hedda: Au matin, une caravane du Nordhal est arrivée avec du charbon, sans qu'on l'ait appelée. Ils avaient vu que nos fumées ne montaient plus.
+Hedda: Depuis, on garde toujours une forge allumée, même vide. Et quand les gens du Nord passent, ils ne paient jamais leur premier repas. C'est une dette qui ne s'éteint pas.
+=> FIN

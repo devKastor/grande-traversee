@@ -3411,5 +3411,111 @@
   },
   "texte": "Une gelée pâle qui ne sort qu'à la nuit. Elle descend des palmes jusqu'au lac de Néfra et lape l'eau à petites gorgées lumineuses ; le matin, on retrouve sur la rive des ronds brillants qui sèchent au soleil.",
   "region": "nefra"
+ },
+ {
+  "id": "braiseline",
+  "nom": "Braiseline",
+  "famille": "Insectes",
+  "element": "feu",
+  "image": "lucibee_ia",
+  "cadre": [
+   50,
+   40
+  ],
+  "echelle": 0.9,
+  "teinte": [
+   0.29,
+   1.5,
+   1.2
+  ],
+  "lueur": "ff8a4a",
+  "zone": "HAUTES_HERBES",
+  "sols": [
+   "PRAIRIE",
+   "HERBE_SECHE"
+  ],
+  "niveaux": [
+   15,
+   17
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 40,
+   "attaque": 13,
+   "defense": 10,
+   "vitesse": 15
+  },
+  "texte": "Une mouche de braise qui ne sort qu'à la nuit. Elle tourne autour des feux du camp des Vents et s'en va dormir dans les herbes sèches avant l'aube ; les gardiens de chevaux disent qu'elle n'a jamais mis le feu à rien, ce qui est plus qu'on n'en peut dire de bien des voyageurs.",
+  "region": "orvent"
+ },
+ {
+  "id": "nivelune",
+  "nom": "Nivelune",
+  "famille": "Esprits",
+  "element": "air",
+  "image": "veilbrume_ia",
+  "cadre": [
+   40,
+   50
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.0,
+   0.45,
+   1.3
+  ],
+  "lueur": "cfe8ff",
+  "zone": "NEIGES_KHAZDUR",
+  "sols": [
+   "SABLE"
+  ],
+  "niveaux": [
+   21,
+   23
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 46,
+   "attaque": 16,
+   "defense": 12,
+   "vitesse": 18
+  },
+  "texte": "Un souffle de neige qui garde forme humaine le temps d'une nuit. Les veilleurs de Khazdur la voient passer au col, toujours vers le nord ; ils disent qu'elle cherche une forge assez chaude pour fondre, et qu'elle n'en trouve jamais.",
+  "region": "khazdur"
+ },
+ {
+  "id": "hulune",
+  "nom": "Hulune",
+  "famille": "Ailés",
+  "element": "lumiere",
+  "image": "plumaube_ia",
+  "cadre": [
+   49,
+   44
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.0,
+   0.3,
+   1.25
+  ],
+  "lueur": "e8f0ff",
+  "zone": "CLAIRIERES",
+  "sols": [
+   "PRAIRIE"
+  ],
+  "niveaux": [
+   18,
+   20
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 44,
+   "attaque": 15,
+   "defense": 11,
+   "vitesse": 16
+  },
+  "texte": "Un oiseau de nuit aux plumes d'argent, qui chasse les lucioles sans jamais les manger : il les rabat vers les clairières, où elles éclairent le chemin des gens d'Elenwë. On dit qu'il a appris ce métier de l'Aïeul.",
+  "region": "elenwe"
  }
 ]

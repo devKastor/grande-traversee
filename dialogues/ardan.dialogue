@@ -1,0 +1,24 @@
+# Ardan, conteur du clan des Vents : il n'est au foyer du camp que la nuit, quand on ranime les feux.
+~ debut
+Ardan: Assieds-toi du côté où la fumée ne va pas. Ici, le vent change d'avis toutes les heures ; la fumée aussi.
+- Pourquoi le clan ne reste jamais au même endroit ? => vent
+- Raconte-moi une histoire du clan. => histoire
+- Bonne nuit, Ardan. => FIN
+
+~ vent
+Ardan: Parce que le vent ne se garde pas. Celui qui bâtit un mur pour l'arrêter n'a plus de vent : il a un mur.
+Ardan: Nos anciens disaient : une tente se plie en une heure, une maison se perd en une vie. Nous préférons perdre une heure.
+Ardan: Et puis l'herbe a besoin qu'on la laisse. Une plaine qu'on ne quitte jamais devient de la poussière. Nous l'avons vu ailleurs, chez ceux qui restent.
+=> debut
+
+~ histoire
+Ardan: Il y a longtemps, un enfant du clan voulut savoir où le vent dormait. Il prit un cerf-volant et le suivit trois jours vers l'ouest.
+Ardan: Le premier soir, le vent tomba sur une rivière ; l'enfant crut qu'il dormait là. Mais au matin, il soufflait encore, plus loin.
+Ardan: Le deuxième soir, le vent tomba sur une colline. Même chose au matin. Le troisième soir, l'enfant était si fatigué qu'il s'endormit le premier.
+Ardan: Quand il rouvrit les yeux, le cerf-volant était posé contre lui, et le vent tournait doucement autour du camp de ses parents. Il l'avait ramené.
+=> histoire2
+
+~ histoire2
+Ardan: Depuis, on dit chez nous que le vent ne dort jamais, mais qu'il veille ceux qui dorment. C'est pour ça qu'on laisse toujours un pan de tente ouvert.
+Ardan: Lève les yeux, d'ailleurs. Là, ce losange au bout d'une longue traîne. Le Cerf-volant. C'est celui de l'enfant, on dit.
+=> FIN

@@ -2202,8 +2202,10 @@ func _process(_delta: float) -> void:
 		_meteo(_delta, z)
 		_guetter_khamsin(_delta, z)
 		_jour_et_nuit(_delta)
-	elif region == "hurlante":
+	elif region in ["hurlante", "orvent", "khazdur", "elenwe"]:
 		_jour_et_nuit(_delta)
+		if is_instance_valid(_lucioles):
+			_lucioles.position = joueur.position
 	elif region == "sablerive":
 		_guetter_khamsin(_delta, z)    # au-dessus des dunes et du relais, il passe aussi, plus rarement
 		_vent_des_dunes(_delta, z)
@@ -3648,6 +3650,9 @@ func _souk_de_nuit(oui: bool) -> void:
 	if oui and region == "nefra":
 		_nuit_oasis()
 		return
+	if oui and region in ["orvent", "khazdur", "elenwe"]:
+		_nuit_illgarde()
+		return
 	if not oui or region != "sablerive" or not ile.lieux.has("souk"):
 		return
 	for o in LANTERNES_SOUK:
@@ -3695,6 +3700,9 @@ const MOTS_NUIT := {
 	"sablerive": ["Le soleil plonge derrière les Dents Rouges. La nuit tombe sur Sablerive.", "L'aube blanchit la mer. Sablerive s'éveille."],
 	"hurlante": ["Le volcan rougeoie dans le noir. Au quai d'Ambiosse, on allume la lanterne.", "L'aube monte derrière le volcan. La Hurlante s'éveille."],
 	"nefra": ["La nuit tombe sur l'oasis. Des lampes s'allument au bord du lac.", "L'aube dore les palmes. Néfra s'éveille."],
+	"orvent": ["La nuit tombe sur la plaine. Au camp, on ranime les feux et l'on sort les histoires.", "L'aube court sur les hautes herbes. Le camp des Vents s'éveille."],
+	"khazdur": ["La nuit tombe sur les Monts. Les forges de Khazdur rougeoient plus fort dans le noir.", "L'aube blanchit les neiges. Les marteaux reprennent."],
+	"elenwe": ["La nuit tombe sous la Sylve. Des lucioles montent entre les troncs.", "L'aube perce la canopée. Elenwë s'éveille."],
 }
 
 
@@ -4151,13 +4159,13 @@ func _lanterne_nuit(p: Vector2) -> void:
 	_souk_nuit.append(s)
 
 
-## La case libre la plus proche d'un lieu (décalé), en cercles de plus en plus larges.
+## La case libre la plus proche d'un lieu (décalé), en cercles de plus en plus larges, loin des habitants.
 func _pres_libre(lieu: String, dx: int, dy: int) -> Vector2:
 	var base: Vector2 = ile.lieu(lieu, dx, dy)
 	for r in 8:
 		for k in 16:
 			var p: Vector2 = base + Vector2.from_angle(k * TAU / 16.0) * r * ile.T
-			if joueur._libre(p):
+			if joueur._libre(p) and habitants.all(func(h): return h.position.distance_to(p) > 44.0):
 				return p
 	return base
 
@@ -4193,6 +4201,112 @@ func _nuit_oasis() -> void:
 		entites.add_child(c)
 		sauvages.append(c)
 		_souk_nuit.append(c)
+
+
+# ------------------------------------------------------------------ Les nuits d'Orvent, de Khazdur et d'Elenwë
+
+const PNJ_NUIT_ILLGARDE := {
+	"orvent": {"id": "ardan", "nom": "Ardan", "role": "conteur du clan des Vents", "lieu": ["foyer", 2, 2], "rayon": 0,
+		"apparence": {"sexe": "homme", "classe": "barde", "peau": "olive", "coiffure": "ch_longue_raie", "cheveux": "chestnut", "yeux": "green",
+			"barbe": "barbe_courte", "tenue": "brown", "style": "normale", "fantaisie": ""}},
+	"khazdur": {"id": "hedda", "nom": "Hedda", "role": "veilleuse des portes de Khazdur", "lieu": ["village", 2, 3], "rayon": 0,
+		"apparence": {"sexe": "femme", "classe": "paladin", "peau": "light", "coiffure": "ch_chignon", "cheveux": "ginger", "yeux": "gray",
+			"barbe": "", "tenue": "gray", "style": "normale", "fantaisie": ""}},
+}
+const BETES_NUIT := {"orvent": ["braiseline", "collines", 0, 4], "khazdur": ["nivelune", "col", 0, 3], "elenwe": ["hulune", "clairiere", 0, 2]}
+
+
+## Une lumière seule dans le monde : un feu, une forge, retenue pour l'aube.
+func _lumiere_nuit(p: Vector2, couleur: Color, taille: float) -> PointLight2D:
+	var l := PointLight2D.new()
+	l.texture = _texture_halo()
+	l.texture_scale = taille
+	l.color = couleur
+	l.energy = 1.1
+	l.position = p
+	entites.add_child(l)
+	_souk_nuit.append(l)
+	return l
+
+
+func _nuit_illgarde() -> void:
+	match region:
+		"orvent":    # les feux du camp : le grand foyer, et deux feux de veille entre les tentes
+			if ile.lieux.has("foyer"):
+				_lumiere_nuit(ile.lieu("foyer", 0, 0), Color(1.0, 0.6, 0.3), 1.4)
+				for dx in [-4, 4]:
+					var s := _sprite_tuile("orvent_foyer")
+					s.position = _pres_libre("foyer", dx, 1)    # dans la clairière, entre les bancs
+					entites.add_child(s)
+					_souk_nuit.append(s)
+					_lumiere_nuit(s.position + Vector2(0, -8), Color(1.0, 0.6, 0.3), 0.8)
+		"khazdur":    # les forges : des braseros aux portes, et la lueur rouge des ateliers
+			if ile.lieux.has("village"):
+				for o in [Vector2i(-4, 2), Vector2i(4, 2)]:
+					var s := _sprite_tuile("khazdur_brasero")
+					s.position = _pres_libre("village", o.x, o.y)
+					entites.add_child(s)
+					_souk_nuit.append(s)
+					_lumiere_nuit(s.position + Vector2(0, -14), Color(1.0, 0.45, 0.2), 0.9)
+				if ile.lieux.has("hall"):
+					_lumiere_nuit(ile.lieu("hall", 0, 2), Color(1.0, 0.35, 0.15), 1.6)
+		"elenwe":    # les lucioles, qui montent entre les troncs autour du héros
+			var luc := CPUParticles2D.new()
+			luc.amount = 170
+			luc.preprocess = 5.0    # déjà là quand la nuit tombe
+			luc.local_coords = true    # l'essaim suit le héros d'un bout à l'autre de la Sylve
+			luc.lifetime = 5.0
+			luc.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+			luc.emission_rect_extents = Vector2(700, 420)
+			luc.direction = Vector2(0, -1)
+			luc.spread = 180.0
+			luc.initial_velocity_min = 4.0
+			luc.initial_velocity_max = 16.0
+			luc.gravity = Vector2.ZERO
+			luc.scale_amount_min = 3.0
+			luc.scale_amount_max = 5.0
+			luc.color = Color(0.9, 1.0, 0.5, 1.0)
+			var fond := Gradient.new()
+			fond.set_color(0, Color(1, 1, 1, 0))
+			fond.add_point(0.3, Color(1, 1, 1, 1))
+			fond.add_point(0.7, Color(1, 1, 1, 0.2))
+			fond.set_color(fond.get_point_count() - 1, Color(1, 1, 1, 0))
+			luc.color_ramp = fond
+			luc.z_index = 40
+			var sans_ombre := CanvasItemMaterial.new()
+			sans_ombre.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED    # elles brillent malgré le voile de la nuit
+			sans_ombre.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			luc.material = sans_ombre
+			luc.position = joueur.position
+			add_child(luc)
+			_souk_nuit.append(luc)
+			_lucioles = luc
+	if PNJ_NUIT_ILLGARDE.has(region):
+		var f: Dictionary = PNJ_NUIT_ILLGARDE[region]
+		if ile.lieux.has(f["lieu"][0]):
+			var h = Pnj.new()
+			h.donnees = f
+			h.ile = ile
+			h.position = _pres_libre(f["lieu"][0], int(f["lieu"][1]), int(f["lieu"][2]))
+			h.maison = h.position
+			entites.add_child(h)
+			habitants.append(h)
+			_souk_nuit.append(h)
+	var b: Array = BETES_NUIT.get(region, [])
+	if b.size() > 0 and fiches_creatures.has(b[0]) and ile.lieux.has(b[1]):
+		for k in 2:
+			var c = Creature.new()
+			c.fiche = fiches_creatures[b[0]]
+			c.ile = ile
+			c.niveau = randi_range(c.fiche["niveaux"][0], c.fiche["niveaux"][1])
+			c.position = _pres_libre(b[1], int(b[2]) - 5 + k * 10, int(b[3]))
+			c.gite = c.position
+			entites.add_child(c)
+			sauvages.append(c)
+			_souk_nuit.append(c)
+
+
+var _lucioles: CPUParticles2D = null
 
 
 # ------------------------------------------------------------------ La lunette de Soraya
