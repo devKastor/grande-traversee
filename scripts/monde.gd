@@ -1185,10 +1185,27 @@ func _verifier_hauts_faits(delta: float) -> void:
 	sauver()
 
 
+## Toutes les vingt secondes : les créatures du ranch reprennent des forces, selon le temps écoulé
+## depuis la dernière fois (jeu fermé compris).
+var _repos_t := 0.0
+func _reposer_ranch(delta: float) -> void:
+	_repos_t -= delta
+	if _repos_t > 0.0:
+		return
+	_repos_t = 20.0
+	var maintenant := Time.get_unix_time_from_system()
+	var ecoule := maintenant - float(quetes.get("ranch_heure", maintenant))
+	quetes["ranch_heure"] = maintenant
+	for e in ranch:
+		if fiches_creatures.has(e["id"]):
+			Regles.reposer(e, fiches_creatures[e["id"]], ecoule)
+
+
 func _process(_delta: float) -> void:
 	if joueur == null:
 		return
 	_verifier_hauts_faits(_delta)
+	_reposer_ranch(_delta)
 	_coupe = maxf(0.0, _coupe - _delta)
 	joueur.bloque = dialogue.visible or hud.ouvert() or combat != null or _coupe > 0.0
 	if combat != null:

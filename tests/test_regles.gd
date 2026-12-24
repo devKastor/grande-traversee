@@ -24,6 +24,7 @@ func _init() -> void:
 	_dragons()
 	_signes()
 	_hauts_faits()
+	_repos()
 	print("TESTS : %s" % ("tous réussis" if echecs == 0 else "%d échec(s)" % echecs))
 	quit(1 if echecs > 0 else 0)
 
@@ -42,6 +43,18 @@ func _signes() -> void:
 	verifier(Q.signe("bastien", "Bastien", {"bois": 1, "bois_ramasse": 3}) == "?", "« ? » quand le bois est prêt")
 	verifier(Q.signe("hesper", "Hesper", {}) != "!", "Hesper n'offre pas le récit de la Faille avant l'heure")
 	verifier(Q.signe("garance", "Garance", {"faille": 1, "faille_envers_boss": 1}) == "?", "Garance attend le récit des disparus")
+
+
+## Le repos au ranch : la vie revient avec le temps, jamais au-delà du maximum.
+func _repos() -> void:
+	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://donnees/creatures.json"))[0]
+	var e := {"id": f["id"], "niveau": 5, "pv": 1}
+	R.reposer(e, f, 30.0)
+	verifier(int(e["pv"]) > 1, "30 s de repos rendent de la vie")
+	R.reposer(e, f, R.REPOS_PLEIN)
+	verifier(not e.has("pv"), "pleine forme après un repos complet")
+	R.reposer(e, f, -5.0)
+	verifier(not e.has("pv"), "un temps négatif ne change rien")
 
 
 ## Les hauts faits : débloqués une seule fois, la zone complétée quand tout y est fait, les titres.

@@ -137,6 +137,20 @@ static func force_dragon(sceaux: int) -> float:
 	return minf(1.0, 0.7 + 0.05 * sceaux)
 
 
+## Le repos au ranch : une créature blessée y reprend ses forces seule, toute sa vie en REPOS_PLEIN secondes.
+## Le temps compte aussi quand le jeu est fermé : le ranch vit sans l'aventurier.
+const REPOS_PLEIN := 600.0
+static func reposer(entree: Dictionary, fiche: Dictionary, secondes: float) -> void:
+	if not entree.has("pv") or secondes <= 0.0:
+		return
+	var c := creature(fiche, int(entree["niveau"]), int(entree["pv"]))
+	var pv := mini(int(c["pv_max"]), int(c["pv"]) + ceili(secondes * float(c["pv_max"]) / REPOS_PLEIN))
+	if pv >= int(c["pv_max"]):
+		entree.erase("pv")    # sans « pv », la créature est en pleine forme
+	else:
+		entree["pv"] = pv
+
+
 static func creature(fiche: Dictionary, niveau: int, pv := -1) -> Dictionary:
 	var s: Dictionary = fiche["stats"]
 	var c := {
