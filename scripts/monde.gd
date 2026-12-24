@@ -692,6 +692,7 @@ func _installer_ranch() -> void:
 		ranch_lieu = Ranch.new()
 		add_child(ranch_lieu)
 		ranch_lieu.batir(ile, ile.terrain_ranch(), entites, str(donnees.get("nom", "")))
+	_poser_tapis()
 	for b in _ranch_betes:
 		b.queue_free()
 	_ranch_betes.clear()
@@ -912,13 +913,14 @@ func _ouvrir_sac(boutique: bool, colporteur := false, epices := false) -> void:
 	elif region == "nefra":
 		p.ventes = [["sandales", 30], ["bottes", 55], ["anneau", 70], ["cimeterre", 90], ["amulette", 120]]
 		p.nom_boutique = "Le marché du sel de Baraka"
+		p.matieres = [["sac_indigo", "Pain d'indigo de Néfra", 12, "indigo"]]
 	elif region == "marches":
 		p.ventes = []
 		p.matieres = [["sac_fer", "Minerai de fer", 12, "fer"], ["sac_branche", "Branche de vrai bois", 6, "branche"]]
 		p.nom_boutique = "L'atelier de Merrick"
 	if colporteur:    # la caravane de Fadil, sur la route du sel
 		p.ventes = [["sandales", 28], ["turban", 42]]
-		p.matieres = [["sac_sel", "Fleur de sel", 8, "sel"], ["sac_argile", "Argile de l'oued", 5, "argile"], ["sac_fer", "Minerai de fer", 14, "fer"]]
+		p.matieres = [["sac_sel", "Fleur de sel", 8, "sel"], ["sac_argile", "Argile de l'oued", 5, "argile"], ["sac_fer", "Minerai de fer", 14, "fer"], ["sac_indigo", "Pain d'indigo de Néfra", 18, "indigo"]]
 		p.nom_boutique = "Les bosses de Fadil"
 	if epices:    # le comptoir de Mansour, rouvert grâce aux jarres retrouvées
 		p.ventes = []
@@ -1019,6 +1021,14 @@ func _cible(q: Dictionary) -> Vector2:
 				return _empreintes[n].position
 			if _ecaille_tombee != null:
 				return _ecaille_tombee.position
+		"tapis" when region == "sablerive" and int(quetes.get("sac_laine", 0)) < 2:    # les chamelles, ou Fadil pour la permission
+			if int(quetes.get("tonte_ok", 0)) == 1:
+				for n in _chameaux.size():
+					if not quetes.has("tondue_%d" % n):
+						return _chameaux[n].position
+			for h in habitants:
+				if h.donnees["id"] == "fadil":
+					return h.position
 		"fleurs_lune" when region == "sablerive":    # la fleur ouverte la plus proche, sinon la palmeraie
 			for f in _fleurs:
 				if f[2] and joueur.position.distance_to(f[0].position) < joueur.position.distance_to(meilleur):
@@ -1959,6 +1969,7 @@ func _process(_delta: float) -> void:
 			quetes[q["compte"]] = q["sur"]
 			hud.dire("%s : c'est fait. Retourne voir %s." % [q["titre"], q["qui"]], "quete")
 			Style.jouer("quete", -4.0)
+	_vivre_tapis()
 	if region == "nefra":
 		_meteo(_delta, z)
 		_guetter_khamsin(_delta, z)
@@ -1967,6 +1978,7 @@ func _process(_delta: float) -> void:
 		_vent_des_dunes(_delta, z)
 		_jour_et_nuit(_delta)
 		_vivre_fleurs()
+		_vivre_tonte()
 	if not quetes.has("cote_sud_vue") and ile.sol_px(joueur.position) == Ile.Sol.SABLE_NOIR:
 		quetes["cote_sud_vue"] = 1
 		hud.dire("L'eau de la côte noire luit d'une lueur violette…", "lieu")
@@ -3418,6 +3430,66 @@ func _vivre_onguent(delta: float) -> void:
 	if _onguent_reste <= 0.0 and _halo_onguent != null:
 		_halo_onguent.enabled = false
 		hud.dire("L'onguent de veille s'est dissipé.", "potion")
+
+
+# ------------------------------------------------------------------ Le tapis de Zineb
+
+## Une toison sur chaque chamelle de Fadil, une fois sa permission donnée.
+const NOMS_CHAMELLES := ["Pistache", "Datte"]
+const MOTS_TONTE := ["Pistache tend le cou pour qu'on le gratte, et se laisse tondre en mâchonnant.",
+	"Datte proteste, souffle, piétine… puis oublie, et se rendort pendant que tu tonds."]
+var _tapis: Sprite2D = null
+var _tapis_lu := false    # déjà lu depuis qu'on est monté dessus
+
+
+func _vivre_tonte() -> void:
+	if int(quetes.get("tonte_ok", 0)) != 1 or int(quetes.get("tapis", 0)) != 1 or dialogue.visible or combat != null:
+		return
+	for n in _chameaux.size():
+		var cle := "tondue_%d" % n
+		if quetes.has(cle) or joueur.position.distance_to(_chameaux[n].position) > 40.0:
+			continue
+		if not Sac.peut_ajouter(quetes, "sac_laine"):
+			hud.dire("%s attend sa tonte. Ton sac est plein : fais-y de la place." % NOMS_CHAMELLES[n], "sac")
+			return
+		quetes[cle] = 1
+		quetes["sac_laine"] = int(quetes.get("sac_laine", 0)) + 1
+		Style.jouer("ramasser", -4.0)
+		var c: Sprite2D = _chameaux[n]
+		var tw := c.create_tween()    # la chamelle s'ébroue
+		tw.tween_property(c, "rotation", 0.08, 0.1)
+		tw.tween_property(c, "rotation", -0.08, 0.15)
+		tw.tween_property(c, "rotation", 0.0, 0.1)
+		hud.dire("%s Toison de chameau × 1." % MOTS_TONTE[n], "sac")
+		if quetes.has("tondue_0") and quetes.has("tondue_1"):
+			quetes["tonte_ok"] = 2
+		sauver()
+		return
+
+
+## Au milieu du pré : le tapis de la route du sel. Marcher dessus le fait lire.
+func _poser_tapis() -> void:
+	if _tapis != null:
+		_tapis.queue_free()
+		_tapis = null
+	if ranch_lieu == null or int(quetes.get("tapis_ranch", 0)) != 1:
+		return
+	_tapis = Sprite2D.new()
+	_tapis.texture = _tex_fleur("tapis_zineb")
+	_tapis.position = Vector2(ranch_lieu.rect.get_center()) * ile.T + Vector2(0, 16)
+	add_child(_tapis)
+	move_child(_tapis, entites.get_index())    # sous les pieds
+
+
+func _vivre_tapis() -> void:
+	if _tapis == null or dialogue.visible or combat != null or dedans != null:
+		return
+	var dessus := absf(joueur.position.x - _tapis.position.x) < 30.0 and absf(joueur.position.y - _tapis.position.y) < 18.0
+	if dessus and not _tapis_lu:
+		_tapis_lu = true
+		_lire([0, 0, "tapis_zineb", "Le tapis de Zineb"])
+	elif not dessus:
+		_tapis_lu = false
 
 
 # ------------------------------------------------------------------ Le chant des dunes

@@ -1,0 +1,10 @@
+# Le tapis de Zineb : au milieu du pré du ranch, sur La Hurlante.
+~ debut
+Le tapis de Zineb: Laine de Pistache et de Datte, teinte à l'indigo de Néfra. Il sent encore un peu le chameau, et beaucoup le désert.
+Le tapis de Zineb: Un fil ocre court d'un bord à l'autre : la route du sel. À droite, le quai de Sablerive ; à gauche, le relais du désert.
+Le tapis de Zineb: Sur le fil, quatre ronds clairs : les puits où l'on remplit les outres. Zineb les a noués plus serré que le reste.
+[si puits_sec == 2] Le tapis de Zineb: Le troisième rond porte un nœud de plus : le vieux puits des mineurs, qui coule de nouveau.
+Le tapis de Zineb: Au-dessus, trois dunes en triangle. Et au nord-est, tout petit, deux ailes ouvertes : celui qu'on ne nomme pas, au-dessus de la route.
+[si empreintes == 2] Le tapis de Zineb: Tu penses à l'écaille dans ton sac. Zineb n'a jamais vu Khamsin ; elle l'a pourtant tissé exactement là où tu as suivi ses traces.
+Le tapis de Zineb: Tes bêtes ont déjà choisi leur coin pour dormir dessus.
+=> FIN

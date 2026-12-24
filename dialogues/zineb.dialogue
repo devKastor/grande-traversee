@@ -1,9 +1,12 @@
 # Zineb, tisserande du souk : coton des oueds, laine de chameau, et la mèche de la lanterne du quai.
 ~ debut
 [si lanterne_zineb == 1] => meche
+[si tapis == 1] => tapis_attente
 Zineb: Touche, si tu veux. Coton de l'oued, teint à l'indigo de Néfra. Le bleu des Marcheurs ne passe jamais au soleil.
 Zineb: Je tisse les voiles des caravanes, les tentes du souk, et les turbans des étourdis qui partent dans les dunes tête nue.
 - Les voiles des caravanes ? => voiles
+[si !tapis] - Tu tisses aussi des tapis ? => tapis
+[si tapis == 2] - Mon tapis ? => tapis_apres
 - Au revoir. => FIN
 
 ~ voiles
@@ -19,3 +22,41 @@ Zineb: Une mèche pour la lanterne du quai ? Enfin ! Depuis la tempête, le port
 Zineb: Trois brins tressés serré : un pour le vent de la mer, un pour le vent des dunes, un pour le vent d'ouest. Elle tiendra jusqu'à l'aube.
 Zineb: Tiens. Et ne la plie pas : une mèche pliée, c'est une flamme qui boite.
 => FIN
+
+~ tapis
+Zineb: Des tapis ? Un seul par saison, et seulement pour qui a une maison où le poser.
+Zineb: Tu as un ranch, à la Hurlante ? Alors il te faut un tapis. Un ranch sans tapis, c'est une tente sans piquets.
+Zineb: Il me faut de la laine de chameau : deux toisons. Pistache et Datte, les chamelles de Fadil, ont la meilleure de Sablerive. Demande-lui la permission, il est jaloux de ses filles.
+Zineb: Et un pain d'indigo de Néfra. Fadil en porte, quand il remonte du relais. Baraka en vend aussi, là-bas.
+- Je t'apporte tout ça. => tapis_accepte
+- Une autre fois. => FIN
+
+~ tapis_accepte
+set tapis = 1
+Zineb: Je tisserai la route du sel dedans. Ceux qui savent lire un tapis y retrouveront les puits.
+=> FIN
+
+~ tapis_attente
+[si sac_laine >= 2] => tapis_indigo
+Zineb: Deux toisons de Pistache et Datte, avec la permission de Fadil. Et l'indigo de Néfra.
+=> FIN
+
+~ tapis_indigo
+[si sac_indigo >= 1] => tapis_rendre
+Zineb: Belle laine ! Il ne manque plus que l'indigo. Fadil en porte, ou Baraka, à Néfra.
+=> FIN
+
+~ tapis_rendre
+set sac_laine += -2
+set sac_indigo += -1
+set tapis = 2
+set tapis_ranch = 1
+Zineb: Laine de Pistache, laine de Datte, indigo de Néfra. Assieds-toi, ça va prendre une nuit.
+Zineb: … Voilà. La route du sel, du quai au relais, avec ses puits. Et là, au nord-est, tout petit : celui qu'on ne nomme pas.
+Zineb: Bastien le portera à ton ranch par la cogue. Il t'attendra au milieu du pré : marche dessus, et lis-le.
+=> FIN
+
+~ tapis_apres
+Zineb: Il est bien arrivé ? Bastien dit qu'il l'a posé lui-même, au milieu du pré, et que tes bêtes se battent pour dormir dessus.
+=> FIN
+

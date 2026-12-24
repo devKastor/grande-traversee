@@ -426,6 +426,17 @@ func _ready() -> void:
 			m._camera(true)
 			await get_tree().create_timer(1.5).timeout
 			print("SUIVIES=", m.quetes.get("empreintes_suivies"), " QUETE=", m.quetes.get("empreintes"), " ECAILLES=", m.quetes.get("sac_ecaille"))
+		if "--tapis" in args:     # avec --region hurlante --etat ranch=1,tapis_ranch=1 : sur le tapis du pré
+			m._installer_ranch()
+			m.joueur.position = m._tapis.position + Vector2(0, 2)
+			m._camera(true)
+			await get_tree().create_timer(1.5).timeout
+			print("TAPIS=", m._tapis != null, " LU=", m.quetes.get("lu_tapis_zineb"))
+		if "--tonte" in args:     # avec --etat tapis=1,tonte_ok=1 : près de la première chamelle de Fadil
+			m.joueur.position = m._chameaux[0].position + Vector2(10, 10)
+			m._camera(true)
+			await get_tree().create_timer(1.5).timeout
+			print("LAINE=", m.quetes.get("sac_laine"), " TONDUE0=", m.quetes.get("tondue_0"))
 		if "--fleurs" in args:     # avec --etat fleurs_lune=1 : la nuit tombe, près de la première fleur ; --cueillir : dessus ; --onguent : halo
 			m._horloge = m.JOUR_SECONDES - 0.2
 			await get_tree().create_timer(3.5).timeout

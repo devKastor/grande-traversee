@@ -5,6 +5,7 @@
 Fadil: Ho, Pistache ! Ho, Datte ! … Pardon, voyageur. Elles s'arrêtent quand elles veulent, pas quand je veux.
 Fadil: Fadil, colporteur. Du quai au relais, du relais au quai. Ce que le souk ne vend pas, je l'ai peut-être sur le dos d'une bosse.
 - Montre-moi ta marchandise. => boutique
+[si tapis == 1] - Je peux tondre Pistache et Datte ? => tonte
 - Tu ne te lasses pas de la même route ? => route
 - Bonne route. => FIN
 
@@ -58,3 +59,16 @@ Fadil: Avec ça, on marche dans le sable comme sur une route pavée. Enfin, pres
 set the_appris = 1
 Fadil: Fais-le à l'alambic d'Ilyas, il comprendra. Et ne dis pas à Hamid que je donne mes recettes : il les vend, lui.
 => FIN
+
+~ tonte
+[si tonte_ok] => tonte_deja
+Fadil: Tondre mes filles ? Pour Zineb, je parie. Elle me les réclame depuis le printemps.
+Fadil: Bon. Pistache se laisse faire si on lui gratte le cou. Datte, elle, proteste, mais elle oublie vite. Pas trop court : le soleil mord.
+set tonte_ok = 1
+Fadil: Va, approche-toi d'elles. Une toison chacune, pas plus.
+=> FIN
+
+~ tonte_deja
+Fadil: Une toison chacune, je t'ai dit. Pistache te regarde de travers, déjà.
+=> FIN
+
