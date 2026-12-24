@@ -3374,5 +3374,42 @@
   },
   "texte": "Une cousine des lucibees, couleur de lanterne. Elle ne vit qu'au souk de nuit, entre les étals, où elle boit l'huile des lampes goutte à goutte. Les marchands la laissent faire : on dit qu'un étal qu'elle visite vend tout avant l'aube.",
   "region": "sablerive"
+ },
+ {
+  "id": "lapelune",
+  "nom": "Lapelune",
+  "famille": "Gelées",
+  "element": "lumiere",
+  "image": "mirajelle_ia",
+  "cadre": [
+   59,
+   44
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.75,
+   1.8,
+   1.1
+  ],
+  "lueur": "9ee8ff",
+  "zone": "NEFRA",
+  "sols": [
+   "SABLE",
+   "JUNGLE",
+   "TERRE_ARIDE"
+  ],
+  "niveaux": [
+   10,
+   12
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 44,
+   "attaque": 11,
+   "defense": 10,
+   "vitesse": 12
+  },
+  "texte": "Une gelée pâle qui ne sort qu'à la nuit. Elle descend des palmes jusqu'au lac de Néfra et lape l'eau à petites gorgées lumineuses ; le matin, on retrouve sur la rive des ronds brillants qui sèchent au soleil.",
+  "region": "nefra"
  }
 ]

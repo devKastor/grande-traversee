@@ -271,6 +271,7 @@ func _ready() -> void:
 			m._souk_nuit_voulu = true
 			m._nuit(true, 0.1)
 			m._souk_de_nuit(true)
+			print("NUIT ", m.region, " objets=", m._souk_nuit.size(), " ", m._souk_nuit.map(func(n): return n.position))
 		if "--ciel" in args:     # avec la lunette, une nuit dehors : la constellation de la région se reconnaît
 			m.quetes["lunette"] = 1
 			for i in 8:

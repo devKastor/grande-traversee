@@ -1,0 +1,31 @@
+# Loïg, veilleur de la lanterne d'Ambiosse : il n'est au quai que la nuit, quand la lanterne brûle.
+~ debut
+Loïg: Chaque soir, un Exilé allume la lanterne et la veille jusqu'à l'aube. Cette lune-ci, c'est mon tour.
+- Pourquoi une lanterne, s'il n'y a presque plus de bateaux ? => pourquoi
+- Raconte-moi l'exil. => exil
+- Bonne veille, Loïg. => FIN
+
+~ pourquoi
+Loïg: Pour ceux qui partent, d'abord. Quand on quitte la Hurlante de nuit, on voit la lanterne longtemps derrière soi. Ça aide à partir.
+Loïg: Et pour ceux qui reviennent. Il en revient peu. Mais une lanterne éteinte, ça voudrait dire qu'on a cessé d'attendre.
+Loïg: À Sablerive, ils ont la leur, au bout du quai. On dit que les deux se voient, par nuit très claire. Je n'y crois pas. Je regarde quand même.
+=> debut
+
+~ exil
+Loïg: J'avais ton âge, à peu près. On vivait sur la grande terre, l'Illgarde, dans un village de bergers au bord des Monts.
+Loïg: La Brèche était loin. Mais on la sentait. Les gens devenaient avides. Un voisin prenait le champ d'un autre, un frère gardait le puits pour lui seul.
+Loïg: La doyenne de l'époque disait : « Ce n'est pas la Brèche qui nous ronge, c'est ce qu'elle réveille en nous. »
+=> exil2
+
+~ exil2
+Loïg: Alors on a pris la mer. Trente familles, quatre cogues, et tout ce qu'on pouvait porter. On n'emportait ni armes ni or : seulement des graines et des outils.
+Loïg: La traversée a duré onze jours. Le dixième, on a vu le volcan fumer à l'horizon. Les enfants croyaient que c'était un phare.
+Loïg: On a promis, en touchant la grève : ici, on ne prendra que ce dont on a besoin, et on aidera tous ceux qui passent. Même ceux de la grande terre.
+- Et vous avez tenu la promesse ? => promesse
+- Merci, Loïg. => FIN
+
+~ promesse
+Loïg: Regarde autour de toi. Personne ne ferme sa porte à Ambiosse. Maëlle apprend aux voyageurs à se lier aux bêtes sans rien leur demander en échange.
+Loïg: Mais une promesse, ça se tient chaque jour, pas une fois pour toutes. C'est pour ça qu'on veille la lanterne. Pour se souvenir qu'on a choisi.
+Loïg: Toi, tu repartiras vers la grande terre. Tout le monde repart. Emporte la promesse, si elle te plaît. Elle ne pèse rien.
+=> FIN

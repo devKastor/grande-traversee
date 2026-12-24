@@ -2190,6 +2190,9 @@ func _process(_delta: float) -> void:
 	if region == "nefra":
 		_meteo(_delta, z)
 		_guetter_khamsin(_delta, z)
+		_jour_et_nuit(_delta)
+	elif region == "hurlante":
+		_jour_et_nuit(_delta)
 	elif region == "sablerive":
 		_guetter_khamsin(_delta, z)    # au-dessus des dunes et du relais, il passe aussi, plus rarement
 		_vent_des_dunes(_delta, z)
@@ -3617,7 +3620,7 @@ const LANTERNES_SOUK := [Vector2i(-9, -3), Vector2i(9, -4), Vector2i(-10, 7), Ve
 ## Le souk de nuit : à la nuit tombée, des lanternes s'allument entre les étals ; Nassim conte, Yara troque
 ## des curiosités contre des écailles de Khamsin ou du pollen, et des lanternelles boivent l'huile des lampes.
 func _souk_de_nuit(oui: bool) -> void:
-	if oui:
+	if oui and region == "sablerive":
 		quetes["veillee_ok"] = 1    # Nassim a un conte de plus à dire cette nuit
 	_souk_nuit_ouvert = oui
 	for n in _souk_nuit:
@@ -3626,6 +3629,12 @@ func _souk_de_nuit(oui: bool) -> void:
 			sauvages.erase(n)
 			n.queue_free()
 	_souk_nuit.clear()
+	if oui and region == "hurlante":
+		_nuit_ambiosse()
+		return
+	if oui and region == "nefra":
+		_nuit_oasis()
+		return
 	if not oui or region != "sablerive" or not ile.lieux.has("souk"):
 		return
 	for o in LANTERNES_SOUK:
@@ -3669,6 +3678,13 @@ func _souk_de_nuit(oui: bool) -> void:
 			_souk_nuit.append(c)
 
 
+const MOTS_NUIT := {
+	"sablerive": ["Le soleil plonge derrière les Dents Rouges. La nuit tombe sur Sablerive.", "L'aube blanchit la mer. Sablerive s'éveille."],
+	"hurlante": ["Le volcan rougeoie dans le noir. Au quai d'Ambiosse, on allume la lanterne.", "L'aube monte derrière le volcan. La Hurlante s'éveille."],
+	"nefra": ["La nuit tombe sur l'oasis. Des lampes s'allument au bord du lac.", "L'aube dore les palmes. Néfra s'éveille."],
+}
+
+
 func _jour_et_nuit(delta: float) -> void:
 	_horloge += delta
 	var tour := fmod(_horloge, JOUR_SECONDES + NUIT_SECONDES)
@@ -3676,8 +3692,7 @@ func _jour_et_nuit(delta: float) -> void:
 	if nuit_cycle != _cycle_nuit:
 		_cycle_nuit = nuit_cycle
 		if dedans == null and _halte <= 0.0 and not _scene_nuit:
-			hud.dire("Le soleil plonge derrière les Dents Rouges. La nuit tombe sur Sablerive." if nuit_cycle
-				else "L'aube blanchit la mer. Sablerive s'éveille.", "lieu")
+			hud.dire(MOTS_NUIT.get(region, MOTS_NUIT["sablerive"])[0 if nuit_cycle else 1], "lieu")
 		_ouvrir_fleurs(nuit_cycle)
 		_souk_nuit_voulu = nuit_cycle
 	if _souk_nuit_voulu != _souk_nuit_ouvert and not dialogue.visible and combat == null:
@@ -4100,6 +4115,71 @@ func _poser_eclat(ou: Vector2) -> void:
 func _cote(v: Vector2) -> String:
 	var noms := ["à l'est", "au sud-est", "au sud", "au sud-ouest", "à l'ouest", "au nord-ouest", "au nord", "au nord-est"]
 	return noms[int(round(v.angle() / (PI / 4.0))) % 8]
+
+
+# ------------------------------------------------------------------ Les nuits d'Ambiosse et de Néfra
+
+const LOIG := {"id": "loig", "nom": "Loïg", "role": "veilleur de la lanterne d'Ambiosse", "lieu": ["quai", 2, 1], "rayon": 0,
+	"apparence": {"sexe": "homme", "classe": "barde", "peau": "light", "coiffure": "ch_rase", "cheveux": "white", "yeux": "blue",
+		"barbe": "barbe_pleine", "tenue": "teal", "style": "normale", "fantaisie": ""}}
+
+
+## Une lanterne de nuit : le sprite du quai et sa lumière chaude, posés et retenus pour l'aube.
+func _lanterne_nuit(p: Vector2) -> void:
+	var s := _sprite_tuile("lanterne_quai")
+	s.position = p
+	var l := PointLight2D.new()
+	l.texture = _texture_halo()
+	l.texture_scale = 0.7
+	l.color = Color(1.0, 0.72, 0.4)
+	l.position = Vector2(9, -24)
+	s.add_child(l)
+	entites.add_child(s)
+	_souk_nuit.append(s)
+
+
+## La case libre la plus proche d'un lieu (décalé), en cercles de plus en plus larges.
+func _pres_libre(lieu: String, dx: int, dy: int) -> Vector2:
+	var base: Vector2 = ile.lieu(lieu, dx, dy)
+	for r in 8:
+		for k in 16:
+			var p: Vector2 = base + Vector2.from_angle(k * TAU / 16.0) * r * ile.T
+			if joueur._libre(p):
+				return p
+	return base
+
+
+## Ambiosse, la nuit : la lanterne du quai, que les Exilés allument chaque soir, et Loïg qui la veille.
+func _nuit_ambiosse() -> void:    # « quai » est calculé par l'île (la côte), il n'est pas dans ile.lieux
+	var h = Pnj.new()
+	h.donnees = LOIG
+	h.ile = ile
+	h.position = _pres_libre("quai", 2, 1)
+	_lanterne_nuit(h.position + Vector2(36, -6))    # la lanterne, à portée de main du veilleur
+	h.maison = h.position
+	entites.add_child(h)
+	habitants.append(h)
+	_souk_nuit.append(h)
+
+
+## Néfra, la nuit : des lampes au bord du lac, et des lapelunes qui viennent boire à la source.
+func _nuit_oasis() -> void:
+	if not ile.lieux.has("lac"):
+		return
+	for o in [Vector2i(-5, 0), Vector2i(5, 0), Vector2i(0, -4), Vector2i(0, 5)]:
+		_lanterne_nuit(_pres_libre("lac", o.x, o.y))
+	if not fiches_creatures.has("lapelune"):
+		return
+	for k in 3:
+		var c = Creature.new()
+		c.fiche = fiches_creatures["lapelune"]
+		c.ile = ile
+		c.niveau = randi_range(10, 12)
+		c.position = _pres_libre("lac", -7 + k * 7, 6)    # sur la rive, loin de qui arrive au bord de l'eau
+		c.gite = c.position
+		entites.add_child(c)
+		sauvages.append(c)
+		_souk_nuit.append(c)
 
 
 # ------------------------------------------------------------------ La lunette de Soraya
