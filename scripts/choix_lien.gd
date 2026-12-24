@@ -97,6 +97,9 @@ func _choisir(l: Dictionary, b: Button, grille: GridContainer) -> void:
 func _visage(famille: String) -> Texture2D:
 	for f in fiches.values():
 		if f["famille"] == famille:
+			var peint: Texture2D = preload("res://scripts/bete_hd.gd").portrait(str(f["id"]))
+			if peint:
+				return peint
 			var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/creatures/%s.png" % f["image"]))
 			var c: Array = f["cadre"]
 			var a := AtlasTexture.new()

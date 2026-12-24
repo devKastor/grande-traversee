@@ -234,6 +234,20 @@ func _prise(f: Dictionary) -> bool:
 ## Le visage de face, recoloré comme dans le monde ; une silhouette sombre si l'espèce n'a jamais été vue.
 ## Aussi utilisé par l'onglet Équipe de la fiche de l'aventurier.
 static func visage(f: Dictionary, vue: bool) -> TextureRect:
+	var peint: Texture2D = preload("res://scripts/bete_hd.gd").portrait(str(f["id"]))
+	if peint:
+		# Le portrait peint, tourné vers la droite comme on regarde un livre ; une ombre noire si jamais vue.
+		var p := TextureRect.new()
+		p.texture = peint
+		p.flip_h = true
+		p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		p.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		p.size = Vector2(64, 64)
+		p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if not vue:
+			p.modulate = Color(0, 0, 0, 0.6)
+		return p
 	var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/creatures/%s.png" % f["image"]))
 	var c: Array = f["cadre"]
 	var a := AtlasTexture.new()
@@ -276,6 +290,17 @@ func _montrer(f: Dictionary) -> void:
 		else:
 			_ligne("Approche-toi d'une créature pour la noter ici.", Color("9a8a6c"))
 		return
+	var chemin := "res://assets/creatures_hd/%s.webp" % f["id"]
+	if FileAccess.file_exists(chemin):
+		# Le grand portrait peint, en tête de la page.
+		var grand := TextureRect.new()
+		grand.texture = ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path(chemin)))
+		grand.custom_minimum_size = Vector2(300, 210)
+		grand.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		grand.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		grand.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		grand.flip_h = true
+		_detail.add_child(grand)
 	_ligne("%s · %s" % [f["famille"], ELEMENTS.get(f["element"], f["element"])], Color("c9b48a"))
 	var forts: Array = R.FORT.get(f["element"], []).map(func(e): return ELEMENTS.get(e, e))
 	var craint: Array = []

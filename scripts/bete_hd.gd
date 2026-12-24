@@ -20,6 +20,22 @@ var _base := Vector2.ONE
 var _geste := 0.0               # 1 pendant une attaque : la respiration se tait
 
 
+static var _portraits: Dictionary = {}
+
+
+## Le portrait peint, réduit à 160 px pour les menus (mis en cache) ; null s'il n'existe pas.
+static func portrait(id: String) -> Texture2D:
+	if not _portraits.has(id):
+		var t: Texture2D = null
+		if FileAccess.file_exists(DOSSIER % id):
+			var img := Image.load_from_file(ProjectSettings.globalize_path(DOSSIER % id))
+			var e := 160.0 / maxf(img.get_width(), img.get_height())
+			img.resize(maxi(1, roundi(img.get_width() * e)), maxi(1, roundi(img.get_height() * e)), Image.INTERPOLATE_LANCZOS)
+			t = ImageTexture.create_from_image(img)
+		_portraits[id] = t
+	return _portraits[id]
+
+
 static func existe(id: String) -> bool:
 	return FileAccess.file_exists(DOSSIER % id) or FileAccess.file_exists((DOSSIER % id) + ".import")
 
