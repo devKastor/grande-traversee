@@ -21,11 +21,15 @@ var _fiche: Label
 var _bouton_partir: Button
 var _bouton_plus: Button
 var _braises: Array = []       # [position, vitesse, vie]
+var _fond: Texture2D           # la lande peinte, la nuit (assets/decor/accueil.webp)
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	var chemin := "res://assets/decor/accueil.webp"
+	if FileAccess.file_exists(chemin):
+		_fond = ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path(chemin)))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	for i in 90:
@@ -126,10 +130,12 @@ func _interface() -> void:
 
 ## Le feu au milieu bas de l'écran ; les sept places en demi-cercle derrière lui.
 func _centre() -> Vector2:
-	return Vector2(size.x * 0.5, size.y * 0.66)
+	return Vector2(size.x * 0.5, size.y * (0.75 if _fond else 0.66))
 
 
 func _rayon() -> Vector2:
+	if _fond:    # sur la lande peinte, le cercle reste dans la clairière, sous l'horizon
+		return Vector2(minf(size.x * 0.36, 520.0), minf(size.y * 0.115, 110.0))
 	return Vector2(minf(size.x * 0.36, 520.0), minf(size.y * 0.26, 210.0))
 
 
@@ -155,8 +161,9 @@ func _placer() -> void:
 			perso.direction = 2 if absf(dx) < r.x * 0.45 else (3 if dx > 0 else 1)
 			perso.z_index = int(_places[i][2].y)
 	_fiche.size = Vector2(size.x, 0)
-	_fiche.position = Vector2(0, size.y * 0.80)
-	_bouton_partir.position = Vector2(size.x * 0.5 - 180, size.y * 0.80 + 54)
+	var y_fiche := size.y * (0.845 if _fond else 0.80)
+	_fiche.position = Vector2(0, y_fiche)
+	_bouton_partir.position = Vector2(size.x * 0.5 - 180, y_fiche + (38 if _fond else 54))
 	_bouton_plus.position = Vector2(size.x - 130, size.y - 150)
 	var pt: Label = get_node("PlusTexte")
 	pt.size = Vector2(160, 0)
@@ -255,6 +262,29 @@ func _draw() -> void:
 	var c := _centre()
 	var r := _rayon()
 	var vacille := 0.92 + 0.08 * sin(_t * 9.0) * sin(_t * 5.3 + 1.0)
+	if _fond:
+		_dessiner_fond(c, r)
+	else:
+		_ciel_dessine(c, r)
+	for k in 16:
+		var f := 1.0 - k / 16.0
+		_ellipse(c + Vector2(0, -12), r * (0.3 + (0.8 if _fond else 1.0) * f), Color(1.0, 0.55, 0.2, 0.022 * vacille))
+	_reste(c, vacille)
+
+
+## La lande peinte, couvrant l'écran sans déformer, un peu assombrie pour que le feu porte.
+func _dessiner_fond(c: Vector2, r: Vector2) -> void:
+	var t := _fond.get_size()
+	var e := maxf(size.x / t.x, size.y / t.y)
+	var taille := t * e
+	draw_texture_rect(_fond, Rect2((size - taille) * 0.5, taille), false, Color(0.78, 0.78, 0.85))
+	for s in _etoiles:    # quelques étoiles qui scintillent par-dessus la peinture
+		var a: float = 0.5 + 0.5 * sin(_t * 1.3 + s[2])
+		if s[1] > 1.4:
+			draw_circle(Vector2(s[0].x * size.x, s[0].y * size.y * 0.7), s[1] * 0.8, Color(1, 0.96, 0.85, 0.35 * a))
+
+
+func _ciel_dessine(c: Vector2, r: Vector2) -> void:
 	# Ciel de nuit, du bleu profond au brun près du sol.
 	var haut := Color("0e1424")
 	var bas := Color("2a2018")
@@ -268,9 +298,9 @@ func _draw() -> void:
 	# La lande sombre, puis le cercle de terre battue que le feu éclaire.
 	draw_rect(Rect2(0, size.y * 0.52, size.x, size.y * 0.48), Color("1c1a12"))
 	_ellipse(c + Vector2(0, -20), r * 1.35, Color("2b2416"))
-	for k in 16:
-		var f := 1.0 - k / 16.0
-		_ellipse(c + Vector2(0, -12), r * (0.3 + 1.0 * f), Color(1.0, 0.55, 0.2, 0.022 * vacille))
+
+
+func _reste(c: Vector2, vacille: float) -> void:
 	# Les places : une souche sous chaque aventurier ; la place choisie a un liseré doré.
 	for i in _places.size():
 		var pied: Vector2 = _places[i][2]
