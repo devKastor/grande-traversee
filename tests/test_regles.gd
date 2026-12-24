@@ -170,6 +170,20 @@ func _hauts_faits() -> void:
 	verifier(z.has("hf_zone_hurlante"), "La Hurlante complétée")
 	verifier("Ami des Exilés" in H.titres(z), "le titre de la zone")
 	verifier(not e.has("hf_zone_hurlante"), "zone incomplète sans ses récits")
+	# Noctambule : toutes les bêtes de nuit des fiches, apprivoisées ; une seule manquante suffit à le refuser.
+	var nuit := {}
+	for id in fiches:
+		if fiches[id].get("nuit", false):
+			nuit[id] = fiches[id]
+	verifier(nuit.size() >= 10, "au moins dix bêtes de nuit marquées")
+	var noct := {}
+	for id in nuit.keys().slice(1):
+		noct["pris_creature_" + id] = 1
+	H.verifier(noct, fiches, 0)
+	verifier(not noct.has("hf_noctambule"), "Noctambule refusé s'il en manque une")
+	noct["pris_creature_" + str(nuit.keys()[0])] = 1
+	H.verifier(noct, fiches, 0)
+	verifier(noct.has("hf_noctambule"), "Noctambule quand toutes sont apprivoisées")
 
 
 func _dragons() -> void:

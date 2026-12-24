@@ -3307,6 +3307,7 @@
  },
  {
   "id": "fondelune",
+  "nuit": true,
   "nom": "Fondelune",
   "famille": "Esprits",
   "element": "esprit",
@@ -3342,6 +3343,7 @@
  },
  {
   "id": "lanternelle",
+  "nuit": true,
   "nom": "Lanternelle",
   "famille": "Insectes",
   "element": "lumiere",
@@ -3377,6 +3379,7 @@
  },
  {
   "id": "lapelune",
+  "nuit": true,
   "nom": "Lapelune",
   "famille": "Gelées",
   "element": "lumiere",
@@ -3414,6 +3417,7 @@
  },
  {
   "id": "braiseline",
+  "nuit": true,
   "nom": "Braiseline",
   "famille": "Insectes",
   "element": "feu",
@@ -3450,6 +3454,7 @@
  },
  {
   "id": "nivelune",
+  "nuit": true,
   "nom": "Nivelune",
   "famille": "Esprits",
   "element": "air",
@@ -3485,6 +3490,7 @@
  },
  {
   "id": "hulune",
+  "nuit": true,
   "nom": "Hulune",
   "famille": "Ailés",
   "element": "lumiere",
@@ -3520,6 +3526,7 @@
  },
  {
   "id": "stellaine",
+  "nuit": true,
   "nom": "Stellaine",
   "famille": "Insectes",
   "element": "lumiere",
@@ -3556,6 +3563,7 @@
  },
  {
   "id": "aurorin",
+  "nuit": true,
   "nom": "Aurorin",
   "famille": "Esprits",
   "element": "lumiere",
@@ -3592,6 +3600,7 @@
  },
  {
   "id": "phosphorelle",
+  "nuit": true,
   "nom": "Phosphorelle",
   "famille": "Gelées",
   "element": "lumiere",
@@ -3627,6 +3636,7 @@
  },
  {
   "id": "rode_sans_nom",
+  "nuit": true,
   "nom": "Rôde-sans-nom",
   "famille": "Esprits",
   "element": "esprit",

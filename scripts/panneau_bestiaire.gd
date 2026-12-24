@@ -17,6 +17,7 @@ const REGIONS := {"hurlante": "La Hurlante", "sablerive": "Sablerive", "nefra": 
 var fiches: Array = []
 var etat: Dictionary
 var _grille: GridContainer
+var _defile: ScrollContainer
 var _detail: VBoxContainer
 var _compte: Label
 var _pages: Array = []
@@ -82,7 +83,13 @@ func ouvrir(p_fiches: Dictionary, p_etat: Dictionary, onglet := 0) -> void:
 	_grille.columns = 4
 	_grille.add_theme_constant_override("h_separation", 8)
 	_grille.add_theme_constant_override("v_separation", 8)
-	corps.add_child(_grille)
+	# Plus de cent espèces : la grille défile (molette, ou suit le choix aux flèches).
+	_defile = ScrollContainer.new()
+	_defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_defile.custom_minimum_size = Vector2(4 * 84 + 3 * 8 + 14, 560)
+	_defile.follow_focus = true
+	_defile.add_child(_grille)
+	corps.add_child(_defile)
 	_detail = VBoxContainer.new()
 	_detail.custom_minimum_size = Vector2(280, 0)
 	_detail.add_theme_constant_override("separation", 6)
@@ -110,6 +117,14 @@ func ouvrir(p_fiches: Dictionary, p_etat: Dictionary, onglet := 0) -> void:
 		var face := visage(f, vue)
 		face.position = (b.custom_minimum_size - face.size) / 2.0
 		b.add_child(face)
+		if vue and f.get("nuit", false):
+			var lune := TextureRect.new()
+			lune.texture = Style.icone("lune")
+			lune.scale = Vector2(0.55, 0.55)
+			lune.position = Vector2(4, 4)
+			lune.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.add_child(lune)
+			b.tooltip_text += " (ne sort que la nuit)"
 		if prise:
 			var marque := TextureRect.new()
 			marque.texture = Style.icone("quete")
@@ -264,6 +279,8 @@ func _montrer(f: Dictionary) -> void:
 		_ligne("Craint : " + ", ".join(craint), Color("e08a6a"))
 	_ligne("Vit dans %s (%s), niveaux %d à %d." % [ZONES.get(f["zone"], f["zone"]), REGIONS.get(f.get("region", "hurlante"), ""),
 		f["niveaux"][0], f["niveaux"][1]], Style.PARCHEMIN)
+	if f.get("nuit", false):
+		_ligne("Ne sort que la nuit.", Color("c8c0f0"))
 	if f.has("perdu") and etat.has("lampe_allumee") and _vue(f):
 		_ligne("Elle se tourne vers la lampe des porteurs, comme vers quelque chose qu'elle aurait perdu.", Color("9fc8ff"))
 	var texte := Label.new()

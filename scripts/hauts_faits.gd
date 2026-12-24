@@ -57,6 +57,7 @@ const LISTE := [
 	["sous_le_seuil", "eclat_envers", "Sous le seuil", "Ramener Aubert du Seuil.", "seuil", 2, "Celui qui ramène"],
 	["mana_sauvage", "eclat_fil", "Mana sauvage", "Vaincre le cœur du Seuil sous chacun des trois mana instables.", "seuil_manas", 3, "Dompteur de mana"],
 	["vent_d_ouest", "equipement/plume_relayeuse", "Plus vite que le vent d'ouest", "Battre Yselle à la course sur la grève de Sablerive.", "course_greve_gagnee", 1, "Vent d'ouest"],
+	["noctambule", "lune", "Noctambule", "Apprivoiser toutes les créatures qui ne sortent que la nuit.", "noctambule", 1, "le Noctambule"],
 	["temoin_paria", "ecaille", "Témoin du paria", "Voir passer trois fois l'ombre de Khamsin.", "ombres_khamsin", 3, "Témoin du paria"],
 	["pied_caravanier", "equipement/sandales", "Pied de caravanier", "Faire 2 000 pas sur des sentiers appris.", "pas_sentiers", 2000, "Pied de caravanier"],
 	["pied_leger", "equipement/bottes", "Pied léger", "Gagner le pari de Lucan : la troisième borne avant la fin du compte.", "course_gagnee", 1, "Pied léger"],
@@ -73,9 +74,12 @@ const LISTE := [
 
 
 ## Les compteurs calculés à partir de l'état (ceux que la partie ne tient pas d'elle-même).
-static func _calcules(etat: Dictionary, compagnons: int) -> Dictionary:
+static func _calcules(etat: Dictionary, compagnons: int, fiches: Dictionary) -> Dictionary:
 	var c := {"compagnons": compagnons, "regions_vues": 0, "metiers_appris": 0,
 		"mains_propres": 1 if int(etat.get("sac_rendu", 0)) == 1 and int(etat.get("vol", 0)) == 0 else 0}
+	# Noctambule : toutes les bêtes de nuit apprivoisées (la liste suit les fiches marquées « nuit »).
+	var nuit := fiches.values().filter(func(f): return f.get("nuit", false))
+	c["noctambule"] = 1 if not nuit.is_empty() and nuit.all(func(f): return etat.has("pris_creature_" + str(f["id"]))) else 0
 	for z in ZONES:
 		if etat.has("region_" + z):
 			c["regions_vues"] += 1
@@ -105,7 +109,7 @@ static func zone(z: String, etat: Dictionary, fiches: Dictionary) -> Array:
 
 ## Vérifie tout ; inscrit les nouveaux hauts faits dans l'état (« hf_<id> ») et renvoie leurs fiches.
 static func verifier(etat: Dictionary, fiches: Dictionary, compagnons: int) -> Array:
-	var c := _calcules(etat, compagnons)
+	var c := _calcules(etat, compagnons, fiches)
 	var nouveaux: Array = []
 	for h in LISTE:
 		var v := int(c.get(h[4], etat.get(h[4], 0)))

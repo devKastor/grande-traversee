@@ -939,15 +939,21 @@ func _ready() -> void:
 		var m = _lancer_monde(Apparence.defaut())
 		for i in 10:
 			await get_tree().process_frame
-		for id in ["braisille", "lucibee", "plumaube", "vitrogarde", "sinuane", "brumaile", "sabluisant", "dunerale", "scorbrase", "oaselia", "mirajelle"]:
+		for id in ["braisille", "lucibee", "plumaube", "vitrogarde", "sinuane", "brumaile", "sabluisant", "dunerale", "scorbrase", "oaselia", "mirajelle", "lanternelle", "lapelune", "fondelune"]:
 			m.quetes["vu_" + id] = 1
 		m.quetes["pris_creature_lucibee"] = 1
+		m.quetes["pris_creature_lanternelle"] = 1
 		m.quetes["pris_creature_braisille"] = 1
 		if "--defaite" in args:
 			for id in ["sablovore_defait", "harfroid_defait", "lucibee_defaite", "azurine_defaite", "echo_envers"]:
 				m.quetes["vu_" + id] = 1
 		m._ouvrir_bestiaire(2 if "--defaite" in args else (1 if "--elements" in args else 0))
 		await get_tree().create_timer(1.0).timeout
+		if "--nuit" in args:     # le bestiaire déroulé jusqu'à la lanternelle, bête de nuit apprivoisée
+			for b in m.combat._grille.get_children():
+				if b.tooltip_text.begins_with("Lanternelle"):
+					b.grab_focus()
+			await get_tree().create_timer(0.5).timeout
 		await _capturer(args[args.find("--capture-bestiaire") + 1])
 		return
 	if "--capture-ranch" in args:
