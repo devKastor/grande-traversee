@@ -14,6 +14,9 @@ var en_combat := false         # figée sur la scène de combat : elle respire, 
 var cible := Vector2.ZERO      # point à rejoindre (compagne : sa place dans la file)
 var traque := Vector2.INF      # une bête défaite qui a flairé la marque de la Brèche : la position du marqué
 var direction := 2
+var repos := false             # au ranch, blessée : elle dort sur place, un « z » s'élève
+var _z_t := 0.0
+var _etiquette_y := 0.0
 var _sprite: Sprite2D
 var _lueur: Sprite2D
 var _etiquette: Label
@@ -62,6 +65,8 @@ func _ready() -> void:
 	_etiquette.add_theme_color_override("font_outline_color", Color("1a120b"))
 	_etiquette.add_theme_constant_override("outline_size", 3)
 	_etiquette.position = Vector2(-50, -cadre[1] * float(fiche["echelle"]) - 6)
+	_etiquette_y = _etiquette.position.y
+	_etiquette.z_index = 20    # le nom passe devant les voisins, jamais caché par une autre bête
 	_etiquette.size = Vector2(100, 12)
 	_etiquette.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_etiquette.visible = false
@@ -71,6 +76,33 @@ func _ready() -> void:
 
 func montrer_nom(oui: bool) -> void:
 	_etiquette.visible = oui
+
+
+## Au ranch : ses PV sous son nom, et le repos tant qu'elle est blessée.
+func maj_repos(pv: int, pv_max: int) -> void:
+	repos = pv < pv_max
+	_etiquette.text = "%s  niv. %d" % [fiche["nom"], niveau]
+	if repos:
+		_etiquette.text += "\nse repose — %d / %d PV" % [pv, pv_max]
+	_etiquette.size = Vector2(160 if repos else 100, 24 if repos else 12)
+	_etiquette.position.x = -80.0 if repos else -50.0
+	_etiquette.position.y = _etiquette_y - (12 if repos else 0)
+
+
+func _zzz() -> void:
+	var z := Label.new()
+	z.text = "z"
+	z.add_theme_font_size_override("font_size", 11 + _rng.randi_range(0, 3))
+	z.add_theme_color_override("font_color", Color("cfe0ff"))
+	z.add_theme_color_override("font_outline_color", Color("1a120b"))
+	z.add_theme_constant_override("outline_size", 3)
+	z.position = Vector2(14, _etiquette_y + 22)
+	z.z_index = 20
+	add_child(z)
+	var tw := create_tween().set_parallel()
+	tw.tween_property(z, "position", z.position + Vector2(10, -18), 1.6)
+	tw.tween_property(z, "modulate:a", 0.0, 1.6).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(z.queue_free)
 
 
 func _process(delta: float) -> void:
@@ -83,6 +115,15 @@ func _process(delta: float) -> void:
 			_lueur.position.y = _sprite.position.y
 			_lueur.modulate.a = 0.45 + 0.25 * sin(_t * 2.2)
 		queue_redraw()
+		return
+	if repos and not compagne:
+		# Elle dort : pas un pas, un souffle lent, un « z » de temps en temps.
+		_sprite.frame = direction * 3 + 1
+		_sprite.position.y = sin(_t * 1.4) * 1.0
+		_z_t -= delta
+		if _z_t <= 0.0:
+			_z_t = 1.3
+			_zzz()
 		return
 	var vise := cible if compagne else _but
 	var ecart := vise - position

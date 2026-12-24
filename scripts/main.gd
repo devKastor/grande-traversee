@@ -519,6 +519,10 @@ func _ready() -> void:
 		m._former_equipe()
 		m._installer_ranch()
 		m.joueur.position = m.ranch_lieu.porte_px() + Vector2(0, 10)
+		if "--repos" in args:     # une créature blessée qui dort, l'aventurier tout près
+			m.ranch[1]["pv"] = 5
+			m._installer_ranch()
+			m.joueur.position = m._ranch_betes[1].position + Vector2(36, 8)
 		for i in 60:
 			await get_tree().process_frame
 		if "--panneau" in args:

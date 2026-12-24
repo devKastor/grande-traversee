@@ -307,8 +307,16 @@ func _installer_ranch() -> void:
 		if not ile.marchable_px(c.position):
 			c.position = ranch_lieu.centre_px()
 		c.gite = ranch_lieu.centre_px()
+		c.set_meta("entree", e)
 		entites.add_child(c)
 		_ranch_betes.append(c)
+		_maj_repos(c)
+
+
+func _maj_repos(b) -> void:
+	var e: Dictionary = b.get_meta("entree")
+	var c := Regles.creature(b.fiche, int(e["niveau"]), int(e.get("pv", -1)))
+	b.maj_repos(int(c["pv"]), int(c["pv_max"]))
 
 
 func _ouvrir_ranch() -> void:
@@ -355,6 +363,16 @@ func _suivre_compagnes() -> void:
 
 func _voir_creatures() -> void:
 	var marque_ := int(quetes.get("marque", 0)) == 1
+	# Au ranch, les bêtes se serrent : seule la plus proche montre son nom (et ses PV), sans chevauchement.
+	var proche = null
+	var d_min := 110.0
+	for b in _ranch_betes:
+		var d: float = b.position.distance_to(joueur.position)
+		if d < d_min:
+			d_min = d
+			proche = b
+	for b in _ranch_betes:
+		b.montrer_nom(b == proche)
 	for c in sauvages:
 		var dist: float = c.position.distance_to(joueur.position)
 		# La marque de la Brèche attire les bêtes défaites : elles la sentent de loin et viennent.
@@ -1256,6 +1274,8 @@ func _reposer_ranch(delta: float) -> void:
 	for e in ranch:
 		if fiches_creatures.has(e["id"]):
 			Regles.reposer(e, fiches_creatures[e["id"]], ecoule)
+	for b in _ranch_betes:
+		_maj_repos(b)
 
 
 func _process(_delta: float) -> void:
