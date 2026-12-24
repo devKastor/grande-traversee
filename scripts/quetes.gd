@@ -256,15 +256,19 @@ static func signe(pnj_id: String, nom: String, etat: Dictionary) -> String:
 	return ""
 
 
-static func journal(etat: Dictionary) -> String:
+## suivie : l'id de la quête affichée dans le bandeau sous la carte (les autres ont un lien « Suivre »).
+static func journal(etat: Dictionary, suivie := "") -> String:
 	var en_cours := ""
 	var faites := ""
 	for q in QUETES:
 		var v := int(etat.get(q["id"], 0))
 		if v == 1:
 			var fini := finie(q, etat)
-			en_cours += "[b][color=#e8c27a]%s[/color][/b] — %s\n%s %s\n\n" % [q["titre"], q["qui"], q["but"],
-				("[color=#8dffb0]Fait : retourne voir %s.[/color]" % q["qui"]) if fini else progres(q, etat)]
+			var suivre: String = "[color=#8dffb0]◆ Suivie dans le bandeau[/color]" if q["id"] == suivie \
+				else "[url=suivre:%s][color=#e8c27a]▸ Suivre cette quête[/color][/url]" % q["id"]
+			var bloc := "[b][color=#e8c27a]%s[/color][/b] — %s\n%s %s\n%s\n\n" % [q["titre"], q["qui"], q["but"],
+				("[color=#8dffb0]Fait : retourne voir %s.[/color]" % q["qui"]) if fini else progres(q, etat), suivre]
+			en_cours = (bloc + en_cours) if q["id"] == suivie else (en_cours + bloc)    # la suivie en tête
 		elif v == 2:
 			faites += "[color=#9a8f78]✓ %s — %s[/color]\n" % [q["titre"], q["qui"]]
 	if en_cours == "" and faites == "":

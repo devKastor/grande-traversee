@@ -214,7 +214,7 @@ func _hud() -> void:
 	hud.quitter.connect(func():
 		sauver()
 		get_tree().quit())
-	hud.journal_demande.connect(func(): hud.basculer_journal(Quetes.journal(quetes), _pages_journal()))
+	hud.journal_demande.connect(func(): hud.basculer_journal(Quetes.journal(quetes, _quete_suivie().get("id", "")), _pages_journal()))
 	hud.meta_journal.connect(_meta_journal)
 	hud.sac_demande.connect(func(): if combat == null and not dialogue.visible: _ouvrir_sac(false))
 	hud.sauvegarder.connect(func():
@@ -226,7 +226,11 @@ func _hud() -> void:
 	suivi.offset_left = -264
 	suivi.offset_right = -14
 	suivi.offset_top = 14 + 196 + 52
+	suivi.grow_horizontal = Control.GROW_DIRECTION_BEGIN    # s'il s'élargit, c'est vers la gauche, jamais hors de l'écran
 	suivi.aller_demande.connect(_basculer_auto)
+	suivi.journal_demande.connect(func():    # un clic sur le bandeau : toutes les quêtes
+		if not hud.journal.visible and combat == null and not dialogue.visible:
+			hud.basculer_journal(Quetes.journal(quetes, _quete_suivie().get("id", "")), _pages_journal()))
 	suivi.visible = false
 	dialogue = Dialogue.new()
 	hud.add_child(dialogue)
@@ -1534,7 +1538,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif Touches.appui(event, "plan"):
 		hud.basculer_plan()
 	elif Touches.appui(event, "journal"):
-		hud.basculer_journal(Quetes.journal(quetes), _pages_journal())
+		hud.basculer_journal(Quetes.journal(quetes, _quete_suivie().get("id", "")), _pages_journal())
 	elif Touches.appui(event, "sac"):
 		if not hud.ouvert():
 			_ouvrir_sac(false)
@@ -1763,7 +1767,7 @@ func _fin_dialogue() -> void:
 
 ## Les trois onglets du journal.
 func _pages_journal() -> Dictionary:
-	return {"Quêtes": Quetes.journal(quetes), "Hauts faits": HautsFaits.page(quetes),
+	return {"Quêtes": Quetes.journal(quetes, _quete_suivie().get("id", "")), "Hauts faits": HautsFaits.page(quetes),
 		"Zones": HautsFaits.page_zones(quetes, fiches_creatures), "Lectures": HautsFaits.page_lectures(quetes, _noms_lectures()),
 		"Routes": _page_routes()}
 
@@ -1835,6 +1839,14 @@ func _noms_lectures() -> Dictionary:
 
 ## Un lien du journal : « titre:<nom> » porte ce titre (vide : aucun) ; « lire:<id> » relit un objet.
 func _meta_journal(m: String) -> void:
+	if m.begins_with("suivre:"):    # « Suivre cette quête » : elle passe dans le bandeau sous la carte
+		quetes["suivie"] = m.substr(7)
+		_arreter_auto()
+		Style.jouer("avance", -6.0)
+		hud.pages_journal = _pages_journal()
+		hud.journal_texte.text = hud.pages_journal["Quêtes"]
+		sauver()
+		return
 	if m.begins_with("lire:"):
 		var l: Array = _toutes_lectures().get(m.substr(5), [])
 		if not l.is_empty() and quetes.has("lu_" + m.substr(5)):

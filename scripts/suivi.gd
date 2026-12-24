@@ -3,6 +3,7 @@ extends PanelContainer
 ## (ou vers la personne à qui la rendre), la distance, et un bouton pour y aller seul.
 
 signal aller_demande
+signal journal_demande    # un clic sur le bandeau (hors du bouton) ouvre toutes les quêtes
 
 const DIRECTIONS := ["à l'est", "au sud-est", "au sud", "au sud-ouest", "à l'ouest", "au nord-ouest", "au nord", "au nord-est"]
 
@@ -19,6 +20,15 @@ func _ready() -> void:
 	s.set_content_margin_all(10)
 	add_theme_stylebox_override("panel", s)
 	custom_minimum_size = Vector2(250, 0)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	tooltip_text = "Clic : toutes tes quêtes"
+	gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			journal_demande.emit()
+			accept_event())
+	mouse_entered.connect(func(): modulate = Color(1.12, 1.08, 1.0))
+	mouse_exited.connect(func(): modulate = Color.WHITE)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4)
 	add_child(col)
@@ -60,6 +70,8 @@ func _ready() -> void:
 	distance.add_theme_font_size_override("font_size", 13)
 	distance.add_theme_color_override("font_color", Color("c9b48a"))
 	distance.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	distance.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART    # « Pas d'objectif à viser ici. » passe à la ligne au lieu d'élargir le bandeau
+	distance.custom_minimum_size = Vector2(90, 0)
 	ligne.add_child(distance)
 	bouton = Button.new()
 	bouton.text = Touches.texte("Y aller ({aller})")
@@ -71,6 +83,8 @@ func _ready() -> void:
 	aide.text = Touches.texte("{quete} : changer de quête")
 	aide.add_theme_font_size_override("font_size", 11)
 	aide.add_theme_color_override("font_color", Color("9a8a6c"))
+	aide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	aide.custom_minimum_size = Vector2(230, 0)
 	col.add_child(aide)
 
 
@@ -79,8 +93,7 @@ func montrer(p_titre: String, p_but: String, d: Vector2, auto: bool, plusieurs: 
 	visible = true
 	titre.text = p_titre
 	but.text = p_but
-	aide.text = Touches.texte("{quete} : changer de quête")
-	aide.visible = plusieurs
+	aide.text = Touches.texte("{quete} : changer · clic : toutes les quêtes" if plusieurs else "Clic : toutes les quêtes")
 	if d == Vector2.INF:    # rien à viser ici : la quête se poursuit ailleurs, ou plus tard
 		fleche.visible = false
 		distance.text = ("À faire à %s." % ailleurs) if ailleurs != "" else "Pas d'objectif à viser ici."
@@ -99,5 +112,4 @@ func montrer(p_titre: String, p_but: String, d: Vector2, auto: bool, plusieurs: 
 		distance.text = "%d pas, %s" % [pas, DIRECTIONS[secteur]]
 	bouton.text = Touches.texte("Arrêter ({aller})" if auto else "Y aller ({aller})")
 	bouton.disabled = pas <= 1 and not auto
-	aide.text = Touches.texte("{quete} : changer de quête")
-	aide.visible = plusieurs
+	aide.text = Touches.texte("{quete} : changer · clic : toutes les quêtes" if plusieurs else "Clic : toutes les quêtes")

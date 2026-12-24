@@ -562,10 +562,17 @@ func _ready() -> void:
 		if "--questions" in args:
 			m.quetes.merge({"bastion": 2, "bete_blessee": 1})
 			m.hud.pages_journal = m._pages_journal()
+		if "--suivre" in args:     # trois quêtes en cours ; on clique « Suivre » sur la troisième
+			m.quetes.merge({"accueil": 2, "eau": 1, "jarres": 1, "jarres_trouvees": 1, "chant_dunes": 1}, true)
+			m.hud.pages_journal = m._pages_journal()
+			m._meta_journal("suivre:chant_dunes")
+			m.hud.basculer_journal("")    # fermé, puis rouvert par un clic sur le bandeau
+			m.suivi.journal_demande.emit()
+			print("SUIVIE=", m.quetes.get("suivie"), " BANDEAU=", m._quete_suivie().get("titre"), " JOURNAL=", m.hud.journal.visible)
 		if "--routes" in args:     # deux sentiers appris, deux à découvrir
 			m.quetes.merge({"trace_sel": 1, "bornes": 2, "pas_trace_sel": 1412, "pas_bornes": 1, "pas_sentiers": 1413}, true)
 			m.hud.pages_journal = m._pages_journal()
-		m.hud._page_journal("Routes" if "--routes" in args else ("Quêtes" if "--questions" in args else ("Zones" if "--zones" in args else ("Lectures" if "--lectures" in args else "Hauts faits"))))
+		m.hud._page_journal("Routes" if "--routes" in args else ("Quêtes" if "--questions" in args or "--suivre" in args else ("Zones" if "--zones" in args else ("Lectures" if "--lectures" in args else "Hauts faits"))))
 		if "--relire" in args:
 			m._meta_journal("lire:carte_exil")
 		await get_tree().create_timer(0.6).timeout
