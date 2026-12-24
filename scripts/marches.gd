@@ -78,6 +78,15 @@ func _ambiosse() -> void:
 		_occuper(p[1], p[2], p[3], p[4])
 		batiments.append(["sprite", p[1], p[2], p[0], p[3], p[4]])
 	_abords.append(Rect2i(vx - 17, vy - 12, 34, 22))
+	# La Faille aux Disparus : au bout du sentier, là où les éclaireurs ont planté leur échelle.
+	var faille := Vector2i(vx - 1, int(H * 0.22) - 5)
+	for y in range(faille.y - 2, faille.y + 6):
+		for x in range(faille.x - 3, faille.x + 7):
+			if dans(x, y):
+				_poser(x, y, Sol.TERRE_ARIDE, Zone.FISSURES)
+	_occuper(faille.x, faille.y, 4, 2)
+	batiments.append(["sprite", faille.x, faille.y, "faille_envers", 4, 2])
+	_abords.append(Rect2i(faille.x - 4, faille.y - 4, 12, 11))
 	# Les fissures : de plus en plus serrées vers le nord. Elles bloquent le passage.
 	var rf := RandomNumberGenerator.new()
 	rf.seed = 777
@@ -106,7 +115,7 @@ func _ambiosse() -> void:
 	_abords.append(Rect2i(sac.x - 4, sac.y - 3, 10, 8))
 	lieux = {"sac": Vector2i(sac.x, sac.y + 2), "camp": Vector2i(vx, vy + 3), "village": Vector2i(vx, vy + 3), "feu": Vector2i(vx, vy + 2),
 		"tour": Vector2i(vx - 11, vy - 5), "capitainerie": Vector2i(vx, vy - 4), "entree": Vector2i(vx, H - 6),
-		"terres": Vector2i(int(W * 0.3), int(H * 0.55)), "fissures": Vector2i(vx, int(H * 0.22))}
+		"terres": Vector2i(int(W * 0.3), int(H * 0.55)), "fissures": Vector2i(vx, int(H * 0.22)), "faille": Vector2i(faille.x + 2, faille.y + 2)}
 	depart = Vector2(vx * T + 16, (H - 6) * T + 28)
 
 

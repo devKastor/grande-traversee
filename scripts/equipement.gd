@@ -78,6 +78,12 @@ const PIECES := {
 		"Des bottes de cuir doublées de fourrure. On y marche sur la glace comme sur la terre."],
 	"hache_hiver": ["Hache d'hiver", "arme", {"attaque": 13, "defense": 2}, "Caverne figée",
 		"La hache d'un ancien jarl, retrouvée au fond des glaces. Son fil reste froid, même au feu."],
+	"cape_eclaireur": ["Cape d'éclaireur", "torse", {"defense": 7, "vitesse": 3, "pv_max": 6}, "Faille aux Disparus",
+		"La cape grise des éclaireurs du Conclave. Elle sent la cendre et le vent des marches ; on la porte pour ceux qui ne l'ont plus."],
+	"anneau_echo": ["Anneau de l'écho", "bijou", {"attaque": 4, "vitesse": 3}, "Faille aux Disparus",
+		"Une perle noire sertie d'argent terni. Parfois, elle murmure ; ce n'est jamais ta voix."],
+	"lame_seuil": ["Lame du seuil", "arme", {"attaque": 15, "vitesse": 2}, "Faille aux Disparus",
+		"Un éclat de l'Envers serti sur une garde d'éclaireur. Il ne brûle plus la main qui le tient ; personne ne sait pourquoi."],
 	"medaille": ["Médaille des Mirages", "bijou", {"attaque": 3, "defense": 3}, "Arène des Mirages",
 		"La médaille de ceux qui ont vaincu l'Arène des Mirages."],
 }

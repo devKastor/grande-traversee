@@ -3038,5 +3038,77 @@
   "texte": "Elle a pris racine au bord d'une fissure et s'est nourrie de la lueur. Sa fleur s'ouvre vers le nord, jamais vers le soleil.",
   "region": "marches",
   "defaite": true
+ },
+ {
+  "id": "echo_envers",
+  "nom": "Écho de l'Envers",
+  "famille": "Esprits",
+  "element": "esprit",
+  "image": "cendraile_ia",
+  "cadre": [
+   48,
+   42
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.72,
+   0.35,
+   0.55
+  ],
+  "lueur": "c090ff",
+  "zone": "FAILLE_ENVERS",
+  "sols": [],
+  "niveaux": [
+   42,
+   43
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 64,
+   "attaque": 28,
+   "defense": 18,
+   "vitesse": 29
+  },
+  "texte": "Une ombre mince qui répète les voix qu'elle a entendues. Elle n'a rien à dire ; elle attire, c'est tout.",
+  "region": "marches",
+  "donjon": true,
+  "defaite": true
+ },
+ {
+  "id": "appeleur",
+  "nom": "L'Appeleur",
+  "famille": "Esprits",
+  "element": "esprit",
+  "image": "gueulombre_ia",
+  "cadre": [
+   68,
+   66
+  ],
+  "echelle": 1.5,
+  "teinte": [
+   0.78,
+   0.5,
+   0.55
+  ],
+  "lueur": "b07aff",
+  "zone": "FAILLE_ENVERS",
+  "sols": [],
+  "niveaux": [
+   45,
+   45
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 230,
+   "attaque": 31,
+   "defense": 26,
+   "vitesse": 15
+  },
+  "texte": "Ce qui monte du seuil de la Brèche quand on l'écoute trop longtemps. Il parle avec la voix de ceux qu'il a pris, et il ne se fatigue jamais.",
+  "region": "marches",
+  "donjon": true,
+  "boss": true,
+  "capturable": false,
+  "defaite": true
  }
 ]

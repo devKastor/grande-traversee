@@ -1225,7 +1225,7 @@ func _lister_portes() -> void:
 		"khazdur_maison": "maison", "khazdur_maison2": "maison2", "khazdur_hall": "halle",
 		"azurea_maison": "maison", "azurea_maison2": "maison2", "azurea_tour": "halle",
 		"nordhal_maison": "maison", "nordhal_maison2": "maison2", "nordhal_hall": "halle",
-		"houle_maison": "maison", "houle_maison2": "maison2", "houle_halle": "halle", "conclave_salle": "halle", "tal_ashir": "donjon", "citernes": "donjon", "racines": "donjon", "mine_est": "donjon", "voutes": "donjon", "caverne_givre": "donjon", "desert_arene": "arene"}
+		"houle_maison": "maison", "houle_maison2": "maison2", "houle_halle": "halle", "conclave_salle": "halle", "tal_ashir": "donjon", "citernes": "donjon", "racines": "donjon", "mine_est": "donjon", "voutes": "donjon", "caverne_givre": "donjon", "faille_envers": "donjon", "desert_arene": "arene"}
 	for i in ile.batiments.size():
 		var b: Array = ile.batiments[i]
 		var genre := ""
@@ -1894,6 +1894,10 @@ func _boss_vaincu() -> void:
 	if butin != "":
 		texte += ", %s (C : Équipement)" % Equipement.PIECES[butin][0]
 	hud.dire(texte, "piece")
+	var suite: String = Donjon.RECITS[_donjon].get("suite", "")
+	if fois == 0 and suite != "":
+		await get_tree().create_timer(3.5).timeout
+		hud.dire(suite, "lieu")
 
 
 ## Les coffres des ruines : un trésor la première fois, puis plus rien (on les a vidés).

@@ -1,6 +1,8 @@
 # Garance, cheffe des éclaireurs, au feu du campement : ce que sont les marches, et ce qu'elle cherche.
 ~ debut
 [si marque == 1] => marque
+[si faille == 2] => faille_fini
+[si faille == 1] => faille_attente
 [si sac_rendu == 1] => apres_sac
 [si sac_rapporte == 1] => sac
 Garance: Une recrue du Conclave ? Bien. Il m'en manque trois depuis la lune dernière.
@@ -21,7 +23,35 @@ Garance: Et ça donne envie. C'est le pire. On regarde la lueur, et on a envie d
 
 ~ disparus
 Garance: Vers les fissures, au nord. Partis voir de plus près. Tilda a leur dernier croquis. Moi, j'ai leurs noms. J'aimerais avoir plus.
-=> debut
+Garance: Aubert, Sefa, Ivo. Au bout du sentier, il y a une faille. Ils y ont planté une échelle. Personne n'est remonté.
+- J'y descends. => faille_donner
+- Pas encore. => debut
+
+~ faille_donner
+Garance: Tu es sûr ? … Oui. Tu as la tête de quelqu'un qui l'est.
+Garance: Écoute-moi bien : là-dessous, des voix t'appelleront. Elles auront l'air de celles de mes éclaireurs. N'y réponds pas. Avance.
+set faille = 1
+=> FIN
+
+~ faille_attente
+[si faille_envers_boss >= 1] => faille_rendre
+Garance: L'échelle est au bout du sentier, au nord. N'écoute pas les voix, {nom}.
+=> debut_court
+
+~ faille_rendre
+Garance: Sefa. Ivo. Vivants. Ils ne se souviennent de rien après l'échelle… sauf d'une voix qui disait leurs noms.
+Garance: Et Aubert est descendu plus bas, tu dis ? Plus bas que la faille… Il n'y a pas de plus bas. Il ne devrait pas y en avoir.
+Garance: Prends ça. C'est la paie de trois éclaireurs. Ils seraient d'accord.
+set faille = 2
+set pieces += 300
+set potions += 4
+Garance: Ce que tu as vu au seuil, il faut que le Conclave l'entende. Une fissure qui descend, ce n'est plus une fissure. C'est un chemin.
+=> FIN
+
+~ faille_fini
+Garance: Sefa a repris la garde. Ivo, pas encore : il entend toujours la voix, la nuit.
+Garance: Les traces d'Aubert descendent sous le seuil. Le jour où quelqu'un ira les suivre, ce sera le début d'autre chose.
+=> debut_court
 
 ~ sac
 Garance: Ce sac… C'est celui d'Aubert. Tu ne l'as pas ouvert. Je le vois au nœud : c'est le sien.

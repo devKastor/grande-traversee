@@ -134,6 +134,25 @@ const CAVERNE := [
 		"colonnes": [[2, 4], [11, 4], [2, 8], [11, 8]], "rochers": []},
 ]
 const TRESORS_CAVERNE := {1: "collier_givre", 2: "bottes_fourrees"}
+const FAILLE := [
+	{"nom": "Faille aux Disparus — la descente", "etage": 1,
+		"texte": "L'échelle des éclaireurs s'arrête ici. Plus bas, la roche est noire, lisse, et elle bourdonne doucement.",
+		"gardiens": [["venturne_defaite", 40, 4, 5], ["harfroid_defait", 40, 10, 6]], "coffre": null,
+		"colonnes": [[2, 4], [11, 4]], "rochers": [[5, 8], [9, 7]]},
+	{"nom": "Faille aux Disparus — le bivouac abandonné", "etage": 1,
+		"texte": "Trois couvertures, un feu froid, des cartes clouées à la paroi. Les éclaireurs ont campé ici. Puis ils sont descendus.",
+		"gardiens": [["sablovore_defait", 41, 3, 6], ["gueulombre_defaite", 41, 10, 5]], "coffre": [12, 8],
+		"colonnes": [[3, 4], [10, 4]], "rochers": [[1, 8]], "bivouac": true},
+	{"nom": "Faille aux Disparus — le puits des échos", "etage": 2,
+		"texte": "Une voix t'appelle par ton nom. Puis une autre, puis la tienne. Rien de ce qui parle ici n'a de bouche.",
+		"gardiens": [["echo_envers", 42, 3, 5], ["azurine_defaite", 42, 10, 6], ["echo_envers", 43, 7, 4]], "coffre": [1, 8],
+		"colonnes": [[4, 4], [9, 4]], "rochers": [[12, 6]]},
+	{"nom": "Faille aux Disparus — le seuil", "etage": 2,
+		"texte": "La fissure s'ouvre au fond, et elle respire. Devant elle, ce qui imite les voix des disparus se déplie, et se tourne vers toi.",
+		"gardiens": [["appeleur", 45, 7, 4]], "coffre": null, "boss": true,
+		"colonnes": [[2, 4], [11, 4], [2, 8], [11, 8]], "rochers": []},
+]
+const TRESORS_FAILLE := {1: "cape_eclaireur", 2: "anneau_echo"}
 ## Ce que chaque donjon dit de lui-même : son nom, le premier butin du cœur, les coffres, la chute.
 const RECITS := {
 	"tal_ashir": {"nom": "les Ruines de Tal-Ashir", "butin": "masque", "coffre": "Le coffre d'un scribe de Tal-Ashir : %s.",
@@ -154,9 +173,13 @@ const RECITS := {
 	"caverne_givre": {"nom": "la Caverne figée", "butin": "hache_hiver", "coffre": "Le paquetage d'un chasseur, pris dans la glace : %s.",
 		"boss": "Le Cœur figé se fend ; la fissure se referme sous une glace claire, enfin ordinaire. +%d pièces", "tombe": "%s se brise en éclats de givre.",
 		"sortie": "Tu remontes dans les glaces. Le vent souffle, mais c'est un froid d'ici : il passera."},
+	"faille_envers": {"nom": "la Faille aux Disparus", "butin": "lame_seuil", "coffre": "Le paquetage d'un éclaireur, laissé au bivouac : %s.",
+		"boss": "L'Appeleur se replie dans la fissure, et les voix se taisent d'un coup. +%d pièces", "tombe": "%s se défait en poussière grise.",
+		"sortie": "Tu remontes l'échelle. Là-haut, le vent des marches te semble presque doux.",
+		"suite": "Contre la paroi, deux éclaireurs s'éveillent, hagards. Le troisième, Aubert, n'est pas là : ses traces descendent plus bas, au-delà du seuil."},
 }
 ## Teinte de la pierre de chaque donjon (le grès doré de Tal-Ashir, la pierre bleue des citernes).
-const PIERRE := {"tal_ashir": [0.085, 0.4, 0.28], "citernes": [0.57, 0.22, 0.12], "racines": [0.075, 0.62, 0.22, 0.62], "mine_est": [0.6, 0.12, 0.04, 0.7], "voutes": [0.6, 0.1, 0.3, 1.15], "caverne_givre": [0.56, 0.3, 0.2, 1.2]}   # [teinte, saturation, ajout, clarté]
+const PIERRE := {"tal_ashir": [0.085, 0.4, 0.28], "citernes": [0.57, 0.22, 0.12], "racines": [0.075, 0.62, 0.22, 0.62], "mine_est": [0.6, 0.12, 0.04, 0.7], "voutes": [0.6, 0.1, 0.3, 1.15], "caverne_givre": [0.56, 0.3, 0.2, 1.2], "faille_envers": [0.76, 0.18, 0.02, 0.62]}   # [teinte, saturation, ajout, clarté]
 
 
 static func salles(id: String) -> Array:
@@ -166,6 +189,7 @@ static func salles(id: String) -> Array:
 		"mine_est": return MINE
 		"voutes": return VOUTES
 		"caverne_givre": return CAVERNE
+		"faille_envers": return FAILLE
 	return SALLES
 
 
@@ -176,6 +200,7 @@ static func tresors(id: String) -> Dictionary:
 		"mine_est": return TRESORS_MINE
 		"voutes": return TRESORS_VOUTES
 		"caverne_givre": return TRESORS_CAVERNE
+		"faille_envers": return TRESORS_FAILLE
 	return TRESORS
 
 var n := 0
@@ -232,6 +257,8 @@ func construire_salle(num: int, p_origine: Vector2, p_donjon := "tal_ashir") -> 
 		_trame(rng)
 	elif donjon == "caverne_givre":
 		_givre(rng)
+	elif donjon == "faille_envers":
+		_envers(rng, def.get("bivouac", false))
 	# La porte du fond : une arche de grès, noire dedans.
 	if haut.x >= 0:
 		var px := haut.x * T
@@ -337,6 +364,13 @@ func _congere(c: Vector2, rx: float, ry: float) -> void:
 					if n >= 2 and d < 0.25:
 						gl = Color("9a7ad8")
 					image.set_pixel(x, y, fond.lerp(gl, 0.8))
+					continue
+				if donjon == "faille_envers":
+					# Des éclats noirs tombés de la voûte, une arête violette ; plus vifs au second étage.
+					var ec := Color("1e1428") if d < 0.6 else Color("3a2a48")
+					if absf(x - c.x) < 1.5 and y < c.y:
+						ec = Color("b884ff") if n >= 2 else Color("8a5ac8")
+					image.set_pixel(x, y, fond.lerp(ec, 0.75))
 					continue
 				if donjon == "voutes":
 					# Des éclats de pierre blanche tombés des voûtes, quelques-uns encore runés.
@@ -457,6 +491,43 @@ func _givre(rng: RandomNumberGenerator) -> void:
 		image.fill_rect(Rect2i(sx + 10, 50, 10, 30), col)
 		image.fill_rect(Rect2i(sx + 4, 52, 4, 20), col)
 		image.fill_rect(Rect2i(sx + 22, 46, 3, 30), col)   # la lance levée
+
+
+## La Faille : des veines violettes dans la roche du fond ; au bivouac, les couvertures et le feu froid.
+func _envers(rng: RandomNumberGenerator, bivouac: bool) -> void:
+	for k in 5:
+		var p := Vector2(rng.randf_range(10, lw * T - 10), rng.randf_range(14, 30))
+		for i in 14:
+			var q := p + Vector2(rng.randf_range(-6, 6), rng.randf_range(3, 7))
+			for t in 6:
+				var m := p.lerp(q, t / 6.0)
+				if m.x >= 0 and m.x < lw * T and m.y < 3 * T:
+					image.set_pixel(int(m.x), int(m.y), Color("a070f0"))
+					if int(m.x) + 1 < lw * T:
+						image.set_pixel(int(m.x) + 1, int(m.y), Color("4a2a78"))
+			p = q
+			if p.y > 3 * T - 4:
+				break
+	if not bivouac:
+		return
+	# Trois couvertures roulées, un cercle de pierres noircies, des cartes clouées au mur.
+	for k in 3:
+		var c := Vector2i((4 + k * 3) * T + 6, 4 * T + 10 + (k % 2) * 6)
+		image.fill_rect(Rect2i(c.x, c.y, 22, 9), [Color("6a5a44"), Color("5a6a58"), Color("7a4a3a")][k])
+		image.fill_rect(Rect2i(c.x, c.y, 22, 2), Color(1, 1, 1, 0.18))
+		image.fill_rect(Rect2i(c.x + 4, c.y, 2, 9), Color("3a2a1c"))
+	var f := Vector2i(7 * T, 7 * T)
+	for k in 8:
+		var a := k * TAU / 8.0
+		image.fill_rect(Rect2i(f.x + int(cos(a) * 11) - 2, f.y + int(sin(a) * 6) - 2, 5, 4), Color("4a4448"))
+	image.fill_rect(Rect2i(f.x - 6, f.y - 2, 12, 4), Color("1a1414"))
+	image.fill_rect(Rect2i(f.x - 4, f.y - 1, 3, 2), Color("5a3a2a"))
+	for k in 2:
+		var cx := (2 + k * 8) * T + 4
+		image.fill_rect(Rect2i(cx, 34, 20, 16), Color("d8c8a0"))
+		image.fill_rect(Rect2i(cx + 3, 38, 12, 1), Color("8a6a4a"))
+		image.fill_rect(Rect2i(cx + 3, 42, 9, 1), Color("8a6a4a"))
+		image.fill_rect(Rect2i(cx + 9, 35, 2, 2), Color("5a4a3a"))
 
 
 ## La fissure de la Brèche : une fente sombre, ourlée de violet.

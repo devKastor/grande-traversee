@@ -107,6 +107,8 @@ const QUETES := [
 		"but": "Cueillir 4 algues des grèves sur le sable, au sud de Varech, pour Loïc.", "compte": "sac_algue_greve", "sur": 4},
 	{"id": "caverne", "titre": "Le cœur de l'hiver", "qui": "Hrolf", "region": "nordhal", "cap": "caverne",
 		"but": "Descendre dans la Caverne figée, au nord-est des glaces, et y affronter le froid de la Brèche qui s'éveille.", "compte": "caverne_givre_boss", "sur": 1},
+	{"id": "faille", "titre": "Les disparus de la Faille", "qui": "Garance", "region": "marches", "cap": "faille",
+		"but": "Descendre l'échelle des éclaireurs dans la Faille aux Disparus, au nord des marches, et trouver ce qui les a pris.", "compte": "faille_envers_boss", "sur": 1},
 	{"id": "maitrise_alchimie", "titre": "L'épreuve de l'encre", "qui": "Mirelle", "region": "azurea",
 		"but": "Fabriquer 2 encres runiques de ta main (fleur d'azur, éclat du Fil, une fiole) et les montrer à Mirelle.", "compte": "sac_encre_runique", "sur": 2},
 	{"id": "chameau", "titre": "Un chameau pour la route", "qui": "Hamid", "region": "nefra",
