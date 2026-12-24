@@ -1536,6 +1536,7 @@ func _maj_niveau_joueur() -> void:
 		_etiquette_niveau.position = Vector2(-30, -58)
 		_etiquette_niveau.z_index = 30
 		joueur.add_child(_etiquette_niveau)
+	_etiquette_niveau.position.y = -58 + (joueur.perso.position.y if joueur.monture != null else 0.0)    # en selle, elle monte avec le cavalier
 	var t := "Niv. %d" % int(aventurier_etat.get("niveau", 1))
 	if _etiquette_niveau.text != t:
 		_etiquette_niveau.text = t

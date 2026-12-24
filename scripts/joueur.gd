@@ -20,6 +20,7 @@ var monture: Sprite2D = null    # le chameau, quand l'aventurier est en selle
 var _selle: Sprite2D = null      # le devant de la selle, par-dessus les jambes du cavalier
 var _pas_dune := 0.0
 var _bercement := 0.0
+var _bouge := false
 
 
 ## En selle : le chameau sous l'aventurier, qui monte d'un cran ; à pied : on le range.
@@ -53,7 +54,7 @@ func _feuille_dune(nom: String) -> Sprite2D:
 
 ## Le chameau regarde où regarde le cavalier ; quatre pas par foulée.
 func _poser_dune() -> void:
-	var f: int = int(perso.direction) * 4 + (int(_pas_dune) % 4 if perso.marche else 0)
+	var f: int = int(perso.direction) * 4 + (int(_pas_dune) % 4 if _bouge else 0)
 	monture.frame = f
 	_selle.frame = f
 
@@ -89,8 +90,9 @@ func _process(delta: float) -> void:
 		else:
 			dir = vers.normalized()
 	var avant := position
-	perso.marche = dir != Vector2.ZERO
-	if perso.marche:
+	_bouge = dir != Vector2.ZERO
+	perso.marche = _bouge and monture == null    # en selle, le cavalier reste assis : ni jambes ni arme ne battent
+	if _bouge:
 		if absf(dir.x) > absf(dir.y):
 			perso.direction = 3 if dir.x > 0.0 else 1
 		else:

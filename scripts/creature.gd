@@ -141,7 +141,7 @@ func _process(delta: float) -> void:
 			# Trop loin (voyage, chargement) : elle rejoint sa place d'un coup.
 			position = vise
 		elif ecart.length() > 6.0:
-			var v := minf(ecart.length() * 3.0, 160.0)
+			var v := minf(ecart.length() * 4.0, 340.0)    # assez pour tenir le pas du chameau (environ 225)
 			position += ecart.normalized() * v * delta
 			bouge = true
 	elif traque != Vector2.INF:

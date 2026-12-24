@@ -252,6 +252,11 @@ func _ready() -> void:
 				m.quetes["pris_palmes_ramassees_%d" % n] = 500.0 if n < 4 else 1000.0 + m.REPOUSSE_OBJET
 			m._repousser_objets()
 			print("PALMES=", m.objets.filter(func(o): return o.compteur == "palmes_ramassees").size())
+		if "--selle" in args:     # en selle sur le chameau, tourné vers --dir (0 haut, 1 gauche, 2 bas, 3 droite)
+			m.joueur.monter(true)
+			if "--dir" in args:
+				m.joueur.perso.direction = int(args[args.find("--dir") + 1])
+				m.joueur._poser_dune()
 		if "--lieu" in args:
 			# Place l'aventurier à un lieu nommé de la région (souk, palmeraie, dents_rouges…).
 			for i in 10:
