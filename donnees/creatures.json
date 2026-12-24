@@ -3004,6 +3004,81 @@
   "defaite": true
  },
  {
+  "id": "lucibee_defaite",
+  "nom": "Lucibée défaite",
+  "famille": "Insectes",
+  "element": "esprit",
+  "image": "lucibee_ia",
+  "cadre": [
+   50,
+   40
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.55,
+   0.55,
+   0.62
+  ],
+  "lueur": "9fb4c8",
+  "zone": "CONFINS_GRIS",
+  "sols": [
+   "HERBE_SECHE",
+   "LANDE",
+   "TERRE_ARIDE"
+  ],
+  "niveaux": [
+   40,
+   42
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 58,
+   "attaque": 27,
+   "defense": 15,
+   "vitesse": 31
+  },
+  "texte": "Une Lucibée qui a butiné trop près du gris. Sa lumière n'éclaire plus : elle prend. Là où elle passe, les fleurs pâlissent d'un ton.",
+  "region": "marches",
+  "defaite": true
+ },
+ {
+  "id": "oaselia_defaite",
+  "nom": "Oasélia défaite",
+  "famille": "Flores",
+  "element": "poison",
+  "image": "oaselia_ia",
+  "cadre": [
+   56,
+   54
+  ],
+  "echelle": 1.1,
+  "teinte": [
+   0.5,
+   0.48,
+   0.55
+  ],
+  "lueur": "b06aff",
+  "zone": "CONFINS_GRIS",
+  "sols": [
+   "TERRE_ARIDE",
+   "HERBE_SECHE"
+  ],
+  "niveaux": [
+   41,
+   43
+  ],
+  "nombre": 2,
+  "stats": {
+   "pv": 88,
+   "attaque": 25,
+   "defense": 27,
+   "vitesse": 9
+  },
+  "texte": "Une fleur d'oasis qui ne sait plus d'où vient l'eau. Ses pétales sont devenus cendre, mais elle s'ouvre encore à l'aube, par habitude.",
+  "region": "marches",
+  "defaite": true
+ },
+ {
   "id": "gueulombre_defaite",
   "nom": "Gueulombre défaite",
   "famille": "Flores",

@@ -302,6 +302,18 @@ func _ready() -> void:
 			m.joueur.position = m._blessee.position + Vector2(54, 6)
 			m._camera(true)
 			await get_tree().create_timer(1.0).timeout
+		if "--vers" in args:     # à deux pas d'une bête sauvage précise (par son id)
+			for i in 10:
+				await get_tree().process_frame
+			m._repit = 9999.0
+			var cible: String = args[args.find("--vers") + 1]
+			for c in m.sauvages:
+				if c.fiche["id"] == cible:
+					m.joueur.position = c.position + Vector2(70, 10)
+					print("VERS=", cible, " ZONE=", Ile.Zone.keys()[m.ile.zone_px(c.position)])
+					break
+			m._camera(true)
+			await get_tree().create_timer(1.0).timeout
 		if "--bornes" in args:     # à deux pas de la troisième borne
 			for i in 10:
 				await get_tree().process_frame

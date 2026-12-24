@@ -48,6 +48,8 @@ func _terrain(graine: int) -> void:
 			else:
 				# Les terres grises : herbe morte, terre cendrée, quelques taches défaites.
 				z = Zone.TERRES_GRISES
+				if x > W * 0.68 + f * 6.0 and y < H * 0.62:
+					z = Zone.CONFINS_GRIS    # le nord-est, là où la couleur part le plus : sa faune n'est nulle part ailleurs
 				s = Sol.HERBE_SECHE if b > -0.15 else Sol.TERRE_ARIDE
 				if f > 0.55 or b > 0.4:
 					s = Sol.LANDE

@@ -22,7 +22,7 @@ enum Zone { MER, AMBIOSSE, NORD, SUD, OUEST, VOLCAN, EST,
 	NORDHAL, TOUNDRA, TAIGA, GLACES,
 	SEPTMERS, GREVES, LANDES_SALEES, FALAISES_EMBRUNS,
 	CONCLAVE, PLATEAU_CONCLAVE,
-	CAMP_ECLAIREURS, TERRES_GRISES, FISSURES }
+	CAMP_ECLAIREURS, TERRES_GRISES, FISSURES, CONFINS_GRIS }
 
 const NOMS_ZONES := {
 	Zone.MER: "Le large",
@@ -68,6 +68,7 @@ const NOMS_ZONES := {
 	Zone.CAMP_ECLAIREURS: "Le dernier campement des éclaireurs",
 	Zone.TERRES_GRISES: "Les terres grises",
 	Zone.FISSURES: "Les fissures de la Brèche",
+	Zone.CONFINS_GRIS: "Les confins gris",
 }
 
 const BLOQUANTS := [Sol.EAU_PROFONDE, Sol.EAU, Sol.FALAISE, Sol.LAVE]
