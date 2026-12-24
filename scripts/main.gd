@@ -272,6 +272,12 @@ func _ready() -> void:
 			m._nuit(true, 0.1)
 			m._souk_de_nuit(true)
 			print("NUIT ", m.region, " objets=", m._souk_nuit.size(), " ", m._souk_nuit.map(func(n): return n.position))
+		if "--yara" in args:     # l'étal de Yara, la nuit : sa curiosité et le rachat des objets rares
+			m.quetes.merge({"sac_ambre_dune": 2, "sac_dent_scorbrase": 3, "sac_sel": 4, "pieces": 200}, true)
+			m._ouvrir_sac(true, false, false, "", true)
+			for i in 20:
+				await get_tree().process_frame
+			print("YARA offre=", m._yara_offre)
 		if "--ciel" in args:     # avec la lunette, une nuit dehors : la constellation de la région se reconnaît
 			m.quetes["lunette"] = 1
 			for i in 8:

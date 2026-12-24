@@ -69,6 +69,13 @@ static func tirer(bonus := 1.0, alea := -1.0) -> int:
 
 
 ## L'objet laissé : le degré tiré, ou le plus proche en dessous qui existe dans cette région.
+## La curiosité d'une nuit chez Yara : peu commune (5 sur 10), rare (4 sur 10) ou épique (1 sur 10),
+## tirée de la table de la région. Renvoie [clé, degré].
+static func curiosite(region: String, alea: float) -> Array:
+	var d := 1 if alea < 0.5 else (2 if alea < 0.9 else 3)
+	return [objet(region, d), d]
+
+
 static func objet(region: String, d: int) -> String:
 	var table: Array = BUTIN.get(region, BUTIN_AILLEURS)
 	for k in range(d, -1, -1):

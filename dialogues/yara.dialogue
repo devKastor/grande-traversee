@@ -5,6 +5,7 @@ Yara: Chut. Ce que je vends ne se paie pas en pièces, enfin, pas souvent. Montr
 [si sac_pollen >= 3] - Trois pollens de lune contre une perle de cendre. => perle
 [si sac_ecaille >= 4] - Quatre écailles et deux pollens contre un verre de foudre. => verre
 [si !yara_etoile] - Et cet éclat qui luit, là, sous le tissu ? => etoile
+- Qu'as-tu sous la lampe, cette nuit ? => curiosite
 - Qu'est-ce que tu cherches, au juste ? => cherche
 - Rien ce soir. => FIN
 
@@ -49,3 +50,9 @@ Yara: Prends-en soin. Il luit plus fort quand on est perdu, à ce qu'on dit.
 Yara: Les écailles que Khamsin laisse en passant, sur les Rocs. Le pollen des fleurs-lucioles. Tout ce qui luit, en somme.
 Yara: Le jour, je dors. La nuit, je troque. Et je n'aime pas qu'on me demande d'où viennent mes curiosités.
 => debut
+
+~ curiosite
+Yara: Une seule chose par nuit, jamais deux. Une curiosité, ça se mérite ; deux, c'est un étal de foire.
+Yara: Et si tu as du rare à vendre, montre. La nuit, je paie mieux que Saïna. Le jour, je dors.
+set boutique = 4
+=> FIN

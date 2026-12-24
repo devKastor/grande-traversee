@@ -21,6 +21,7 @@ var matieres: Array = []        # des matières à vendre : [clé du sac, nom, p
 var ventes: Array = []          # l'équipement à vendre : [pièce, prix]
 var places_vendues: Array = []  # les compartiments dont ce marchand vend des places (ids de Sac.COMPARTIMENTS)
 var potion_en_vente := true
+var rachat_rare := 1.0          # Yara, la nuit : les objets rares (degré 2 et plus) se rachètent plus cher
 var onglet := "sac"             # le compartiment affiché
 var _onglets: HBoxContainer
 const Equipement = preload("res://scripts/equipement.gd")
@@ -94,7 +95,8 @@ func ouvrir(p_etat: Dictionary, p_boutique := false) -> void:
 	else:
 		col.add_child(_achats)
 	var aide := Label.new()
-	aide.text = ("Clic sur un objet du sac : le vendre  ·  Échap : partir" if boutique else Touches.texte("Clic sur un objet : le jeter  ·  {sac} ou Échap : fermer"))
+	aide.text = (("Clic sur un objet du sac : le vendre (rares et mieux : +%d %%)  ·  Échap : partir" % roundi((rachat_rare - 1.0) * 100.0)
+		if rachat_rare > 1.0 else "Clic sur un objet du sac : le vendre  ·  Échap : partir") if boutique else Touches.texte("Clic sur un objet : le jeter  ·  {sac} ou Échap : fermer"))
 	aide.add_theme_font_size_override("font_size", 13)
 	aide.add_theme_color_override("font_color", Color("9a8a6c"))
 	col.add_child(aide)
@@ -161,7 +163,7 @@ func _maj() -> void:
 				s.set_border_width_all(3)
 				note = "« %s »\n%s" % [Rarete.nom(o[0]), note]
 			case.tooltip_text = o[1]
-			var prix_vente := int(Sac.valeur(o[0]) / surcout)
+			var prix_vente := int(Sac.valeur(o[0]) * (rachat_rare if deg >= 2 else 1.0) / surcout)
 			if boutique and prix_vente > 0:
 				case.tooltip_text = "%s\n%s\n\nClic : en vendre une pour %d pièce%s ; Maj + clic : toute la pile" % [o[1], note, prix_vente, "s" if prix_vente > 1 else ""]
 				case.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

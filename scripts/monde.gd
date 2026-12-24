@@ -1071,7 +1071,7 @@ func _repeupler(fiche: Dictionary, gite: Vector2) -> void:
 	sauvages.append(c)
 
 
-func _ouvrir_sac(boutique: bool, colporteur := false, epices := false, places_metier := "") -> void:
+func _ouvrir_sac(boutique: bool, colporteur := false, epices := false, places_metier := "", yara := false) -> void:
 	var p = PanneauSac.new()
 	combat = p
 	add_child(p)
@@ -1098,6 +1098,17 @@ func _ouvrir_sac(boutique: bool, colporteur := false, epices := false, places_me
 		p.matieres = [["sac_armoise", "Armoise des dunes", 6, "armoise"], ["sac_sel", "Fleur de sel", 7, "sel"], ["sac_the", "Thé du désert", 20, "the"]]
 		p.nom_boutique = "Le comptoir d'épices de Mansour"
 		p.places_vendues = []
+	if yara:    # les curiosités de Yara, au souk de nuit : une seule pièce à vendre, et les objets rares rachetés plus cher
+		p.ventes = []
+		p.matieres = []
+		p.potion_en_vente = false
+		p.places_vendues = []
+		p.rachat_rare = 1.25
+		p.nom_boutique = "Les curiosités de Yara"
+		if _yara_offre != "":
+			for o in Sac.OBJETS:
+				if o[0] == _yara_offre:
+					p.matieres = [[o[0], "%s (%s)" % [o[1], Rarete.nom(o[0]).to_lower()], Rarete.PRIX[Rarete.degre(o[0])] * 3, o[2]]]
 	if places_metier != "":    # un maître de métier : seulement les places de son compartiment
 		var comp: Array = Sac.fiche(places_metier)
 		p.ventes = []
@@ -1940,7 +1951,7 @@ func _fin_dialogue() -> void:
 	if int(quetes.get("boutique", 0)) >= 1:
 		var genre := int(quetes["boutique"])
 		quetes["boutique"] = 0
-		_ouvrir_sac(true, genre == 2, genre == 3)
+		_ouvrir_sac(true, genre == 2, genre == 3, "", genre == 4)
 	if int(quetes.get("boutique_places", 0)) >= 1:    # « Une place de plus » chez un maître de métier (rang du compartiment, à partir de 1)
 		var k := int(quetes["boutique_places"]) - 1
 		quetes["boutique_places"] = 0
@@ -3603,6 +3614,7 @@ var _halo_onguent: PointLight2D = null
 
 
 var _souk_nuit_voulu := false
+var _yara_offre := ""             # la curiosité que Yara vend cette nuit (une seule à la fois)
 var _souk_nuit_ouvert := false
 var _souk_nuit: Array = []    # lanternes, Nassim, Yara, lanternelles : tout ce qui n'existe que la nuit
 
@@ -3622,6 +3634,7 @@ const LANTERNES_SOUK := [Vector2i(-9, -3), Vector2i(9, -4), Vector2i(-10, 7), Ve
 func _souk_de_nuit(oui: bool) -> void:
 	if oui and region == "sablerive":
 		quetes["veillee_ok"] = 1    # Nassim a un conte de plus à dire cette nuit
+		_yara_offre = Rarete.curiosite(region, randf())[0]    # la curiosité de la nuit, chez Yara
 	_souk_nuit_ouvert = oui
 	for n in _souk_nuit:
 		if is_instance_valid(n):
