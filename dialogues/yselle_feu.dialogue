@@ -1,0 +1,31 @@
+# Yselle, relayeuse centaure d'Orvent : elle porte un message vers le port et s'arrête au feu de Fadil, le temps d'une nuit.
+~ debut
+[si feu_yselle == 1] => revu
+Yselle: Ne crains rien, je ne marche pas sur les gens. Pas exprès. Yselle, relayeuse des Steppes d'Orvent.
+Yselle: Je porte un message au port. Il attendra le matin : même une centaure doit dormir, et Fadil fait le meilleur thé du désert.
+- Parle-moi des Steppes. => orvent
+- Ça fait quoi, une relayeuse ? => relais
+- Bonne nuit. => FIN
+
+~ orvent
+set feu_yselle = 1
+Yselle: Les Steppes, c'est de l'herbe à perte de vue. Si haute qu'un homme s'y perd, et qu'une centaure y voit loin.
+Yselle: Quand le vent passe dessus, elle ondule comme la mer. On lit le vent dans l'herbe : il dit d'où vient l'orage, et qui approche.
+Yselle: Chez nous, un poulain né quand le vent tourne porte le nom de ce vent. Moi, je suis née par vent d'ouest. Yselle, ça veut dire ça.
+Yselle: Et la nuit, on court. Toute la harde, sous la lune, pour rien, pour le plaisir. Tu n'as jamais rien entendu de pareil.
+Yselle: Si tu passes par Néfra, cherche Elkan, à la porte de l'ouest. Il fait passer ceux que les Steppes acceptent.
+=> FIN
+
+~ relais
+Yselle: Des relais de poste, d'un bout à l'autre des Steppes. On court d'un relais au suivant, on passe le message, on boit, on repart.
+Yselle: Un message traverse Orvent en deux jours. À pied, il te faudrait deux semaines, et un bon guide.
+=> FIN
+
+~ revu
+[si empreintes == 2] => revu_traces
+Yselle: Le vent tourne au nord. Demain, il fera chaud, même pour une centaure. Surtout pour une centaure.
+=> FIN
+
+~ revu_traces
+Yselle: Fadil dit que tu as suivi les traces du dragon. Chez nous, on ne suit pas Khamsin : on le regarde passer, et on se tait.
+=> FIN

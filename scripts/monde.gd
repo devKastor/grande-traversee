@@ -349,6 +349,16 @@ var _caravane_sens := 1.0
 const HALTE_SECONDES := 45.0      # « une nuit » au relais du désert, à l'échelle du jeu
 var _halte := 0.0                 # secondes de halte qui restent à Fadil
 var _feu_halte: Node2D = null
+var _invites_feu: Array = []      # les voyageurs qui rejoignent le feu, le temps de la halte
+## [fiche, place autour du feu] : un nain de Khazdur qui descend vendre ses runes, une relayeuse d'Orvent.
+const INVITES_FEU := [
+	[{"id": "bodrik_feu", "nom": "Bodrik", "role": "graveur de runes de Khazdur", "rayon": 0,
+		"apparence": {"sexe": "homme", "classe": "paladin", "peau": "light", "coiffure": "ch_courte", "cheveux": "ginger",
+			"yeux": "gray", "barbe": "barbe_longue", "tenue": "brown", "style": "normale", "fantaisie": ""}}, Vector2(-58, -4)],
+	[{"id": "yselle_feu", "nom": "Yselle", "role": "relayeuse centaure d'Orvent", "rayon": 0,
+		"apparence": {"sexe": "femme", "classe": "archer", "peau": "olive", "coiffure": "ch_tresse", "cheveux": "chestnut",
+			"yeux": "green", "barbe": "", "tenue": "forest", "style": "normale", "fantaisie": "", "centaure": "bai"}}, Vector2(34, 64)],
+]
 var _chameaux: Array = []
 
 
@@ -460,8 +470,18 @@ func _debut_halte(fadil) -> void:
 	tw.tween_property(lueur, "modulate:a", 0.6, 0.3)
 	tw.tween_property(lueur, "modulate:a", 1.0, 0.4)
 	entites.add_child(_feu_halte)
+	for inv in INVITES_FEU:    # d'autres voyageurs voient le feu et s'en approchent
+		var h = Pnj.new()
+		h.donnees = inv[0].duplicate(true)
+		h.ile = ile
+		h.position = _feu_halte.position + inv[1]
+		h.maison = h.position
+		entites.add_child(h)
+		habitants.append(h)
+		h.regarder(_feu_halte.position)
+		_invites_feu.append(h)
 	if dedans == null and joueur.position.distance_to(fadil.position) < 360.0:
-		hud.dire("Fadil fait halte au relais pour la nuit. Il allume un feu ; les chameaux se couchent.", "lieu")
+		hud.dire("Fadil fait halte au relais pour la nuit. Il allume un feu ; deux voyageurs s'en approchent.", "lieu")
 
 
 func _fin_halte() -> void:
@@ -470,6 +490,10 @@ func _fin_halte() -> void:
 	if _feu_halte != null:
 		_feu_halte.queue_free()
 		_feu_halte = null
+	for h in _invites_feu:    # au matin, chacun reprend sa route
+		habitants.erase(h)
+		h.queue_free()
+	_invites_feu.clear()
 
 
 func _point_caravane(i: float) -> Vector2:

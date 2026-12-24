@@ -1,0 +1,26 @@
+# Bodrik, graveur de runes de Khazdur : il descend vendre ses runes à Néfra et s'arrête au feu de Fadil, le temps d'une nuit.
+~ debut
+[si feu_bodrik == 1] => revu
+Bodrik: Hm ? Ah. Un voyageur. Assieds-toi, le sable est assez grand pour deux. Bodrik, de Khazdur. Graveur de runes.
+Bodrik: Je descends à Néfra vendre mes runes. Ici, personne n'en veut : vous préférez le sel. Chacun ses cailloux.
+- Parle-moi de Khazdur. => khazdur
+- Une rune, ça sert à quoi ? => runes
+- Bonne nuit. => FIN
+
+~ khazdur
+set feu_bodrik = 1
+Bodrik: Khazdur, c'est la montagne creusée. Des salles si hautes qu'on y voit des nuages, et pourtant on est sous la roche.
+Bodrik: Au fond, il y a l'Enclume des ancêtres. Chaque enfant nain la frappe une fois, le jour de ses dix hivers.
+Bodrik: Si elle chante, les ancêtres l'acceptent. Si elle se tait… on recommence l'année suivante. Moi, il m'a fallu trois fois.
+Bodrik: Et quand elle chante, toute la montagne l'entend. Les vieux pleurent. Les jeunes font semblant de ne pas pleurer.
+Bodrik: Monte nous voir, un jour. Par les Steppes, puis le col. Demande Grimma : elle compte ses pas, mais pas ses amis.
+=> FIN
+
+~ runes
+Bodrik: Une rune, c'est un mot que la pierre retient. On le grave, et la pierre s'en souvient mieux que nous.
+Bodrik: Celle-ci garde le feu. Celle-là, le froid. Celle-là… je ne sais plus. Elle s'en souvient, elle. C'est l'essentiel.
+=> FIN
+
+~ revu
+Bodrik: Le feu de Fadil chauffe plus que ceux de chez nous. C'est le sable : il garde la chaleur comme une forge.
+=> FIN
