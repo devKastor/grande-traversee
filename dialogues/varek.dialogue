@@ -1,0 +1,29 @@
+# Varek, barbare des monts de Khazdur : un aventurier lié à Ovox, comme toi. Il propose un duel (duels.gd, rival 1).
+~ debut
+[si rivalite_varek >= 1] => revoir
+Varek: Toi aussi, tu as été relevé par le vieil homme du cratère. Ça se voit, entre nous : on marche comme si on avait déjà perdu une fois.
+Varek: Je viens des monts de Khazdur. Là-haut, on salue un étranger en croisant le fer.
+Varek: Un duel ? Nos créatures d'abord, une à une. Puis toi et moi, sans personne entre nous.
+Varek: Le vaincu se relève. C'est le vainqueur qui paie la potion. Et qui touche la prime.
+- J'accepte. => duel
+- Comment ça se passe, exactement ? => regles
+- Pas aujourd'hui. => FIN
+
+~ regles
+Varek: On ne frappe pas un aventurier tant qu'une créature se bat pour lui. C'est la vieille règle.
+Varek: Quand l'un de nous n'a plus de bête debout, l'autre rappelle les siennes. On se retrouve face à face.
+Varek: Là, ce qui compte, c'est toi : ta classe, tes forces, ce que tu portes. Les bêtes, elles, ont déjà dit ce qu'elles avaient à dire.
+Varek: Plus il te reste de créatures debout à la fin, plus la prime est grosse. Une prime par jour. Et un seul duel par niveau : sinon, ce serait du commerce.
+- Alors, en garde ! => duel
+- Je reviendrai. => FIN
+
+~ duel
+Varek: Ha ! Montre-moi ce que vaut ton bras.
+set duel = 1
+=> FIN
+
+~ revoir
+Varek: Te revoilà, rival. Tu as pris des forces depuis la dernière fois ?
+- Un nouveau duel ! => duel
+- Rappelle-moi la règle. => regles
+- Je passais seulement. => FIN

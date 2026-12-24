@@ -1,0 +1,26 @@
+# Lunelle, mage des jardins d'Azurea : une aventurière liée à Ovox. Elle propose un duel (duels.gd, rival 2).
+~ debut
+[si rivalite_lunelle >= 1] => revoir
+Lunelle: Tu regardes la mer comme moi : comme quelqu'un qui en a traversé une.
+Lunelle: Je viens d'Azurea. Les jardins, le lac de mana… et le vieil homme qui m'a relevée, un soir où je n'aurais pas dû me relever.
+Lunelle: Depuis, je mesure ce que je vaux. Contre ceux qu'il a relevés aussi.
+Lunelle: Un duel ? Trois créatures pour moi. Puis mes sorts contre ton bras.
+- J'accepte. => duel
+- Pourquoi te battre contre nous ? => pourquoi
+- Pas maintenant. => FIN
+
+~ pourquoi
+Lunelle: Parce que les bêtes défaites, elles, ne retiennent pas leurs coups. Mieux vaut apprendre entre nous.
+Lunelle: Et parce qu'on ne grandit pas en ne se battant que contre plus faible que soi.
+- Alors, apprenons. => duel
+- Une autre fois. => FIN
+
+~ duel
+Lunelle: Garde les yeux ouverts. Le premier sort, on ne le voit jamais venir.
+set duel = 2
+=> FIN
+
+~ revoir
+Lunelle: Encore toi. Bien. J'ai changé deux sorts depuis notre dernier duel.
+- On recommence ? => duel
+- Je ne fais que passer. => FIN

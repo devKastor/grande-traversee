@@ -25,6 +25,7 @@ var _fin := ""
 ## Vide pour une rencontre sauvage. Dans l'arène, seules les créatures se battent.
 var epreuve: Dictionary = {}
 var _vaincus := 0
+var _rival_entre := false       # duel d'aventuriers : le héros rival s'est avancé
 var _participants: Array = []   # les créatures entrées en combat : elles gagnent l'expérience pleine
 
 var scene: Node2D
@@ -240,12 +241,21 @@ func _maj_vie(info: Dictionary, c: Dictionary, anime := true) -> void:
 
 
 func _montrer_ennemi() -> void:
+	var taille := get_viewport().get_visible_rect().size
+	if ennemi.get("aventurier", false):    # le héros rival d'un duel
+		vue_ennemi = Personnage.new()
+		scene.add_child(vue_ennemi)
+		vue_ennemi.appliquer(ennemi["apparence"])
+		vue_ennemi.direction = 2
+		vue_ennemi.scale = Vector2(3, 3)
+		vue_ennemi.position = Vector2(taille.x * 0.72, taille.y * 0.46)
+		_maj_vie(info_ennemi, ennemi, false)
+		return
 	vue_ennemi = Creature.new()
 	vue_ennemi.fiche = ennemi["fiche"]
 	vue_ennemi.niveau = ennemi["niveau"]
 	vue_ennemi.en_combat = true
 	vue_ennemi.direction = 2
-	var taille := get_viewport().get_visible_rect().size
 	vue_ennemi.position = Vector2(taille.x * 0.72, taille.y * 0.42)
 	vue_ennemi.scale = Vector2(3, 3)
 	scene.add_child(vue_ennemi)
@@ -443,6 +453,7 @@ func _tour(action: Dictionary) -> void:
 	occupe = true
 	_vider()
 	var riposte := _choix_ennemi()
+	var face := ennemi    # si l'adversaire tombe et qu'un autre arrive, le nouveau venu ne frappe pas ce tour-ci
 	if action["type"] == "competence":
 		var comp := R.competence(str(heros["classe"]), int(heros["niveau"]))
 		heros["competence_faite"] = true
@@ -452,7 +463,7 @@ func _tour(action: Dictionary) -> void:
 		or (actif["vitesse"] == ennemi["vitesse"] and randf() < 0.5)
 	if moi_d_abord:
 		await _agir(action)
-		if _fin == "" and ennemi["pv"] > 0:
+		if _fin == "" and ennemi["pv"] > 0 and ennemi == face:
 			await _riposter(riposte)
 	else:
 		await _riposter(riposte)
@@ -638,7 +649,7 @@ func _attaquer(att: Dictionary, def: Dictionary, attaque: Array, de_mon_cote: bo
 		t2.tween_property(vue_def, "position:y", vue_def.position.y + 20, 0.5)
 		await t2.finished
 		await _dire("%s est à terre." % def["nom"])
-		if def == ennemi:
+		if def == ennemi and not await _ennemi_suivant():
 			_fin = "victoire"
 		return
 	await _effet(att, def, attaque, n, de_mon_cote)
@@ -713,10 +724,11 @@ func _apres_tour() -> void:
 		_maree_tours += 1
 		if _maree_tours % 2 == 0:
 			await _dire("La marée tourne : l'avantage passe %s." % ("de ton côté" if R.maree(_maree_tours, true) > 1.0 else "à l'adversaire"))
-	for etat in ["furie", "bouclier", "garde"]:
-		if int(actif.get(etat, 0)) > 0:
-			actif[etat] -= 1
-			_maj_vie(info_actif, actif, false)
+	for c0 in [actif, ennemi]:    # le héros rival d'un duel use aussi ses états
+		for etat in ["furie", "bouclier", "garde"]:
+			if int(c0.get(etat, 0)) > 0:
+				c0[etat] -= 1
+				_maj_vie(info_actif if c0 == actif else info_ennemi, c0, false)
 	# Brûlure et poison blessent à la fin du tour ; l'affaiblissement s'use.
 	for c in [actif, ennemi]:
 		if c["pv"] <= 0:
@@ -737,14 +749,7 @@ func _apres_tour() -> void:
 		t2.tween_property(vue_ennemi, "modulate:a", 0.0, 0.5)
 		await t2.finished
 		await _dire("%s est à terre." % ennemi["nom"])
-		if not epreuve.get("suite", []).is_empty():
-			# Le dresseur envoie sa créature suivante.
-			var suivante: Array = epreuve["suite"].pop_front()
-			_vaincus += 1
-			vue_ennemi.queue_free()
-			ennemi = R.creature(monde.fiches_creatures[suivante[0]], int(suivante[1]))
-			_montrer_ennemi()
-			await _dire("%s envoie %s !" % [epreuve["dresseur"], ennemi["nom"]])
+		if await _ennemi_suivant():
 			return
 		_fin = "victoire"
 		return
@@ -755,12 +760,67 @@ func _apres_tour() -> void:
 		_choisir_creature(true)
 		occupe = true
 		await _attendre_envoi()
-	elif actif != heros and epreuve.is_empty():
+	elif actif != heros and (epreuve.is_empty() or epreuve.has("rival")):
 		actif = heros
 		_montrer_actif()
 		await _entrer_en_duel()
 	else:
 		_fin = "defaite"
+
+
+## L'adversaire est à terre : le dresseur envoie sa créature suivante, ou, dans un duel d'aventuriers,
+## le héros rival s'avance. Vrai si le combat continue.
+func _ennemi_suivant() -> bool:
+	if not epreuve.get("suite", []).is_empty():
+		var suivante: Array = epreuve["suite"].pop_front()
+		_vaincus += 1
+		vue_ennemi.queue_free()
+		ennemi = R.creature(monde.fiches_creatures[suivante[0]], int(suivante[1]))
+		_montrer_ennemi()
+		await _dire("%s envoie %s !" % [epreuve["dresseur"], ennemi["nom"]])
+		return true
+	if epreuve.has("rival") and not _rival_entre:
+		_rival_entre = true
+		_vaincus += 1
+		vue_ennemi.queue_free()
+		ennemi = epreuve["rival"]
+		_montrer_ennemi()
+		await _dire("Plus une créature debout pour %s. [b]%s[/b] s'avance lui-même !" % [ennemi["nom"], ennemi["nom"]]
+			if ennemi["apparence"].get("sexe", "") != "femme" else "Plus une créature debout pour %s. [b]%s[/b] s'avance elle-même !" % [ennemi["nom"], ennemi["nom"]])
+		if actif != heros:
+			await _dire("%s rappelle %s : entre aventuriers, on se fait face." % [heros["nom"], actif["nom"]])
+			actif = heros
+			_montrer_actif()
+		await _capacite_rival()
+		if heros.get("classe") == "barbare" and heros["furie"] <= 0:
+			heros["furie"] = 3
+			_maj_vie(info_actif, heros, false)
+			await _dire("La furie du barbare s'éveille : sa force grimpe pour trois tours !")
+		return true
+	return false
+
+
+## Le héros rival ouvre le face-à-face avec la compétence de sa classe.
+func _capacite_rival() -> void:
+	var comp := R.competence(str(ennemi["classe"]), int(ennemi["niveau"]))
+	if comp.is_empty():
+		return
+	match comp["effet"]:
+		"bouclier", "garde", "furie":
+			ennemi[comp["effet"]] = int(comp["tours"])
+			_maj_vie(info_ennemi, ennemi, false)
+			var tw := create_tween()
+			tw.tween_property(vue_ennemi, "modulate", {"bouclier": Color(1.2, 1.6, 2.4), "garde": Color(2.2, 2.0, 1.2),
+				"furie": Color(2.2, 0.8, 0.6)}[comp["effet"]], 0.2)
+			tw.tween_property(vue_ennemi, "modulate", Color.WHITE, 0.5)
+			await _dire("%s : [b]%s[/b] ! %s" % [ennemi["nom"], comp["nom"], comp["texte"]])
+		"sommeil":
+			heros["sommeil"] = int(comp["tours"])
+			_maj_vie(info_actif, heros, false)
+			await _dire("%s chante une [b]%s[/b] : %s s'endort." % [ennemi["nom"], comp["nom"], heros["nom"]])
+		"attaque":
+			ennemi["attaques"] = ennemi["attaques"] + [comp["attaque"]]
+			await _dire("%s garde en réserve son [b]%s[/b]." % [ennemi["nom"], comp["nom"]])
 
 
 var _envoye := false
@@ -804,13 +864,15 @@ func _terminer() -> void:
 		# L'aventurier gagne tout, sauf dans une épreuve, qui ne regarde que les créatures.
 		var reste := int(gain * R.PART_EQUIPE)
 		var qui: Array = equipe.duplicate()
-		if epreuve.is_empty():
+		if epreuve.is_empty() or epreuve.has("rival"):
 			qui.append(heros)
 		for c in qui:
 			if c["pv"] <= 0 and c != heros:
 				continue
 			var entree: Dictionary = c["entree"] if c.has("entree") else monde.aventurier_etat
-			entree["xp"] = int(entree.get("xp", 0)) + (gain if c == heros or _participants.has(c) else reste)
+			# Un duel d'aventuriers fait grandir le héros deux fois plus : c'est lui qu'on y mesure.
+			var part := (gain * (2 if epreuve.has("rival") else 1)) if c == heros else (gain if _participants.has(c) else reste)
+			entree["xp"] = int(entree.get("xp", 0)) + part
 			if c != heros and int(entree["niveau"]) >= plafond:
 				# Les sceaux des peuples fixent la limite de niveau des créatures.
 				entree["xp"] = mini(int(entree["xp"]), R.seuil(int(entree["niveau"])) - 1)
@@ -832,7 +894,8 @@ func _terminer() -> void:
 			Style.jouer("quete", -6.0)
 			await _dire(m)
 	elif _fin == "defaite":
-		await _dire("Tes créatures sont à terre : l'épreuve est perdue." if not epreuve.is_empty()
+		await _dire("%s vacille et pose un genou au sol : le duel est perdu." % heros["nom"] if epreuve.has("rival")
+			else "Tes créatures sont à terre : l'épreuve est perdue." if not epreuve.is_empty()
 			else "Ta vue se brouille… tout devient noir.")
 	# Les blessures restent : on garde les PV de chacun.
 	for c in equipe:

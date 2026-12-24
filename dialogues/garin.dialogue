@@ -1,0 +1,26 @@
+# Garin, paladin des collines d'Orvent : un aventurier lié à Ovox. Il propose un duel (duels.gd, rival 3).
+~ debut
+[si rivalite_garin >= 1] => revoir
+Garin: Halte, voyageur. Non, je ne garde rien ici. C'est l'habitude.
+Garin: Je viens des collines d'Orvent. J'y gardais les hardes, avant que la Brèche n'en noircisse la moitié.
+Garin: Le vieil homme du cratère m'a relevé au bord d'un gouffre. Depuis, je cherche des gens dignes de se tenir à côté de moi quand ça comptera.
+Garin: Quatre créatures, et ma garde. Si tu passes les deux, je te suivrai n'importe où.
+- J'accepte le duel. => duel
+- Tu es plus fort que moi. => fort
+- Pas aujourd'hui. => FIN
+
+~ fort
+Garin: Un peu. Pas tant que ça. Un aventurier bien armé vaut deux niveaux de plus, et tu as l'air d'avoir une forge pas loin.
+Garin: Reviens avec une meilleure armure, ou essaie maintenant : on apprend aussi en perdant. Je paierai la potion, ne t'en fais pas.
+- Essayons maintenant. => duel
+- Je reviendrai mieux armé. => FIN
+
+~ duel
+Garin: Que la lumière juge.
+set duel = 3
+=> FIN
+
+~ revoir
+Garin: Te revoilà. Tu tiens mieux sur tes jambes. On remet ça ?
+- En garde ! => duel
+- Pas aujourd'hui. => FIN

@@ -675,7 +675,26 @@ func _ready() -> void:
 			cible.fiche = m.fiches_creatures[args[args.find("--fiche") + 1]]
 			cible.niveau = int(cible.fiche["niveaux"][0])
 		m.joueur.position = cible.position
-		m._rencontre(cible)
+		if "--rival" in args:     # un duel d'aventuriers ; --face : sa dernière créature tombe, le rival s'avance ; --gagner
+			m.aventurier_etat["niveau"] = 8
+			m._duel(int(args[args.find("--rival") + 1]))
+			await get_tree().create_timer(5.0).timeout
+			if "--face" in args or "--gagner" in args:
+				m.combat.epreuve["suite"] = []
+				m.combat.ennemi["pv"] = 1
+				m.combat._tour({"type": "attaque", "attaque": m.combat.actif["attaques"][0]})
+				await get_tree().create_timer(9.0).timeout
+				print("FACE ennemi=", m.combat.ennemi["nom"], " pv=", m.combat.ennemi["pv"], "/", m.combat.ennemi["pv_max"],
+					" actif=", m.combat.actif["nom"], " bouclier=", m.combat.ennemi.get("bouclier", 0), " garde=", m.combat.ennemi.get("garde", 0))
+			if "--gagner" in args:
+				var p0: int = int(m.quetes.get("pieces", 0))
+				m.combat.ennemi["pv"] = 0
+				m.combat._fin = "victoire"
+				m.combat._terminer()
+				await get_tree().create_timer(6.0).timeout
+				print("GAGNE pieces ", p0, "->", m.quetes.get("pieces"), " potions=", m.quetes.get("potions"), " niv_duel=", m.quetes.get("duel_niv_" + ["varek", "lunelle", "garin"][int(args[args.find("--rival") + 1]) - 1]), " hf=", m.quetes.get("hf_duelliste"))
+		else:
+			m._rencontre(cible)
 		await get_tree().create_timer(3.5).timeout
 		if "--competence" in args:
 			m.combat._tour({"type": "competence"})

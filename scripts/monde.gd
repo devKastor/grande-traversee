@@ -29,6 +29,7 @@ const Suivi = preload("res://scripts/suivi.gd")
 const Interieur = preload("res://scripts/interieur.gd")
 const Donjon = preload("res://scripts/donjon.gd")
 const Arene = preload("res://scripts/arene.gd")
+const Duels = preload("res://scripts/duels.gd")
 const Equipement = preload("res://scripts/equipement.gd")
 const Metiers = preload("res://scripts/metiers.gd")
 const Recolte = preload("res://scripts/recolte.gd")
@@ -1802,6 +1803,10 @@ func _fin_dialogue() -> void:
 		var n := int(quetes["defi"])
 		quetes["defi"] = 0
 		_epreuve(n)
+	if int(quetes.get("duel", 0)) > 0:
+		var nd := int(quetes["duel"])
+		quetes["duel"] = 0
+		_duel(nd)
 	if int(quetes.get("potions", 0)) > int(_avant_dialogue.get("potions", 0)):
 		hud.dire("Tu reçois %d potions de soin." % (int(quetes["potions"]) - int(_avant_dialogue.get("potions", 0))), "potion")
 	for h in habitants:
@@ -2531,6 +2536,69 @@ func _epreuve(n: int) -> void:
 	add_child(combat)
 	combat.fini.connect(_fin_epreuve.bind(n, premier))
 	combat.commencer(self, premier)
+
+
+## Un duel d'aventuriers (scripts/duels.gd) : les créatures d'abord, puis les deux héros face à face.
+func _duel(n: int) -> void:
+	var r := Duels.rival(n)
+	var niv := int(aventurier_etat["niveau"])
+	var refus := Duels.refus(r, quetes, niv, equipe.size())
+	if refus != "":
+		hud.dire(refus, "quete")
+		return
+	var liste := Duels.equipe(r, niv)
+	var premier = Creature.new()
+	premier.fiche = fiches_creatures[liste[0][0]]
+	premier.niveau = int(liste[0][1])
+	_arreter_auto()
+	combat = Combat.new()
+	combat.epreuve = {"dresseur": r["nom"], "suite": liste.slice(1), "rival": Duels.heros_rival(r, niv),
+		"regles": {"texte": "Mes créatures contre les tiennes. Puis toi contre moi. Le vaincu se relève, le vainqueur paie le soin."}}
+	Style.musique("combat")
+	hud.visible = false
+	add_child(combat)
+	combat.fini.connect(_fin_duel.bind(n, premier, niv))
+	combat.commencer(self, premier)
+
+
+func _fin_duel(resultat: String, n: int, premier, niv: int) -> void:
+	var r := Duels.rival(n)
+	var niv_r := Duels.niveau(r, niv)
+	# Qui reste debout de chaque côté, lu avant que le combat ne s'efface.
+	var miennes: int = combat.equipe.filter(func(c): return c["pv"] > 0).size()
+	var pv_max: int = combat.heros["pv_max"]
+	var siennes: int = 0 if combat._rival_entre else combat.epreuve["suite"].size() + (1 if combat.ennemi["pv"] > 0 else 0)
+	combat = null
+	hud.visible = true
+	_repit = 2.5
+	premier.free()
+	Style.musique(_piste_zone(zone_actuelle))
+	if resultat == "fuite":
+		hud.dire("%s hausse les épaules : « Une autre fois, alors. »" % r["nom"], "quete")
+		return
+	quetes["duel_niv_" + r["id"]] = niv    # un rival ne se rejoue qu'une fois par niveau du héros
+	quetes["rivalite_" + r["id"]] = int(quetes.get("rivalite_" + r["id"], 0)) + 1
+	var jour := Time.get_date_string_from_system()
+	if resultat == "victoire":
+		quetes["potions"] = maxi(0, int(quetes.get("potions", 0)) - 1)
+		quetes["duels_gagnes"] = int(quetes.get("duels_gagnes", 0)) + 1
+		var texte := "Tu tends une potion à %s et l'aides à se relever." % r["nom"]
+		if str(quetes.get("duel_jour_" + r["id"], "")) != jour:
+			quetes["duel_jour_" + r["id"]] = jour
+			var gain := Duels.prime(niv_r, miennes)
+			quetes["pieces"] = int(quetes.get("pieces", 0)) + gain
+			texte += " Prime du duel : %d pièces (%d créature%s encore debout)." % [gain, miennes, "s" if miennes > 1 else ""]
+		else:
+			texte += " Pas de seconde prime aujourd'hui : l'honneur suffit."
+		Style.jouer("quete", -2.0)
+		hud.dire(texte, "piece")
+	else:
+		# Le rival relève le vaincu avec une potion, puis prend son dû.
+		aventurier_etat["pv"] = mini(pv_max, maxi(int(aventurier_etat.get("pv", 1)), 1) + 25)
+		var du := mini(int(quetes.get("pieces", 0)), Duels.prime(niv, siennes))
+		quetes["pieces"] = int(quetes.get("pieces", 0)) - du
+		hud.dire("%s te tend une potion et le bras : « Debout. Tu reviendras plus fort. » Tu lui remets %d pièces." % [r["nom"], du], "potion")
+	sauver()
 
 
 func _fin_epreuve(resultat: String, n: int, premier) -> void:

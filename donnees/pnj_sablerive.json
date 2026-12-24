@@ -500,5 +500,74 @@
    "style": "normale",
    "fantaisie": ""
   }
+ },
+ {
+  "id": "varek",
+  "nom": "Varek",
+  "role": "aventurier de Khazdur",
+  "lieu": [
+   "souk",
+   -12,
+   -4
+  ],
+  "rayon": 0,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barbare",
+   "peau": "light",
+   "coiffure": "ch_ebouriffee",
+   "cheveux": "ginger",
+   "yeux": "blue",
+   "barbe": "barbe_pleine",
+   "tenue": "maroon",
+   "style": "normale",
+   "fantaisie": ""
+  }
+ },
+ {
+  "id": "lunelle",
+  "nom": "Lunelle",
+  "role": "aventurière d'Azurea",
+  "lieu": [
+   "capitainerie",
+   2,
+   3
+  ],
+  "rayon": 0,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "mage",
+   "peau": "olive",
+   "coiffure": "ch_longue_raie",
+   "cheveux": "platinum",
+   "yeux": "purple",
+   "barbe": "",
+   "tenue": "navy",
+   "style": "normale",
+   "fantaisie": ""
+  }
+ },
+ {
+  "id": "garin",
+  "nom": "Garin",
+  "role": "aventurier d'Orvent",
+  "lieu": [
+   "relais",
+   3,
+   3
+  ],
+  "rayon": 0,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "paladin",
+   "peau": "bronze",
+   "coiffure": "ch_courte",
+   "cheveux": "black",
+   "yeux": "brown",
+   "barbe": "barbe_courte",
+   "tenue": "white",
+   "style": "normale",
+   "fantaisie": ""
+  }
  }
 ]
