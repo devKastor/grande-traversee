@@ -52,6 +52,8 @@ const RECETTES := {
 	],
 	"alchimie": [
 		["potions", "Potion de soin", 1, {"sac_fiole": 1, "sac_armoise": 1}, 1, "L'armoise des dunes, infusée et filtrée."],
+		["sac_the", "Thé du désert", 2, {"sac_armoise": 1, "sac_sel": 1}, 1,
+			"La recette de Fadil, apprise au feu du relais : soigne un peu et allonge le pas dans le sable. Deux verres.", "the_appris"],
 		["potions", "Onguent de trèfle", 2, {"sac_fiole": 1, "sac_trefle": 2}, 1, "Le trèfle des landes de La Hurlante : deux doses."],
 		["potions", "Élixir de palme", 2, {"sac_fiole": 1, "sac_palme": 1}, 1, "La palme d'aube, cueillie au lever du soleil : deux doses."],
 		["potions", "Remède des dunes", 3, {"sac_fiole": 1, "sac_racine": 1, "sac_sel": 1}, 2,

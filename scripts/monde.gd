@@ -914,6 +914,7 @@ func _ouvrir_sac(boutique: bool, colporteur := false) -> void:
 		p.nom_boutique = "Les bosses de Fadil"
 	if marque() and region != "hurlante":
 		p.surcout = 1.5    # la marque de la Brèche : les marchands haussent leurs prix ; les Exilés, eux, restent neutres
+	p.bu.connect(_boire)
 	p.ouvrir(quetes, boutique)
 	await p.ferme
 	combat = null
@@ -1868,6 +1869,7 @@ func _process(_delta: float) -> void:
 	_vivre_puits()
 	_vivre_empreintes()
 	_vivre_course_greve(_delta)
+	_vivre_the(_delta)
 	_compter_pas()
 	_coupe = maxf(0.0, _coupe - _delta)
 	joueur.bloque = dialogue.visible or hud.ouvert() or combat != null or _coupe > 0.0
@@ -2269,12 +2271,45 @@ func _voile(oui: bool) -> void:
 ## Vitesse de marche : le lien des Ailés, le chameau, la tempête.
 func _vitesse(tempete: bool) -> float:
 	var v := 1.2 if lien() == "Ailés" else 1.0
+	if _the_reste > 0.0 and ile.desert:
+		v *= 1.25    # le thé de Fadil : le pas porte mieux dans le sable
 	if joueur.monture != null:
 		v *= 1.7
 		# Dans l'herbe des Steppes, Dune allonge le pas : elle galope enfin.
 		if ile.steppe:
 			v *= 1.2
 	return v * (0.6 if tempete else 1.0)
+
+
+## Le thé de Fadil : un quart de vie rendu à chacun, et trois minutes de pas allongé dans le désert.
+const THE_SECONDES := 180.0
+var _the_reste := 0.0
+
+
+func _boire(cle: String) -> void:
+	if cle != "sac_the":
+		return
+	for e in equipe:
+		if e.has("pv") and fiches_creatures.has(e["id"]):
+			var c := Regles.creature(fiches_creatures[e["id"]], int(e["niveau"]), int(e["pv"]))
+			e["pv"] = int(e["pv"]) + int(c["pv_max"] * 0.25)
+			if int(e["pv"]) >= int(c["pv_max"]):
+				e.erase("pv")
+	_the_reste = THE_SECONDES
+	joueur.bonus_vitesse = _vitesse(false)
+	hud.dire("Le thé de Fadil, sucré et salé à la fois. L'équipe reprend un peu de forces ; dans le sable, ton pas s'allonge." if ile.desert
+		else "Le thé de Fadil, sucré et salé à la fois. L'équipe reprend un peu de forces. (Son effet sur le pas ne vaut que dans le désert.)", "potion")
+	sauver()
+
+
+func _vivre_the(delta: float) -> void:
+	if _the_reste <= 0.0:
+		return
+	_the_reste -= delta
+	if _the_reste <= 0.0:
+		_the_reste = 0.0
+		joueur.bonus_vitesse = _vitesse(false)
+		hud.dire("L'effet du thé se dissipe. Le sable retrouve son poids.", "lieu")
 
 
 func _basculer_monture() -> void:

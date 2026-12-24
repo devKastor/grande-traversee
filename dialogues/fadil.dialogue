@@ -23,6 +23,7 @@ Fadil: Tiens, voyageur ! Tu m'as attendu jusqu'ici ? Assieds-toi. Pistache et Da
 [si fadil_conte >= 1] => halte_revu
 Fadil: Au relais, la nuit, chacun raconte une histoire. C'est la loi de la route. Tu veux celle du premier sel ?
 - Raconte. => conte
+[si !the_appris] - Ton thé sent bon. C'est quoi ? => the
 [si !trace_sel] - On dit que tu as une carte de la route ? => carte
 - Une autre nuit. => FIN
 
@@ -34,6 +35,7 @@ Fadil: Alors écoute bien, et ne m'interromps pas : à mon âge, on perd vite le
 ~ halte_revu
 Fadil: Le feu tient bien, ce soir. Le vent dort aussi.
 - Montre-moi ta marchandise. => boutique
+[si !the_appris] - Ton thé sent bon. C'est quoi ? => the
 [si !trace_sel] - On dit que tu as une carte de la route ? => carte
 - Bonne nuit, Fadil. => FIN
 
@@ -47,4 +49,12 @@ Fadil: Vingt pièces, et elle est à toi. Je ne la vends qu'ici, au feu : sur la
 set pieces += -20
 set trace_sel = 2
 Fadil: Voilà. Ne la mouille pas : l'encre de seiche coule comme une rivière. Enfin… comme une rivière d'ailleurs.
+=> FIN
+
+~ the
+Fadil: Le thé de la route. Ma mère le faisait, et sa mère avant elle. Tiens, goûte… Doucement, ça brûle.
+Fadil: Une poignée d'armoise des dunes, une pincée de fleur de sel. Le sel, c'est le secret : il garde l'eau dans le corps.
+Fadil: Avec ça, on marche dans le sable comme sur une route pavée. Enfin, presque. Disons : comme sur une route mal pavée.
+set the_appris = 1
+Fadil: Fais-le à l'alambic d'Ilyas, il comprendra. Et ne dis pas à Hamid que je donne mes recettes : il les vend, lui.
 => FIN

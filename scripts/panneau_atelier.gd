@@ -71,7 +71,8 @@ func _nom(cle: String) -> String:
 
 ## Les recettes de l'atelier ; à la forge, suivies des pièces d'équipement (produit « eq_<pièce> »).
 func _recettes() -> Array:
-	var l: Array = Metiers.RECETTES[metier].duplicate()
+	# Une recette qui porte une clé (7e case) ne paraît qu'une fois apprise (ex. le thé de Fadil).
+	var l: Array = Metiers.RECETTES[metier].filter(func(r): return r.size() < 7 or int(etat.get(r[6], 0)) >= 1)
 	if metier == "forge":
 		for f in Equipement.FORGE:
 			var p: Array = Equipement.PIECES[f[0]]

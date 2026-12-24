@@ -692,6 +692,15 @@ func _ready() -> void:
 			m.combat._vendre("sac_branche", 2, 5)
 			m.combat._vendre("potions", 5, 1)
 			print("VENTE branches=", m.quetes["sac_branche"], " pieces=", m.quetes["pieces"])
+		if "--the" in args:     # deux thés de Fadil : la question « Boire ou jeter » ; --boire : on en boit un
+			m.quetes["sac_the"] = 2
+			m.combat._maj()
+			m.combat._confirmer_jet("sac_the", "Thé du désert", 2)
+			await get_tree().create_timer(0.4).timeout
+			if "--boire" in args:
+				m.combat._boire("sac_the")
+				await get_tree().create_timer(0.4).timeout
+				print("THE=", m.quetes.get("sac_the"), " RESTE=", m._the_reste, " VIT=", m.joueur.bonus_vitesse)
 		if "--jeter" in args:     # la question avant de jeter des branches ; --confirmer : on en jette 7
 			m.combat._confirmer_jet("sac_branche", "Branche de lande", 7)
 			await get_tree().create_timer(0.4).timeout

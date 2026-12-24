@@ -2,6 +2,7 @@ extends CanvasLayer
 ## Le sac (touche I) et la boutique de la Halle : cases d'objets, places verrouillées, pièces.
 
 signal ferme
+signal bu(cle: String)    # une boisson bue depuis le sac : le monde en applique l'effet
 
 const Sac = preload("res://scripts/sac.gd")
 const PRIX_POTION := 10
@@ -225,7 +226,8 @@ func _confirmer_jet(cle: String, nom: String, pile: int) -> void:
 	col.add_theme_constant_override("separation", 12)
 	p.add_child(col)
 	var t := Label.new()
-	t.text = "Jeter : %s ?" % nom
+	var boisson: bool = cle in Sac.BOISSONS
+	t.text = ("%s : le boire ou le jeter ?" % nom) if boisson else ("Jeter : %s ?" % nom)
 	t.add_theme_font_size_override("font_size", 22)
 	t.add_theme_color_override("font_color", Style.OR_VIF)
 	col.add_child(t)
@@ -238,6 +240,12 @@ func _confirmer_jet(cle: String, nom: String, pile: int) -> void:
 	rang.add_theme_constant_override("separation", 10)
 	rang.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_child(rang)
+	if boisson:
+		var boire := Button.new()
+		boire.text = "Boire"
+		boire.pressed.connect(func(): _boire(cle))
+		rang.add_child(boire)
+		boire.grab_focus.call_deferred()
 	var un := Button.new()
 	un.text = "Jeter 1"
 	un.pressed.connect(func(): _jeter(cle, 1))
@@ -251,7 +259,8 @@ func _confirmer_jet(cle: String, nom: String, pile: int) -> void:
 	non.text = "Garder"
 	non.pressed.connect(_fermer_confirmation)
 	rang.add_child(non)
-	non.grab_focus.call_deferred()    # par défaut, on garde : un Entrée distrait ne jette rien
+	if not boisson:
+		non.grab_focus.call_deferred()    # par défaut, on garde : un Entrée distrait ne jette rien
 	Style.jouer("ouvrir", -8.0)
 
 
@@ -267,6 +276,14 @@ func _jeter(cle: String, combien: int) -> void:
 	Style.jouer("fermer", -6.0)
 	_maj()
 	_annoncer("Jeté")
+
+
+func _boire(cle: String) -> void:
+	etat[cle] = maxi(int(etat.get(cle, 0)) - 1, 0)
+	_fermer_confirmation()
+	Style.jouer("ramasser", -6.0)
+	_maj()
+	bu.emit(cle)
 
 
 func _vendre(cle: String, prix: int, combien := 1) -> void:
