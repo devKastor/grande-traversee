@@ -359,11 +359,16 @@ func lieu(nom: String) -> void:
 
 func dire(texte: String, icone := "") -> void:
 	message.text = texte
+	# Un message long passe à la ligne dans la largeur du bandeau (sans glisser sous la carte ronde),
+	# et reste affiché plus longtemps, le temps de le lire ; un court reste sur une ligne, centré.
+	var long := texte.length() > 64
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if long else TextServer.AUTOWRAP_OFF
+	message.custom_minimum_size.x = 620.0 if long else 0.0
 	message_icone.texture = Style.icone(icone) if icone != "" else null
 	message_icone.visible = icone != ""
 	message_boite.modulate.a = 1.0
 	var tw := create_tween()
-	tw.tween_interval(2.4)
+	tw.tween_interval(2.4 + maxf(0.0, texte.length() - 64) / 30.0)
 	tw.tween_property(message_boite, "modulate:a", 0.0, 0.8)
 
 

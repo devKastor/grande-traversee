@@ -265,6 +265,23 @@ func _ready() -> void:
 				m.combat.aller = {"sac_branche": 14}
 				m.combat.retour = {"sac_fer": 6}
 				m.combat._maj()
+		if "--veillee" in args:     # le ranch d'Ambiosse, la nuit : le feu, les bêtes en rond, Ewen
+			m.quetes["ranch"] = 2
+			m.quetes["region_orvent"] = 1
+			for id in ["braisille", "lucibee", "plumaube", "vitrogarde", "sinuane"]:
+				m.ranch.append({"id": id, "niveau": 6})
+			m._installer_ranch()
+			m._horloge = m.JOUR_SECONDES + 5.0
+			m._cycle_nuit = true
+			m._souk_nuit_voulu = true
+			m._nuit(true, 0.1)
+			m._souk_de_nuit(true)
+			m.joueur.position = m._feu_ranch.position + Vector2(-70, 40)
+			m._camera(true)
+			for i in 30:
+				await get_tree().process_frame
+			m.joueur.position = m._feu_ranch.position + Vector2(-60, 30)
+			print("VEILLEE betes=", m._ranch_betes.size(), " dite=", m._veillee_dite)
 		if "--souk-nuit" in args:     # la nuit tombe d'office : lanternes, Nassim, Yara, lanternelles
 			m._horloge = m.JOUR_SECONDES + 5.0
 			m._cycle_nuit = true

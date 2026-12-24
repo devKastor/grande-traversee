@@ -2144,9 +2144,11 @@ func _reposer_ranch(delta: float) -> void:
 	var maintenant := Time.get_unix_time_from_system()
 	var ecoule := maintenant - float(quetes.get("ranch_heure", maintenant))
 	quetes["ranch_heure"] = maintenant
+	# La veillée : la nuit, sur La Hurlante, les bêtes du ranch dorment autour du feu et récupèrent deux fois plus vite.
+	var feu := 2.0 if _feu_ranch != null else 1.0
 	for e in ranch:
 		if fiches_creatures.has(e["id"]):
-			Regles.reposer(e, fiches_creatures[e["id"]], ecoule)
+			Regles.reposer(e, fiches_creatures[e["id"]], ecoule * feu)
 	for b in _ranch_betes:
 		_maj_repos(b)
 
@@ -2164,6 +2166,7 @@ func _process(_delta: float) -> void:
 	_vivre_empreintes()
 	_vivre_jarres()
 	_vivre_malle()
+	_vivre_veillee()
 	_vivre_course_greve(_delta)
 	_vivre_the(_delta)
 	_compter_pas()
@@ -3660,8 +3663,11 @@ func _souk_de_nuit(oui: bool) -> void:
 			sauvages.erase(n)
 			n.queue_free()
 	_souk_nuit.clear()
+	if not oui:
+		_fin_veillee_ranch()
 	if oui and region == "hurlante":
 		_nuit_ambiosse()
+		_veillee_ranch()
 		return
 	if oui and region == "nefra":
 		_nuit_oasis()
@@ -4408,6 +4414,72 @@ func _poser_pousse() -> void:
 	_pousse = _sprite_tuile("arbre_exiles" if grand else "pousse_exiles")
 	_pousse.position = _pres_libre("vieil_arbre", -3, 1)
 	entites.add_child(_pousse)
+
+
+# ------------------------------------------------------------------ La veillée du ranch
+
+## La nuit, sur La Hurlante : un feu au milieu du pré, les bêtes du ranch qui dorment en rond autour,
+## et Ewen, le commis, qui raconte ce qu'il a vu en chemin (une région que le héros a visitée).
+const RECITS_EWEN := {
+	"sablerive": "À Sablerive, j'ai vu un marchand vendre du sable à un autre marchand. Les deux avaient l'air contents.",
+	"nefra": "L'eau de Néfra a un goût de pierre et de lune. Les bêtes l'ont bue sans me demander mon avis.",
+	"orvent": "Les centaures d'Orvent m'ont appris à siffler. Les bêtes, elles, ont appris à ne pas répondre.",
+	"elenwe": "Sous la Sylve, j'ai parlé tout bas sans savoir pourquoi. L'Aïeul écoute, je crois.",
+	"khazdur": "À Khazdur, un nain m'a demandé si je savais porter. J'ai dit oui. J'ai encore mal au dos.",
+	"azurea": "À Azuréa, même les fontaines ont l'air de lire.",
+	"nordhal": "Au Nordhal, il faisait si froid que mes histoires gelaient avant de sortir.",
+	"septmers": "Chez la Houle, ils touchent une planche pour la chance. J'ai touché aussi. On ne sait jamais.",
+	"conclave": "Au Conclave, tout le monde parle en même temps, et personne ne lève la voix.",
+	"marches": "Dans les marches, je n'ai pas raconté d'histoires. Personne n'en avait envie."}
+var _feu_ranch: Node2D = null
+var _veillee_dite := false
+
+
+func _veillee_ranch() -> void:
+	if ranch_lieu == null or _ranch_betes.is_empty():
+		return
+	var centre: Vector2 = ranch_lieu.centre_px()
+	_feu_ranch = _sprite_tuile("orvent_foyer")
+	_feu_ranch.position = centre
+	entites.add_child(_feu_ranch)
+	_souk_nuit.append(_feu_ranch)
+	_lumiere_nuit(centre + Vector2(0, -6), Color(1.0, 0.62, 0.3), 1.1)
+	var n := _ranch_betes.size()
+	for k in n:    # en rond, à distance du feu, chacune tournée vers lui
+		var p: Vector2 = centre + Vector2.from_angle(k * TAU / n + 0.3) * Vector2(74, 46)
+		var b = _ranch_betes[k]
+		b.position = p if ile.marchable_px(p) else centre + Vector2(0, 40)
+		b.gite = b.position
+		b.au_feu = true
+		var vers: Vector2 = centre - b.position    # tournée vers le feu (0 haut, 1 gauche, 2 bas, 3 droite)
+		b.direction = (3 if vers.x > 0 else 1) if absf(vers.x) > absf(vers.y) else (2 if vers.y > 0 else 0)
+	for h in habitants:
+		if h.donnees["id"] == "ewen" and not h.suit:
+			h.position = centre + Vector2(40, -14)
+	_veillee_dite = false
+
+
+func _fin_veillee_ranch() -> void:
+	_feu_ranch = null    # le sprite part avec les choses de la nuit
+	if ranch_lieu != null:
+		for b in _ranch_betes:
+			b.gite = ranch_lieu.centre_px()
+			b.au_feu = false
+		for h in habitants:
+			if h.donnees["id"] == "ewen" and not h.suit:
+				h.position = h.maison
+
+
+func _vivre_veillee() -> void:
+	if _feu_ranch == null or _veillee_dite or dedans != null or dialogue.visible \
+			or joueur.position.distance_to(_feu_ranch.position) > 90.0:
+		return
+	_veillee_dite = true
+	var vues: Array = RECITS_EWEN.keys().filter(func(r): return quetes.has("region_" + r))
+	var recit := "Un jour, tu me raconteras l'Illgarde, et moi je la raconterai aux bêtes."
+	if not vues.is_empty():
+		recit = RECITS_EWEN[vues[int(float(quetes.get("temps_jeu", 0.0)) / 300.0) % vues.size()]]
+	hud.dire("Ewen, au coin du feu : « %s »" % recit, "quete")
 
 
 # ------------------------------------------------------------------ La borne des bergers (Orvent)
