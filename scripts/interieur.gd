@@ -35,6 +35,9 @@ const AMENAGEMENTS := {
 		["panier", 1, 6], ["lampe", 7, 3]]],
 	# L'atelier du Bastion : l'établi de Merrick, les pieux, les plans cloués à la toile.
 	"atelier": [Vector2i(9, 7), [["tabouret", 3, 5], ["coffre", 7, 6], ["panier", 1, 6], ["lampe", 7, 3]]],
+	# L'infirmerie du Bastion : trois couchettes, la table des remèdes, les herbes qui sèchent.
+	"infirmerie": [Vector2i(10, 7), [["lit_bleu", 1, 4], ["lit_bleu", 3, 4], ["lit_bleu", 8, 4], ["tabouret", 5, 5],
+		["panier", 1, 6]]],
 	# La Maison de la Houle : la grande salle des marins de Varech (filets, cartes, maquettes, la cloche).
 	"houle": [Vector2i(14, 9), [["table", 3, 7], ["table", 9, 7], ["tabouret", 2, 6], ["tabouret", 5, 6],
 		["tabouret", 8, 6], ["tabouret", 11, 6], ["coffre", 12, 8], ["panier", 1, 8], ["etagere", 11, 3]]],
@@ -118,6 +121,8 @@ func construire(genre: String, p_origine: Vector2, desert_: bool) -> void:
 		_tente()
 	elif genre == "atelier":
 		_atelier()
+	elif genre == "infirmerie":
+		_infirmerie()
 	elif genre == "conclave":
 		_conclave()
 	elif genre == "houle":
@@ -244,6 +249,58 @@ func _atelier() -> void:
 	for y in range(4, 6):
 		for x in range(lw - 3, lw - 1):
 			bloque[y * lw + x] = 1
+
+
+## L'infirmerie : toile blanchie, plancher propre, bouquets d'herbes au faîte, bassines et linges.
+func _infirmerie() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 94
+	for y in range(3 * T, lh * T):
+		for x in lw * T:
+			var v := 0.50 + rng.randf() * 0.04
+			var c := Color(v, v * 0.88, v * 0.72)
+			if (y / 16) % 2 == 0 and x % 64 == 0:
+				c = c.darkened(0.2)    # les joints du plancher
+			image.set_pixel(x, y, c)
+	for x in lw * T:
+		for y in 3 * T:
+			var c := Color("d6d0c0").darkened(0.22 * (1.0 - y / (3.0 * T)))
+			if x % 48 < 2:
+				c = c.darkened(0.18)
+			image.set_pixel(x, y, c)
+	for mx in [T - 4, lw * T - T]:
+		image.fill_rect(Rect2i(mx, 0, 6, 3 * T), Color("5a3e26"))
+		image.fill_rect(Rect2i(mx + 1, 0, 2, 3 * T), Color("7a5636"))
+	# Une corde tendue sous le faîte, des bouquets d'herbes qui sèchent, tête en bas.
+	image.fill_rect(Rect2i(T, 14, (lw - 2) * T, 2), Color("8a6a4a"))
+	var verts := [Color("5a8a4a"), Color("7a9a5a"), Color("9a8a4a"), Color("6a7a8a")]
+	for k in 9:
+		var hx := T + 18 + k * 30
+		image.fill_rect(Rect2i(hx + 3, 16, 2, 6), Color("8a6a4a"))
+		image.fill_rect(Rect2i(hx, 22, 8, 14), verts[k % verts.size()])
+		image.fill_rect(Rect2i(hx + 2, 36, 4, 3), verts[k % verts.size()].darkened(0.2))
+	# Des linges propres pliés sur une planche, deux bassines d'eau claire au sol.
+	image.fill_rect(Rect2i(5 * T, 50, 60, 4), Color("7a5636"))
+	for k in 4:
+		image.fill_rect(Rect2i(5 * T + 4 + k * 14, 40, 12, 10), Color("ece6d8").darkened(0.05 * k))
+	# La table des remèdes : fioles, mortier, un pot de baume, un rouleau de bandes.
+	var t := Vector2i(6 * T, 5 * T)
+	image.fill_rect(Rect2i(t.x + 4, t.y + 16, 5, 22), Color("4a3220"))
+	image.fill_rect(Rect2i(t.x + 2 * T - 9, t.y + 16, 5, 22), Color("4a3220"))
+	image.fill_rect(Rect2i(t.x, t.y + 2, 2 * T, 15), Color("9a7448"))
+	image.fill_rect(Rect2i(t.x, t.y + 2, 2 * T, 3), Color("b89060"))
+	var fioles := [Color("c84a4a"), Color("5aa05a"), Color("6a8ad0")]
+	for k in 3:
+		image.fill_rect(Rect2i(t.x + 6 + k * 9, t.y - 8, 6, 10), fioles[k])
+		image.fill_rect(Rect2i(t.x + 7 + k * 9, t.y - 11, 4, 3), Color("d8c8a0"))
+	image.fill_rect(Rect2i(t.x + 36, t.y - 4, 12, 7), Color("8a8a82"))       # le mortier
+	image.fill_rect(Rect2i(t.x + 44, t.y - 10, 3, 8), Color("6a5a4a"))
+	image.fill_rect(Rect2i(t.x + 52, t.y - 3, 9, 6), Color("ece6d8"))        # les bandes
+	bloque[5 * lw + 6] = 1
+	bloque[5 * lw + 7] = 1
+	for b in [Vector2i(3 * T + 8, 6 * T + 6), Vector2i(7 * T + 4, 6 * T + 10)]:
+		image.fill_rect(Rect2i(b.x, b.y, 22, 10), Color("8a8a82"))
+		image.fill_rect(Rect2i(b.x + 2, b.y + 2, 18, 4), Color("9ac0dc"))
 
 
 func _tente() -> void:

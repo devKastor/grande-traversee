@@ -1,0 +1,30 @@
+# Linette, soigneuse des éclaireurs, à l'infirmerie du Bastion : elle remet l'équipe sur pied.
+~ debut
+[si seuil == 2] Linette: C'est toi qui as ramené Aubert. Ici, tu ne paieras jamais. Jamais, tu m'entends ?
+Linette: Assieds-toi. Non, pas là, là. Montre-moi qui est blessé.
+[si seuil == 2] - Soigne toute mon équipe. => soin_offert
+[si !seuil] - Soigne toute mon équipe (15 pièces). => soin
+[si seuil == 1] - Soigne toute mon équipe (15 pièces). => soin
+- Tu soignes les bêtes aussi ? => betes
+- Merci, ça ira. => FIN
+
+~ soin
+[si pieces >= 15] => soin_payer
+Linette: Quinze pièces, pour les bandes et les herbes. Je ne les ai pas, ces pièces, alors toi non plus tu ne passes pas gratis.
+=> FIN
+
+~ soin_payer
+set pieces += -15
+set soin_infirmerie = 1
+Linette: Tiens bon. Ça pique, c'est bon signe.
+=> FIN
+
+~ soin_offert
+set soin_infirmerie = 1
+Linette: Allez, tout le monde sur la table. Toi aussi, l'aventurier.
+=> FIN
+
+~ betes
+Linette: Une plaie, c'est une plaie. Une patte ou un bras, je ne fais pas de différence. Les défaites, par contre…
+Linette: J'en ai vu une, une fois, blessée près de la palissade. Elle n'a pas voulu de moi. Elle avait l'air d'attendre quelque chose.
+=> debut

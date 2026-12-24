@@ -1128,6 +1128,10 @@ func _fin_dialogue() -> void:
 		quetes["conseil_scene"] = 0
 		await _cinematique(ScenesOvox.conseil(donnees), "aventure")
 		sauver()
+	elif int(quetes.get("soin_infirmerie", 0)) == 1:
+		quetes.erase("soin_infirmerie")
+		_soigner_tous("Linette panse, frotte, bande. Toute l'équipe est sur pied.")
+		Style.jouer("quete", -6.0)
 	elif region == "marches" and int(quetes.get("bastion", 0)) >= 2 and not ile.bastion:
 		# Le chantier de Merrick : trois jours plus tard, la palissade est fermée.
 		hud.dire("Trois jours de chantier. Les pieux montent, la brèche se ferme.", "lieu")
@@ -1403,7 +1407,7 @@ func _lister_portes() -> void:
 		"khazdur_maison": "maison", "khazdur_maison2": "maison2", "khazdur_hall": "hall_nain",
 		"azurea_maison": "maison", "azurea_maison2": "maison2", "azurea_tour": "tour_azur",
 		"nordhal_maison": "maison", "nordhal_maison2": "maison2", "nordhal_hall": "hall_nord",
-		"houle_maison": "varech", "houle_maison2": "maison2", "houle_halle": "houle", "conclave_salle": "conclave", "breche_tente_cheffe": "tente", "breche_atelier": "atelier", "tal_ashir": "donjon", "citernes": "donjon", "racines": "donjon", "mine_est": "donjon", "voutes": "donjon", "caverne_givre": "donjon", "faille_envers": "donjon", "seuil": "donjon", "desert_arene": "arene"}
+		"houle_maison": "varech", "houle_maison2": "maison2", "houle_halle": "houle", "conclave_salle": "conclave", "breche_tente_cheffe": "tente", "breche_atelier": "atelier", "breche_infirmerie": "infirmerie", "tal_ashir": "donjon", "citernes": "donjon", "racines": "donjon", "mine_est": "donjon", "voutes": "donjon", "caverne_givre": "donjon", "faille_envers": "donjon", "seuil": "donjon", "desert_arene": "arene"}
 	for i in ile.batiments.size():
 		var b: Array = ile.batiments[i]
 		var genre := ""
@@ -1428,6 +1432,8 @@ func _lister_portes() -> void:
 					lieu = "tente"
 				elif genre == "atelier":
 					lieu = "atelier"
+				elif genre == "infirmerie":
+					lieu = "infirmerie"
 				elif genre == "donjon" or genre == "arene":
 					var quel := str(b[3])
 					_portes.append({"n": i, "genre": genre, "px": Vector2(case) * ile.T + Vector2(16, 14), "qui": null, "donjon": quel,
@@ -1448,6 +1454,8 @@ func _lister_portes() -> void:
 			nom = "la Halle des Exilés"
 		elif lieu == "tente":
 			nom = "la tente de Garance"
+		elif lieu == "infirmerie":
+			nom = "l'infirmerie du Bastion"
 		elif lieu == "atelier":
 			nom = "l'atelier du Bastion"
 			for h in habitants:

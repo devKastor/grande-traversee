@@ -189,5 +189,40 @@
    "La porte est au nord, entre les deux feux.",
    "Merrick a besoin de bras, si tu en as."
   ]
+ },
+ {
+  "id": "linette",
+  "nom": "Linette",
+  "role": "soigneuse des éclaireurs",
+  "lieu": [
+   "infirmerie",
+   0,
+   0
+  ],
+  "rayon": 1,
+  "si": [
+   "bastion",
+   2
+  ],
+  "apparence": {
+   "sexe": "femme",
+   "classe": "pretre",
+   "peau": "amber",
+   "coiffure": "ch_chignon",
+   "cheveux": "dark_brown",
+   "yeux": "brown",
+   "barbe": "",
+   "tenue": "white",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Vive, franche, les manches toujours retroussées.",
+  "raison": "Que personne ne meure de ce qu'on aurait pu panser.",
+  "quotidien": "Elle fait bouillir l'eau, sèche des herbes, et gronde ceux qui reviennent trop abîmés.",
+  "salut": "Assieds-toi. Non, pas là, là. Montre-moi.",
+  "secours": [
+   "L'infirmerie est à droite du feu.",
+   "Je soigne tout le monde, bêtes comprises."
+  ]
  }
 ]

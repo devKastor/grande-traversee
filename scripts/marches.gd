@@ -81,6 +81,7 @@ func _ambiosse() -> void:
 			["breche_palissade", vx - 7, vy - 10, 3, 1],
 			["nordhal_feu", vx - 3, vy - 11, 2, 2], ["nordhal_feu", vx + 2, vy - 11, 2, 2],    # deux feux pour piliers de la porte
 			["breche_atelier", vx - 13, vy + 2, 3, 2],    # l'atelier du chantier
+			["breche_infirmerie", vx + 3, vy + 4, 3, 2],    # l'infirmerie des éclaireurs
 		])
 	if bastion:
 		poses.append(["seuil", vx - 2, vy - 17, 4, 3])    # le Seuil : la rampe gardée, au nord de la porte
@@ -130,6 +131,7 @@ func _ambiosse() -> void:
 		"terres": Vector2i(int(W * 0.3), int(H * 0.55)), "fissures": Vector2i(vx, int(H * 0.22)), "faille": Vector2i(faille.x + 2, faille.y + 2)}
 	if bastion:
 		lieux["seuil"] = Vector2i(vx, vy - 13)
+		lieux["infirmerie"] = Vector2i(vx + 6, vy + 6)
 	depart = Vector2(vx * T + 16, (H - 6) * T + 28)
 
 
