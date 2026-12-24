@@ -26,6 +26,8 @@ var message: Label
 var message_boite: HBoxContainer
 var message_icone: TextureRect
 signal journal_demande
+signal meta_journal(meta: String)     # un lien cliqué dans le journal (porter un titre)
+var pages_journal := {}               # « Quêtes », « Hauts faits », « Zones » : le texte de chaque onglet
 signal sac_demande
 
 
@@ -205,7 +207,18 @@ func preparer(p_ile, titre: String) -> void:
 	var jt := _etiquette(24)
 	jt.text = "Journal"
 	jc.add_child(jt)
+	# Les onglets du journal : les quêtes, les hauts faits, les zones.
+	var jo := HBoxContainer.new()
+	jo.add_theme_constant_override("separation", 6)
+	for nom in ["Quêtes", "Hauts faits", "Zones"]:
+		var b := Button.new()
+		b.text = nom
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(func(): _page_journal(nom))
+		jo.add_child(b)
+	jc.add_child(jo)
 	journal_texte = RichTextLabel.new()
+	journal_texte.meta_clicked.connect(func(m): meta_journal.emit(str(m)))
 	journal_texte.bbcode_enabled = true
 	journal_texte.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	journal_texte.add_theme_font_size_override("normal_font_size", 17)
@@ -251,11 +264,58 @@ func basculer_menu() -> void:
 		(menu.get_child(0).get_child(1) as Button).grab_focus()
 
 
-func basculer_journal(texte: String) -> void:
+func basculer_journal(texte: String, pages := {}) -> void:
 	journal.visible = not journal.visible
 	journal_texte.text = texte
+	pages_journal = pages
 	Style.jouer("ouvrir" if journal.visible else "fermer")
 	_apparaitre(journal)
+
+
+func _page_journal(nom: String) -> void:
+	if pages_journal.has(nom):
+		journal_texte.text = pages_journal[nom]
+		Style.jouer("ouvrir", -8.0)
+
+
+## La bannière dorée d'un haut fait : elle descend du haut de l'écran, reste un instant, remonte.
+func haut_fait(nom: String, texte: String, titre: String) -> void:
+	var p := PanelContainer.new()
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color("2a1d14ee")
+	st.border_color = Color("e8c27a")
+	st.set_border_width_all(3)
+	st.set_corner_radius_all(10)
+	st.content_margin_left = 22
+	st.content_margin_right = 22
+	st.content_margin_top = 10
+	st.content_margin_bottom = 10
+	p.add_theme_stylebox_override("panel", st)
+	var v := VBoxContainer.new()
+	p.add_child(v)
+	var a := _etiquette(14)
+	a.text = "★  Haut fait  ★"
+	a.add_theme_color_override("font_color", Color("e8c27a"))
+	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(a)
+	var b := _etiquette(22)
+	b.text = nom
+	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(b)
+	var c := _etiquette(14)
+	c.text = texte + ("\nTitre débloqué : %s" % titre if titre != "" else "")
+	c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(c)
+	add_child(p)
+	await get_tree().process_frame
+	var largeur := get_viewport().get_visible_rect().size.x
+	p.position = Vector2((largeur - p.size.x) / 2.0, -p.size.y - 10)
+	Style.jouer("quete", -2.0)
+	var tw := create_tween()
+	tw.tween_property(p, "position:y", 70.0, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(3.2)
+	tw.tween_property(p, "position:y", -p.size.y - 10, 0.4)
+	tw.tween_callback(p.queue_free)
 
 
 ## Le grand plan montre la région (la carte du jeu) ou le monde (la carte des cartographes).

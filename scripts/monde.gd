@@ -9,6 +9,7 @@ const Apparence = preload("res://scripts/apparence.gd")
 const Hud = preload("res://scripts/hud.gd")
 const Sauvegarde = preload("res://scripts/sauvegarde.gd")
 const Quetes = preload("res://scripts/quetes.gd")
+const HautsFaits = preload("res://scripts/hauts_faits.gd")
 const Objet = preload("res://scripts/objet.gd")
 const Creature = preload("res://scripts/creature.gd")
 const Combat = preload("res://scripts/combat.gd")
@@ -199,7 +200,8 @@ func _hud() -> void:
 	hud.quitter.connect(func():
 		sauver()
 		get_tree().quit())
-	hud.journal_demande.connect(func(): hud.basculer_journal(Quetes.journal(quetes)))
+	hud.journal_demande.connect(func(): hud.basculer_journal(Quetes.journal(quetes), _pages_journal()))
+	hud.meta_journal.connect(_meta_journal)
 	hud.sac_demande.connect(func(): if combat == null and not dialogue.visible: _ouvrir_sac(false))
 	hud.sauvegarder.connect(func():
 		hud.dire("Partie sauvegardée." if sauver() else "La sauvegarde a échoué.", "sauver")
@@ -705,7 +707,8 @@ func lien() -> String:
 
 func _appliquer_lien() -> void:
 	joueur.bonus_vitesse = _vitesse(false)
-	var t := "%s — %s" % [donnees["nom"], donnees.get("classe_nom", "")]
+	var titre := str(quetes.get("titre", ""))
+	var t := "%s%s — %s" % [donnees["nom"], (", " + titre) if titre != "" else "", donnees.get("classe_nom", "")]
 	if lien() != "":
 		t += "  ·  lien : %s" % Liens.nom(lien())
 	if marque():
@@ -986,7 +989,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif Touches.appui(event, "plan"):
 		hud.basculer_plan()
 	elif Touches.appui(event, "journal"):
-		hud.basculer_journal(Quetes.journal(quetes))
+		hud.basculer_journal(Quetes.journal(quetes), _pages_journal())
 	elif Touches.appui(event, "sac"):
 		if not hud.ouvert():
 			_ouvrir_sac(false)
@@ -1145,9 +1148,47 @@ func _fin_dialogue() -> void:
 		h.occupe = false
 
 
+## Les trois onglets du journal.
+func _pages_journal() -> Dictionary:
+	return {"Quêtes": Quetes.journal(quetes), "Hauts faits": HautsFaits.page(quetes),
+		"Zones": HautsFaits.page_zones(quetes, fiches_creatures)}
+
+
+## Un lien du journal : « titre:<nom> » porte ce titre (vide : aucun).
+func _meta_journal(m: String) -> void:
+	if m.begins_with("titre:"):
+		quetes["titre"] = m.substr(6)
+		_appliquer_lien()
+		hud.journal_texte.text = HautsFaits.page(quetes)
+		hud.pages_journal["Hauts faits"] = hud.journal_texte.text
+		sauver()
+
+
+## Toutes les deux secondes : les hauts faits nouvellement accomplis, avec leur bannière.
+var _hf_t := 0.0
+func _verifier_hauts_faits(delta: float) -> void:
+	_hf_t -= delta
+	if _hf_t > 0.0 or combat != null:
+		return
+	_hf_t = 2.0
+	quetes["region_" + region] = 1
+	var nouveaux := HautsFaits.verifier(quetes, fiches_creatures, equipe.size() + ranch.size())
+	if nouveaux.is_empty():
+		return
+	if nouveaux.size() > 3:
+		# Une vieille partie qui découvre les hauts faits : une seule bannière, pas une averse.
+		hud.haut_fait("%d hauts faits accomplis" % nouveaux.size(), "Ouvre le journal (onglet « Hauts faits ») pour les voir.", "")
+	else:
+		for i in nouveaux.size():
+			var h: Array = nouveaux[i]
+			get_tree().create_timer(i * 4.4).timeout.connect(func(): hud.haut_fait(h[2], h[3], h[6]))
+	sauver()
+
+
 func _process(_delta: float) -> void:
 	if joueur == null:
 		return
+	_verifier_hauts_faits(_delta)
 	_coupe = maxf(0.0, _coupe - _delta)
 	joueur.bloque = dialogue.visible or hud.ouvert() or combat != null or _coupe > 0.0
 	if combat != null:

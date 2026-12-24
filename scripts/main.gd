@@ -308,6 +308,20 @@ func _ready() -> void:
 			await get_tree().process_frame
 		await _capturer(args[args.find("--capture-dialogue") + 1])
 		return
+	if "--capture-hf" in args:
+		# Deux hauts faits d'un coup (la bannière), un titre porté, puis l'onglet « Hauts faits » du journal.
+		var m = _lancer_monde(Apparence.defaut())
+		for i in 10:
+			await get_tree().process_frame
+		m.quetes.merge({"sceaux": 1, "lectures": 1, "region_sablerive": 1, "hf_rite": 1, "hf_repenti": 1, "titre": "le Repenti"})
+		m._appliquer_lien()
+		await get_tree().create_timer(2.6).timeout
+		m.hud.basculer_journal("", m._pages_journal())
+		m.hud._page_journal("Zones" if "--zones" in args else "Hauts faits")
+		await get_tree().create_timer(0.6).timeout
+		print("HF=", m.quetes.keys().filter(func(k): return str(k).begins_with("hf_")), " TITRE=", m.hud.qui.text)
+		await _capturer(args[args.find("--capture-hf") + 1])
+		return
 	if "--capture-journal" in args:
 		var m = _lancer_monde(Apparence.defaut())
 		for i in 10:

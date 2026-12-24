@@ -23,6 +23,7 @@ func _init() -> void:
 	_metiers()
 	_dragons()
 	_signes()
+	_hauts_faits()
 	print("TESTS : %s" % ("tous réussis" if echecs == 0 else "%d échec(s)" % echecs))
 	quit(1 if echecs > 0 else 0)
 
@@ -41,6 +42,20 @@ func _signes() -> void:
 	verifier(Q.signe("bastien", "Bastien", {"bois": 1, "bois_ramasse": 3}) == "?", "« ? » quand le bois est prêt")
 	verifier(Q.signe("hesper", "Hesper", {}) != "!", "Hesper n'offre pas le récit de la Faille avant l'heure")
 	verifier(Q.signe("garance", "Garance", {"faille": 1, "faille_envers_boss": 1}) == "?", "Garance attend le récit des disparus")
+
+
+## Les hauts faits : débloqués une seule fois, la zone complétée quand tout y est fait, les titres.
+func _hauts_faits() -> void:
+	var H = preload("res://scripts/hauts_faits.gd")
+	var e := {"sceaux": 3, "region_hurlante": 1, "lectures": 1}
+	var n: Array = H.verifier(e, {}, 0)
+	verifier(e.has("hf_sceau3") and e.has("hf_sceau1") and not e.has("hf_sceau6"), "sceaux 1 et 3, pas 6")
+	verifier(H.verifier(e, {}, 0).is_empty(), "un haut fait ne se débloque qu'une fois")
+	var z := {"repentir": 2, "bois": 2, "mousses": 2, "poissons": 2, "carte": 2, "lu_carte_exil": 1, "lu_registre_familles": 1, "lu_registre_aveux": 1, "vu_x": 1}
+	H.verifier(z, {"x": {"id": "x", "region": "hurlante"}}, 0)
+	verifier(z.has("hf_zone_hurlante"), "La Hurlante complétée")
+	verifier("Ami des Exilés" in H.titres(z), "le titre de la zone")
+	verifier(not e.has("hf_zone_hurlante"), "zone incomplète sans ses récits")
 
 
 func _dragons() -> void:
