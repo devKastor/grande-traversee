@@ -221,7 +221,7 @@ func preparer(p_ile, titre: String) -> void:
 	# Les onglets du journal : les quêtes, les hauts faits, les zones.
 	var jo := HBoxContainer.new()
 	jo.add_theme_constant_override("separation", 6)
-	for nom in ["Quêtes", "Hauts faits", "Zones", "Lectures", "Routes"]:
+	for nom in ["Quêtes", "Hauts faits", "Zones", "Lectures", "Routes", "Ciel"]:
 		var b := Button.new()
 		b.text = nom
 		b.focus_mode = Control.FOCUS_NONE
@@ -231,6 +231,8 @@ func preparer(p_ile, titre: String) -> void:
 	journal_texte = RichTextLabel.new()
 	journal_texte.meta_clicked.connect(func(m): meta_journal.emit(str(m)))
 	journal_texte.bbcode_enabled = true
+	journal_texte.add_theme_constant_override("table_v_separation", 8)    # l'onglet « Ciel » : de l'air entre les constellations
+	journal_texte.add_theme_constant_override("table_h_separation", 10)
 	journal_texte.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	journal_texte.add_theme_font_size_override("normal_font_size", 17)
 	journal_texte.add_theme_font_size_override("bold_font_size", 18)

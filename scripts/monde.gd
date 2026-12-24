@@ -2002,7 +2002,7 @@ func _fin_dialogue() -> void:
 func _pages_journal() -> Dictionary:
 	return {"Quêtes": Quetes.journal(quetes, _quete_suivie().get("id", "")), "Hauts faits": HautsFaits.page(quetes),
 		"Zones": HautsFaits.page_zones(quetes, fiches_creatures), "Lectures": HautsFaits.page_lectures(quetes, _noms_lectures()),
-		"Routes": _page_routes()}
+		"Routes": _page_routes(), "Ciel": Quetes.page_ciel(quetes)}
 
 
 ## Les sentiers appris auprès des guides : [nom, région, qui l'apprend, ce qu'il relie, clé, valeur, indice].

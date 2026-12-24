@@ -294,6 +294,28 @@ static func constellations(etat: Dictionary) -> String:
 	return "\n[b]Constellations reconnues[/b] (%d/%d)\n%s\n" % [vues.size(), CONSTELLATIONS.size(), ", ".join(vues)]
 
 
+## L'onglet « Ciel » : les dix constellations en petits dessins (ternes tant qu'on ne les a pas reconnues),
+## le compte des éclats d'étoile et des visions de la Matriarche.
+static func page_ciel(etat: Dictionary) -> String:
+	var n := 0
+	for r in CONSTELLATIONS:
+		n += int(etat.get("constellation_" + r, 0))
+	var t := "[b][color=#e8c27a]Le ciel d'Héréga[/color][/b]\n"
+	t += "Éclats d'étoile ramassés : [b]%d[/b]   ·   Matriarche aperçue : [b]%d[/b] fois   ·   Constellations : [b]%d/%d[/b]\n" % [
+		int(etat.get("eclats_etoile", 0)), int(etat.get("matriarche_vue", 0)), n, CONSTELLATIONS.size()]
+	if int(etat.get("lunette", 0)) < 1:
+		t += "[color=#9a8f78]Sans lunette, le ciel n'est qu'une poussière. Soraya, à la capitainerie de Sablerive, en prête une à qui sait guetter les étoiles.[/color]\n"
+	t += "\n[table=2]"
+	for r in CONSTELLATIONS:
+		var vue := int(etat.get("constellation_" + r, 0)) == 1
+		var img := "res://assets/ciel/%s%s.png" % [r, "" if vue else "_inconnue"]
+		var nom: String = CONSTELLATIONS[r][0]
+		var texte: String = ("[b]%s[/b]\n[color=#c9bfa8]%s.[/color]" % [nom.left(1).to_upper() + nom.substr(1), CONSTELLATIONS[r][1].left(1).to_upper() + CONSTELLATIONS[r][1].substr(1)]) if vue \
+			else "[color=#7d745f]Pas encore reconnue. Une nuit dehors, la lunette à l'œil.[/color]"
+		t += "[cell][img=120x80]%s[/img][/cell][cell]%s\n[/cell]" % [img, texte]
+	return t + "[/table]"
+
+
 static func journal(etat: Dictionary, suivie := "") -> String:
 	var en_cours := ""
 	var faites := ""

@@ -693,6 +693,18 @@ func _ready() -> void:
 		m.hud.basculer_journal(m.Quetes.journal(m.quetes))
 		await _capturer(args[args.find("--capture-journal") + 1])
 		return
+	if "--capture-ciel" in args:     # l'onglet « Ciel » du journal, avec quelques constellations reconnues
+		var m = _lancer_monde(Apparence.defaut())
+		for i in 10:
+			await get_tree().process_frame
+		m.quetes.merge({"lunette": 1, "eclats_etoile": 4, "matriarche_vue": 1, "constellation_hurlante": 1,
+			"constellation_sablerive": 1, "constellation_nefra": 1, "constellation_orvent": 1}, true)
+		m.hud.basculer_journal("", m._pages_journal())
+		m.hud._page_journal("Ciel")
+		for i in 5:
+			await get_tree().process_frame
+		await _capturer(args[args.find("--capture-ciel") + 1])
+		return
 	if "--capture-choix" in args:     # une capture, équipe pleine : la garder (--qui : choisir qui part) ou l'envoyer au ranch
 		var m = _lancer_monde(Apparence.defaut())
 		for i in 10:
