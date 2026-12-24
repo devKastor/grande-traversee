@@ -18,6 +18,10 @@ var surcout := 1.0              # 1,5 pour un aventurier marqué : les marchands
 static var rachats: Array = []
 var matieres: Array = []        # des matières à vendre : [clé du sac, nom, prix, icône]
 var ventes: Array = []          # l'équipement à vendre : [pièce, prix]
+var places_vendues: Array = []  # les compartiments dont ce marchand vend des places (ids de Sac.COMPARTIMENTS)
+var potion_en_vente := true
+var onglet := "sac"             # le compartiment affiché
+var _onglets: HBoxContainer
 const Equipement = preload("res://scripts/equipement.gd")
 var _grille: GridContainer
 var _pieces: Label
@@ -62,6 +66,10 @@ func ouvrir(p_etat: Dictionary, p_boutique := false) -> void:
 	_pieces.set_meta("chiffres", true)    # en pixel, 52 se lirait « S2 »
 	_pieces.add_theme_font_size_override("font_size", 20)
 	tete.add_child(_pieces)
+	# Un onglet par compartiment du paquetage : « Herbes 2/3 » (places prises / places ouvertes).
+	_onglets = HBoxContainer.new()
+	_onglets.add_theme_constant_override("separation", 4)
+	col.add_child(_onglets)
 	_grille = GridContainer.new()
 	_grille.columns = 6
 	_grille.add_theme_constant_override("h_separation", 8)
@@ -97,14 +105,38 @@ func _maj() -> void:
 	_pieces.text = " %d" % int(etat.get("pieces", 0))
 	for c in _grille.get_children():
 		c.queue_free()
+	for c in _onglets.get_children():
+		c.queue_free()
+	for comp in Sac.COMPARTIMENTS:
+		var b := Button.new()
+		var id: String = comp[0]
+		b.text = "%s %d/%d" % [comp[1], Sac.utilisees(etat, id), Sac.places(etat, id)]
+		b.icon = Style.icone(comp[2])
+		b.expand_icon = false
+		b.add_theme_font_size_override("font_size", 12)
+		b.add_theme_constant_override("icon_max_width", 16)
+		b.toggle_mode = true
+		b.button_pressed = id == onglet
+		b.focus_mode = Control.FOCUS_NONE
+		b.tooltip_text = "%s : %d place%s sur %d. Places en vente chez %s." % [comp[1], Sac.places(etat, id),
+			"s" if Sac.places(etat, id) > 1 else "", Sac.PLACES_MAX, comp[5]]
+		if Sac.utilisees(etat, id) >= Sac.places(etat, id):
+			b.add_theme_color_override("font_color", Color("e0a070"))    # plein : la couleur prévient
+		b.pressed.connect(func():
+			onglet = id
+			Style.jouer("clic", -8.0)
+			_maj())
+		_onglets.add_child(b)
 	var cases: Array = []
 	for o in Sac.OBJETS:
+		if Sac.compartiment(o[0]) != onglet:
+			continue
 		var q := int(etat.get(o[0], 0))
 		while q > 0:
 			cases.append([o, mini(q, Sac.PAR_PLACE)])
 			q -= Sac.PAR_PLACE
 	# Les rangées ouvertes, plus une rangée verrouillée pour montrer ce qui reste à gagner.
-	var visibles := mini(Sac.PLACES_MAX, (ceili(Sac.places(etat) / 6.0) + 1) * 6)
+	var visibles := mini(Sac.PLACES_MAX, (ceili(Sac.places(etat, onglet) / 6.0) + 1) * 6)
 	var rangees := mini(ceili(visibles / 6.0), 2 if boutique else 4)
 	_defile_sac.custom_minimum_size = Vector2(488, rangees * 80 - 8)    # 472 de grille et la place de la barre de défilement
 	for k in visibles:
@@ -113,7 +145,7 @@ func _maj() -> void:
 		var s := StyleBoxFlat.new()
 		s.set_corner_radius_all(6)
 		s.set_border_width_all(2)
-		var ouverte: bool = k < Sac.places(etat)
+		var ouverte: bool = k < Sac.places(etat, onglet)
 		s.bg_color = Color(0, 0, 0, 0.35) if ouverte else Color(0, 0, 0, 0.6)
 		s.border_color = Color("7a5a32") if ouverte else Color("3a2c1e")
 		case.add_theme_stylebox_override("panel", s)
@@ -170,18 +202,22 @@ func _maj() -> void:
 	if boutique:
 		var pieces := int(etat.get("pieces", 0))
 		var potion := _prix(PRIX_POTION)
-		_achat("Potion de soin — %d pièces" % potion, "potion", pieces >= potion and Sac.peut_ajouter(etat, "potions"),
-			func():
-				etat["pieces"] = pieces - potion
-				etat["potions"] = int(etat.get("potions", 0)) + 1)
-		var prix := _prix(Sac.prix_place(etat))
-		if Sac.places(etat) < Sac.PLACES_MAX:
-			_achat("Une place de plus dans le sac — %d pièces" % prix, "sac", pieces >= prix,
+		if potion_en_vente:
+			_achat("Potion de soin — %d pièces" % potion, "potion", pieces >= potion and Sac.peut_ajouter(etat, "potions"),
 				func():
-					etat["pieces"] = pieces - prix
-					etat["sac_places"] = Sac.places(etat) + 1)
-		else:
-			_achat("Ton sac est aussi grand qu'il peut l'être", "sac", false, func(): pass)
+					etat["pieces"] = pieces - potion
+					etat["potions"] = int(etat.get("potions", 0)) + 1)
+		for id in places_vendues:
+			var comp: Array = Sac.fiche(id)
+			var prix := _prix(Sac.prix_place(etat, id))
+			if Sac.places(etat, id) < Sac.PLACES_MAX:
+				_achat("Une place de plus — %s (%d/%d) — %d pièces" % [comp[1], Sac.places(etat, id), Sac.PLACES_MAX, prix], comp[2], pieces >= prix,
+					func():
+						etat["pieces"] = pieces - prix
+						Sac.agrandir(etat, id)
+						onglet = id)
+			else:
+				_achat("%s : aussi grand qu'il peut l'être" % comp[1], comp[2], false, func(): pass)
 		for mt in matieres:
 			var cle: String = mt[0]
 			var prix_mt := _prix(int(mt[2]))

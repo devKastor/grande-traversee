@@ -34,6 +34,7 @@ Cassien: Voici ton stylet runique. Tu es apprenti enchanteur. Il te faudra de l'
 
 ~ enchanteur
 Cassien: La table runique est à toi quand tu veux. Une encre et un éclat pour la première rune, deux pour la deuxième, trois pour la dernière.
+- Il me faut plus de place pour mes arcanes. => places
 - Ouvrir la table runique. => table
 - Pourquoi trois runes, pas plus ? => trois
 - À plus tard. => FIN
@@ -45,3 +46,9 @@ set atelier = 3
 ~ trois
 Cassien: Une quatrième rune ferait chanter la pièce trop fort. Elle finirait par se fendre. J'en ai cassé, des épées, avant de l'admettre.
 => enchanteur
+
+~ places
+Cassien: Les éclats du Fil se parlent entre eux quand on les serre trop. Il leur faut des alvéoles de plomb, une par place.
+Cassien: Je les grave moi-même. Plus tu en as, plus elles doivent être fines : ça se paie.
+set boutique_places = 6
+=> FIN

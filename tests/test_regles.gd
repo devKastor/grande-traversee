@@ -114,15 +114,27 @@ func _rune_bodrik() -> void:
 
 func _places_sac() -> void:
 	var S = load("res://scripts/sac.gd")
-	verifier(S.prix_place({}) == 30, "la 7e place du sac coûte 30 pièces")
+	verifier(S.prix_place({}, "sac") == 30, "la première place achetée d'un compartiment coûte 30 pièces")
 	var avant := 0
 	var croit := true
-	for n in range(S.PLACES_DEPART, S.PLACES_MAX):
-		var p: int = S.prix_place({"sac_places": n})
+	for n in range(S.fiche("sac")[3], S.PLACES_MAX):
+		var p: int = S.prix_place({"places_sac": n}, "sac")
 		croit = croit and p > avant
 		avant = p
 	verifier(croit, "le prix des places monte à chaque place")
-	verifier(avant > 500 and avant < 1000, "la dernière place coûte cher sans être hors d'atteinte (%d)" % avant)
+	verifier(avant > 100 and avant < 400, "la dernière place du sac coûte cher sans être hors d'atteinte (%d)" % avant)
+	# Chaque objet se range dans un compartiment qui existe.
+	var ids: Array = S.COMPARTIMENTS.map(func(c): return c[0])
+	var sans: Array = S.OBJETS.filter(func(o): return not S.compartiment(o[0]) in ids)
+	verifier(sans.is_empty(), "chaque objet a son compartiment %s" % [sans])
+	# Un compartiment plein n'empêche pas d'en remplir un autre.
+	var e := {"places_herbes": 1, "sac_trefle": 5}
+	verifier(not S.peut_ajouter(e, "sac_lotus") and S.peut_ajouter(e, "sac_fer"), "les herbes pleines n'empêchent pas de piocher")
+	# Une vieille partie : les places achetées vont au sac, et rien ne déborde.
+	var v := {"sac_places": 10, "sac_trefle": 22, "sac_fer": 3}
+	S.migrer(v)
+	verifier(not v.has("sac_places") and int(v["places_sac"]) == 8, "les 4 places achetées passent au sac (%s)" % v.get("places_sac"))
+	verifier(S.places(v, "herbes") >= 5, "22 trèfles gardent leurs 5 places d'herbes")
 
 
 func _repos() -> void:

@@ -48,6 +48,7 @@ Dagna: Les éclats d'arcanium, ceux qui brillent violet, c'est pour plus tard : 
 ~ mine_fini
 [si coquilles == 1] => coquilles_attente
 Dagna: Encore toi ! Tu as de la poussière rouge jusqu'aux oreilles, {nom}.
+- Il me faut plus de place pour mon minerai. => places
 - Parle-moi de l'arcanium. => arcanium
 [si !coquilles] - Tu trouves des choses étranges, dans la roche ? => coquilles
 - Ces ruines, dans les dunes ? => ruines
@@ -120,4 +121,10 @@ set coquilles = 2
 Dagna: Cinq ! Regarde comme ils brillent, une fois frottés. Comme s'ils avaient encore de l'eau dedans.
 Dagna: Les anciens de Khazdur disent que la roche se souvient de tout ce qui l'a touchée. Ici, elle se souvient de la mer.
 Dagna: Je te les enfile sur un lacet. Porte-les : un mineur ne se perd jamais tant qu'il entend la mer.
+=> FIN
+
+~ places
+Dagna: Le minerai dans le même sac que le pain ? Tu vas manger du fer. Il te faut une besace de mineur, en cuir doublé.
+Dagna: Une poche de plus à la fois. Le cuir doublé, ça ne se donne pas.
+set boutique_places = 4
 => FIN

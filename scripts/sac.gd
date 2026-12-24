@@ -1,10 +1,32 @@
 extends RefCounted
-## Le sac : des places limitées, 5 objets par place. Les quantités vivent dans l'état des quêtes
-## (sauvegardé) : « potions », « sac_branche », « sac_mousse ». On achète des places à la Halle.
+## Le paquetage : plusieurs compartiments (le sac, les herbes, les soins, le minerai…), chacun ses places,
+## 5 objets par place. Les quantités vivent dans l'état des quêtes (sauvegardé) : « potions », « sac_branche ».
+## Le marchand du village vend les places du sac et des matériaux ; chaque maître de métier, celles de son compartiment.
 
 const PAR_PLACE := 5
-const PLACES_DEPART := 6
-const PLACES_MAX := 36    # six rangées ; le prix grimpe vite (prix_place) pour garder un défi
+const PLACES_MAX := 12    # par compartiment : deux rangées ; le prix grimpe (prix_place) pour garder un défi
+## [id, nom, icône, places de départ, métier qui en vend les places ("" : le marchand du village), qui les vend]
+const COMPARTIMENTS := [
+	["sac", "Sac", "sac", 4, "", "le marchand du village"],
+	["herbes", "Herbes", "trefle", 3, "herbo", "Nadia, l'herboriste"],
+	["soins", "Soins", "potion", 2, "alchimie", "Ilyas, l'alchimiste"],
+	["minerai", "Minerai", "fer", 3, "minage", "Dagna, la mineuse"],
+	["forge", "Forge", "lingot_fer", 2, "forge", "Kadir, le forgeron"],
+	["arcanes", "Arcanes", "eclat_fil", 2, "enchant", "Cassien, l'enchanteur"],
+	["materiaux", "Matériaux", "branche", 3, "", "le marchand du village"],
+]
+## Où se range chaque objet ; ce qui n'est pas listé va dans le sac (objets de quête, curiosités).
+const RANGEMENT := {
+	"potions": "soins", "sac_the": "soins", "sac_onguent": "soins",
+	"sac_mousse": "herbes", "sac_palme": "herbes", "sac_racine": "herbes", "sac_armoise": "herbes", "sac_pollen": "herbes",
+	"sac_trefle": "herbes", "sac_lotus": "herbes", "sac_sauge": "herbes", "sac_fougere_argent": "herbes", "sac_lunaire": "herbes",
+	"sac_veilleuse": "herbes", "sac_fleur_azur": "herbes", "sac_lichen_givre": "herbes", "sac_algue_greve": "herbes",
+	"sac_cuivre": "minerai", "sac_fer": "minerai", "sac_arcanium": "minerai", "sac_obsidienne": "minerai",
+	"sac_argent_roche": "minerai", "sac_pierre_givre": "minerai", "sac_sel": "minerai",
+	"sac_fiole": "forge", "sac_lingot_cuivre": "forge", "sac_lingot_fer": "forge", "sac_lingot_arcanium": "forge", "sac_lingot_argent": "forge",
+	"sac_eclat_fil": "arcanes", "sac_encre_runique": "arcanes", "sac_eclat_envers": "arcanes",
+	"sac_branche": "materiaux", "sac_argile": "materiaux", "sac_laine": "materiaux", "sac_indigo": "materiaux",
+}
 ## [clé dans l'état, nom, icône]
 const OBJETS := [["potions", "Potion de soin", "potion"], ["sac_branche", "Branche de lande", "branche"],
 	["sac_mousse", "Mousse lumineuse", "mousse"], ["sac_palme", "Palme d'aube", "palme"],
@@ -84,28 +106,58 @@ static func valeur(cle: String) -> int:
 	return 2
 
 
-static func places(etat: Dictionary) -> int:
-	return int(etat.get("sac_places", PLACES_DEPART))
+static func compartiment(cle: String) -> String:
+	return RANGEMENT.get(cle, "sac")
 
 
-static func utilisees(etat: Dictionary) -> int:
+static func fiche(comp: String) -> Array:
+	for c in COMPARTIMENTS:
+		if c[0] == comp:
+			return c
+	return COMPARTIMENTS[0]
+
+
+static func places(etat: Dictionary, comp := "sac") -> int:
+	return int(etat.get("places_" + comp, fiche(comp)[3]))
+
+
+static func utilisees(etat: Dictionary, comp := "sac") -> int:
 	var n := 0
 	for o in OBJETS:
-		n += ceili(int(etat.get(o[0], 0)) / float(PAR_PLACE))
+		if compartiment(o[0]) == comp:
+			n += ceili(int(etat.get(o[0], 0)) / float(PAR_PLACE))
 	return n
 
 
-## Vrai si on peut ajouter un objet de cette sorte sans dépasser les places.
+## Vrai si on peut ajouter un objet de cette sorte sans dépasser les places de son compartiment.
 static func peut_ajouter(etat: Dictionary, cle: String) -> bool:
 	var q := int(etat.get(cle, 0))
 	if q % PAR_PLACE != 0:
 		return true
-	return utilisees(etat) < places(etat)
+	var comp := compartiment(cle)
+	return utilisees(etat, comp) < places(etat, comp)
 
 
-## Chaque place coûte un peu plus que la précédente, sans s'emballer : 30 pièces la 7e,
-## environ 180 la 17e, 430 la 27e, 740 la 36e (l'exponentiel montait à 9 500 : trop, selon l'auteur).
-static func prix_place(etat: Dictionary) -> int:
-	var n := places(etat) - PLACES_DEPART
+## Chaque place coûte un peu plus que la précédente du même compartiment : 30 pièces la première
+## achetée, puis 45, 60… (l'exponentiel montait à 9 500 : trop, selon l'auteur).
+static func prix_place(etat: Dictionary, comp := "sac") -> int:
+	var n := places(etat, comp) - int(fiche(comp)[3])
 	var p := 30.0 + 10.0 * n + 0.5 * n * n
 	return int(round(p / 5.0)) * 5
+
+
+## Ajoute des places à un compartiment, sans dépasser le maximum.
+static func agrandir(etat: Dictionary, comp: String, n := 1) -> void:
+	etat["places_" + comp] = mini(places(etat, comp) + n, PLACES_MAX)
+
+
+## Une partie d'avant les compartiments : les places achetées vont au sac, et aucun compartiment
+## n'a moins de places que ce qu'il contient déjà (rien ne se perd au passage).
+static func migrer(etat: Dictionary) -> void:
+	if not etat.has("sac_places"):
+		return
+	var achetees := maxi(0, int(etat["sac_places"]) - 6)
+	etat.erase("sac_places")
+	etat["places_sac"] = mini(int(fiche("sac")[3]) + achetees, PLACES_MAX)
+	for c in COMPARTIMENTS:
+		etat["places_" + c[0]] = maxi(places(etat, c[0]), utilisees(etat, c[0]))

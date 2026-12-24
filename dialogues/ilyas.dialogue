@@ -63,9 +63,16 @@ Ilyas: Une fiole, une plante, de la patience. L'armoise soigne ; la palme d'aube
 
 ~ distiller
 Ilyas: L'alambic chante. Tu viens distiller ?
+- Il me faut plus de place pour mes soins. => places
 - Oui. => ouvrir
 - Pas maintenant. => FIN
 
 ~ ouvrir
 set atelier = 2
+=> FIN
+
+~ places
+Ilyas: Des fioles qui s'entrechoquent dans un sac, ce sont des fioles qui se brisent. Il te faut un étui à soins.
+Ilyas: Je les garnis de paille de palme, case par case. Combien de cases ?
+set boutique_places = 3
 => FIN

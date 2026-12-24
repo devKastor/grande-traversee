@@ -121,6 +121,7 @@ const REPOUSSE := 120.0
 func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	donnees = d.duplicate()
 	quetes = partie.get("quetes", {})
+	Sac.migrer(quetes)    # une partie d'avant les compartiments du paquetage
 	Regles.eveil_dragons = int(quetes.get("sceaux", 0))
 	_maj_marque()
 	equipe = partie.get("equipe", [])
@@ -902,12 +903,13 @@ func _repeupler(fiche: Dictionary, gite: Vector2) -> void:
 	sauvages.append(c)
 
 
-func _ouvrir_sac(boutique: bool, colporteur := false, epices := false) -> void:
+func _ouvrir_sac(boutique: bool, colporteur := false, epices := false, places_metier := "") -> void:
 	var p = PanneauSac.new()
 	combat = p
 	add_child(p)
 	p.aventurier = aventurier_etat
 	p.ventes = preload("res://scripts/equipement.gd").SOUK if region == "sablerive" else [["dague", 25]]
+	p.places_vendues = ["sac", "materiaux"]    # le marchand du village ; les maîtres de métier vendent le reste
 	if region == "sablerive":
 		p.nom_boutique = "Le souk de Saïna"
 	elif region == "nefra":
@@ -922,10 +924,20 @@ func _ouvrir_sac(boutique: bool, colporteur := false, epices := false) -> void:
 		p.ventes = [["sandales", 28], ["turban", 42]]
 		p.matieres = [["sac_sel", "Fleur de sel", 8, "sel"], ["sac_argile", "Argile de l'oued", 5, "argile"], ["sac_fer", "Minerai de fer", 14, "fer"], ["sac_indigo", "Pain d'indigo de Néfra", 18, "indigo"]]
 		p.nom_boutique = "Les bosses de Fadil"
+		p.places_vendues = []
 	if epices:    # le comptoir de Mansour, rouvert grâce aux jarres retrouvées
 		p.ventes = []
 		p.matieres = [["sac_armoise", "Armoise des dunes", 6, "armoise"], ["sac_sel", "Fleur de sel", 7, "sel"], ["sac_the", "Thé du désert", 20, "the"]]
 		p.nom_boutique = "Le comptoir d'épices de Mansour"
+		p.places_vendues = []
+	if places_metier != "":    # un maître de métier : seulement les places de son compartiment
+		var comp: Array = Sac.fiche(places_metier)
+		p.ventes = []
+		p.matieres = []
+		p.potion_en_vente = false
+		p.places_vendues = [places_metier]
+		p.onglet = places_metier
+		p.nom_boutique = "%s — %s" % [comp[1], str(comp[5])]
 	if marque() and region != "hurlante":
 		p.surcout = 1.5    # la marque de la Brèche : les marchands haussent leurs prix ; les Exilés, eux, restent neutres
 	p.bu.connect(_boire)
@@ -1646,7 +1658,7 @@ func _fin_dialogue() -> void:
 	# Les quatre relais vus : les relayeurs confient un sac de messager (deux places de plus).
 	if region == "orvent" and not quetes.has("sac_messager") and RELAIS.all(func(r): return quetes.has("relais_" + r)):
 		quetes["sac_messager"] = 1
-		quetes["sac_places"] = mini(Sac.places(quetes) + 2, Sac.PLACES_MAX)
+		Sac.agrandir(quetes, "sac", 2)
 		hud.dire("Les relayeurs te confient un sac de messager, cousu de cuir de course : deux places de plus dans ton sac.", "sac")
 		Style.jouer("quete", -4.0)
 		sauver()
@@ -1750,6 +1762,11 @@ func _fin_dialogue() -> void:
 		var genre := int(quetes["boutique"])
 		quetes["boutique"] = 0
 		_ouvrir_sac(true, genre == 2, genre == 3)
+	if int(quetes.get("boutique_places", 0)) >= 1:    # « Une place de plus » chez un maître de métier (rang du compartiment, à partir de 1)
+		var k := int(quetes["boutique_places"]) - 1
+		quetes["boutique_places"] = 0
+		if k < Sac.COMPARTIMENTS.size():
+			_ouvrir_sac(true, false, false, Sac.COMPARTIMENTS[k][0])
 	if int(quetes.get("vol", 0)) == 1:
 		quetes["vol"] = 0
 		quetes["marque_jusqu"] = Time.get_unix_time_from_system() + MARQUE_DUREE

@@ -29,6 +29,7 @@ Kadir: Deux fers, un lingot. Et avec l'obsidienne du volcan de ton île et un pe
 
 ~ forger
 Kadir: Le feu est chaud. Tu forges ?
+- Il me faut plus de place pour mes lingots. => places
 - Au travail. => ouvrir
 - Pas maintenant. => FIN
 
@@ -39,4 +40,9 @@ set atelier = 1
 ~ espoir
 Kadir: Oumar m'a dit que tu lui avais rapporté l'argile. Les briques sèchent !
 Kadir: Bientôt, mon feu reprendra. Et je n'oublie jamais ceux qui m'ont aidé, {nom}.
+=> FIN
+
+~ places
+Kadir: Des lingots qui roulent au fond d'un sac, ça déchire la toile. Je te forge des crochets et une sangle : chaque lingot à sa place.
+set boutique_places = 5
 => FIN

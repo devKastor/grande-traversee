@@ -191,7 +191,7 @@ func _ready() -> void:
 			m._fin_dialogue()
 			await get_tree().create_timer(0.5).timeout
 			if "--relais" in args:
-				print("SAC_PLACES=", m.quetes.get("sac_places"), " MESSAGER=", m.quetes.get("sac_messager"), " TRACES=", m.ile.traces.size())
+				print("SAC_PLACES=", m.quetes.get("places_sac"), " MESSAGER=", m.quetes.get("sac_messager"), " TRACES=", m.ile.traces.size())
 				m.hud.basculer_plan()
 				await get_tree().create_timer(0.5).timeout
 		if "--traces" in args:     # la route du sel et les sentiers de Korrun appris : le plan de la région
@@ -726,7 +726,7 @@ func _ready() -> void:
 			await get_tree().process_frame
 		m.quetes.merge({"potions": 3, "sac_branche": 7, "sac_mousse": 2, "pieces": 52})
 		if "--grand-sac" in args:     # 30 places ouvertes : la grille et le prix de la suivante
-			m.quetes.merge({"sac_places": 30, "pieces": 9999}, true)
+			m.quetes.merge({"places_sac": 11, "places_herbes": 7, "pieces": 9999}, true)
 		if "--vendre" in args:     # une dague et des bottes au paquetage, une branche vendue d'un clic
 			m.aventurier_etat["equipements"] = ["dague", "bottes"]
 			m.quetes["sac_epices"] = 1
@@ -738,8 +738,18 @@ func _ready() -> void:
 			m.quetes["pieces"] = 80
 		if "--vol" in args:     # un aventurier marqué : les prix montent
 			m.quetes["marque_jusqu"] = Time.get_unix_time_from_system() + 600
-		m._ouvrir_sac("--boutique" in args, "--colporteur" in args)
+		if "--ranger" in args:     # un peu de tout : chaque objet dans son compartiment
+			m.quetes.merge({"sac_trefle": 7, "sac_armoise": 3, "sac_fer": 4, "sac_ecaille": 1, "sac_lingot_fer": 2, "sac_the": 2}, true)
+		if "--places" in args:     # la boutique d'un maître de métier : les places de son compartiment
+			m.quetes["pieces"] = 200
+			m._ouvrir_sac(true, false, false, args[args.find("--places") + 1])
+		else:
+			m._ouvrir_sac("--boutique" in args, "--colporteur" in args)
 		await get_tree().create_timer(1.0).timeout
+		if "--onglet" in args:
+			m.combat.onglet = args[args.find("--onglet") + 1]
+			m.combat._maj()
+			await get_tree().create_timer(0.3).timeout
 		if "--vendre" in args:
 			m.combat._vendre("sac_branche", 2, 5)
 			m.combat._vendre("potions", 5, 1)

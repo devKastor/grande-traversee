@@ -76,6 +76,7 @@ Nadia: Continue : à force de cueillir, tu deviendras compagnon, puis maître. E
 
 ~ herbo_fini
 Nadia: Tu sens la sauge et le sel, {nom}. C'est bon signe.
+- Il me faut plus de place pour mes herbes. => places
 - Comment devenir maître ? => maitre
 - Au revoir. => FIN
 
@@ -119,3 +120,8 @@ Nadia: Deux pincées de pollen, une botte d'armoise, broyées à l'alambic. Ilya
 Nadia: Celui-ci, je l'ai fait pour toi. Sur les paupières, à la nuit tombée. Et la palmeraie, la nuit… elle est à toi aussi, maintenant.
 => FIN
 
+~ places
+Nadia: Tes herbes s'écrasent dans ton sac ? Une herbe froissée perd la moitié de sa vertu.
+Nadia: Je couds des sachets de lin, un par place. Chaque nouveau sachet me coûte un peu plus de fil que le précédent.
+set boutique_places = 2
+=> FIN
