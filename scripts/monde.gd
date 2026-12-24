@@ -973,6 +973,12 @@ func _cible(q: Dictionary) -> Vector2:
 			for o in objets:
 				if is_instance_valid(o) and o.compteur == compteur and joueur.position.distance_to(o.position) < joueur.position.distance_to(meilleur):
 					meilleur = o.position
+		"coquilles" when region == "sablerive":    # les coquillages dorment dans le fer : au filon prêt le plus proche
+			for r in recoltes:
+				if r.def[0] == "fer" and r.pret() and joueur.position.distance_to(r.position) < joueur.position.distance_to(meilleur):
+					meilleur = r.position
+			if meilleur == Vector2.INF and ile.lieux.has("dents_rouges"):
+				meilleur = ile.lieu("dents_rouges", 0, 3)
 		"puits_sec" when region == "sablerive":
 			for p in _pierres_puits:
 				if joueur.position.distance_to(p[0].position) < joueur.position.distance_to(meilleur):
@@ -1578,6 +1584,9 @@ func _fin_dialogue() -> void:
 		_ouvrir_atelier(quel)
 	if int(quetes.get("forge", 0)) == 2 and int(_avant_dialogue.get("forge", 0)) == 1:
 		_batir_forge()
+	if int(quetes.get("coquilles", 0)) == 2 and int(_avant_dialogue.get("coquilles", 0)) == 1:
+		Equipement.ajouter(aventurier_etat, "collier_coquilles")
+		hud.dire("Dagna t'offre un Collier de coquilles (I : équipement).", "quete")
 	if int(quetes.get("fadil_conte", 0)) == 1:    # Fadil commence son histoire : on l'écoute comme on lit
 		quetes["fadil_conte"] = 2
 		_lire.call_deferred([0, 0, "conte_fadil", "Le conte du sel"])
@@ -2757,6 +2766,12 @@ func _recolter(r) -> void:
 	var compte := "plantes_cueillies" if metier == "herbo" else "filons_pioches"
 	quetes[compte] = int(quetes.get(compte, 0)) + 1
 	hud.dire("%s × %d" % [r.def[1], n], r.def[0])
+	# La mer du conte de Fadil : le fer des Dents Rouges garde parfois un coquillage, que Dagna collectionne.
+	if r.def[0] == "fer" and region == "sablerive" and int(quetes.get("coquilles", 0)) == 1 \
+			and int(quetes.get("coquillages", 0)) < 5 and randf() < 0.35:
+		quetes["coquillages"] = int(quetes.get("coquillages", 0)) + 1
+		hud.dire("Dans le fer, un coquillage fossile, roulé comme une oreille (%d/5)." % quetes["coquillages"], "journal")
+		Style.jouer("quete", -8.0)
 	if r.def[0] == "eclat_envers":
 		_brulure_envers()
 	var nouveau := Metiers.pratiquer(quetes, metier)

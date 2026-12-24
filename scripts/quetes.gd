@@ -111,6 +111,8 @@ const QUETES := [
 		"but": "Porter au Conclave le récit de la Faille : Hesper et les Gardiens attendent au dais.", "compte": "conseil_tenu", "sur": 1},
 	{"id": "bastion", "titre": "Le Bastion des Marches", "qui": "Merrick", "region": "marches", "cap": "camp",
 		"but": "Rapporter à Merrick 8 branches de vrai bois (pas les troncs gris d'ici) et 4 fers, pour fermer la palissade.", "compte": "sac_branche", "sur": 8, "aussi": [["sac_fer", 4, "fers"]], "nom_compte": "branches"},
+	{"id": "coquilles", "titre": "La mer dans le fer", "qui": "Dagna", "region": "sablerive",
+		"but": "Piocher le fer des Dents Rouges : il y dort parfois un coquillage fossile. En rapporter cinq à Dagna.", "compte": "coquillages", "sur": 5},
 	{"id": "puits_sec", "titre": "Le puits des Dents Rouges", "qui": "Hamid", "region": "sablerive", "cap": "puits_sec",
 		"but": "Dégager les trois éboulis autour du vieux puits des mineurs, au sud des Dents Rouges, puis voir ce qui l'a tari.",
 		"compte": "pierres_degagees", "sur": 3, "nom_compte": "éboulis", "aussi": [["puits_bete", 1, "le fond"]]},

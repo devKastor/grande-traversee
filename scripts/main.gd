@@ -412,6 +412,12 @@ func _ready() -> void:
 				await get_tree().create_timer(0.5).timeout
 				print("BETE=", m.quetes.get("puits_bete"), " LIBRE=", m._bete_puits == null, " SAUVAGES_PUITS=", m.sauvages.filter(func(c): return c.fiche["id"] == "scorbrase_defaite").size())
 			print("PUITS=", m.quetes.get("pierres_degagees"), " COMBAT=", m.combat != null, " PV=", m.equipe[0].get("pv"))
+		if "--etat" in args:     # fixer des clés de quête avant le reste : --etat cle=3,autre=1
+			for i in 10:
+				await get_tree().process_frame
+			for kv in args[args.find("--etat") + 1].split(","):
+				var p: PackedStringArray = kv.split("=")
+				m.quetes[p[0]] = int(p[1])
 		if "--pas" in args:     # la route du sel apprise : l'aventurier va du souk au puits, case par case
 			for i in 10:
 				await get_tree().process_frame
