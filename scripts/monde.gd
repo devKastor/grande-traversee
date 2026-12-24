@@ -3721,8 +3721,12 @@ func _souk_de_nuit(oui: bool) -> void:
 	if oui and region == "nefra":
 		_nuit_oasis()
 		return
+	if not oui:
+		_fin_veillee_sans_retour()
 	if oui and region in ["orvent", "khazdur", "elenwe", "azurea", "nordhal", "septmers", "marches"]:
 		_nuit_illgarde()
+		if region == "orvent":
+			_veillee_sans_retour()
 		if region == "septmers" and ile.lieux.has("greves"):
 			_maree_basse()
 		return
@@ -4517,6 +4521,50 @@ func _allumer_jumelle() -> void:
 	var n := int(quetes["lanternes_allumees"])
 	hud.dire("La lanterne jumelle s'allume. %s" % ("Trois étoiles basses : Loïg doit le savoir." if n >= 3 else "%d sur 3." % n), "quete")
 	sauver()
+
+
+# ------------------------------------------------------------------ La veillée de la Sans-Retour (Orvent)
+
+## Une nuit sur trois, une fois la lanterne jumelle allumée à la borne des bergers : le clan veille en cercle
+## autour de la borne (Aëla, Korrun, Ysmé, Tavi), un petit feu, des poignées d'herbe déposées.
+const VEILLEURS_SR := ["aela", "korrun", "ysme", "tavi"]
+
+
+func _veillee_sans_retour() -> void:
+	if _borne_cogue == null or not quetes.has("jumelle_orvent"):
+		return
+	if int(float(quetes.get("temps_jeu", 0.0)) / (JOUR_SECONDES + NUIT_SECONDES)) % 3 != 0 and not quetes.has("veillee_sr_forcee"):
+		return
+	quetes["veillee_sr"] = 1
+	var c: Vector2 = _borne_cogue.position + Vector2(0, 44)
+	var veilleurs: Array = habitants.filter(func(h): return h.donnees["id"] in VEILLEURS_SR)
+	for k in veilleurs.size():
+		var h = veilleurs[k]
+		h.set_meta("maison_jour", h.maison)
+		# un demi-cercle ouvert vers la borne : de la droite à la gauche, en passant par le bas
+		h.position = c + Vector2.from_angle(k * PI / maxf(1, veilleurs.size() - 1)) * Vector2(120, 64)
+		h.maison = h.position
+	for k in 5:    # les poignées d'herbe au pied de la borne
+		var s := _sprite_tuile("orvent_herbe")
+		s.scale = Vector2(0.5, 0.5)
+		s.position = _borne_cogue.position + Vector2(-16 + k * 8, 6 + (k % 2) * 3)
+		entites.add_child(s)
+		_souk_nuit.append(s)
+	var feu := _sprite_tuile("orvent_foyer")
+	feu.scale = Vector2(0.7, 0.7)
+	feu.position = c
+	entites.add_child(feu)
+	_souk_nuit.append(feu)
+	_lumiere_nuit(feu.position + Vector2(0, -6), Color(1.0, 0.62, 0.3), 0.9)
+
+
+func _fin_veillee_sans_retour() -> void:
+	quetes.erase("veillee_sr")
+	for h in habitants:
+		if h.has_meta("maison_jour"):
+			h.maison = h.get_meta("maison_jour")
+			h.position = h.maison
+			h.remove_meta("maison_jour")
 
 
 # ------------------------------------------------------------------ Le souffle des phares

@@ -353,7 +353,7 @@ func _ready() -> void:
 				m._vent_de_khamsin(0.016)
 			print("KHAMSIN ecailles=", m._ecailles_vent.size())
 		if "--borne-cogue" in args:     # la borne des bergers d'Orvent, le héros tout près
-			m.joueur.position = m._borne_cogue.position + Vector2(-60, 20)
+			m.joueur.position = m._borne_cogue.position + Vector2(-60 if "--souk-nuit" not in args else -170, 20)
 			print("BORNE ", m._borne_cogue.position, " ", m._borne_cogue.get_parent().name, " ", m._borne_cogue.visible, " ", m.joueur.position)
 		if "--pousse" in args:     # la graine des Exilés plantée au pied de l'Aïeul (--grand : le jeune arbre)
 			m.quetes["graines_plantees"] = 1

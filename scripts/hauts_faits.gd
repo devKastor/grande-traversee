@@ -60,6 +60,7 @@ const LISTE := [
 	["vent_d_ouest", "equipement/plume_relayeuse", "Plus vite que le vent d'ouest", "Battre Yselle à la course sur la grève de Sablerive.", "course_greve_gagnee", 1, "Vent d'ouest"],
 	["quatre_cogues", "journal", "Les quatre cogues", "Lire l'histoire des quatre cogues des Exilés, et l'entendre finir chez Maëlle.", "cogues_recit", 1, ""],
 	["souffles", "journal", "Lecteur de souffles", "Reconnaître le souffle des trois flammes de port.", "souffles", 3, ""],
+	["sans_retour", "journal", "Veilleur de la Sans-Retour", "Déposer une poignée d'herbe à la borne des bergers, une nuit de veillée du clan.", "herbe_sans_retour", 1, ""],
 	["noctambule", "lune", "Noctambule", "Apprivoiser toutes les créatures qui ne sortent que la nuit.", "noctambule", 1, "le Noctambule"],
 	["temoin_paria", "ecaille", "Témoin du paria", "Voir passer trois fois l'ombre de Khamsin.", "ombres_khamsin", 3, "Témoin du paria"],
 	["pied_caravanier", "equipement/sandales", "Pied de caravanier", "Faire 2 000 pas sur des sentiers appris.", "pas_sentiers", 2000, "Pied de caravanier"],

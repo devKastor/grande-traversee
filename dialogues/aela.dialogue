@@ -1,5 +1,6 @@
 # Aëla, cheffe du clan des Vents : l'accueil des Steppes, la Grande Chasse, la Brèche dans l'herbe.
 ~ debut
+[si veillee_sr == 1] => veillee
 [si lisiere == 1] => feuille
 Aëla: Un marcheur à deux jambes, chez nous. Elkan dit que tu as chassé pour le clan.
 - Qui êtes-vous ? => clan
@@ -69,5 +70,23 @@ set souvenirs_exil += 1
 
 ~ exiles_deja
 Aëla: Les bergers des Monts... Le vent a dû les porter loin. Dis-leur que le clan des Vents se souvient.
+=> FIN
+
+~ veillee
+[si herbe_sans_retour == 1] => veillee_deja
+Aëla: Chut. Une nuit sur trois, depuis que la lanterne brûle, le clan veille ici pour la Sans-Retour. On ne parle pas fort, devant une borne.
+Aëla: Ceux de la troisième cogue étaient les plus têtus. Ils ont refusé de rester trois fois. À la troisième, ma grand-mère leur a demandé ce qu'ils laissaient derrière eux. Ils ont répondu : « Une corne de berger. Gardez-la, nous n'aurons plus de bêtes. »
+Aëla: La corne est sous la tente du conseil. On la souffle une fois, à la fin de chaque veillée, vers la mer. Personne ne sait si quelqu'un l'entend.
+- Déposer une poignée d'herbe au pied de la borne. => herbe
+- Je vous laisse veiller. => FIN
+
+~ herbe
+Aëla: Doucement. Comme ça. L'herbe des Steppes, sur une pierre des bergers des Monts : ils auraient aimé.
+Aëla: Reste jusqu'à la corne, si tu veux. Le clan ne t'en voudra pas de te taire avec lui.
+set herbe_sans_retour = 1
+=> FIN
+
+~ veillee_deja
+Aëla: Ton herbe est encore là, tu vois ? Le vent ne la prend pas. Il sait à qui elle est.
 => FIN
 
