@@ -3269,5 +3269,40 @@
   "capturable": false,
   "defaite": true,
   "perdu": "son nom"
+ },
+ {
+  "id": "chantesable",
+  "nom": "Chantesable",
+  "famille": "Reptiles",
+  "element": "air",
+  "image": "chantesable_ia",
+  "cadre": [
+   40,
+   40
+  ],
+  "echelle": 1.1,
+  "teinte": [
+   0.0,
+   1.0,
+   1.0
+  ],
+  "lueur": "78e6dc",
+  "zone": "DUNES",
+  "sols": [
+   "SABLE"
+  ],
+  "niveaux": [
+   10,
+   12
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 40,
+   "attaque": 10,
+   "defense": 8,
+   "vitesse": 14
+  },
+  "texte": "Il dort sous les crêtes, les tuyaux de son dos au ras du sable. Quand le grand vent souffle, il les dresse, et toute la dune se met à gronder. Les caravaniers disent que le sable se souvient ; c'est peut-être lui qui se souvient pour le sable.",
+  "region": "sablerive"
  }
 ]

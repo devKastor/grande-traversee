@@ -454,5 +454,28 @@
    "style": "legere",
    "fantaisie": ""
   }
+ },
+ {
+  "id": "anwar",
+  "nom": "Anwar",
+  "role": "vieux caravanier",
+  "lieu": [
+   "souk",
+   -25,
+   -15
+  ],
+  "rayon": 0,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barde",
+   "peau": "brown",
+   "coiffure": "ch_rase",
+   "cheveux": "white",
+   "yeux": "gray",
+   "barbe": "barbe_hiver",
+   "tenue": "brown",
+   "style": "legere",
+   "fantaisie": ""
+  }
  }
 ]

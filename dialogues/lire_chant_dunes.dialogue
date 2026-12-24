@@ -1,0 +1,9 @@
+# Le chant des dunes : sur la troisième crête, par grand vent, dans les dunes du nord de Sablerive.
+~ debut
+Le chant des dunes: Le grondement monte de partout à la fois. Tes dents vibrent. Le roseau d'Anwar tremble comme une corde.
+Le chant des dunes: Puis, sous tes pieds, une seconde voix, plus aiguë. Elle ne suit pas le vent : elle lui répond.
+Le chant des dunes: Le sable se soulève en sillon. Une rangée de tuyaux creux perce la surface, dressés comme des roseaux, et chacun siffle sa note.
+Le chant des dunes: Le vieil air des caravanes, peut-être. Ou bien celui qu'un dragon chantait ici, avant qu'on cesse de l'écouter.
+[si empreintes == 2] Le chant des dunes: Le rythme est le même que celui de l'écaille dans ton sac : un battement d'ailes, très lent, qui s'éloigne vers le nord-est.
+Le chant des dunes: La bête lève la tête vers toi. Elle n'a pas peur. Elle chante, c'est tout.
+=> FIN

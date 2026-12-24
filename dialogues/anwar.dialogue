@@ -1,0 +1,52 @@
+# Anwar, vieux caravanier : il ne marche plus la route du sel, mais il écoute encore les dunes.
+~ debut
+[si chant_dunes == 2] => apres
+[si chant_dunes == 1] => attente
+Anwar: Assieds-toi, si tu as le temps. Moi, je n'ai plus que ça.
+Anwar: Quarante ans de route du sel, du quai jusqu'au Grand Erg. Mes genoux ont décidé de s'arrêter avant moi.
+Anwar: Tu as entendu les dunes, déjà ? Non ? Par grand vent, elles grondent. Comme une bête qui ronronne sous la terre.
+- Le sable qui gronde ? => chant
+- Quarante ans, c'est long. => route
+- Une autre fois. => FIN
+
+~ route
+Anwar: Long ? On ne compte pas les années, sur la route. On compte les puits. J'en ai vu tarir trois et revenir un.
+[si puits_sec == 2] Anwar: Le vieux puits des mineurs, c'est toi ? Alors j'en ai vu revenir deux.
+Anwar: Et les dunes, elles, n'ont jamais cessé de chanter.
+- Chanter ? => chant
+- Bonne route, Anwar. => FIN
+
+~ chant
+Anwar: Les savants de passage disent que c'est le sable qui glisse sur le sable. Les Marcheurs disent que le sable se souvient des pas de Khamsin.
+Anwar: Moi, je dis que j'ai entendu deux voix, une nuit. L'une venait de la dune. L'autre venait de dessous.
+Anwar: Nous avons planté un roseau sur les trois crêtes qui chantent le mieux, au nord. Va t'y tenir quand le grand vent souffle, sans bouger, et écoute.
+- J'irai écouter. => accepte
+- Une autre fois. => FIN
+
+~ accepte
+set chant_dunes = 1
+Anwar: Ne marche pas, ne parle pas. Le sable se tait devant ceux qui sont pressés.
+Anwar: Et si une voix te répond d'en dessous… reviens me le dire. Je n'ai jamais su si je l'avais rêvée.
+=> FIN
+
+~ attente
+Anwar: Les trois roseaux, au nord. Par grand vent, immobile.
+[si cretes_ecoutees >= 1] Anwar: Tu en as entendu {cretes_ecoutees} ? Alors tu sais. Les autres chantent autrement.
+=> FIN
+
+~ apres
+[si tete_chantesable] Anwar: Tu l'as avec toi ! Les tuyaux sur son dos… C'était donc lui, la deuxième voix. Quarante ans que j'attendais de le voir.
+Anwar: Alors, la voix d'en dessous ?
+- Une bête aux tuyaux creux. Elle sort par grand vent. => bete
+- Juste le sable. => sable
+
+~ bete
+set pieces += 30
+Anwar: Une bête… qui chante avec le vent. Je n'ai pas rêvé.
+Anwar: Prends ça, pour un vieil homme qui dormira mieux ce soir. Et ne dis pas aux savants : ils voudraient la mettre en bocal.
+=> FIN
+
+~ sable
+Anwar: Juste le sable. Oui. C'est ce que disent les savants.
+Anwar: Pourtant tu as le regard de quelqu'un qui a entendu deux voix.
+=> FIN

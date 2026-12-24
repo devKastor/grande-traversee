@@ -185,6 +185,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	_poser_puits()
 	_poser_empreintes()
 	_poser_jarres()
+	_poser_cretes()
 	_poser_greve(true)
 	_lister_portes()
 	_reperes()
@@ -1012,6 +1013,12 @@ func _cible(q: Dictionary) -> Vector2:
 				return _empreintes[n].position
 			if _ecaille_tombee != null:
 				return _ecaille_tombee.position
+		"chant_dunes" when region == "sablerive":    # la crête pas encore écoutée la plus proche
+			for c in _cretes:
+				if not quetes.has(c[1]) and joueur.position.distance_to(c[0].position) < joueur.position.distance_to(meilleur):
+					meilleur = c[0].position
+			if meilleur != Vector2.INF:
+				return meilleur
 		"jarres" when region == "sablerive":    # la jarre restante la plus proche
 			for j in _jarres:
 				if joueur.position.distance_to(j[0].position) < joueur.position.distance_to(meilleur):
@@ -1575,6 +1582,7 @@ func _marquer_tete(oui: bool) -> void:
 		return
 	var f: Dictionary = fiches_creatures[equipe[0]["id"]]
 	quetes["tete_" + str(f["element"])] = 1
+	quetes["tete_" + str(equipe[0]["id"])] = 1    # l'espèce aussi : « tete_chantesable »
 	if f["famille"] == "Dragons":
 		quetes["tete_dragon"] = 1
 	donnees["creature"] = str(f["nom"])
@@ -1932,6 +1940,7 @@ func _process(_delta: float) -> void:
 		_guetter_khamsin(_delta, z)
 	elif region == "sablerive":
 		_guetter_khamsin(_delta, z)    # au-dessus des dunes et du relais, il passe aussi, plus rarement
+		_vent_des_dunes(_delta, z)
 	if not quetes.has("cote_sud_vue") and ile.sol_px(joueur.position) == Ile.Sol.SABLE_NOIR:
 		quetes["cote_sud_vue"] = 1
 		hud.dire("L'eau de la côte noire luit d'une lueur violette…", "lieu")
@@ -3133,6 +3142,167 @@ func _vivre_empreintes() -> void:
 		hud.dire("Écaille de Khamsin × 1. Quête accomplie : Les empreintes de Khamsin", "quete")
 		_lire([0, 0, "empreintes_khamsin", "L'écaille tombée"])
 		sauver()
+
+
+# ------------------------------------------------------------------ Le chant des dunes
+
+## Sur les dunes du nord de Sablerive, le grand vent se lève de temps en temps : le sable chante.
+## Le chemin de la quête d'Anwar passe par trois crêtes marquées d'un roseau ; une fois la quête faite,
+## le Chantesable sort par grand vent, et seulement alors.
+const CRETES := [Vector2(0.38, 0.12), Vector2(0.55, 0.34), Vector2(0.74, 0.1)]
+const ECOUTE_SECONDES := 3.0
+const MOTS_CRETES := ["Le sable gronde sous tes pieds, très bas, comme une corde qu'on frotte. Puis la note monte.",
+	"Ici, deux voix. L'une vient de la dune, l'autre de dessous, plus proche. Quelque chose respire dans le sable.",
+	"La troisième crête chante plus fort que les autres. Le grondement suit un rythme : un battement d'ailes, très lent."]
+var _vent_dunes := 0.0          # > 0 : secondes avant le grand vent ; < 0 : il souffle encore -x secondes
+var _voile_vent: CanvasLayer = null
+var _cretes: Array = []          # [Sprite2D, cle]
+var _ecoute := 0.0
+var _ecoute_pos := Vector2.INF
+var _crete_muette := ""          # la crête où l'on a déjà dit que le sable se tait
+var _chantesable = null
+var _chant_sorti := false        # déjà sorti pendant ce coup de vent (vaincu ou apprivoisé, il ne revient qu'au prochain)
+
+
+func _poser_cretes() -> void:
+	for c in _cretes:
+		c[0].queue_free()
+	_cretes.clear()
+	if region != "sablerive" or not quetes.has("chant_dunes"):
+		return
+	for k in CRETES.size():
+		var s := _sprite_tuile("crete_chant")
+		s.offset = Vector2.ZERO
+		s.position = _case_libre_pres(CRETES[k])
+		add_child(s)
+		move_child(s, entites.get_index())
+		_cretes.append([s, "crete%d" % (k + 1)])
+
+
+func grand_vent() -> bool:
+	return region == "sablerive" and _vent_dunes < 0.0
+
+
+func _vent_des_dunes(delta: float, z: int) -> void:
+	if _vent_dunes == 0.0:
+		_vent_dunes = randf_range(60.0, 110.0)
+	var dunes: bool = z == Ile.Zone.DUNES
+	if _vent_dunes > 0.0:
+		_vent_dunes = maxf(0.001, _vent_dunes - delta)
+		if _vent_dunes <= 0.001:
+			_vent_dunes = -randf_range(40.0, 55.0)
+			if dunes:
+				hud.dire("Le grand vent se lève sur les dunes. Écoute : le sable se met à chanter.", "lieu")
+				Style.jouer("lieu", -8.0)
+	else:
+		_vent_dunes += delta
+		if _vent_dunes >= 0.0:
+			_vent_dunes = randf_range(90.0, 150.0)
+			if dunes:
+				hud.dire("Le vent retombe. Les dunes se taisent.", "lieu")
+	_souffle(grand_vent() and dunes)
+	_vivre_cretes(delta)
+	_vivre_chantesable()
+
+
+## Un voile de sable léger, en travers de l'écran : rien à voir avec les tempêtes du Grand Erg.
+func _souffle(oui: bool) -> void:
+	if _voile_vent == null:
+		_voile_vent = CanvasLayer.new()
+		_voile_vent.layer = 0
+		var sable := CPUParticles2D.new()
+		sable.amount = 110
+		sable.lifetime = 2.2
+		sable.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		sable.emission_rect_extents = Vector2(30, 380)
+		sable.position = Vector2(1320, 380)
+		sable.direction = Vector2(-1, 0.08)
+		sable.spread = 4.0
+		sable.initial_velocity_min = 420.0
+		sable.initial_velocity_max = 640.0
+		sable.gravity = Vector2.ZERO
+		sable.scale_amount_min = 2.0
+		sable.scale_amount_max = 4.0
+		sable.color = Color(0.98, 0.9, 0.7, 0.6)
+		sable.emitting = false
+		_voile_vent.add_child(sable)
+		add_child(_voile_vent)
+	var p: CPUParticles2D = _voile_vent.get_child(0)
+	if p.emitting != oui:
+		p.emitting = oui
+
+
+func _vivre_cretes(delta: float) -> void:
+	if _cretes.is_empty() or int(quetes.get("chant_dunes", 0)) != 1 or dedans != null or combat != null or dialogue.visible:
+		return
+	var ici: Array = []
+	for c in _cretes:
+		if not quetes.has(c[1]) and joueur.position.distance_to(c[0].position) < 40.0:
+			ici = c
+	if ici.is_empty():
+		_ecoute = 0.0
+		_crete_muette = ""
+		return
+	if not grand_vent():
+		if _crete_muette != ici[1]:
+			_crete_muette = ici[1]
+			hud.dire("Le roseau pend, immobile. Le sable se tait : reviens quand le grand vent souffle.", "journal")
+		return
+	if joueur.position.distance_to(_ecoute_pos) > 2.0:    # on écoute sans bouger
+		_ecoute_pos = joueur.position
+		_ecoute = 0.0
+		return
+	_ecoute += delta
+	if _ecoute < ECOUTE_SECONDES:
+		return
+	_ecoute = 0.0
+	quetes[ici[1]] = 1
+	var n := int(quetes.get("cretes_ecoutees", 0)) + 1
+	quetes["cretes_ecoutees"] = n
+	var k := int(String(ici[1]).right(1)) - 1
+	Style.jouer("quete", -10.0)
+	var s: Sprite2D = ici[0]
+	var tw := s.create_tween()
+	tw.tween_property(s, "modulate", Color(1.5, 1.5, 1.8), 0.3)
+	tw.tween_property(s, "modulate", Color.WHITE, 0.8)
+	if n < 3:
+		hud.dire("%s (%d/3)" % [MOTS_CRETES[k], n], "journal")
+	else:
+		quetes["chant_dunes"] = 2
+		hud.dire("Quête accomplie : Le chant des dunes. Sous la crête, le sable se soulève.", "quete")
+		_lire([0, 0, "chant_dunes", "Le chant des dunes"])
+		_chantesable_sort(s.position)
+	sauver()
+
+
+## Le Chantesable : il ne sort que par grand vent, une fois le chant écouté, et replonge quand le vent tombe.
+func _vivre_chantesable() -> void:
+	if int(quetes.get("chant_dunes", 0)) != 2 or combat != null:
+		return
+	if grand_vent():
+		if not _chant_sorti and not _cretes.is_empty():
+			_chantesable_sort(_cretes[randi() % _cretes.size()][0].position)
+	else:
+		_chant_sorti = false
+		if _chantesable != null and is_instance_valid(_chantesable):
+			sauvages.erase(_chantesable)
+			_chantesable.queue_free()
+		_chantesable = null
+
+
+func _chantesable_sort(ou: Vector2) -> void:
+	if not fiches_creatures.has("chantesable") or (_chantesable != null and is_instance_valid(_chantesable)):
+		return
+	var c = Creature.new()
+	c.fiche = fiches_creatures["chantesable"]
+	c.ile = ile
+	c.niveau = randi_range(c.fiche["niveaux"][0], c.fiche["niveaux"][1])
+	c.position = ou + Vector2(30, 24)
+	c.gite = c.position
+	entites.add_child(c)
+	sauvages.append(c)
+	_chantesable = c
+	_chant_sorti = true
 
 
 # ------------------------------------------------------------------ Les jarres de Mansour

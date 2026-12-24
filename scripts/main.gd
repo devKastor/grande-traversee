@@ -426,6 +426,19 @@ func _ready() -> void:
 			m._camera(true)
 			await get_tree().create_timer(1.5).timeout
 			print("SUIVIES=", m.quetes.get("empreintes_suivies"), " QUETE=", m.quetes.get("empreintes"), " ECAILLES=", m.quetes.get("sac_ecaille"))
+		if "--chant" in args:     # avec --etat chant_dunes=1[,crete1=1,cretes_ecoutees=1] : grand vent, sur la crête suivante ; --ecouter : on y reste
+			m._poser_cretes()
+			m._vent_dunes = -50.0
+			var libre: Array = m._cretes.filter(func(c): return not m.quetes.has(c[1]))
+			var crete: Vector2 = libre[0][0].position if not libre.is_empty() else m._cretes[0][0].position
+			m.joueur.position = crete + (Vector2(4, 6) if "--ecouter" in args else Vector2(-120, 40))
+			m._camera(true)
+			await get_tree().create_timer(4.5).timeout
+			if "--voir" in args and m._chantesable != null:    # la caméra sur le Chantesable sorti
+				m.joueur.position = m._chantesable.position + Vector2(-70, 10)
+				m._camera(true)
+				await get_tree().create_timer(1.0).timeout
+			print("ZONE=", m.ile.zone_px(m.joueur.position), " DUNES=", m.Ile.Zone.DUNES, " CRETES=", m.quetes.get("cretes_ecoutees"), " QUETE=", m.quetes.get("chant_dunes"), " CHANTESABLE=", m._chantesable != null, " VENT=", m.grand_vent())
 		if "--jarres" in args:     # avec --etat jarres=1 : près de la première jarre restante ; --ramasser : dessus
 			m._poser_jarres()
 			m.joueur.position = m._jarres[0][0].position + (Vector2.ZERO if "--ramasser" in args else Vector2(-110, 50))
@@ -499,6 +512,8 @@ func _ready() -> void:
 				m.equipe = [{"id": args[args.find("--tete") + 1], "niveau": 5}]
 			for h in m.habitants:
 				if h.donnees["id"] == args[args.find("--parler") + 1]:
+					m.joueur.position = h.position + Vector2(0, 40)    # face à lui, pour le voir dans la capture
+					m._camera(true)
 					m.parler(h)
 			await get_tree().create_timer(1.5).timeout
 		await _capturer(args[args.find("--capture-monde") + 1])

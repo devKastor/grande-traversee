@@ -115,6 +115,8 @@ const QUETES := [
 		"but": "Porter le message d'Yselle, la relayeuse d'Orvent, à Rahim, le maître du port, à la capitainerie de Sablerive.", "compte": "message_remis", "sur": 1},
 	{"id": "jarres", "titre": "Les jarres de Mansour", "qui": "Mansour", "region": "sablerive",
 		"but": "La tempête a semé trois jarres d'épices scellées : dans les dunes du nord-est, au pied des Dents Rouges et dans la steppe du sud. Les retrouver, puis revoir Mansour au souk.", "compte": "jarres_trouvees", "sur": 3, "nom_compte": "jarres"},
+	{"id": "chant_dunes", "titre": "Le chant des dunes", "qui": "Anwar", "region": "sablerive",
+		"but": "Par grand vent, monter sur les trois crêtes des dunes du nord où les caravaniers ont planté un roseau, et s'y tenir immobile pour écouter le sable.", "compte": "cretes_ecoutees", "sur": 3, "nom_compte": "crêtes"},
 	{"id": "empreintes", "titre": "Les empreintes de Khamsin", "qui": "", "region": "sablerive",
 		"but": "Suivre les empreintes géantes dans les dunes, au nord de Sablerive : le dragon a laissé quelque chose au bout.", "compte": "empreintes_suivies", "sur": 4},
 	{"id": "coquilles", "titre": "La mer dans le fer", "qui": "Dagna", "region": "sablerive",
