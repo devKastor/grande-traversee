@@ -57,6 +57,7 @@ func ouvrir(p_etat: Dictionary, p_boutique := false) -> void:
 	piece.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	tete.add_child(piece)
 	_pieces = Label.new()
+	_pieces.set_meta("chiffres", true)    # en pixel, 52 se lirait « S2 »
 	_pieces.add_theme_font_size_override("font_size", 20)
 	tete.add_child(_pieces)
 	_grille = GridContainer.new()
@@ -78,7 +79,7 @@ func ouvrir(p_etat: Dictionary, p_boutique := false) -> void:
 	else:
 		col.add_child(_achats)
 	var aide := Label.new()
-	aide.text = ("Clic sur un objet du sac : le vendre  ·  Échap : partir" if boutique else Touches.texte("{sac} ou Échap : fermer"))
+	aide.text = ("Clic sur un objet du sac : le vendre  ·  Échap : partir" if boutique else Touches.texte("Clic sur un objet : le jeter  ·  {sac} ou Échap : fermer"))
 	aide.add_theme_font_size_override("font_size", 13)
 	aide.add_theme_color_override("font_color", Color("9a8a6c"))
 	col.add_child(aide)
@@ -122,6 +123,19 @@ func _maj() -> void:
 						_vendre(cle, prix_vente, mini(int(etat.get(cle, 0)), Sac.PAR_PLACE) if ev.shift_pressed else 1))
 			elif boutique:
 				case.tooltip_text = "%s — objet de quête : il ne se vend pas" % o[1]
+			elif o[0] in Sac.QUETE:
+				case.tooltip_text = "%s — objet de quête : on ne le jette pas" % o[1]
+			else:
+				# Hors boutique : un clic propose de jeter l'objet (perdu), après confirmation.
+				case.tooltip_text = "%s — clic : jeter" % o[1]
+				case.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+				dedans.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				var cle_j: String = o[0]
+				var nom_j: String = o[1]
+				var pile: int = cases[k][1]
+				case.gui_input.connect(func(ev):
+					if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+						_confirmer_jet(cle_j, nom_j, pile))
 			var ic := TextureRect.new()
 			ic.texture = Style.icone(o[2])
 			ic.position = Vector2(19, 17)
@@ -180,6 +194,71 @@ func _maj() -> void:
 
 
 ## Vendre une unité, ou une pile entière (Maj + clic) : le total s'affiche sous les pièces.
+var _confirmation: Control = null
+
+
+## Jeter : on prévient d'abord, l'objet est perdu pour de bon.
+func _confirmer_jet(cle: String, nom: String, pile: int) -> void:
+	if _confirmation:
+		_confirmation.queue_free()
+	var voile := ColorRect.new()
+	voile.color = Color(0, 0, 0, 0.5)
+	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(voile)
+	_confirmation = voile
+	var cc := CenterContainer.new()
+	cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	voile.add_child(cc)
+	var p := PanelContainer.new()
+	cc.add_child(p)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	p.add_child(col)
+	var t := Label.new()
+	t.text = "Jeter : %s ?" % nom
+	t.add_theme_font_size_override("font_size", 22)
+	t.add_theme_color_override("font_color", Style.OR_VIF)
+	col.add_child(t)
+	var avert := Label.new()
+	avert.text = "Ce que tu jettes est perdu : on ne pourra pas le reprendre."
+	avert.add_theme_font_size_override("font_size", 15)
+	avert.add_theme_color_override("font_color", Color("e08a6a"))
+	col.add_child(avert)
+	var rang := HBoxContainer.new()
+	rang.add_theme_constant_override("separation", 10)
+	rang.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(rang)
+	var un := Button.new()
+	un.text = "Jeter 1"
+	un.pressed.connect(func(): _jeter(cle, 1))
+	rang.add_child(un)
+	if pile > 1:
+		var tout := Button.new()
+		tout.text = "Jeter les %d" % pile
+		tout.pressed.connect(func(): _jeter(cle, pile))
+		rang.add_child(tout)
+	var non := Button.new()
+	non.text = "Garder"
+	non.pressed.connect(_fermer_confirmation)
+	rang.add_child(non)
+	non.grab_focus.call_deferred()    # par défaut, on garde : un Entrée distrait ne jette rien
+	Style.jouer("ouvrir", -8.0)
+
+
+func _fermer_confirmation() -> void:
+	if _confirmation:
+		_confirmation.queue_free()
+		_confirmation = null
+
+
+func _jeter(cle: String, combien: int) -> void:
+	etat[cle] = maxi(int(etat.get(cle, 0)) - combien, 0)
+	_fermer_confirmation()
+	Style.jouer("fermer", -6.0)
+	_maj()
+	_annoncer("Jeté")
+
+
 func _vendre(cle: String, prix: int, combien := 1) -> void:
 	combien = mini(combien, int(etat.get(cle, 0)))
 	if combien <= 0:
@@ -300,6 +379,9 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_pressed() and not event.is_echo() \
 			and (event.physical_keycode == KEY_ESCAPE or event.physical_keycode == Touches.touche("sac")):
 		get_viewport().set_input_as_handled()
+		if _confirmation:    # Échap ferme d'abord la question, pas le sac
+			_fermer_confirmation()
+			return
 		Style.jouer("fermer")
 		ferme.emit()
 		queue_free()

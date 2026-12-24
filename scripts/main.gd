@@ -569,6 +569,13 @@ func _ready() -> void:
 			m.combat._vendre("sac_branche", 2, 5)
 			m.combat._vendre("potions", 5, 1)
 			print("VENTE branches=", m.quetes["sac_branche"], " pieces=", m.quetes["pieces"])
+		if "--jeter" in args:     # la question avant de jeter des branches ; --confirmer : on en jette 7
+			m.combat._confirmer_jet("sac_branche", "Branche de lande", 7)
+			await get_tree().create_timer(0.4).timeout
+			if "--confirmer" in args:
+				m.combat._jeter("sac_branche", 7)
+				await get_tree().create_timer(0.4).timeout
+				print("JETE branches=", m.quetes.get("sac_branche"))
 		await _capturer(args[args.find("--capture-sac") + 1])
 		return
 	if "--capture-fiche" in args:
