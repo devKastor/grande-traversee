@@ -1,0 +1,23 @@
+# Halla, conteuse du hall du Nordhal : la nuit, au grand feu, quand le ciel ondule au-dessus des glaces.
+~ debut
+Halla: Viens près du feu, {nom}. Au Nordhal, on ne parle pas avant d'avoir chaud aux mains. C'est la règle, et c'est une bonne règle.
+- Qu'est-ce qui ondule ainsi dans le ciel ? => aurore
+- Raconte-moi une histoire du Nord. => histoire
+- Bonne nuit, Halla. => FIN
+
+~ aurore
+Halla: Les voiles des anciens. Quand un guerrier du Nord meurt loin de chez lui, sa voile revient danser au-dessus des glaces, pour que les siens sachent qu'il est rentré.
+Halla: Les mages d'Azuréa disent que c'est le mana qui gèle dans le vent. Les mages d'Azuréa n'ont jamais eu froid de leur vie.
+Halla: Regarde bien : parfois, un aurorin en descend et glisse sur la glace. Ne le chasse pas. Il porte des nouvelles.
+=> debut
+
+~ histoire
+Halla: Il y avait une chasseresse qui voulait savoir combien d'étoiles comptait le ciel du Nord. Elle les compta une nuit entière.
+Halla: Au matin, elle avait trouvé un nombre. La nuit suivante, elle recompta : il en manquait une. La nuit d'après, il en manquait deux.
+Halla: Elle partit les chercher. Elle marcha jusqu'au bout des glaces, là où le ciel touche la mer, et trouva les étoiles tombées, couchées dans la neige.
+Halla: Elle les rapporta une à une, sur son dos, et les reposa dans le ciel avec sa hache. C'est pour ça qu'il y a là-haut une hache, au manche droit et au fer large.
+=> histoire2
+
+~ histoire2
+Halla: Les enfants demandent toujours : et la hache, qui l'a reposée ? Je leur dis : personne. Elle est encore en train de la lever.
+=> FIN

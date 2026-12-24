@@ -271,7 +271,7 @@ func _ready() -> void:
 			m._souk_nuit_voulu = true
 			m._nuit(true, 0.1)
 			m._souk_de_nuit(true)
-			print("NUIT ", m.region, " objets=", m._souk_nuit.size(), " ", m._souk_nuit.map(func(n): return n.position))
+			print("NUIT ", m.region, " objets=", m._souk_nuit.size(), " ", m._souk_nuit.map(func(n): return n.position if n is Node2D else null))
 		if "--maree" in args:     # la marée basse : le héros sur la grève, près de la barque
 			print("MAREE flaques=", m._flaques.size(), " coffre=", m._coffre_barque != null)
 			if m._coffre_barque != null:

@@ -1,0 +1,22 @@
+# Maïwenn, gardienne du phare de Varech : elle n'est au pied du phare que la nuit, quand la flamme veille.
+~ debut
+Maïwenn: Pas trop près de la flamme, {nom}. La lentille concentre tout : un pas de travers et tu repars avec un sourcil en moins.
+- Pourquoi le phare respire-t-il ainsi ? => phare
+- Tu vois des choses, d'ici, la nuit ? => voir
+- Bonne garde, Maïwenn. => FIN
+
+~ phare
+Maïwenn: Une flamme fixe, les marins la prennent pour une étoile basse. Une flamme qui respire, c'est un phare : ça ne trompe personne.
+Maïwenn: Chaque port des Sept Mers a son souffle. Le nôtre : deux temps lents. Un capitaine qui connaît son métier sait où il est rien qu'en le regardant.
+=> debut
+
+~ voir
+Maïwenn: Des voiles, des grains, des phosphorelles qui s'échouent sur la grève et me volent mon travail.
+Maïwenn: Et parfois, très loin, au bout de la lumière, une échine qui fend l'eau. La Matriarche. Elle ne vient jamais plus près que la limite de la flamme.
+Maïwenn: Je crois qu'elle regarde le phare comme je la regarde, elle. Deux vieilles qui veillent, chacune de son côté de l'eau.
+- Et les étoiles, au-dessus de la mer ? => ciel
+- Merci, Maïwenn. => FIN
+
+~ ciel
+Maïwenn: Trois étoiles en triangle, et une traînée qui file vers le large : la Voile. Les marins de Varech la saluent en partant. Ceux qui l'oublient reviennent moins souvent.
+=> FIN

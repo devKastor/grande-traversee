@@ -684,6 +684,9 @@ func _vivre_terres_grises() -> void:
 		_halo_lampe.visible = lampe and dedans == null
 		_halo_lampe.modulate.a = 0.85 + 0.15 * sin(Time.get_ticks_msec() / 400.0)
 	_gris.color = Color.WHITE if dedans != null else Color.WHITE.lerp(Color(0.66, 0.66, 0.72), t)
+	if _voile_nuit != null and dedans == null:
+		_gris.color *= Color(0.55, 0.55, 0.65)    # un seul voile s'applique : la nuit des marches s'ajoute au gris
+		_voile_nuit.visible = false
 	if dedans == null and int(quetes.get("bornes", 0)) == 1:
 		for k in 3:
 			var cle := "borne%d" % (k + 1)
@@ -2202,7 +2205,7 @@ func _process(_delta: float) -> void:
 		_meteo(_delta, z)
 		_guetter_khamsin(_delta, z)
 		_jour_et_nuit(_delta)
-	elif region in ["hurlante", "orvent", "khazdur", "elenwe"]:
+	elif region in ["hurlante", "orvent", "khazdur", "elenwe", "azurea", "nordhal", "septmers", "marches"]:
 		_jour_et_nuit(_delta)
 		if is_instance_valid(_lucioles):
 			_lucioles.position = joueur.position
@@ -3651,7 +3654,7 @@ func _souk_de_nuit(oui: bool) -> void:
 	if oui and region == "nefra":
 		_nuit_oasis()
 		return
-	if oui and region in ["orvent", "khazdur", "elenwe"]:
+	if oui and region in ["orvent", "khazdur", "elenwe", "azurea", "nordhal", "septmers", "marches"]:
 		_nuit_illgarde()
 		return
 	if not oui or region != "sablerive" or not ile.lieux.has("souk"):
@@ -3705,6 +3708,10 @@ const MOTS_NUIT := {
 	"orvent": ["La nuit tombe sur la plaine. Au camp, on ranime les feux et l'on sort les histoires.", "L'aube court sur les hautes herbes. Le camp des Vents s'éveille."],
 	"khazdur": ["La nuit tombe sur les Monts. Les forges de Khazdur rougeoient plus fort dans le noir.", "L'aube blanchit les neiges. Les marteaux reprennent."],
 	"elenwe": ["La nuit tombe sous la Sylve. Des lucioles montent entre les troncs.", "L'aube perce la canopée. Elenwë s'éveille."],
+	"azurea": ["La nuit tombe sur Azuréa. Les glyphes de la Tour s'allument un à un.", "L'aube pâlit le lac de mana. Azuréa s'éveille."],
+	"nordhal": ["La nuit tombe sur le Nordhal. Au-dessus des glaces, le ciel se met à onduler.", "L'aube rosit la toundra. Le Nordhal s'éveille."],
+	"septmers": ["La nuit tombe sur les Sept Mers. Le phare de Varech s'allume.", "L'aube monte sur la mer. Varech s'éveille."],
+	"marches": ["La nuit tombe sur les marches. Ici, le ciel n'a presque pas d'étoiles. Quelque chose bouge, au loin.", "Une aube grise revient sur les marches. Rien n'a changé, et c'est déjà ça."],
 }
 
 
@@ -4211,11 +4218,29 @@ const PNJ_NUIT_ILLGARDE := {
 	"orvent": {"id": "ardan", "nom": "Ardan", "role": "conteur du clan des Vents", "lieu": ["foyer", 2, 2], "rayon": 0,
 		"apparence": {"sexe": "homme", "classe": "barde", "peau": "olive", "coiffure": "ch_longue_raie", "cheveux": "chestnut", "yeux": "green",
 			"barbe": "barbe_courte", "tenue": "brown", "style": "normale", "fantaisie": ""}},
+	"azurea": {"id": "ombeline", "nom": "Ombeline", "role": "veilleuse des glyphes de la Tour", "lieu": ["tour", 3, 4], "rayon": 0,
+		"apparence": {"sexe": "femme", "classe": "pretre", "peau": "taupe", "coiffure": "ch_longue_raie", "cheveux": "blue", "yeux": "purple",
+			"barbe": "", "tenue": "lavender", "style": "normale", "fantaisie": ""}},
+	"nordhal": {"id": "halla", "nom": "Halla", "role": "conteuse du hall du Nordhal", "lieu": ["feu", 2, 2], "rayon": 0,
+		"apparence": {"sexe": "femme", "classe": "barbare", "peau": "light", "coiffure": "ch_chignon", "cheveux": "platinum", "yeux": "blue",
+			"barbe": "", "tenue": "forest", "style": "normale", "fantaisie": ""}},
+	"septmers": {"id": "maiwenn", "nom": "Maïwenn", "role": "gardienne du phare de Varech", "lieu": ["phare", 2, 2], "rayon": 0,
+		"apparence": {"sexe": "femme", "classe": "archer", "peau": "bronze", "coiffure": "ch_longue_raie", "cheveux": "dark_brown", "yeux": "brown",
+			"barbe": "", "tenue": "navy", "style": "normale", "fantaisie": ""}},
 	"khazdur": {"id": "hedda", "nom": "Hedda", "role": "veilleuse des portes de Khazdur", "lieu": ["village", 2, 3], "rayon": 0,
 		"apparence": {"sexe": "femme", "classe": "paladin", "peau": "light", "coiffure": "ch_chignon", "cheveux": "ginger", "yeux": "gray",
 			"barbe": "", "tenue": "gray", "style": "normale", "fantaisie": ""}},
 }
-const BETES_NUIT := {"orvent": ["braiseline", "collines", 0, 4], "khazdur": ["nivelune", "col", 0, 3], "elenwe": ["hulune", "clairiere", 0, 2]}
+const BETES_NUIT := {"orvent": ["braiseline", "collines", 0, 4], "khazdur": ["nivelune", "col", 0, 3], "elenwe": ["hulune", "clairiere", 0, 2],
+	"azurea": ["stellaine", "jardins", 0, 2], "nordhal": ["aurorin", "glaces", 0, -2], "septmers": ["phosphorelle", "greves", 0, 1],
+	"marches": ["rode_sans_nom", "terres", 0, 0]}
+## Les lumières de nuit des dernières régions : [lieu, dx, dy, couleur, taille, sprite ou ""].
+const LUMIERES_NUIT := {
+	"azurea": [["tour", 0, 2, Color(0.45, 0.7, 1.0), 1.6, ""], ["lac", -4, 0, Color(0.5, 0.8, 1.0), 0.8, "azurea_cristal"], ["lac", 4, 0, Color(0.5, 0.8, 1.0), 0.8, "azurea_cristal"]],
+	"nordhal": [["feu", 0, 0, Color(0.9, 0.5, 0.25), 0.9, ""], ["hall", 0, 3, Color(0.9, 0.5, 0.25), 0.8, ""]],
+	"septmers": [["phare", 0, 0, Color(1.0, 0.9, 0.6), 2.4, ""], ["place", 0, 0, Color(1.0, 0.72, 0.4), 0.9, "lanterne_quai"]],
+	"marches": [["feu", 0, 0, Color(1.0, 0.55, 0.3), 1.2, ""]],
+}
 
 
 ## Une lumière seule dans le monde : un feu, une forge, retenue pour l'aube.
@@ -4283,6 +4308,22 @@ func _nuit_illgarde() -> void:
 			add_child(luc)
 			_souk_nuit.append(luc)
 			_lucioles = luc
+	for l in LUMIERES_NUIT.get(region, []):
+		if not ile.lieux.has(l[0]):
+			continue
+		var p := _pres_libre(l[0], l[1], l[2])
+		if l[5] != "":
+			var s := _sprite_tuile(l[5])
+			s.position = p
+			entites.add_child(s)
+			_souk_nuit.append(s)
+		var lum := _lumiere_nuit(p + Vector2(0, -16), l[3], l[4])
+		if region == "septmers" and l[0] == "phare":    # le phare respire, lentement
+			var tw := lum.create_tween().set_loops()
+			tw.tween_property(lum, "energy", 1.6, 1.4)
+			tw.tween_property(lum, "energy", 0.5, 1.4)
+	if region == "nordhal":
+		_aurore()
 	if PNJ_NUIT_ILLGARDE.has(region):
 		var f: Dictionary = PNJ_NUIT_ILLGARDE[region]
 		if ile.lieux.has(f["lieu"][0]):
@@ -4309,6 +4350,32 @@ func _nuit_illgarde() -> void:
 
 
 var _lucioles: CPUParticles2D = null
+
+
+## L'aurore du Nordhal : trois voiles verts et mauves qui ondulent en haut de l'écran, la nuit.
+func _aurore() -> void:
+	var couche := CanvasLayer.new()
+	couche.layer = 0
+	var taille := get_viewport().get_visible_rect().size
+	for k in 3:
+		var v := Polygon2D.new()
+		var pts := PackedVector2Array()
+		var haut := 30.0 + k * 34.0
+		for i in 17:
+			pts.append(Vector2(taille.x * i / 16.0, haut + sin(i * 0.9 + k) * 18.0))
+		for i in range(16, -1, -1):
+			pts.append(Vector2(taille.x * i / 16.0, haut + 70.0 + sin(i * 0.7 + k * 2.0) * 22.0))
+		v.polygon = pts
+		v.color = [Color(0.3, 1.0, 0.6, 0.16), Color(0.5, 0.9, 1.0, 0.12), Color(0.8, 0.5, 1.0, 0.1)][k]
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		v.material = mat
+		couche.add_child(v)
+		var tw := v.create_tween().set_loops()
+		tw.tween_property(v, "position:x", 40.0 * (1 - 2 * (k % 2)), 6.0 + k)
+		tw.tween_property(v, "position:x", -40.0 * (1 - 2 * (k % 2)), 6.0 + k)
+	add_child(couche)
+	_souk_nuit.append(couche)
 
 
 # ------------------------------------------------------------------ La marée basse de Sablerive

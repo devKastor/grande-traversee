@@ -1,0 +1,23 @@
+# Ombeline, veilleuse des glyphes de la Tour d'Azuréa : elle n'est au pied de la Tour que la nuit.
+~ debut
+Ombeline: Ne marche pas sur les dalles qui luisent, {nom}. Elles sont tièdes, et elles n'aiment pas qu'on les dérange.
+- Pourquoi les glyphes s'allument-ils la nuit ? => glyphes
+- Que fais-tu là, à cette heure ? => veille
+- Bonne veille, Ombeline. => FIN
+
+~ glyphes
+Ombeline: Le jour, le mana du lac monte vers le soleil ; on ne le voit pas, il se perd dans la lumière.
+Ombeline: La nuit, il redescend, et la Tour le boit par ses glyphes. Chaque trait qui s'allume, c'est une gorgée.
+Ombeline: Les anciens tisserands ont gravé ces glyphes pour que la Tour ne manque jamais de mana. Depuis que le Fil s'est défait aux Voûtes, certains s'allument de travers. Je les note.
+=> debut
+
+~ veille
+Ombeline: Je compte les glyphes qui s'allument, et dans quel ordre. Si l'ordre change, quelque chose a changé dans le lac, ou plus loin.
+Ombeline: Cette semaine, trois glyphes du côté est se sont allumés avant ceux de l'ouest. Ça n'était pas arrivé depuis l'année où la Brèche a grondé.
+Ombeline: Ne t'inquiète pas. Ou plutôt : inquiète-toi un peu, mais continue d'avancer. C'est ce que nous faisons tous ici.
+- Lève-t-on les yeux, parfois ? => ciel
+- Merci, Ombeline. => FIN
+
+~ ciel
+Ombeline: Bien sûr. Là, cette ligne fine qui se tord : le Fuseau. Les tisserands disent que c'est la première quenouille du monde, oubliée là-haut.
+=> FIN

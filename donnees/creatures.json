@@ -3517,5 +3517,151 @@
   },
   "texte": "Un oiseau de nuit aux plumes d'argent, qui chasse les lucioles sans jamais les manger : il les rabat vers les clairières, où elles éclairent le chemin des gens d'Elenwë. On dit qu'il a appris ce métier de l'Aïeul.",
   "region": "elenwe"
+ },
+ {
+  "id": "stellaine",
+  "nom": "Stellaine",
+  "famille": "Insectes",
+  "element": "lumiere",
+  "image": "lucibee_ia",
+  "cadre": [
+   50,
+   40
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.5,
+   0.4,
+   1.35
+  ],
+  "lueur": "e0ecff",
+  "zone": "JARDINS_AZUR",
+  "sols": [
+   "PRAIRIE",
+   "JUNGLE"
+  ],
+  "niveaux": [
+   24,
+   26
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 44,
+   "attaque": 18,
+   "defense": 11,
+   "vitesse": 22
+  },
+  "texte": "Une fileuse de nuit : elle tend entre les fleurs des jardins suspendus des fils si fins qu'on ne les voit qu'au clair de lune, perlés de rosée. Les mages d'Azuréa y lisent, disent-ils, la forme du ciel du lendemain.",
+  "region": "azurea"
+ },
+ {
+  "id": "aurorin",
+  "nom": "Aurorin",
+  "famille": "Esprits",
+  "element": "lumiere",
+  "image": "hurlevent_ia",
+  "cadre": [
+   47,
+   54
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.3,
+   1.4,
+   1.2
+  ],
+  "lueur": "7dffb0",
+  "zone": "GLACES",
+  "sols": [
+   "SABLE",
+   "SABLE_NOIR"
+  ],
+  "niveaux": [
+   29,
+   31
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 56,
+   "attaque": 21,
+   "defense": 14,
+   "vitesse": 20
+  },
+  "texte": "Un esprit qui descend de l'aurore les nuits où le ciel ondule. Il glisse sur les glaces sans y laisser de trace, et remonte avant l'aube. Les gens du Nordhal ne le chassent pas : ils disent qu'il porte les nouvelles des morts.",
+  "region": "nordhal"
+ },
+ {
+  "id": "phosphorelle",
+  "nom": "Phosphorelle",
+  "famille": "Gelées",
+  "element": "lumiere",
+  "image": "mirajelle_ia",
+  "cadre": [
+   59,
+   44
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.45,
+   1.6,
+   1.25
+  ],
+  "lueur": "8affd0",
+  "zone": "GREVES",
+  "sols": [
+   "SABLE"
+  ],
+  "niveaux": [
+   29,
+   31
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 58,
+   "attaque": 20,
+   "defense": 16,
+   "vitesse": 16
+  },
+  "texte": "Une gelée verte qui s'échoue sur les grèves de Varech les nuits sans lune et brille jusqu'à l'aube. Les pêcheurs s'en servent pour retrouver leurs casiers ; la gardienne du phare dit qu'elle lui vole son travail.",
+  "region": "septmers"
+ },
+ {
+  "id": "rode_sans_nom",
+  "nom": "Rôde-sans-nom",
+  "famille": "Esprits",
+  "element": "esprit",
+  "image": "veilbrume_ia",
+  "cadre": [
+   40,
+   50
+  ],
+  "echelle": 1.0,
+  "teinte": [
+   0.0,
+   0.0,
+   0.45
+  ],
+  "lueur": "",
+  "zone": "TERRES_GRISES",
+  "sols": [
+   "TERRE_ARIDE",
+   "HERBE_SECHE",
+   "LANDE"
+  ],
+  "niveaux": [
+   40,
+   42
+  ],
+  "nombre": 0,
+  "stats": {
+   "pv": 86,
+   "attaque": 26,
+   "defense": 26,
+   "vitesse": 10
+  },
+  "texte": "Ce qui bouge, la nuit, dans les marches. Une silhouette grise qui garde ses distances et s'arrête quand on s'arrête. Les éclaireurs de Garance ne lui ont jamais donné de nom : nommer, disent-ils, c'est déjà inviter.",
+  "region": "marches",
+  "defaite": true,
+  "perdu": "la faim"
  }
 ]
