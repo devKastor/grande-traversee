@@ -1321,11 +1321,14 @@ func _fin_dialogue() -> void:
 			Style.jouer("quete", -4.0)
 	if int(quetes.get("ranch", 0)) == 1 and ranch_lieu == null:
 		_installer_ranch()
+	# Le message une seule fois : quand ce dialogue vient d'établir le ranch (pas à chaque conversation hors de La Hurlante).
+	if int(quetes.get("ranch", 0)) == 1 and int(_avant_dialogue.get("ranch", 0)) != 1:
+		hud.dire("Ton ranch est prêt, au sud-ouest du village. Tes créatures en trop y vivront.", "quete")
+		Style.jouer("quete", -4.0)
+		sauver()
 	if TRACES.has(region) and int(_avant_dialogue.get(TRACES[region][0], 0)) != int(quetes.get(TRACES[region][0], 0)):
 		_traces_connues()
 		hud.maj_carte()
-		hud.dire("Ton ranch est prêt, au sud-ouest du village. Tes créatures en trop y vivront.", "quete")
-		Style.jouer("quete", -4.0)
 		sauver()
 	if int(quetes.get("rite", 0)) == 2:
 		_rite()

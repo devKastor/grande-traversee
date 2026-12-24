@@ -167,6 +167,15 @@ func _ready() -> void:
 				m._repit = 0.0
 				m._rencontre(m.gardiens[0])
 				await get_tree().create_timer(3.5).timeout
+		if "--fin-dialogue" in args:     # fin d'une conversation avec un ranch déjà établi (--ranch-neuf : établi à l'instant)
+			for i in 10:
+				await get_tree().process_frame
+			m.quetes["ranch"] = 1
+			m._avant_dialogue = m.quetes.duplicate()
+			if "--ranch-neuf" in args:
+				m._avant_dialogue.erase("ranch")
+			m._fin_dialogue()
+			await get_tree().create_timer(0.5).timeout
 		if "--traces" in args:     # la route du sel et les sentiers de Korrun appris : le plan de la région
 			for i in 10:
 				await get_tree().process_frame
