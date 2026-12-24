@@ -229,6 +229,15 @@ func _ready() -> void:
 			for e in get_children():
 				if e.get("region") != null and is_instance_valid(e) and not e.is_queued_for_deletion():
 					print("REGION=", e.region, " POS=", e.joueur.position, " PNJ=", e.habitants.size())
+		if "--vol" in args:
+			# La marque de la Brèche : le vol la pose, le repentir l'efface.
+			m.quetes["vol"] = 1
+			m._fin_dialogue()
+			print("MARQUE=", m.marque(), " CLE=", m.quetes.get("marque"), " TITRE=", m.hud.qui.text)
+			if not "--garder" in args:
+				m.quetes["repenti"] = 1
+				m._fin_dialogue()
+				print("APRES=", m.marque(), " CLE=", m.quetes.get("marque"))
 		if "--relais" in args:
 			# Un relayeur emmène l'aventurier au relais n (1 camp, 2 gué, 3 collines, 4 sud).
 			m.quetes["relais_aller"] = int(args[args.find("--relais") + 1])

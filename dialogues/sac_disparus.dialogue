@@ -1,0 +1,30 @@
+# Le sac des éclaireurs disparus, au bord des fissures : la tentation, et la marque de la Brèche.
+~ debut
+[si sac_pris == 1] => vide
+[si sac_rapporte == 1] => vide
+Le sac d'un éclaireur: (Un sac de toile, au pied d'une lance brisée. Un nom brodé sur le rabat : « Aubert ». Une bourse dépasse, lourde.)
+Le sac d'un éclaireur: (Plus loin, la lueur violette bat, lentement. Elle donne envie de prendre. Elle donne envie de tout prendre.)
+- Prendre la bourse. => prendre
+- Rapporter le sac à Garance, sans l'ouvrir. => rapporter
+- Ne rien toucher. => FIN
+
+~ prendre
+Le sac d'un éclaireur: (Tu hésites. La lueur bat plus fort.)
+- Prendre quand même. => pris
+- Non. Laisser la bourse. => FIN
+
+~ pris
+set sac_pris = 1
+set pieces += 400
+set vol = 1
+Le sac d'un éclaireur: (Quatre cents pièces. Elles sont froides. Le dos de ta main te brûle, d'un froid qui ne passe pas.)
+=> FIN
+
+~ rapporter
+set sac_rapporte = 1
+Le sac d'un éclaireur: (Tu fermes le rabat sans regarder dedans, et tu charges le sac sur ton épaule. Garance voudra le voir.)
+=> FIN
+
+~ vide
+Le sac d'un éclaireur: (La lance brisée, plantée dans la terre grise. Rien d'autre.)
+=> FIN

@@ -494,6 +494,8 @@ func _apprivoiser() -> void:
 	tw.tween_property(vue_ennemi, "scale", Vector2(3, 3), 0.18)
 	await tw.finished
 	var bonus := 0.15 if ennemi["fiche"]["famille"] == monde.lien() else 0.0
+	if monde.marque():
+		bonus -= 0.15   # la marque de la Brèche : les créatures se fient moins au voleur
 	if randf() < R.chance_capture(ennemi, heros["niveau"]) + bonus:
 		Style.jouer("capture", -4.0)
 		var t2 := create_tween()
@@ -715,6 +717,8 @@ func _terminer() -> void:
 		var gain := R.experience(ennemi["niveau"]) * (1 + _vaincus)
 		if monde.lien() == "Esprits":
 			gain = int(gain * 1.25)
+		if monde.marque():
+			gain = int(gain * 0.75)   # la marque de la Brèche : moins d'expérience
 		var monte: Array = []
 		var plafond := R.niveau_max(int(monde.quetes.get("sceaux", 0)))
 		for c in ([actif] if not epreuve.is_empty() else [actif, heros]):

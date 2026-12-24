@@ -117,6 +117,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	donnees = d.duplicate()
 	quetes = partie.get("quetes", {})
 	Regles.eveil_dragons = int(quetes.get("sceaux", 0))
+	_maj_marque()
 	equipe = partie.get("equipe", [])
 	ranch = partie.get("ranch", [])
 	aventurier_etat = partie.get("aventurier", aventurier_etat)
@@ -380,6 +381,10 @@ func _fin_combat(resultat: String, c) -> void:
 			if resultat == "victoire":
 				var tues := "vaincu_" + str(c.fiche["id"])
 				quetes[tues] = int(quetes.get(tues, 0)) + 1
+				if c.fiche.get("defaite", false):
+					quetes["defaites_vaincues"] = int(quetes.get("defaites_vaincues", 0)) + 1
+					if int(quetes.get("repentir", 0)) == 1:
+						quetes["repentir_vaincues"] = int(quetes.get("repentir_vaincues", 0)) + 1
 				var gain: int = 2 + int(c.niveau) * 3
 				quetes["pieces"] = int(quetes.get("pieces", 0)) + gain
 				hud.dire("+%d pièces" % gain, "piece")
@@ -691,6 +696,8 @@ func _appliquer_lien() -> void:
 	var t := "%s — %s" % [donnees["nom"], donnees.get("classe_nom", "")]
 	if lien() != "":
 		t += "  ·  lien : %s" % Liens.nom(lien())
+	if marque():
+		t += "  ·  ✶ marque de la Brèche"
 	hud.qui.text = t
 
 
@@ -828,6 +835,8 @@ func _soigner_tous(message: String) -> void:
 ## Ce que E ferait ici, ou ce qu'on voit à ses pieds.
 func _indice() -> String:
 	if proche:
+		if proche.donnees.get("objet", false):
+			return Touches.texte("{parler} : examiner %s") % proche.donnees["nom"].to_lower()
 		return Touches.texte("{parler} : parler à %s") % proche.donnees["nom"]
 	if _pres_du_ranch:
 		return Touches.texte("{parler} : t'occuper de ton ranch")
@@ -1079,6 +1088,21 @@ func _fin_dialogue() -> void:
 	if int(quetes.get("boutique", 0)) == 1:
 		quetes["boutique"] = 0
 		_ouvrir_sac(true)
+	if int(quetes.get("vol", 0)) == 1:
+		quetes["vol"] = 0
+		quetes["marque_jusqu"] = Time.get_unix_time_from_system() + MARQUE_DUREE
+		quetes["marques"] = int(quetes.get("marques", 0)) + 1
+		_maj_marque()
+		_appliquer_lien()
+		Style.jouer("rate", -2.0)
+		hud.dire("Une brûlure froide sur le dos de ta main : la marque de la Brèche. Pour une semaine, ou jusqu'au repentir.", "quete")
+	if int(quetes.get("repenti", 0)) == 1:
+		quetes["repenti"] = 0
+		quetes["repentir"] = 2
+		quetes["marque_jusqu"] = 0
+		_maj_marque()
+		_appliquer_lien()
+		hud.dire("La marque pâlit, puis s'efface. Ta main est de nouveau la tienne.", "quete")
 	if int(quetes.get("defi", 0)) > 0:
 		var n := int(quetes["defi"])
 		quetes["defi"] = 0
@@ -1981,10 +2005,37 @@ func _recolter(r) -> void:
 	var compte := "plantes_cueillies" if metier == "herbo" else "filons_pioches"
 	quetes[compte] = int(quetes.get(compte, 0)) + 1
 	hud.dire("%s × %d" % [r.def[1], n], r.def[0])
+	if r.def[0] == "eclat_envers":
+		_brulure_envers()
 	var nouveau := Metiers.pratiquer(quetes, metier)
 	if nouveau > 0:
 		hud.dire("Te voilà %s en %s !" % [Metiers.RANGS[nouveau], Metiers.METIERS[metier].to_lower()], "quete")
 		Style.jouer("quete", -4.0)
+
+
+## Le danger de l'éclat de l'Envers : il brûle qui le touche, et l'équipe le sent (−15 % de vie).
+func _brulure_envers() -> void:
+	for e in equipe:
+		var c := Regles.creature(fiches_creatures[e["id"]], int(e["niveau"]), int(e.get("pv", -1)))
+		e["pv"] = maxi(1, int(c["pv"]) - int(c["pv_max"] * 0.15))
+	hud.dire("L'éclat te brûle les doigts. Tes créatures frissonnent : chacune perd un peu de sa vie.", "quete")
+	Style.jouer("rate", -6.0)
+
+
+# ------------------------------------------------------------------ La marque de la Brèche
+
+const MARQUE_DUREE := 7 * 86400   # une semaine
+
+
+## La marque de la Brèche : le voleur la porte une semaine, ou jusqu'à son repentir.
+func marque() -> bool:
+	return Time.get_unix_time_from_system() < float(quetes.get("marque_jusqu", 0))
+
+
+func _maj_marque() -> void:
+	quetes["marque"] = 1 if marque() else 0
+	if quetes["marque"] == 0:
+		quetes.erase("marque_jusqu")
 
 
 # ------------------------------------------------------------------ Forge et ateliers

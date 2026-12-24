@@ -2,6 +2,8 @@
 ~ debut
 Aldric: Que la paix soit sur toi, {nom}. Tu entres dans la maison des aveux.
 [si rite == 1] - Je suis prêt pour le rite de passage. => rite
+[si marque == 1] - J'ai volé. Je viens avouer. => aveu
+[si repentir == 1] - Ma pénitence est accomplie. => penitence
 - Qu'est-ce que la marque de la Brèche ? => marque
 - Pourquoi les Exilés sont-ils partis ? => exil
 - Que sais-tu d'Ovox ? => ovox
@@ -41,3 +43,25 @@ set rite = 2
 - Parle-moi de l'exil. => exil
 - Parle-moi d'Ovox. => ovox
 - Adieu, mon frère. => FIN
+
+~ aveu
+[si repentir == 1] => penitence
+Aldric: Assieds-toi. Dis-le à voix haute : ce que tu as pris, et à qui.
+Aldric: … La bourse d'un éclaireur disparu. Au bord des fissures. L'Envers sait choisir ses tentations.
+Aldric: Voici mon jugement. Rends à la terre ce que l'Envers lui a pris : abats cinq bêtes défaites, dans les marches. Puis rapporte-moi trois éclats de l'Envers, que je scellerai sous l'autel.
+Aldric: Ce sera long. Ce doit être long. C'est ainsi qu'on se souvient.
+set repentir = 1
+=> FIN
+
+~ penitence
+[si repentir_vaincues < 5] => pas_encore
+[si sac_eclat_envers < 3] => pas_encore
+set sac_eclat_envers += -3
+set repenti = 1
+Aldric: Cinq bêtes rendues au repos. Trois éclats, que je scelle ici, sous la pierre. Ils ne tenteront plus personne.
+Aldric: Relève-toi, {nom}. Va. Et la prochaine fois que la lueur t'appellera, souviens-toi du poids de cette bourse.
+=> FIN
+
+~ pas_encore
+Aldric: Pas encore. Cinq bêtes défaites, dans les marches de la Brèche. Trois éclats de l'Envers, dans ton sac. Le jugement ne se marchande pas.
+=> FIN

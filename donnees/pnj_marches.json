@@ -122,5 +122,37 @@
    "Les arbres sont morts debout. Ils ne tombent pas. C'est ça qui est pire.",
    "Une ronce qui luit ne se cueille pas. On me l'a appris tard."
   ]
+ },
+ {
+  "id": "sac_disparus",
+  "nom": "Le sac d'un éclaireur",
+  "role": "le sac des éclaireurs disparus",
+  "lieu": [
+   "sac",
+   0,
+   0
+  ],
+  "rayon": 0,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "archer",
+   "peau": "light",
+   "coiffure": "ch_rase",
+   "cheveux": "black",
+   "yeux": "brown",
+   "barbe": "",
+   "tenue": "gray",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "—",
+  "raison": "—",
+  "quotidien": "—",
+  "salut": "Un sac de toile, abandonné.",
+  "secours": [
+   "Un sac de toile, abandonné."
+  ],
+  "invisible": true,
+  "objet": true
  }
 ]

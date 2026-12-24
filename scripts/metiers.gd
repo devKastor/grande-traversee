@@ -28,6 +28,7 @@ const RESSOURCES := [
 	["fleur_azur", "Fleur d'azur", "herbo", "JARDINS_AZUR", "PRAIRIE", Color("6aa8ff"), 14, 1, ""],
 	["lichen_givre", "Lichen de givre", "herbo", "TOUNDRA", "HERBE_SECHE", Color("c8e8d0"), 14, 1, ""],
 	["algue_greve", "Algue des grèves", "herbo", "GREVES", "SABLE", Color("8ab070"), 14, 1, ""],
+	["eclat_envers", "Éclat de l'Envers", "minage", "FISSURES", "TERRE_ARIDE", Color("b06aff"), 10, 2, ""],
 ]
 const METIERS := {"herbo": "Herboristerie", "minage": "Minage", "forge": "Forge", "alchimie": "Alchimie", "enchant": "Enchantement"}
 const OUTILS := {"herbo": "serpe d'herboriste", "minage": "pioche", "forge": "marteau", "alchimie": "alambic", "enchant": "stylet runique"}

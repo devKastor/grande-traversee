@@ -2821,5 +2821,222 @@
   },
   "texte": "L'écume qui monte des falaises par grand vent prend parfois forme. Elle danse un moment, puis retombe en pluie salée.",
   "region": "septmers"
+ },
+ {
+  "id": "sablovore_defait",
+  "nom": "Sablovore défait",
+  "famille": "Vers",
+  "element": "esprit",
+  "image": "sablovore_ia",
+  "cadre": [
+   62,
+   58
+  ],
+  "echelle": 1.15,
+  "teinte": [
+   0.55,
+   0.6,
+   0.7
+  ],
+  "lueur": "b06aff",
+  "zone": "TERRES_GRISES",
+  "sols": [
+   "TERRE_ARIDE"
+  ],
+  "niveaux": [
+   38,
+   40
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 86,
+   "attaque": 26,
+   "defense": 26,
+   "vitesse": 10
+  },
+  "texte": "Un Sablovore passé par la Brèche. Il ne mange plus le sable : il le défait, et ce qu'il touche devient gris.",
+  "region": "marches",
+  "defaite": true
+ },
+ {
+  "id": "venturne_defaite",
+  "nom": "Venturne défaite",
+  "famille": "Ailés",
+  "element": "esprit",
+  "image": "cendraile_ia",
+  "cadre": [
+   48,
+   42
+  ],
+  "echelle": 1.1,
+  "teinte": [
+   0.6,
+   0.5,
+   0.75
+  ],
+  "lueur": "b06aff",
+  "zone": "TERRES_GRISES",
+  "sols": [
+   "HERBE_SECHE"
+  ],
+  "niveaux": [
+   38,
+   40
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 62,
+   "attaque": 27,
+   "defense": 16,
+   "vitesse": 27
+  },
+  "texte": "Elle vole sans bruit, à rebours du vent. Ses ailes laissent derrière elles une traînée qui ne se dissipe pas.",
+  "region": "marches",
+  "defaite": true
+ },
+ {
+  "id": "roccaille_defaite",
+  "nom": "Roccaille défaite",
+  "famille": "Reptiles",
+  "element": "terre",
+  "image": "sablovore_ia",
+  "cadre": [
+   62,
+   58
+  ],
+  "echelle": 1.25,
+  "teinte": [
+   0.7,
+   0.3,
+   0.6
+  ],
+  "lueur": "b06aff",
+  "zone": "FISSURES",
+  "sols": [
+   "TERRE_ARIDE"
+  ],
+  "niveaux": [
+   40,
+   42
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 96,
+   "attaque": 26,
+   "defense": 32,
+   "vitesse": 9
+  },
+  "texte": "Sa carapace s'est fendue, et la lueur violette suinte par les fentes. Elle ne sent plus la douleur, ni rien d'autre.",
+  "region": "marches",
+  "defaite": true
+ },
+ {
+  "id": "azurine_defaite",
+  "nom": "Azurine défaite",
+  "famille": "Ailés",
+  "element": "esprit",
+  "image": "plumaube_ia",
+  "cadre": [
+   49,
+   44
+  ],
+  "echelle": 1.05,
+  "teinte": [
+   0.15,
+   0.4,
+   0.6
+  ],
+  "lueur": "b06aff",
+  "zone": "FISSURES",
+  "sols": [
+   "TERRE_ARIDE"
+  ],
+  "niveaux": [
+   40,
+   42
+  ],
+  "nombre": 2,
+  "stats": {
+   "pv": 66,
+   "attaque": 28,
+   "defense": 17,
+   "vitesse": 28
+  },
+  "texte": "Une Azurine d'Azuréa, venue trop près des fissures. Son chant est devenu un cri qui se répète, toujours le même.",
+  "region": "marches",
+  "defaite": true
+ },
+ {
+  "id": "harfroid_defait",
+  "nom": "Harfroid défait",
+  "famille": "Ailés",
+  "element": "air",
+  "image": "brumaile_ia",
+  "cadre": [
+   65,
+   44
+  ],
+  "echelle": 1.1,
+  "teinte": [
+   0.6,
+   0.8,
+   0.5
+  ],
+  "lueur": "b06aff",
+  "zone": "TERRES_GRISES",
+  "sols": [
+   "LANDE",
+   "HERBE_SECHE"
+  ],
+  "niveaux": [
+   39,
+   41
+  ],
+  "nombre": 2,
+  "stats": {
+   "pv": 68,
+   "attaque": 28,
+   "defense": 17,
+   "vitesse": 30
+  },
+  "texte": "Le froid du Nordhal et le gris de la Brèche, ensemble. Il gèle ce qu'il frôle, et le gel ne fond plus.",
+  "region": "marches",
+  "defaite": true
+ },
+ {
+  "id": "gueulombre_defaite",
+  "nom": "Gueulombre défaite",
+  "famille": "Flores",
+  "element": "poison",
+  "image": "gueulombre_ia",
+  "cadre": [
+   68,
+   66
+  ],
+  "echelle": 1.05,
+  "teinte": [
+   0.75,
+   0.45,
+   0.6
+  ],
+  "lueur": "b06aff",
+  "zone": "FISSURES",
+  "sols": [
+   "TERRE_ARIDE"
+  ],
+  "niveaux": [
+   40,
+   42
+  ],
+  "nombre": 3,
+  "stats": {
+   "pv": 80,
+   "attaque": 29,
+   "defense": 22,
+   "vitesse": 12
+  },
+  "texte": "Elle a pris racine au bord d'une fissure et s'est nourrie de la lueur. Sa fleur s'ouvre vers le nord, jamais vers le soleil.",
+  "region": "marches",
+  "defaite": true
  }
 ]

@@ -95,6 +95,8 @@ const QUETES := [
 		"but": "Cueillir 4 lichens de givre dans les touffes d'herbe gelée de la toundra, au sud, pour Ylva.", "compte": "sac_lichen_givre", "sur": 4},
 	{"id": "epreuve_nord", "titre": "L'Épreuve du Nordhal", "qui": "Hrolf", "region": "nordhal", "cap": "feu",
 		"but": "Battre Halvard, puis Brynja, puis le jarl Hrolf à l'Épreuve du Nordhal, autour du grand feu.", "compte": "nords_gagnes", "sur": 3},
+	{"id": "repentir", "titre": "Le repentir", "qui": "Frère Aldric", "region": "hurlante",
+		"but": "Vaincre 5 bêtes défaites dans les marches de la Brèche, puis rapporter 3 éclats de l'Envers à Frère Aldric, qui les scellera.", "compte": "repentir_vaincues", "sur": 5},
 	{"id": "ligue", "titre": "La Ligue du Conclave", "qui": "Hesper", "region": "conclave", "cap": "dais",
 		"but": "Battre à la suite Sarkan, Iselde, Brom, Vaëlle, puis Hesper, la Doyenne, sans soin entre deux combats.", "compte": "gardiens_gagnes", "sur": 5},
 	{"id": "epreuve_houle", "titre": "L'Épreuve de la Houle", "qui": "Nolwenn", "region": "septmers", "cap": "capitainerie",
