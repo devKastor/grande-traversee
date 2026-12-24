@@ -10,6 +10,7 @@ const R = preload("res://scripts/regles_combat.gd")
 const EQUIPE_MAX := 6
 const Creature = preload("res://scripts/creature.gd")
 const Personnage = preload("res://scripts/personnage.gd")
+const Bestiaire = preload("res://scripts/panneau_bestiaire.gd")
 const ELEMENTS := {"feu": "Feu", "air": "Air", "lumiere": "Lumière", "plante": "Plante", "terre": "Terre",
 	"poison": "Poison", "esprit": "Esprit", "neutre": "Neutre", "soin": "Soin"}
 
@@ -339,21 +340,91 @@ func _menu() -> void:
 	(actions.get_child(0) as Button).grab_focus.call_deferred()
 
 
+## Le choix d'une créature : deux colonnes de trois, chacune avec sa vignette dans un cadre arrondi.
+## Un clic sur la vignette montre sa fiche (stats, attaques, forces et faiblesses face à l'adversaire).
 func _choisir_creature(force: bool) -> void:
 	_vider()
-	texte.text = "Qui envoies-tu au combat ?" if force else "Qui prend la relève ? (changer coûte le tour)"
+	texte.text = ("Qui envoies-tu au combat ?" if force else "Qui prend la relève ? (changer coûte le tour)") \
+		+ "\n[color=#9a8a6c][font_size=15]Clique sur une image pour voir la fiche de la créature.[/font_size][/color]"
+	var grille := GridContainer.new()
+	grille.columns = 2
+	grille.add_theme_constant_override("h_separation", 14)
+	grille.add_theme_constant_override("v_separation", 4)
+	liste.add_child(grille)
+	var premier: Button = null
 	for c in equipe:
 		var cc: Dictionary = c
-		var b := _bouton(liste, "%s  niv. %d   %d/%d PV" % [cc["nom"], cc["niveau"], cc["pv"], cc["pv_max"]],
+		var rang := HBoxContainer.new()
+		rang.add_theme_constant_override("separation", 6)
+		grille.add_child(rang)
+		rang.add_child(_vignette(cc))
+		var b := _bouton(rang, "%s  niv. %d   %d/%d PV" % [cc["nom"], cc["niveau"], cc["pv"], cc["pv_max"]],
 			func():
 				if force:
 					_envoyer(cc)
 				else:
 					_tour({"type": "changer", "vers": cc}), cc["pv"] > 0 and cc != actif)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(300, 40)
+		if premier == null and not b.disabled:
+			premier = b
 	if not force:
-		_bouton(liste, "Retour", _menu)
-	(liste.get_child(0) as Button).grab_focus.call_deferred()
+		var r := _bouton(liste, "Retour", _menu)
+		r.custom_minimum_size = Vector2(188, 30)
+	if premier != null:
+		premier.grab_focus.call_deferred()
+
+
+## La vignette d'une créature : son visage dans un cadre arrondi ; un clic montre sa fiche.
+func _vignette(c: Dictionary) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(46, 40)
+	b.focus_mode = Control.FOCUS_NONE
+	b.tooltip_text = "Voir la fiche de %s" % c["nom"]
+	for etat in ["normal", "hover", "pressed"]:
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color("3a2a1c") if etat != "hover" else Color("4a3826")
+		st.border_color = Color("e8c27a") if etat == "hover" else Color("8a6a40")
+		st.set_border_width_all(2)
+		st.set_corner_radius_all(12)
+		b.add_theme_stylebox_override(etat, st)
+	if c.has("fiche"):
+		var v := Bestiaire.visage(c["fiche"], true)
+		v.size = Vector2(34, 34)
+		v.position = Vector2(6, 3)
+		if c["pv"] <= 0:
+			v.modulate = Color(0.45, 0.45, 0.45)
+		b.add_child(v)
+	b.pressed.connect(func(): _fiche_creature(c))
+	return b
+
+
+## La fiche d'une créature, dans le cadre du texte : stats, attaques, et ce qu'elle vaut face à l'adversaire.
+func _fiche_creature(c: Dictionary) -> void:
+	var t := "[b]%s[/b]  niv. %d · %s · %d/%d PV\n" % [c["nom"], c["niveau"], ELEMENTS.get(c["element"], c["element"]), c["pv"], c["pv_max"]]
+	t += "[font_size=15]Attaque %d · Défense %d · Vitesse %d" % [c["attaque"], c["defense"], c["vitesse"]]
+	t += " — %s" % ("plus rapide que %s" % ennemi["nom"] if c["vitesse"] > ennemi["vitesse"] else "plus lente que %s" % ennemi["nom"])
+	var lignes: Array = []
+	for att in c["attaques"]:
+		var a: Array = att
+		var ef := R.efficacite(str(a[1]), str(ennemi["element"])) if a[1] != "soin" else 1.0
+		var note := "[color=#8dffb0]très efficace[/color]" if ef > 1.0 else ("[color=#ff9a8a]peu efficace[/color]" if ef < 1.0 else "normal")
+		lignes.append("%s (%s, %s)" % [a[0], ELEMENTS.get(a[1], a[1]) if a[1] != "soin" else "soin", note if a[1] != "soin" else "soigne"])
+	t += "\nAttaques : " + ", ".join(lignes)
+	# Ce que l'adversaire lui fait : la pire de ses attaques contre l'élément de la créature.
+	var pire := 1.0
+	for att in ennemi.get("attaques", []):
+		if att[1] != "soin":
+			pire = maxf(pire, R.efficacite(str(att[1]), str(c["element"])))
+	var subi := 1.0
+	for att in ennemi.get("attaques", []):
+		if att[1] != "soin":
+			subi = minf(subi, R.efficacite(str(att[1]), str(c["element"])))
+	if pire > 1.0:
+		t += "\n[color=#ff9a8a]Attention : %s a une attaque très efficace contre elle.[/color]" % ennemi["nom"]
+	elif subi < 1.0 and pire <= 1.0:
+		t += "\n[color=#8dffb0]Elle résiste bien aux attaques de %s.[/color]" % ennemi["nom"]
+	texte.text = t + "[/font_size]"
 
 
 # ------------------------------------------------------------------ Déroulement

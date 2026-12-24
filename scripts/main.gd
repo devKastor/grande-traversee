@@ -387,6 +387,13 @@ func _ready() -> void:
 		if "--tour" in args:
 			m.combat._tour({"type": "attaque", "attaque": m.combat.actif["attaques"][1]})
 			await get_tree().create_timer(2.2).timeout
+		if "--changer" in args:
+			# Le menu « Changer » : six créatures en deux colonnes ; --fiche-eq montre la fiche de la deuxième.
+			m.combat._choisir_creature(false)
+			await get_tree().create_timer(0.4).timeout
+			if "--fiche-eq" in args:
+				m.combat._fiche_creature(m.combat.equipe[1])
+				await get_tree().create_timer(0.3).timeout
 		if "--fin" in args:
 			await get_tree().create_timer(9.0).timeout
 			print("FIN combat=", m.combat, " equipe=", m.equipe, " heros=", m.aventurier_etat, " sauvages=", m.sauvages.size())
