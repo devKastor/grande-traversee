@@ -2212,6 +2212,7 @@ func _process(_delta: float) -> void:
 		_vent_de_khamsin(_delta)
 		_jour_et_nuit(_delta)
 		_guetter_etoiles(_delta)
+		_vivre_maree()
 		_vivre_fleurs()
 		_vivre_tonte()
 	if not quetes.has("cote_sud_vue") and ile.sol_px(joueur.position) == Ile.Sol.SABLE_NOIR:
@@ -3655,6 +3656,7 @@ func _souk_de_nuit(oui: bool) -> void:
 		return
 	if not oui or region != "sablerive" or not ile.lieux.has("souk"):
 		return
+	_maree_basse()
 	for o in LANTERNES_SOUK:
 		var s := _sprite_tuile("lanterne_quai")
 		s.position = ile.lieu("souk", o.x, o.y)
@@ -3697,7 +3699,7 @@ func _souk_de_nuit(oui: bool) -> void:
 
 
 const MOTS_NUIT := {
-	"sablerive": ["Le soleil plonge derrière les Dents Rouges. La nuit tombe sur Sablerive.", "L'aube blanchit la mer. Sablerive s'éveille."],
+	"sablerive": ["La nuit tombe sur Sablerive. Au sud du quai, la mer se retire et découvre la grève.", "L'aube blanchit la mer. Sablerive s'éveille."],
 	"hurlante": ["Le volcan rougeoie dans le noir. Au quai d'Ambiosse, on allume la lanterne.", "L'aube monte derrière le volcan. La Hurlante s'éveille."],
 	"nefra": ["La nuit tombe sur l'oasis. Des lampes s'allument au bord du lac.", "L'aube dore les palmes. Néfra s'éveille."],
 	"orvent": ["La nuit tombe sur la plaine. Au camp, on ranime les feux et l'on sort les histoires.", "L'aube court sur les hautes herbes. Le camp des Vents s'éveille."],
@@ -4307,6 +4309,105 @@ func _nuit_illgarde() -> void:
 
 
 var _lucioles: CPUParticles2D = null
+
+
+# ------------------------------------------------------------------ La marée basse de Sablerive
+
+## La nuit, la mer se retire au sud du quai : du sable mouillé sur l'eau du bord, des flaques à
+## coquillages qu'on fouille depuis la grève, et la carcasse d'une barque dont le coffre ne sert qu'une fois.
+var _flaques: Array = []          # Sprite2D
+var _coffre_barque: Sprite2D = null
+
+
+func _maree_basse() -> void:
+	_flaques.clear()
+	_coffre_barque = null
+	var q: Vector2 = ile.lieu("quai", 0, 0)
+	var c0 := Vector2i(q / ile.T)
+	var bord: Array = []    # cases d'eau qui touchent le sable, au sud du quai
+	for dy in range(1, 26):
+		for dx in range(-24, 25):
+			var x := c0.x + dx
+			var y := c0.y + dy
+			if not ile.dans(x, y) or ile.sol[ile.idx(x, y)] != Ile.Sol.EAU:
+				continue
+			for v in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if ile.dans(x + v.x, y + v.y) and ile.sol[ile.idx(x + v.x, y + v.y)] == Ile.Sol.SABLE:
+					bord.append(Vector2i(x, y))
+					break
+	if bord.is_empty():
+		return
+	for c in bord.slice(0, 70):
+		var s := _sprite_tuile("sable_mouille")
+		s.offset = Vector2(0, 16)    # trié par le haut de la case : tout le monde passe devant
+		s.position = Vector2(c) * ile.T + Vector2(16, 0)
+		entites.add_child(s)
+		_souk_nuit.append(s)
+	# Les flaques : quatre, réparties le long du bord découvert.
+	for k in 4:
+		var c: Vector2i = bord[int((k + 0.5) * bord.size() / 4.0)]
+		var f := _sprite_tuile("flaque_greve")
+		f.position = Vector2(c) * ile.T + Vector2(16, 20)
+		entites.add_child(f)
+		_souk_nuit.append(f)
+		_flaques.append(f)
+	# La barque, sur le sable, au point le plus au sud ; son coffre à côté, tant que la mer ne l'a pas rendu.
+	var sud: Vector2i = bord[0]
+	for c in bord:
+		if c.y > sud.y:
+			sud = c
+	var greve := sud
+	for v in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1)]:
+		if ile.dans(sud.x + v.x, sud.y + v.y) and ile.sol[ile.idx(sud.x + v.x, sud.y + v.y)] == Ile.Sol.SABLE:
+			greve = sud + v
+			break
+	var b := _sprite_tuile("barque_echouee")
+	b.position = Vector2(greve) * ile.T + Vector2(16, 22)
+	entites.add_child(b)
+	_souk_nuit.append(b)
+	if int(quetes.get("maree_coffre", 0)) == 0:
+		_coffre_barque = _sprite_tuile("coffre_caravane")
+		_coffre_barque.position = b.position + Vector2(40, 6)
+		entites.add_child(_coffre_barque)
+		_souk_nuit.append(_coffre_barque)
+
+
+func _vivre_maree() -> void:
+	if (_flaques.is_empty() and _coffre_barque == null) or dedans != null or combat != null or dialogue.visible:
+		return
+	for f in _flaques.duplicate():
+		if not is_instance_valid(f):
+			_flaques.erase(f)
+		elif joueur.position.distance_to(f.position) < 44.0:
+			_flaques.erase(f)
+			var tw: Tween = f.create_tween()
+			tw.tween_property(f, "modulate:a", 0.35, 0.5)    # fouillée : il ne reste que l'eau
+			var gain := "rien que de l'eau froide"
+			if Sac.peut_ajouter(quetes, "sac_algue_greve"):
+				quetes["sac_algue_greve"] = int(quetes.get("sac_algue_greve", 0)) + 1
+				gain = "Algue des grèves × 1"
+				if randf() < 0.2:
+					var o := _tirer_butin(1.0, true)
+					if o != "":
+						gain += ", et dans un coquillage : %s" % o
+			quetes["flaques_fouillees"] = int(quetes.get("flaques_fouillees", 0)) + 1
+			Style.jouer("ramasser", -4.0)
+			hud.dire("La flaque : %s." % gain, "sac")
+			sauver()
+			return
+	if _coffre_barque != null and is_instance_valid(_coffre_barque) and joueur.position.distance_to(_coffre_barque.position) < 40.0:
+		quetes["maree_coffre"] = 1
+		var pieces := 70
+		quetes["pieces"] = int(quetes.get("pieces", 0)) + pieces
+		var o := _tirer_butin(Rarete.BONUS_COFFRE, true)
+		var s := _coffre_barque
+		_coffre_barque = null
+		var tw := s.create_tween()
+		tw.tween_property(s, "modulate:a", 0.0, 0.6)
+		tw.tween_callback(s.queue_free)
+		Style.jouer("quete", -2.0)
+		hud.dire("Le coffre de la barque ! %d pièces%s. La mer ne le rendra pas deux fois." % [pieces, (", " + o) if o != "" else ""], "quete")
+		sauver()
 
 
 # ------------------------------------------------------------------ La lunette de Soraya

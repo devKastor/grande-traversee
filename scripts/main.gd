@@ -272,6 +272,14 @@ func _ready() -> void:
 			m._nuit(true, 0.1)
 			m._souk_de_nuit(true)
 			print("NUIT ", m.region, " objets=", m._souk_nuit.size(), " ", m._souk_nuit.map(func(n): return n.position))
+		if "--maree" in args:     # la marée basse : le héros sur la grève, près de la barque
+			print("MAREE flaques=", m._flaques.size(), " coffre=", m._coffre_barque != null)
+			if m._coffre_barque != null:
+				m.joueur.position = m._coffre_barque.position + (Vector2(-10, 4) if "--prendre" in args else Vector2(-120, -40))
+				if "--prendre" in args:
+					for i in 10:
+						await get_tree().process_frame
+					print("MAREE coffre_pris=", m.quetes.get("maree_coffre", 0), " pieces=", m.quetes.get("pieces", 0))
 		if "--yara" in args:     # l'étal de Yara, la nuit : sa curiosité et le rachat des objets rares
 			m.quetes.merge({"sac_ambre_dune": 2, "sac_dent_scorbrase": 3, "sac_sel": 4, "pieces": 200}, true)
 			m._ouvrir_sac(true, false, false, "", true)
