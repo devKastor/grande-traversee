@@ -242,6 +242,16 @@ func _ready() -> void:
 					cb.queue_free()
 					await get_tree().create_timer(10.5).timeout
 					print("SCEAUX=", m.quetes.get("sceaux"), " ARENES=", m.quetes.get("arenes_gagnees"), " EQ=", m.aventurier_etat.get("equipements"))
+		if "--repousse" in args:     # les palmes 0 à 3 ont repoussé, 4 à 6 pas encore : il doit en rester quatre
+			for o in m.objets.duplicate():
+				if o.compteur == "palmes_ramassees":
+					m.objets.erase(o)
+					o.queue_free()
+			m.quetes["temps_jeu"] = 1000.0
+			for n in 7:
+				m.quetes["pris_palmes_ramassees_%d" % n] = 500.0 if n < 4 else 1000.0 + m.REPOUSSE_OBJET
+			m._repousser_objets()
+			print("PALMES=", m.objets.filter(func(o): return o.compteur == "palmes_ramassees").size())
 		if "--lieu" in args:
 			# Place l'aventurier à un lieu nommé de la région (souk, palmeraie, dents_rouges…).
 			for i in 10:

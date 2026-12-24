@@ -87,6 +87,8 @@ var zone_actuelle := -1
 var proche = null
 var quetes: Dictionary = {}
 var objets: Array = []
+var _places_objets: Array = []    # [def, case, id] : où chaque objet à ramasser pousse, pour qu'il repousse
+const REPOUSSE_OBJET := 600.0     # secondes de jeu avant qu'un objet cueilli revienne
 var entites: Node2D
 var fiches_creatures: Dictionary = {}
 var sauvages: Array = []
@@ -252,18 +254,31 @@ func _poser_objets() -> void:
 					cases.append(Vector2i(x, y))
 		for n in mini(def[4], cases.size()):
 			var c: Vector2i = cases[rng.randi_range(0, cases.size() - 1)]
-			var id := "%s_%d" % [def[0], n]
-			if quetes.has("pris_" + id):
-				continue
-			var o = Objet.new()
-			o.id = id
-			o.compteur = def[0]
-			o.nom = def[1]
-			o.couleur = def[5]
-			o.icone = def[6]
-			o.position = Vector2(c) * ile.T + Vector2(16, 20)
-			entites.add_child(o)
-			objets.append(o)
+			_places_objets.append([def, c, "%s_%d" % [def[0], n]])
+	_repousser_objets()
+
+
+## Ce qu'on cueille repousse : une palme, une branche ou un cristal pris revient à sa place dix minutes
+## de jeu plus tard. Sans quoi une quête qui en redemande (Hamid et ses palmes) devient impossible.
+func _repousser_objets() -> void:
+	var t := float(quetes.get("temps_jeu", 0.0))
+	var presents := {}
+	for o in objets:
+		presents[o.id] = true
+	for p in _places_objets:
+		var def: Array = p[0]
+		var id: String = p[2]
+		if presents.has(id) or float(quetes.get("pris_" + id, 0.0)) > t:
+			continue
+		var o = Objet.new()
+		o.id = id
+		o.compteur = def[0]
+		o.nom = def[1]
+		o.couleur = def[5]
+		o.icone = def[6]
+		o.position = Vector2(p[1]) * ile.T + Vector2(16, 20)
+		entites.add_child(o)
+		objets.append(o)
 
 
 func _poser_creatures() -> void:
@@ -1490,7 +1505,7 @@ func _ramasser(o) -> void:
 	if cle != "":
 		quetes[cle] = int(quetes.get(cle, 0)) + 1
 	objets.erase(o)
-	quetes["pris_" + o.id] = 1
+	quetes["pris_" + o.id] = float(quetes.get("temps_jeu", 0.0)) + REPOUSSE_OBJET
 	quetes[o.compteur] = int(quetes.get(o.compteur, 0)) + 1
 	if lien() == "Gelées" and randf() < 0.3:
 		quetes[o.compteur] = int(quetes[o.compteur]) + 1
@@ -1897,6 +1912,8 @@ func _verifier_hauts_faits(delta: float) -> void:
 		return
 	_hf_t = 2.0
 	quetes["region_" + region] = 1
+	if dedans == null:
+		_repousser_objets()
 	var nouveaux := HautsFaits.verifier(quetes, fiches_creatures, equipe.size() + ranch.size())
 	if nouveaux.is_empty():
 		return
