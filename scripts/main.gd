@@ -552,6 +552,8 @@ func _ready() -> void:
 		for i in 10:
 			await get_tree().process_frame
 		m.quetes.merge({"potions": 3, "sac_branche": 7, "sac_mousse": 2, "pieces": 52})
+		if "--grand-sac" in args:     # 30 places ouvertes : la grille et le prix de la suivante
+			m.quetes.merge({"sac_places": 30, "pieces": 9999}, true)
 		if "--vendre" in args:     # une dague et des bottes au paquetage, une branche vendue d'un clic
 			m.aventurier_etat["equipements"] = ["dague", "bottes"]
 			m.quetes["sac_epices"] = 1
@@ -713,6 +715,14 @@ func _accueil() -> void:
 	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(titre)
 	var nom: String = partie["apparence"].get("nom", "")
+	var secondes := int(float(partie.get("quetes", {}).get("temps_jeu", 0.0)))
+	var resume := Label.new()
+	resume.set_meta("chiffres", true)
+	resume.text = "Niveau %d · %d h %02d min de voyage" % [int(partie.get("aventurier", {}).get("niveau", 1)), secondes / 3600, (secondes / 60) % 60]
+	resume.add_theme_font_size_override("font_size", 17)
+	resume.add_theme_color_override("font_color", Color("c9b48a"))
+	resume.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(resume)
 	for e in [["Continuer avec %s" % nom, func():
 				ecran.queue_free()
 				var m = Monde.new()
@@ -727,7 +737,7 @@ func _accueil() -> void:
 		b.add_theme_font_size_override("font_size", 20)
 		b.pressed.connect(e[1])
 		col.add_child(b)
-	(col.get_child(1) as Button).grab_focus.call_deferred()
+	(col.get_child(2) as Button).grab_focus.call_deferred()
 
 
 func _ouvrir_creation() -> void:

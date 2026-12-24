@@ -4,7 +4,7 @@ extends RefCounted
 
 const PAR_PLACE := 5
 const PLACES_DEPART := 6
-const PLACES_MAX := 12
+const PLACES_MAX := 36    # six rangées ; le prix grimpe vite (prix_place) pour garder un défi
 ## [clé dans l'état, nom, icône]
 const OBJETS := [["potions", "Potion de soin", "potion"], ["sac_branche", "Branche de lande", "branche"],
 	["sac_mousse", "Mousse lumineuse", "mousse"], ["sac_palme", "Palme d'aube", "palme"],
@@ -54,5 +54,7 @@ static func peut_ajouter(etat: Dictionary, cle: String) -> bool:
 	return utilisees(etat) < places(etat)
 
 
+## Exponentiel : 30 pièces la 7e place, puis +22 % à chaque place (environ 220 la 17e, 1 600 la 27e, 9 500 la 36e).
 static func prix_place(etat: Dictionary) -> int:
-	return 30 + (places(etat) - PLACES_DEPART) * 15
+	var p := 30.0 * pow(1.22, places(etat) - PLACES_DEPART)
+	return int(round(p / 5.0)) * 5

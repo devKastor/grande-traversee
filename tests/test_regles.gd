@@ -25,6 +25,7 @@ func _init() -> void:
 	_signes()
 	_hauts_faits()
 	_repos()
+	_places_sac()
 	print("TESTS : %s" % ("tous réussis" if echecs == 0 else "%d échec(s)" % echecs))
 	quit(1 if echecs > 0 else 0)
 
@@ -46,6 +47,19 @@ func _signes() -> void:
 
 
 ## Le repos au ranch : la vie revient avec le temps, jamais au-delà du maximum.
+func _places_sac() -> void:
+	var S = load("res://scripts/sac.gd")
+	verifier(S.prix_place({}) == 30, "la 7e place du sac coûte 30 pièces")
+	var avant := 0
+	var croit := true
+	for n in range(S.PLACES_DEPART, S.PLACES_MAX):
+		var p: int = S.prix_place({"sac_places": n})
+		croit = croit and p > avant
+		avant = p
+	verifier(croit, "le prix des places monte à chaque place")
+	verifier(avant > 5000 and avant < 20000, "la dernière place coûte cher sans être hors d'atteinte (%d)" % avant)
+
+
 func _repos() -> void:
 	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://donnees/creatures.json"))[0]
 	var e := {"id": f["id"], "niveau": 5, "pv": 1}

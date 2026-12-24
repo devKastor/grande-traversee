@@ -8,6 +8,7 @@ const PRIX_POTION := 10
 
 var etat: Dictionary
 var boutique := false
+var _defile_sac: ScrollContainer
 var nom_boutique := "La Halle des Exilés"
 var aventurier: Dictionary = {}
 var surcout := 1.0              # 1,5 pour un aventurier marqué : les marchands se méfient
@@ -64,7 +65,11 @@ func ouvrir(p_etat: Dictionary, p_boutique := false) -> void:
 	_grille.columns = 6
 	_grille.add_theme_constant_override("h_separation", 8)
 	_grille.add_theme_constant_override("v_separation", 8)
-	col.add_child(_grille)
+	# Un grand sac défile au-delà de quelques rangées : le panneau reste dans l'écran.
+	_defile_sac = ScrollContainer.new()
+	_defile_sac.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(_defile_sac)
+	_defile_sac.add_child(_grille)
 	_achats = VBoxContainer.new()
 	_achats.add_theme_constant_override("separation", 8)
 	_achats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -97,7 +102,11 @@ func _maj() -> void:
 		while q > 0:
 			cases.append([o, mini(q, Sac.PAR_PLACE)])
 			q -= Sac.PAR_PLACE
-	for k in Sac.PLACES_MAX:
+	# Les rangées ouvertes, plus une rangée verrouillée pour montrer ce qui reste à gagner.
+	var visibles := mini(Sac.PLACES_MAX, (ceili(Sac.places(etat) / 6.0) + 1) * 6)
+	var rangees := mini(ceili(visibles / 6.0), 2 if boutique else 4)
+	_defile_sac.custom_minimum_size = Vector2(488, rangees * 80 - 8)    # 472 de grille et la place de la barre de défilement
+	for k in visibles:
 		var case := PanelContainer.new()
 		case.custom_minimum_size = Vector2(72, 72)
 		var s := StyleBoxFlat.new()

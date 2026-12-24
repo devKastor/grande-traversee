@@ -1200,6 +1200,28 @@ func _ramasser(o) -> void:
 	o.queue_free()
 
 
+var _etiquette_niveau: Label = null
+
+
+## « Niv. 11 » au-dessus de la tête de l'aventurier.
+func _maj_niveau_joueur() -> void:
+	if _etiquette_niveau == null:
+		_etiquette_niveau = Label.new()
+		_etiquette_niveau.set_meta("chiffres", true)
+		_etiquette_niveau.add_theme_font_size_override("font_size", 8)    # la caméra double tout : 16 px à l’écran
+		_etiquette_niveau.add_theme_color_override("font_color", Color("f3e6c4"))
+		_etiquette_niveau.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+		_etiquette_niveau.add_theme_constant_override("outline_size", 4)
+		_etiquette_niveau.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_etiquette_niveau.size = Vector2(60, 16)
+		_etiquette_niveau.position = Vector2(-30, -58)
+		_etiquette_niveau.z_index = 30
+		joueur.add_child(_etiquette_niveau)
+	var t := "Niv. %d" % int(aventurier_etat.get("niveau", 1))
+	if _etiquette_niveau.text != t:
+		_etiquette_niveau.text = t
+
+
 func sauver() -> bool:
 	return Sauvegarde.ecrire(_partie())
 
@@ -1511,6 +1533,8 @@ func _reposer_ranch(delta: float) -> void:
 func _process(_delta: float) -> void:
 	if joueur == null:
 		return
+	quetes["temps_jeu"] = float(quetes.get("temps_jeu", 0.0)) + _delta    # le temps de la partie, montré à l'accueil
+	_maj_niveau_joueur()
 	_verifier_hauts_faits(_delta)
 	_reposer_ranch(_delta)
 	_vivre_terres_grises()
