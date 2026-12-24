@@ -98,6 +98,9 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [x] 69. Les bêtes défaites flairent la marque : un aventurier marqué les attire de loin (elles viennent droit sur lui, plus vite, et s'arrêtent à deux pas), dit une fois par carte.
 - [x] 70. Le Conclave entend la Faille : Garance envoie son récit, Hesper et les Gardiens tiennent conseil au dais ; la suite annoncée (suivre les traces d'Aubert sous le seuil), une courte cinématique, sans rien dire du secret d'Ovox.
 - [x] 71. Les intérieurs du bout du monde : la tente de Garance (cartes, noms des disparus, le croquis de Tilda) et la salle du Conclave (les six pierres, la table du conseil), où l'on entre comme dans les maisons.
+- [ ] 72. Les centaures dans les cinématiques : un corps de cheval sous le buste (comme dans le monde), pour qu'Iselde siège enfin au conseil et que les cinématiques d'Orvent montrent les centaures tels qu'ils sont.
+- [ ] 73. La Maison de la Houle sur mesure : filets tendus, cartes marines, maquettes de bateaux, la cloche des tempêtes ; et une maison de Varech qui sent le sel (séchoir à poissons, rames, coquillages).
+- [ ] 74. La chapelle d'Aldric, à Ambiosse : un vrai lieu du repentir (autel, bougies, le registre des aveux) où l'on entre pour avouer, au lieu d'une simple conversation dehors.
 
 ## Journal
 - 2026-12-22 : feuille créée. État : île LPC, création de perso, 6 PNJ (IA locale), carte.
