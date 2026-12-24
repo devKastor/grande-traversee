@@ -139,6 +139,14 @@ static func nom(aventurier: Dictionary, id: String) -> String:
 	return PIECES[id][0] + (" +%d" % n if n > 0 else "")
 
 
+## Ce qu'un marchand donne pour une pièce : selon ses bonus (les PV comptent moins).
+static func valeur(id: String) -> int:
+	var v := 6
+	for s in PIECES[id][2]:
+		v += absi(int(PIECES[id][2][s])) * (1 if s == "pv_max" else 3)
+	return v
+
+
 static func icone(id: String) -> String:
 	return "equipement/" + id
 

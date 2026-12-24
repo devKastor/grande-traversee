@@ -20,6 +20,21 @@ const OBJETS := [["potions", "Potion de soin", "potion"], ["sac_branche", "Branc
 	["sac_encre_runique", "Encre runique", "encre_runique"], ["sac_lichen_givre", "Lichen de givre", "lichen_givre"], ["sac_algue_greve", "Algue des grèves", "algue_greve"], ["sac_eclat_envers", "Éclat de l'Envers", "eclat_envers"]]
 
 
+## Ce qu'un marchand donne pour une unité ; 0 : objet de quête, il ne se vend pas.
+const QUETE := ["sac_epices", "sac_gourde", "sac_feuille"]
+const PRECIEUX := ["sac_ecaille", "sac_arcanium", "sac_eclat_fil", "sac_eclat_envers", "sac_encre_runique", "sac_lingot_arcanium", "sac_lingot_argent"]
+static func valeur(cle: String) -> int:
+	if cle in QUETE:
+		return 0
+	if cle == "potions":
+		return 5
+	if cle in PRECIEUX:
+		return 12
+	if cle.begins_with("sac_lingot") or cle == "sac_fiole":
+		return 6
+	return 2
+
+
 static func places(etat: Dictionary) -> int:
 	return int(etat.get("sac_places", PLACES_DEPART))
 

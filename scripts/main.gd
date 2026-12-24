@@ -452,6 +452,9 @@ func _ready() -> void:
 		for i in 10:
 			await get_tree().process_frame
 		m.quetes.merge({"potions": 3, "sac_branche": 7, "sac_mousse": 2, "pieces": 52})
+		if "--vendre" in args:     # une dague et des bottes au paquetage, une branche vendue d'un clic
+			m.aventurier_etat["equipements"] = ["dague", "bottes"]
+			m.quetes["sac_epices"] = 1
 		if "--souk" in args:
 			m.region = "sablerive"
 			m.quetes["pieces"] = 140
@@ -462,6 +465,9 @@ func _ready() -> void:
 			m.quetes["marque_jusqu"] = Time.get_unix_time_from_system() + 600
 		m._ouvrir_sac("--boutique" in args)
 		await get_tree().create_timer(1.0).timeout
+		if "--vendre" in args:
+			m.combat._vendre("sac_branche", 2)
+			print("VENTE branches=", m.quetes["sac_branche"], " pieces=", m.quetes["pieces"])
 		await _capturer(args[args.find("--capture-sac") + 1])
 		return
 	if "--capture-fiche" in args:

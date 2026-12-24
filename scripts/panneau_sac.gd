@@ -65,7 +65,7 @@ func ouvrir(p_etat: Dictionary, p_boutique := false) -> void:
 	_achats.add_theme_constant_override("separation", 8)
 	col.add_child(_achats)
 	var aide := Label.new()
-	aide.text = ("Échap : partir" if boutique else Touches.texte("{sac} ou Échap : fermer"))
+	aide.text = ("Clic sur un objet du sac : le vendre  ·  Échap : partir" if boutique else Touches.texte("{sac} ou Échap : fermer"))
 	aide.add_theme_font_size_override("font_size", 13)
 	aide.add_theme_color_override("font_color", Color("9a8a6c"))
 	col.add_child(aide)
@@ -98,6 +98,17 @@ func _maj() -> void:
 		if k < cases.size():
 			var o: Array = cases[k][0]
 			case.tooltip_text = o[1]
+			var prix_vente := int(Sac.valeur(o[0]) / surcout)
+			if boutique and prix_vente > 0:
+				case.tooltip_text = "%s — clic : en vendre une pour %d pièce%s" % [o[1], prix_vente, "s" if prix_vente > 1 else ""]
+				case.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+				dedans.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				var cle: String = o[0]
+				case.gui_input.connect(func(ev):
+					if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+						_vendre(cle, prix_vente))
+			elif boutique:
+				case.tooltip_text = "%s — objet de quête : il ne se vend pas" % o[1]
 			var ic := TextureRect.new()
 			ic.texture = Style.icone(o[2])
 			ic.position = Vector2(19, 17)
@@ -151,10 +162,40 @@ func _maj() -> void:
 				pieces >= prix_eq, func():
 					etat["pieces"] = pieces - prix_eq
 					Equipement.ajouter(aventurier, id))
+		_ventes_paquetage()
+
+
+func _vendre(cle: String, prix: int) -> void:
+	if int(etat.get(cle, 0)) <= 0:
+		return
+	etat[cle] = int(etat[cle]) - 1
+	etat["pieces"] = int(etat.get("pieces", 0)) + prix
+	Style.jouer("ramasser", -4.0)
+	_maj()
 
 
 func _prix(base: int) -> int:
 	return int(ceil(base * surcout))
+
+
+## Le paquetage qu'on ne porte pas : chaque pièce se vend, au prix que donne le marchand.
+func _ventes_paquetage() -> void:
+	var a_vendre: Array = aventurier.get("equipements", [])
+	if a_vendre.is_empty():
+		return
+	var t := Label.new()
+	t.text = "Vendre de ton paquetage (ce que tu portes reste sur toi)"
+	t.add_theme_font_size_override("font_size", 15)
+	t.add_theme_color_override("font_color", Color("f0cf7f"))
+	_achats.add_child(t)
+	for id in a_vendre.duplicate():
+		if not Equipement.PIECES.has(id):
+			continue
+		var gain := int(Equipement.valeur(id) / surcout)
+		_achat("Vendre %s — +%d pièces" % [Equipement.PIECES[id][0], gain], Equipement.icone(id), true,
+			func():
+				aventurier["equipements"].erase(id)
+				etat["pieces"] = int(etat.get("pieces", 0)) + gain)
 
 
 func _achat(txt: String, icone: String, possible: bool, f: Callable) -> void:
