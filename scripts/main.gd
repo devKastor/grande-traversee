@@ -418,6 +418,28 @@ func _ready() -> void:
 		m.hud.basculer_journal(m.Quetes.journal(m.quetes))
 		await _capturer(args[args.find("--capture-journal") + 1])
 		return
+	if "--capture-choix" in args:     # une capture, équipe pleine : la garder (--qui : choisir qui part) ou l'envoyer au ranch
+		var m = _lancer_monde(Apparence.defaut())
+		for i in 10:
+			await get_tree().process_frame
+		m._repit = 9999.0
+		m.quetes["ranch"] = 1
+		m.equipe = []
+		for id in ["braisille", "lucibee", "plumaube", "vitrogarde", "sinuane", "brumaile"]:
+			m.equipe.append({"id": id, "niveau": 8, "xp": 0})
+		m._former_equipe()
+		m._place_capture({"id": "oaselia", "niveau": 7, "xp": 0}, m.fiches_creatures["oaselia"])
+		await get_tree().create_timer(0.5).timeout
+		var p = m.combat
+		if "--qui" in args:
+			p._choisir_qui(m.equipe, m.fiches_creatures)
+			await get_tree().create_timer(0.5).timeout
+		if "--valider" in args:
+			p._fini(2 if "--qui" in args else -1)
+			await get_tree().create_timer(0.3).timeout
+			print("EQUIPE=", m.equipe.map(func(e): return e["id"]), " RANCH=", m.ranch.map(func(e): return e["id"]))
+		await _capturer(args[args.find("--capture-choix") + 1])
+		return
 	if "--capture-combat" in args:
 		var d: Dictionary = Apparence.defaut()
 		d["classe"] = args[args.find("--duel") + 1] if "--duel" in args else "barbare"

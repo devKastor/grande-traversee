@@ -23,6 +23,7 @@ const PanneauSac = preload("res://scripts/panneau_sac.gd")
 const PanneauAventurier = preload("res://scripts/panneau_aventurier.gd")
 const PanneauBestiaire = preload("res://scripts/panneau_bestiaire.gd")
 const PanneauRanch = preload("res://scripts/panneau_ranch.gd")
+const ChoixCapture = preload("res://scripts/choix_capture.gd")
 const Ranch = preload("res://scripts/ranch.gd")
 const Suivi = preload("res://scripts/suivi.gd")
 const Interieur = preload("res://scripts/interieur.gd")
@@ -604,8 +605,10 @@ func _fin_combat(resultat: String, c) -> void:
 					equipe.append({"id": fiche["id"], "niveau": c.niveau, "xp": 0})
 					_former_equipe()
 					hud.dire("%s rejoint ton équipe." % fiche["nom"], "quete")
+				elif int(quetes.get("ranch", 0)) >= 1:    # le ranch est à Ambiosse, mais les bêtes savent y aller de partout
+					_place_capture({"id": fiche["id"], "niveau": c.niveau, "xp": 0}, fiche)
 				else:
-					# Ne devrait pas arriver : le combat refuse d'apprivoiser quand l'équipe est pleine.
+					# Ne devrait pas arriver : sans ranch, le combat refuse d'apprivoiser quand l'équipe est pleine.
 					hud.dire("Ton équipe est complète : %s retourne à la nature." % fiche["nom"], "quete")
 			# La nature reprend ses droits : une autre créature revient au gîte plus tard.
 			get_tree().create_timer(90.0).timeout.connect(_repeupler.bind(fiche, gite))
@@ -613,6 +616,29 @@ func _fin_combat(resultat: String, c) -> void:
 			_repit = 4.0
 		"defaite":
 			_releve_par_ovox()
+	sauver()
+
+
+## Équipe pleine : la nouvelle créature rejoint l'équipe (un équipier part au ranch) ou part au ranch.
+func _place_capture(nouvelle: Dictionary, fiche: Dictionary) -> void:
+	var p = ChoixCapture.new()
+	combat = p
+	add_child(p)
+	p.ouvrir(nouvelle, fiche, equipe, fiches_creatures)
+	var i: int = await p.choisi
+	combat = null
+	_repit = 0.5
+	if i < 0:
+		ranch.append(nouvelle)
+		hud.dire("%s part rejoindre ton ranch : les créatures savent toujours où il est." % fiche["nom"], "quete")
+	else:
+		var partant: Dictionary = equipe[i]
+		partant.erase("pv")
+		ranch.append(partant)
+		equipe[i] = nouvelle
+		_former_equipe()
+		hud.dire("%s rejoint ton équipe ; %s part se reposer au ranch." % [fiche["nom"], fiches_creatures.get(partant["id"], {}).get("nom", partant["id"])], "quete")
+	_installer_ranch()    # sur La Hurlante, la nouvelle venue paraît tout de suite dans le pré
 	sauver()
 
 

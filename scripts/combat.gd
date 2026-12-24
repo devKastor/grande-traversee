@@ -308,8 +308,8 @@ func _bouton(parent: Control, txt: String, f: Callable, actif_ := true, icone :=
 func _menu() -> void:
 	_vider()
 	texte.text = "Que fait [b]%s[/b] ?" % actif["nom"]
-	if monde.equipe.size() >= EQUIPE_MAX and not ennemi.get("aventurier", false):
-		texte.text += "\n[color=#9a8a6c][font_size=15]Équipe complète : laisse une créature au ranch pour en apprivoiser une autre.[/font_size][/color]"
+	if monde.equipe.size() >= EQUIPE_MAX and int(monde.quetes.get("ranch", 0)) < 1 and not ennemi.get("aventurier", false):
+		texte.text += "\n[color=#9a8a6c][font_size=15]Équipe complète et pas encore de ranch : établis-toi pour en apprivoiser d'autres.[/font_size][/color]"
 	for att in actif["attaques"]:
 		var a: Array = att
 		var permise: bool = str(a[1]) != str(epreuve.get("regles", {}).get("interdit", ""))
@@ -333,8 +333,8 @@ func _menu() -> void:
 		potions > 0 and actif["pv"] < actif["pv_max"] and not sans_potion, "potion")
 	if sans_potion:
 		bp.tooltip_text = "Pas de potion dans cette épreuve."
-	# Six créatures au plus : équipe pleine, on n'apprivoise plus (il faut en laisser une au ranch).
-	var place: bool = monde.equipe.size() < EQUIPE_MAX
+	# Six créatures au plus : équipe pleine, la nouvelle (ou une ancienne) part au ranch, s'il y en a un.
+	var place: bool = monde.equipe.size() < EQUIPE_MAX or int(monde.quetes.get("ranch", 0)) >= 1
 	var libre: bool = ennemi.get("fiche", {}).get("capturable", true) and epreuve.is_empty()
 	var ap := _bouton(actions, "Apprivoiser", func(): _tour({"type": "capture"}), place and libre, "mousse")
 	if not epreuve.is_empty():
@@ -342,7 +342,7 @@ func _menu() -> void:
 	elif not libre:
 		ap.tooltip_text = "Un gardien défait par la Brèche ne se laisse pas apprivoiser : il ne sait plus suivre personne."
 	elif not place:
-		ap.tooltip_text = "Ton équipe est complète (%d). Laisse d'abord une créature à ton ranch." % EQUIPE_MAX
+		ap.tooltip_text = "Ton équipe est complète (%d) et tu n'as pas encore de ranch où l'envoyer." % EQUIPE_MAX
 	_bouton(actions, "Abandonner" if not epreuve.is_empty() else "Fuir", func(): _tour({"type": "fuite"}))
 	(actions.get_child(0) as Button).grab_focus.call_deferred()
 
