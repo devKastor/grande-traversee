@@ -1,5 +1,6 @@
 # Loïg, veilleur de la lanterne d'Ambiosse : il n'est au quai que la nuit, quand la lanterne brûle.
 ~ debut
+[si graines_loig == 1] => graines_retour
 Loïg: Chaque soir, un Exilé allume la lanterne et la veille jusqu'à l'aube. Cette lune-ci, c'est mon tour.
 - Pourquoi une lanterne, s'il n'y a presque plus de bateaux ? => pourquoi
 - Raconte-moi l'exil. => exil
@@ -28,4 +29,27 @@ Loïg: On a promis, en touchant la grève : ici, on ne prendra que ce dont on a 
 Loïg: Regarde autour de toi. Personne ne ferme sa porte à Ambiosse. Maëlle apprend aux voyageurs à se lier aux bêtes sans rien leur demander en échange.
 Loïg: Mais une promesse, ça se tient chaque jour, pas une fois pour toutes. C'est pour ça qu'on veille la lanterne. Pour se souvenir qu'on a choisi.
 Loïg: Toi, tu repartiras vers la grande terre. Tout le monde repart. Emporte la promesse, si elle te plaît. Elle ne pèse rien.
+[si graines_loig == 0] => graines_offre
+=> FIN
+
+~ graines_offre
+Loïg: Attends. Emporte aussi ceci. Un sachet de graines, de celles qu'on a prises en partant. Des graines du village des bergers, au bord des Monts.
+Loïg: On n'a jamais réussi à les faire pousser ici : la terre du volcan est trop jeune pour elles. Il leur faut une terre vieille, qui se souvient.
+Loïg: Dans la Sylve d'Elenwë, il y a un arbre plus vieux que tout, l'Aïeul. Plante-les à son pied. Et en chemin, si tu croises des gens qui se souviennent de nous, écoute-les. J'aimerais savoir ce qu'on dit encore.
+set graines_loig = 1
+=> FIN
+
+~ graines_retour
+[si graines_plantees == 0] => graines_attente
+[si souvenirs_exil < 3] => graines_attente
+Loïg: Tu reviens de la grande terre. Je le vois à tes bottes. Alors ? Elles ont pris ?
+Loïg: ... Une pousse. Au pied de l'Aïeul. Avec un ruban de chez nous. Et des gens qui se souviennent encore de trente familles parties sur quatre cogues.
+Loïg: Je vais le dire à la doyenne. Elle ne dira rien ; elle allumera la lanterne un peu plus tôt, demain soir. C'est sa façon de pleurer.
+Loïg: Tiens. Ce n'est pas grand-chose : l'argent de la veille, que les Exilés mettent de côté pour les voyageurs. Il est à toi.
+set pieces += 80
+set graines_loig = 2
+=> FIN
+
+~ graines_attente
+Loïg: Le sachet est toujours dans ton sac ? Bien. Elenwë, au pied de l'Aïeul. Et écoute ceux qui se souviennent : à Sablerive, chez les Vents d'Orvent, et sous la Sylve.
 => FIN

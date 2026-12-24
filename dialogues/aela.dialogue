@@ -6,6 +6,7 @@ Aëla: Un marcheur à deux jambes, chez nous. Elkan dit que tu as chassé pour l
 - La Grande Chasse ? => chasse
 - Que puis-je faire ? => aider
 - L'épreuve des Vents ? => vents
+[si graines_loig == 1] - Te souviens-tu des Exilés de l'Illgarde ? => exiles
 - Au revoir. => FIN
 
 ~ clan
@@ -56,3 +57,17 @@ Aëla: Dis à Faëlis que oui. Et que le clan des Vents se souvient de l'ancien 
 ~ feuille_dite
 Aëla: Porte ma réponse à Faëlis, sous l'arche de la lisière.
 => FIN
+
+~ exiles
+[si souvenir_aela == 1] => exiles_deja
+Aëla: Les bergers des Monts. Ma mère les a croisés, quand elle était enfant : trente familles qui descendaient vers la mer avec leurs bêtes, en plein hiver.
+Aëla: Le clan leur a offert de rester. On ne garde personne, mais on n'abandonne personne non plus. Ils ont refusé : ils disaient que la grande terre les rendait mauvais.
+Aëla: Ma mère disait que c'étaient les gens les moins mauvais qu'elle ait jamais vus. Peut-être qu'il faut avoir peur de devenir mauvais pour ne pas l'être.
+set souvenir_aela = 1
+set souvenirs_exil += 1
+=> FIN
+
+~ exiles_deja
+Aëla: Les bergers des Monts... Le vent a dû les porter loin. Dis-leur que le clan des Vents se souvient.
+=> FIN
+

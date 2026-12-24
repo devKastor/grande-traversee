@@ -1,5 +1,23 @@
 # Saule, veilleur de l'Aïeul : le plus vieil arbre de la Sylve, et ce qui ronge ses racines.
 ~ debut
+[si graines_loig == 1] => graines_test
+=> suite
+
+~ graines_test
+[si graines_plantees == 0] => graines
+=> suite
+
+~ graines
+Saule: Tu portes quelque chose qui sent la terre d'ailleurs. Des graines ? Des Monts, à l'odeur.
+Saule: Des Exilés, dis-tu... Mon père m'a parlé d'eux. Un de leurs bergers est passé ici, un jour, et s'est assis contre l'Aïeul toute une nuit sans dire un mot. Au matin, il est reparti vers la mer.
+Saule: L'Aïeul se souvient de lui, je pense. Il se souvient de tout ce qui s'appuie contre lui. Viens : on va les planter ensemble, là, entre ces deux racines qui ne souffrent pas.
+Saule: Voilà. Noue ce ruban au tuteur, que les gens d'Elenwë sachent qu'on ne l'arrache pas. Reviens la voir de temps en temps : elle poussera.
+set graines_plantees = 1
+set souvenir_saule = 1
+set souvenirs_exil += 1
+=> FIN
+
+~ suite
 [si aieul == 2] => fini
 [si aieul == 1] => attente
 Saule: Ne marche pas sur les racines. Elles ont mal.

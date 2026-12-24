@@ -309,6 +309,12 @@ func _ready() -> void:
 			for i in 90:
 				m._vent_de_khamsin(0.016)
 			print("KHAMSIN ecailles=", m._ecailles_vent.size())
+		if "--pousse" in args:     # la graine des Exilés plantée au pied de l'Aïeul (--grand : le jeune arbre)
+			m.quetes["graines_plantees"] = 1
+			m.quetes["pousse_t"] = int(float(m.quetes.get("temps_jeu", 0.0))) - (m.POUSSE_GRANDIT if "--grand" in args else 0)
+			m._poser_pousse()
+			m.joueur.position = m._pousse.position + Vector2(-50, 16)
+			print("POUSSE ", m._pousse.position)
 		if "--malle" in args:     # la malle de la caravane perdue, le héros à quelques pas
 			m.quetes["malle_perdue"] = 1
 			m._poser_malle()

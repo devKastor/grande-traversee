@@ -197,6 +197,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	_poser_empreintes()
 	_poser_jarres()
 	_poser_malle()
+	_poser_pousse()
 	_poser_cretes()
 	_poser_lanterne()
 	_poser_fleurs()
@@ -1880,6 +1881,10 @@ func _fin_dialogue() -> void:
 	if int(quetes.get("coquilles", 0)) == 2 and int(_avant_dialogue.get("coquilles", 0)) == 1:
 		Equipement.ajouter(aventurier_etat, "collier_coquilles")
 		hud.dire("Dagna t'offre un Collier de coquilles (I : équipement).", "quete")
+	if int(quetes.get("graines_plantees", 0)) == 1 and int(_avant_dialogue.get("graines_plantees", 0)) == 0:
+		quetes["pousse_t"] = int(float(quetes.get("temps_jeu", 0.0)))    # le jour où la graine des Exilés est entrée dans la terre
+		_poser_pousse()
+		Style.jouer("quete", -4.0)
 	if int(quetes.get("malle_perdue", 0)) == 1 and int(_avant_dialogue.get("malle_perdue", 0)) == 0:
 		_poser_malle()    # le cinquième conte de Nassim : la malle attend au bout des dunes
 	if int(quetes.get("fadil_conte", 0)) == 1:    # Fadil commence son histoire : on l'écoute comme on lit
@@ -4376,6 +4381,26 @@ func _aurore() -> void:
 		tw.tween_property(v, "position:x", -40.0 * (1 - 2 * (k % 2)), 6.0 + k)
 	add_child(couche)
 	_souk_nuit.append(couche)
+
+
+# ------------------------------------------------------------------ La pousse des Exilés
+
+## Au pied de l'Aïeul, la graine de Loïg : une pousse, puis, après une demi-heure de jeu, un jeune arbre
+## au ruban rouge. Elle reste pour toujours.
+const POUSSE_GRANDIT := 1800
+var _pousse: Sprite2D = null
+
+
+func _poser_pousse() -> void:
+	if _pousse != null:
+		_pousse.queue_free()
+		_pousse = null
+	if region != "elenwe" or int(quetes.get("graines_plantees", 0)) < 1 or not ile.lieux.has("vieil_arbre"):
+		return
+	var grand: bool = float(quetes.get("temps_jeu", 0.0)) - float(quetes.get("pousse_t", 0)) >= POUSSE_GRANDIT
+	_pousse = _sprite_tuile("arbre_exiles" if grand else "pousse_exiles")
+	_pousse.position = _pres_libre("vieil_arbre", -3, 1)
+	entites.add_child(_pousse)
 
 
 # ------------------------------------------------------------------ La marée basse de Sablerive

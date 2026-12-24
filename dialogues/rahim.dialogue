@@ -39,6 +39,7 @@ Rahim: Prends ces quinze pièces : le port souhaite la bienvenue à ses invités
 Rahim: L'eau t'a fait du bien, je le vois. Sablerive est à toi, {nom}.
 [si !lanterne] - Tu as l'air soucieux. => lanterne
 [si lanterne == 2] - La lanterne tient bon ? => lanterne_apres
+[si graines_loig == 1] - Te souviens-tu des Exilés de l'Illgarde ? => exiles
 - Parle-moi de Khar-Ashan. => khar
 - Au revoir. => FIN
 
@@ -90,5 +91,18 @@ Rahim: Viens. On l'allume ensemble, au bout du quai. Mon grand-père disait : un
 ~ lanterne_apres
 Rahim: Elle brûle toute la nuit, clair et sans fumée. Bastien dit qu'on la voit depuis le large, comme une étoile tombée sur l'eau.
 Rahim: Les Exilés ont fait dire qu'ils la voyaient briller, certains soirs, depuis les falaises de la Hurlante. Je ne sais pas si c'est vrai. J'aime le croire.
+=> FIN
+
+~ exiles
+[si souvenir_rahim == 1] => exiles_deja
+Rahim: Les Exilés... Quatre cogues dans notre port, il y a longtemps. Mon grand-père les a vues. Des gens maigres, avec des sacs de graines et pas une arme.
+Rahim: Ils ont demandé de l'eau, ils ont payé en outils. Puis ils ont mis le cap au sud-est, vers une île qui fume. Mon grand-père disait : « Ils fuient quelque chose qu'on ne voit pas encore. »
+Rahim: Quand la lanterne de leur port s'est allumée pour la première fois, par une nuit très claire, il a juré l'avoir vue d'ici. Je le crois, maintenant.
+set souvenir_rahim = 1
+set souvenirs_exil += 1
+=> FIN
+
+~ exiles_deja
+Rahim: Je t'ai dit ce que je savais. Dis à ton veilleur de lanterne que Sablerive n'a pas oublié.
 => FIN
 

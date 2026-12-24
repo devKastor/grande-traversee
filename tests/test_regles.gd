@@ -61,10 +61,9 @@ func _quetes_realisables() -> void:
 		if f.begins_with("pnj") and f.ends_with(".json"):
 			for pnj in JSON.parse_string(FileAccess.get_file_as_string("res://donnees/" + f)):
 				noms[pnj["nom"]] = true
-	# Les gens du souk de nuit vivent dans le code (PNJ_NUIT de monde.gd), pas dans un fichier pnj.
+	# Les gens de la nuit (souk, Loïg, veilleurs de l'Illgarde) vivent dans le code de monde.gd, pas dans un fichier pnj.
 	var monde_gd := FileAccess.get_file_as_string("res://scripts/monde.gd")
-	var nuit := monde_gd.substr(monde_gd.find("const PNJ_NUIT"), 2000)
-	for m in RegEx.create_from_string("\"nom\": \"([^\"]+)\"").search_all(nuit):
+	for m in RegEx.create_from_string("\"nom\": \"([^\"]+)\"").search_all(monde_gd):
 		noms[m.get_string(1)] = true
 	var dialogues := ""
 	for f in DirAccess.get_files_at("res://dialogues"):
