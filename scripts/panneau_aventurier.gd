@@ -66,6 +66,7 @@ func ouvrir(p_donnees: Dictionary, p_etat: Dictionary, equipe: Array = [], ranch
 	cadre.add_child(col)
 	var page_equipe = OngletEquipe.new()
 	cadre.add_child(page_equipe)
+	page_equipe.quetes = metiers_etat    # les potions du sac, pour soigner hors combat
 	page_equipe.preparer(equipe, ranch, fiches, a_ranch)
 	var page_equipement = OngletEquipement.new()
 	cadre.add_child(page_equipement)

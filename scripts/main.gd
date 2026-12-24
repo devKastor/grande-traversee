@@ -451,7 +451,12 @@ func _ready() -> void:
 			m.ranch.assign([{"id": "sablovore", "niveau": 7, "xp": 20}, {"id": "brumaile", "niveau": 2, "xp": 5}])
 			m.quetes["ranch"] = 1
 			m._installer_ranch()
+			m.quetes["potions"] = 2
 			m._ouvrir_fiche(1)
+			if "--soigner" in args:     # une potion sur la première créature, puis le compte
+				await get_tree().process_frame
+				m.combat._pages[1]._soigner()
+				print("SOIN pv=", m.equipe[0].get("pv"), " potions=", m.quetes["potions"])
 		else:
 			m._ouvrir_fiche()
 		await get_tree().create_timer(1.0).timeout

@@ -7,6 +7,7 @@ extends HBoxContainer
 const R = preload("res://scripts/regles_combat.gd")
 const Bestiaire = preload("res://scripts/panneau_bestiaire.gd")
 const EQUIPE_MAX := 6
+const SOIN := 25                # ce que rend une potion, comme en combat
 const ELEMENTS := {"feu": "Feu", "air": "Air", "lumiere": "Lumière", "plante": "Plante", "terre": "Terre",
 	"poison": "Poison", "esprit": "Esprit", "neutre": "Neutre"}
 const GRIS := Color("9a8a6c")
@@ -15,6 +16,7 @@ var equipe: Array
 var ranch: Array
 var fiches: Dictionary
 var a_ranch := false
+var quetes: Dictionary = {}  # l'état des quêtes : les potions du sac y sont comptées
 var _choix = null            # l'entrée choisie ({id, niveau, xp…}), dans l'équipe ou au ranch
 var _liste: VBoxContainer
 var _detail: VBoxContainer
@@ -213,6 +215,27 @@ func _montrer() -> void:
 		if equipe.size() >= EQUIPE_MAX:
 			prendre.tooltip_text = "Ton équipe est complète : envoie d'abord une créature au ranch."
 		prendre.pressed.connect(_echanger)
+	var fioles := int(quetes.get("potions", 0))
+	var blesse: bool = c["pv"] < c["pv_max"]
+	var soin := _geste(gestes, "Soigner (%d)" % fioles, "Une potion de soin : +%d points de vie." % SOIN, fioles > 0 and blesse)
+	if not blesse:
+		soin.tooltip_text = "Elle est en pleine forme."
+	elif fioles <= 0:
+		soin.tooltip_text = "Plus de potion dans ton sac : l'alchimiste en vend, et on en prépare au ranch."
+	soin.pressed.connect(_soigner)
+
+
+## Une potion du sac, comme en combat : +SOIN points de vie, sans dépasser le maximum.
+func _soigner() -> void:
+	var e: Dictionary = _choix
+	var f: Dictionary = fiches.get(e["id"], {})
+	var c := R.creature(f, int(e["niveau"]), int(e.get("pv", -1)))
+	if int(quetes.get("potions", 0)) <= 0 or c["pv"] >= c["pv_max"]:
+		return
+	quetes["potions"] = int(quetes["potions"]) - 1
+	e["pv"] = mini(int(c["pv_max"]), int(c["pv"]) + SOIN)
+	Style.jouer("ramasser", -4.0)
+	_maj()
 
 
 func _bouger(sens: int) -> void:
