@@ -1,15 +1,16 @@
 # Tanguy, vieux conteur de Varech : l'histoire du dragon qui a dit non.
 ~ debut
 [si aieux_tanguy == 0] => aieux_test
-=> suite
+=> accueil
 
 ~ aieux_test
 [si epave_noms == 1] => aieux
-=> suite
+=> accueil
 
-~ suite
+~ accueil
 Tanguy: Assieds-toi ! Tu connais l'histoire du dragon qui a dit non ?
 - Raconte. => histoire
+[si chanson_monts == 2] - Annaig a retrouvé la fin de la chanson des Monts. => chanson
 - Pas maintenant. => FIN
 
 ~ histoire
@@ -27,11 +28,23 @@ Tanguy: On dit que les parias finissent par suivre quelqu'un. Quelqu'un de patie
 ~ aieux
 Tanguy: Tu as l'air de quelqu'un qui revient de l'épave. On l'a tous vue au moins une fois, à marée basse, petits.
 - J'y ai lu onze noms. Hervelin, c'est un nom d'ici ? => aieux_nom
-- Rien, je passais. => suite
+- Rien, je passais. => accueil
 
 ~ aieux_nom
 Tanguy: Hervelin... C'était mon grand-père. Il ne parlait jamais du bateau. Il disait seulement qu'il était « arrivé par le mauvais côté de la mer ».
 Tanguy: Et moi qui raconte des histoires à tout Varech depuis quarante ans, je n'avais jamais su la sienne. Merci, voyageur. Je la raconterai, maintenant.
 set aieux_tanguy = 1
 set repeches_retrouves += 1
+=> FIN
+
+~ chanson
+[si chanson_tanguy == 1] => chanson_deja
+Tanguy: La chanson de la vieille Tifenn ? Entière ? Chante-la-moi, voyageur, je n'ai pas la mémoire d'Annaig mais j'ai la sienne pour les histoires.
+Tanguy: ... « Chante, et la mer qui écoute leur portera le couplet. » Ha ! Elle l'a portée, la gueuse. Elle a mis le temps.
+Tanguy: Je la mettrai au bout de mes histoires, celle du dragon qui a dit non comme les autres. Les enfants de Varech la sauront avant l'hiver.
+set chanson_tanguy = 1
+=> FIN
+
+~ chanson_deja
+Tanguy: Écoute, au bout de la rue : les enfants la chantent déjà, et faux. C'est comme ça qu'on sait qu'une chanson est vivante.
 => FIN

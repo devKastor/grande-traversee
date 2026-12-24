@@ -67,7 +67,13 @@ func _quetes_realisables() -> void:
 		noms[m.get_string(1)] = true
 	var dialogues := ""
 	for f in DirAccess.get_files_at("res://dialogues"):
-		dialogues += FileAccess.get_file_as_string("res://dialogues/" + f) + "\n"
+		var texte := FileAccess.get_file_as_string("res://dialogues/" + f)
+		dialogues += texte + "\n"
+		# Deux nœuds du même nom : l'un des deux devient inatteignable sans que rien ne le signale.
+		var vus := {}
+		for m in RegEx.create_from_string("(?m)^~ ([a-z_0-9]+)").search_all(texte):
+			verifier(not vus.has(m.get_string(1)), "nœud « %s » en double dans %s" % [m.get_string(1), f])
+			vus[m.get_string(1)] = true
 	var code := ""
 	for f in DirAccess.get_files_at("res://scripts"):
 		if f.ends_with(".gd") and f != "quetes.gd":
@@ -165,7 +171,7 @@ func _hauts_faits() -> void:
 	var n: Array = H.verifier(e, {}, 0)
 	verifier(e.has("hf_sceau3") and e.has("hf_sceau1") and not e.has("hf_sceau6"), "sceaux 1 et 3, pas 6")
 	verifier(H.verifier(e, {}, 0).is_empty(), "un haut fait ne se débloque qu'une fois")
-	var z := {"repentir": 2, "lanternes_loig": 2, "bois": 2, "mousses": 2, "poissons": 2, "carte": 2, "commis": 2, "lu_carte_exil": 1, "lu_registre_familles": 1, "lu_registre_aveux": 1, "lu_cogue_journal": 1, "vu_x": 1}
+	var z := {"repentir": 2, "lanternes_loig": 2, "chanson_monts": 2, "bois": 2, "mousses": 2, "poissons": 2, "carte": 2, "commis": 2, "lu_carte_exil": 1, "lu_registre_familles": 1, "lu_registre_aveux": 1, "lu_cogue_journal": 1, "vu_x": 1}
 	H.verifier(z, {"x": {"id": "x", "region": "hurlante"}}, 0)
 	verifier(z.has("hf_zone_hurlante"), "La Hurlante complétée")
 	verifier("Ami des Exilés" in H.titres(z), "le titre de la zone")

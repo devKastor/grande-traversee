@@ -7,6 +7,7 @@ Aldric: Que la paix soit sur toi, {nom}. Tu entres dans la maison des aveux.
 - Qu'est-ce que la marque de la Brèche ? => marque
 - Pourquoi les Exilés sont-ils partis ? => exil
 - Que sais-tu d'Ovox ? => ovox
+[si chanson_monts == 1] - Annaig cherche la chanson des Monts. => couplet
 - Adieu, mon frère. => FIN
 
 ~ marque
@@ -64,4 +65,17 @@ Aldric: Relève-toi, {nom}. Va. Et la prochaine fois que la lueur t'appellera, s
 
 ~ pas_encore
 Aldric: Pas encore. Cinq bêtes défaites, dans les marches de la Brèche. Trois éclats de l'Envers, dans ton sac. Le jugement ne se marchande pas.
+=> FIN
+
+~ couplet
+[si couplet_aldric == 1] => couplet_deja
+Aldric: Le troisième couplet. Celui qu'on chantait en partant, sur la route de la mer. On me l'a fait apprendre enfant, pour que je ne l'oublie jamais.
+Aldric: « Si la terre devient mauvaise, si l'ombre monte du nord, prends ta graine et ta lanterne, laisse le reste aux morts. »
+Aldric: Dur, n'est-ce pas ? C'est pour cela qu'on ne le chante plus. Mais une chanson sans son couplet dur, ce n'est qu'une berceuse.
+set couplet_aldric = 1
+set couplets_monts += 1
+=> FIN
+
+~ couplet_deja
+Aldric: Tu as le couplet dur. Porte-le doucement.
 => FIN

@@ -6,6 +6,7 @@ Loïg: Chaque soir, un Exilé allume la lanterne et la veille jusqu'à l'aube. C
 - Pourquoi une lanterne, s'il n'y a presque plus de bateaux ? => pourquoi
 - Raconte-moi l'exil. => exil
 [si graines_loig == 2] - Tu regardes encore vers Sablerive ? => lanternes_test
+[si chanson_monts == 1] - Annaig cherche la chanson des Monts. => couplet
 - Bonne veille, Loïg. => FIN
 
 ~ pourquoi
@@ -80,3 +81,15 @@ set lanternes_loig = 2
 Loïg: Trois étoiles basses, à l'ouest. Je les salue chaque soir avant d'allumer la nôtre.
 => FIN
 
+~ couplet
+[si couplet_loig == 1] => couplet_deja
+Loïg: Le dernier couplet, c'est celui des veilleurs. On le fredonne en allumant la lanterne, chaque soir, sans les mots, depuis l'arrivée.
+Loïg: « Et si la mer te sépare de ceux que tu as aimés, chante, et la mer qui écoute leur portera le couplet. »
+Loïg: Il a fallu trois générations pour que la mer le porte jusqu'à Varech. Elle est lente, la mer. Mais elle n'oublie rien.
+set couplet_loig = 1
+set couplets_monts += 1
+=> FIN
+
+~ couplet_deja
+Loïg: Le couplet des veilleurs est à toi maintenant. Fredonne-le si tu passes devant une lanterne.
+=> FIN

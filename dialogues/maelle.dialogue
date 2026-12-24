@@ -47,6 +47,7 @@ Maëlle: Te revoilà, {nom}. Comment se passe ton séjour ?
 [si ranch == 1] - Comment va mon ranch ? => ranch_ok
 - Rappelle-moi les commandes. => bouger_court
 - Qui a besoin d'aide ? => qui
+[si chanson_monts == 1] - Annaig cherche la chanson des Monts. => couplet
 - Parle-moi de la Brèche. => breche_court
 - Tout va bien. => FIN
 
@@ -101,3 +102,15 @@ Maëlle: Et la Mouette-Grise... On a laissé une place vide à la table des fami
 set cogues_recit = 1
 => FIN
 
+~ couplet
+[si couplet_maelle == 1] => couplet_deja
+Maëlle: La chanson des Monts... On ne la chante plus, ici. Elle fait trop mal : elle parle de ce qu'on a laissé.
+Maëlle: Mais si la petite de la Mouette-Grise la cherche, elle l'aura. Le deuxième couplet, c'était celui de ma mère :
+Maëlle: « Quand la neige ferme la route, on allume au col un feu ; qui le voit de la vallée sait qu'on l'attend, là-haut, un peu. »
+set couplet_maelle = 1
+set couplets_monts += 1
+=> FIN
+
+~ couplet_deja
+Maëlle: Je t'ai donné celui de ma mère. Les autres, demande à ceux qui veillent : Loïg, la nuit, et frère Aldric.
+=> FIN
