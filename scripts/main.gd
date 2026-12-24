@@ -341,7 +341,10 @@ func _ready() -> void:
 		if "--lectures" in args:
 			m.quetes.merge({"lu_carte_exil": 1, "lu_registre_aveux": 1, "lu_livre_caravane": 1, "lectures": 3})
 			m.hud.pages_journal = m._pages_journal()
-		m.hud._page_journal("Zones" if "--zones" in args else ("Lectures" if "--lectures" in args else "Hauts faits"))
+		if "--questions" in args:
+			m.quetes.merge({"bastion": 2, "bete_blessee": 1})
+			m.hud.pages_journal = m._pages_journal()
+		m.hud._page_journal("Quêtes" if "--questions" in args else ("Zones" if "--zones" in args else ("Lectures" if "--lectures" in args else "Hauts faits")))
 		if "--relire" in args:
 			m._meta_journal("lire:carte_exil")
 		await get_tree().create_timer(0.6).timeout

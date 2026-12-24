@@ -228,4 +228,18 @@ static func journal(etat: Dictionary) -> String:
 			faites += "[color=#9a8f78]✓ %s — %s[/color]\n" % [q["titre"], q["qui"]]
 	if en_cours == "" and faites == "":
 		return "Aucune quête pour l'instant. Parle aux habitants : chacun a besoin d'un coup de main."
-	return en_cours + ("[b]Accomplies[/b]\n" + faites if faites != "" else "")
+	return en_cours + ("[b]Accomplies[/b]\n" + faites if faites != "" else "") + questions_ouvertes(etat)
+
+
+## L'acte II est provisoire : ses questions ouvertes, telles que les gens du Bastion se les posent,
+## pour que l'auteur les retrouve en jouant. Elles apparaissent quand l'acte II a commencé.
+static func questions_ouvertes(etat: Dictionary) -> String:
+	if int(etat.get("faille_envers_boss", 0)) < 1 and int(etat.get("bastion", 0)) < 1:
+		return ""
+	var t := "\n[b]Ce que le Conclave se demande[/b]\n"
+	t += "[color=#c9b48a]· Les bêtes défaites : faut-il les chasser, ou peut-on les apaiser ?"
+	if etat.has("bete_blessee"):
+		t += " (Celle des Terres grises attend toujours.)"
+	t += "\n· Où porter son repentir, quand frère Aldric est si loin du Bastion ?"
+	t += "\n· Et au-delà des mers : quelle terre, la première, faudra-t-il rejoindre ?[/color]\n"
+	return t
