@@ -452,6 +452,11 @@ func _ready() -> void:
 			m._camera(true)
 			if "--conte" in args:
 				m.quetes["fadil_conte"] = 2
+			if "--graver" in args:     # « Voici deux éclats. » vient d'être choisi, une dague en main
+				m.aventurier_etat["porte"] = {"arme": "dague"}
+				m.quetes.merge({"rune_demande": 1, "sac_arcanium": 3}, true)
+				m._fin_dialogue()
+				print("RUNE=", m.aventurier_etat.get("rune_bodrik"), " ARC=", m.quetes.get("sac_arcanium"), " NOM=", m.Equipement.nom(m.aventurier_etat, "dague"))
 			if "--raconte" in args:     # « Raconte. » vient d'être choisi : le conte s'ouvre comme une lecture
 				m.quetes["fadil_conte"] = 1
 				m._fin_dialogue()

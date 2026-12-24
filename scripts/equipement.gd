@@ -140,9 +140,13 @@ static func enchanter(aventurier: Dictionary, id: String) -> void:
 	aventurier["enchant"][id] = mini(ENCHANT_MAX, niveau_enchant(aventurier, id) + 1)
 
 
+const RUNE_BODRIK := 2    # d'attaque, sur une seule arme, pour toujours
+
+
 static func nom(aventurier: Dictionary, id: String) -> String:
 	var n := niveau_enchant(aventurier, id)
-	return PIECES[id][0] + (" +%d" % n if n > 0 else "")
+	var rune := " à rune" if aventurier.get("rune_bodrik", "") == id else ""    # « à rune » : juste au masculin comme au féminin
+	return PIECES[id][0] + rune + (" +%d" % n if n > 0 else "")
 
 
 ## Ce qu'un marchand donne pour une pièce : selon ses bonus (les PV comptent moins).
@@ -169,6 +173,8 @@ static func bonus(aventurier: Dictionary) -> Dictionary:
 			if n > 0:
 				var s := stat_enchant(id)
 				b[s] = int(b.get(s, 0)) + n * (3 if s == "pv_max" else 1)
+			if aventurier.get("rune_bodrik", "") == id:    # la rune de Bodrik, gravée au feu du relais
+				b["attaque"] = int(b.get("attaque", 0)) + RUNE_BODRIK
 	return b
 
 

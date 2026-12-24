@@ -5,6 +5,7 @@ Bodrik: Hm ? Ah. Un voyageur. Assieds-toi, le sable est assez grand pour deux. B
 Bodrik: Je descends à Néfra vendre mes runes. Ici, personne n'en veut : vous préférez le sel. Chacun ses cailloux.
 - Parle-moi de Khazdur. => khazdur
 - Une rune, ça sert à quoi ? => runes
+[si feu_bodrik == 1] - Tu graverais une rune sur mon arme ? => graver
 - Bonne nuit. => FIN
 
 ~ khazdur
@@ -23,4 +24,21 @@ Bodrik: Celle-ci garde le feu. Celle-là, le froid. Celle-là… je ne sais plus
 
 ~ revu
 Bodrik: Le feu de Fadil chauffe plus que ceux de chez nous. C'est le sable : il garde la chaleur comme une forge.
+[si !rune_gravee] - Tu graverais une rune sur mon arme ? => graver
+- Bonne nuit, Bodrik. => FIN
+
+~ graver
+[si rune_gravee == 1] => grave_deja
+Bodrik: Une rune de force ? Pour toi, oui. Tu as écouté mon histoire jusqu'au bout : ça vaut bien un trait de burin.
+Bodrik: Mais la pierre ne retient rien sans arcanium. Deux éclats, pas un de moins. Pour le reste, je ne prends rien.
+[si sac_arcanium >= 2] - Voici deux éclats. => graver_ok
+- Je reviendrai avec. => FIN
+
+~ graver_ok
+set rune_demande = 1
+Bodrik: Tends ton arme. Non, pas comme ça : le fil vers le feu. Voilà. Et maintenant, silence : la rune écoute.
+=> FIN
+
+~ grave_deja
+Bodrik: Une rune par voyageur, c'est la règle. Deux, et elles se disputent. Trois, et c'est ton arme qui te dispute.
 => FIN

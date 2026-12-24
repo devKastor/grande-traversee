@@ -354,7 +354,7 @@ var _invites_feu: Array = []      # les voyageurs qui rejoignent le feu, le temp
 const INVITES_FEU := [
 	[{"id": "bodrik_feu", "nom": "Bodrik", "role": "graveur de runes de Khazdur", "rayon": 0,
 		"apparence": {"sexe": "homme", "classe": "paladin", "peau": "light", "coiffure": "ch_courte", "cheveux": "ginger",
-			"yeux": "gray", "barbe": "barbe_longue", "tenue": "brown", "style": "normale", "fantaisie": ""}}, Vector2(-58, -4)],
+			"yeux": "gray", "barbe": "barbe_pleine", "tenue": "brown", "style": "normale", "fantaisie": ""}}, Vector2(-58, -4)],
 	[{"id": "yselle_feu", "nom": "Yselle", "role": "relayeuse centaure d'Orvent", "rayon": 0,
 		"apparence": {"sexe": "femme", "classe": "archer", "peau": "olive", "coiffure": "ch_tresse", "cheveux": "chestnut",
 			"yeux": "green", "barbe": "", "tenue": "forest", "style": "normale", "fantaisie": "", "centaure": "bai"}}, Vector2(34, 64)],
@@ -1616,6 +1616,9 @@ func _fin_dialogue() -> void:
 		_ouvrir_atelier(quel)
 	if int(quetes.get("forge", 0)) == 2 and int(_avant_dialogue.get("forge", 0)) == 1:
 		_batir_forge()
+	if int(quetes.get("rune_demande", 0)) == 1:
+		quetes["rune_demande"] = 0
+		_graver_rune()
 	if quetes.has("lu_conte_fadil") and not quetes.has("empreintes"):    # au sortir du conte : les dunes du nord
 		quetes["empreintes"] = 1
 		hud.dire("Nouvelle quête : Les empreintes de Khamsin  (J : journal)", "quete")
@@ -3065,6 +3068,24 @@ func _vivre_empreintes() -> void:
 		hud.dire("Écaille de Khamsin × 1. Quête accomplie : Les empreintes de Khamsin", "quete")
 		_lire([0, 0, "empreintes_khamsin", "L'écaille tombée"])
 		sauver()
+
+
+## Bodrik grave une rune sur l'arme portée, contre deux éclats d'arcanium : une fois, pour toujours.
+func _graver_rune() -> void:
+	var arme: String = aventurier_etat.get("porte", {}).get("arme", "")
+	if arme == "":
+		hud.dire("Bodrik : « Une rune sur rien, ça ne tient pas. Reviens une arme à la main. »", "quete")
+		return
+	if int(quetes.get("sac_arcanium", 0)) < 2:
+		return
+	quetes["sac_arcanium"] = int(quetes["sac_arcanium"]) - 2
+	if int(quetes["sac_arcanium"]) <= 0:
+		quetes.erase("sac_arcanium")
+	aventurier_etat["rune_bodrik"] = arme
+	quetes["rune_gravee"] = 1
+	Style.jouer("coup", -4.0)
+	hud.dire("Bodrik grave sa rune à la lueur du feu : %s, +%d en attaque." % [Equipement.nom(aventurier_etat, arme), Equipement.RUNE_BODRIK], "quete")
+	sauver()
 
 
 func _batir_forge() -> void:

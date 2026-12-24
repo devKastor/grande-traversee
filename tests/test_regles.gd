@@ -26,6 +26,7 @@ func _init() -> void:
 	_hauts_faits()
 	_repos()
 	_places_sac()
+	_rune_bodrik()
 	_quetes_realisables()
 	print("TESTS : %s" % ("tous réussis" if echecs == 0 else "%d échec(s)" % echecs))
 	quit(1 if echecs > 0 else 0)
@@ -98,6 +99,17 @@ func _quetes_realisables() -> void:
 	verifier(not Q.finie(forge, {"sac_fer": 4, "sac_branche": 1}), "la forge attend aussi les branches")
 	verifier(Q.finie(forge, {"sac_fer": 4, "sac_branche": 3}), "la forge est finie avec 4 fers et 3 branches")
 	verifier(Q.progres(forge, {"sac_fer": 2, "sac_branche": 5}) == "(fers 2/4 · branches 3/3)", "le progrès de la forge montre les deux compteurs")
+
+
+func _rune_bodrik() -> void:
+	var E = load("res://scripts/equipement.gd")
+	var a := {"porte": {"arme": "dague"}}
+	var sans: int = int(E.bonus(a).get("attaque", 0))
+	a["rune_bodrik"] = "dague"
+	verifier(int(E.bonus(a).get("attaque", 0)) == sans + E.RUNE_BODRIK, "la rune de Bodrik ajoute son attaque à l'arme gravée")
+	verifier(E.nom(a, "dague").ends_with(" à rune"), "l'arme gravée porte « à rune » dans son nom")
+	a["porte"] = {"arme": "cimeterre"}
+	verifier(not E.nom(a, "cimeterre").contains("rune"), "une autre arme ne profite pas de la rune")
 
 
 func _places_sac() -> void:
