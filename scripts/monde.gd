@@ -1597,6 +1597,8 @@ func _indice() -> String:
 		return _indice_recolte(_recolte_proche)
 	if _pres_borne_cogue():
 		return Touches.texte("{parler} : examiner — %s") % BORNE_COGUE[3]
+	if _pres_epave():
+		return Touches.texte("{parler} : examiner — %s") % EPAVE_LIRE[3]
 	if dedans != null:
 		if _pres_coffre:
 			return Touches.texte("{parler} : ouvrir le coffre" + ("" if _salle >= 0 else " du voyageur"))
@@ -1784,6 +1786,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_lire(_lecture)
 		elif _pres_borne_cogue() and not hud.ouvert() and combat == null:
 			_lire(BORNE_COGUE)
+		elif _pres_epave() and not hud.ouvert() and combat == null:
+			_lire(EPAVE_LIRE)
 		elif dedans == null and not _porte_proche.is_empty() and not hud.ouvert() and combat == null:
 			_entrer(_porte_proche)
 		elif _arbre_proche.x >= 0 and not hud.ouvert() and combat == null and _coupe <= 0.0:
@@ -2222,6 +2226,8 @@ func _process(_delta: float) -> void:
 		_jour_et_nuit(_delta)
 	elif region in ["hurlante", "orvent", "khazdur", "elenwe", "azurea", "nordhal", "septmers", "marches"]:
 		_jour_et_nuit(_delta)
+		if region == "septmers":
+			_vivre_maree()
 		if is_instance_valid(_lucioles):
 			_lucioles.position = joueur.position
 	elif region == "sablerive":
@@ -3674,6 +3680,8 @@ func _souk_de_nuit(oui: bool) -> void:
 		return
 	if oui and region in ["orvent", "khazdur", "elenwe", "azurea", "nordhal", "septmers", "marches"]:
 		_nuit_illgarde()
+		if region == "septmers" and ile.lieux.has("greves"):
+			_maree_basse()
 		return
 	if not oui or region != "sablerive" or not ile.lieux.has("souk"):
 		return
@@ -4512,22 +4520,29 @@ var _flaques: Array = []          # Sprite2D
 var _coffre_barque: Sprite2D = null
 
 
+## Sablerive : au sud du quai, une barque. Les Sept Mers : autour des grèves, l'épave de la Mouette-Grise.
 func _maree_basse() -> void:
 	_flaques.clear()
 	_coffre_barque = null
-	var q: Vector2 = ile.lieu("quai", 0, 0)
+	_epave = null
+	var houle := region == "septmers"
+	var q: Vector2 = ile.lieu("greves" if houle else "quai", 0, 0)
 	var c0 := Vector2i(q / ile.T)
-	var bord: Array = []    # cases d'eau qui touchent le sable, au sud du quai
-	for dy in range(1, 26):
+	var bord: Array = []    # cases d'eau qui touchent le sable (au sud du quai ; autour des grèves)
+	for dy in range(0 if houle else 1, 26):
 		for dx in range(-24, 25):
 			var x := c0.x + dx
 			var y := c0.y + dy
 			if not ile.dans(x, y) or ile.sol[ile.idx(x, y)] != Ile.Sol.EAU:
 				continue
 			for v in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				if ile.dans(x + v.x, y + v.y) and ile.sol[ile.idx(x + v.x, y + v.y)] == Ile.Sol.SABLE:
+				if ile.dans(x + v.x, y + v.y) and (ile.sol[ile.idx(x + v.x, y + v.y)] == Ile.Sol.SABLE
+						or (houle and ile.sol[ile.idx(x + v.x, y + v.y)] != Ile.Sol.EAU)):    # la Houle : grève de galets
 					bord.append(Vector2i(x, y))
 					break
+	if houle and not bord.is_empty():    # la mer, pas les mares : seulement le rivage le plus au sud
+		var bas: int = bord.map(func(c): return c.y).max()
+		bord = bord.filter(func(c): return c.y >= bas - 2)
 	if bord.is_empty():
 		return
 	for c in bord.slice(0, 70):
@@ -4539,8 +4554,11 @@ func _maree_basse() -> void:
 	# Les flaques : quatre, réparties le long du bord découvert.
 	for k in 4:
 		var c: Vector2i = bord[int((k + 0.5) * bord.size() / 4.0)]
+		var pf: Vector2 = Vector2(c) * ile.T + Vector2(16, 20)
+		if _flaques.any(func(f): return f.position.distance_to(pf) < 56.0):
+			continue    # un rivage court : pas deux flaques l'une sur l'autre
 		var f := _sprite_tuile("flaque_greve")
-		f.position = Vector2(c) * ile.T + Vector2(16, 20)
+		f.position = pf
 		entites.add_child(f)
 		_souk_nuit.append(f)
 		_flaques.append(f)
@@ -4551,14 +4569,16 @@ func _maree_basse() -> void:
 			sud = c
 	var greve := sud
 	for v in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1)]:
-		if ile.dans(sud.x + v.x, sud.y + v.y) and ile.sol[ile.idx(sud.x + v.x, sud.y + v.y)] == Ile.Sol.SABLE:
+		if ile.dans(sud.x + v.x, sud.y + v.y) and ile.sol[ile.idx(sud.x + v.x, sud.y + v.y)] != Ile.Sol.EAU:
 			greve = sud + v
 			break
-	var b := _sprite_tuile("barque_echouee")
+	var b := _sprite_tuile("epave_mouette" if houle else "barque_echouee")
 	b.position = Vector2(greve) * ile.T + Vector2(16, 22)
 	entites.add_child(b)
 	_souk_nuit.append(b)
-	if int(quetes.get("maree_coffre", 0)) == 0:
+	if houle:
+		_epave = b
+	if int(quetes.get("epave_coffre" if houle else "maree_coffre", 0)) == 0:
 		_coffre_barque = _sprite_tuile("coffre_caravane")
 		_coffre_barque.position = b.position + Vector2(40, 6)
 		entites.add_child(_coffre_barque)
@@ -4589,8 +4609,9 @@ func _vivre_maree() -> void:
 			sauver()
 			return
 	if _coffre_barque != null and is_instance_valid(_coffre_barque) and joueur.position.distance_to(_coffre_barque.position) < 40.0:
-		quetes["maree_coffre"] = 1
-		var pieces := 70
+		var houle := region == "septmers"
+		quetes["epave_coffre" if houle else "maree_coffre"] = 1
+		var pieces := 90 if houle else 70
 		quetes["pieces"] = int(quetes.get("pieces", 0)) + pieces
 		var o := _tirer_butin(Rarete.BONUS_COFFRE, true)
 		var s := _coffre_barque
@@ -4599,8 +4620,18 @@ func _vivre_maree() -> void:
 		tw.tween_property(s, "modulate:a", 0.0, 0.6)
 		tw.tween_callback(s.queue_free)
 		Style.jouer("quete", -2.0)
-		hud.dire("Le coffre de la barque ! %d pièces%s. La mer ne le rendra pas deux fois." % [pieces, (", " + o) if o != "" else ""], "quete")
+		hud.dire("Le coffre %s ! %d pièces%s. La mer ne le rendra pas deux fois." % ["de la Mouette-Grise" if houle else "de la barque",
+			pieces, (", " + o) if o != "" else ""], "quete")
 		sauver()
+
+
+## L'épave de la Mouette-Grise : on l'examine (le banc de nage, onze noms gravés).
+const EPAVE_LIRE := [0, 0, "epave_noms", "Le banc de nage de la Mouette-Grise"]
+var _epave: Sprite2D = null
+
+
+func _pres_epave() -> bool:
+	return _epave != null and is_instance_valid(_epave) and dedans == null and joueur.position.distance_to(_epave.position) < 56.0
 
 
 # ------------------------------------------------------------------ La lunette de Soraya

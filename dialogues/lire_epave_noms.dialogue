@@ -1,0 +1,7 @@
+# Un objet à examiner sur l'épave de la Mouette-Grise, à marée basse, chez la Houle.
+~ debut
+Le banc de nage: Le bois est noir d'eau, mais les entailles sont profondes : quelqu'un a pris son temps.
+Le banc de nage: Onze noms, gravés à la pointe d'un couteau, serrés les uns contre les autres : Avel, Brivael, Clervie, Dunvel, Esvélie, Fragan, Gaudig, Hervelin, Ivinec, Judicaël, et le dernier, plus petit, « la petite Tifenn, trois ans ».
+Le banc de nage: Sous les noms : « Repêchés par la Houle. Nous restons. Dites-le à ceux de la Hurlante. »
+set epave_noms = 1
+=> FIN

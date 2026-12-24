@@ -78,7 +78,20 @@ Maëlle: Chez elles, elles se reposent et reprennent des forces. Et elles garden
 
 ~ cogues_test
 [si cogues_recit == 0] => arrivee
+[si epave_noms == 1] => chaise_test
 => retour
+
+~ chaise_test
+[si chaise_vide == 0] => chaise
+=> retour
+
+~ chaise
+Maëlle: Tu reviens de chez la Houle avec quelque chose dans les yeux. Dis-le, je suis vieille, pas fragile.
+Maëlle: ... Onze noms. Gravés sur le banc de nage. « Nous restons, dites-le à ceux de la Hurlante. » Ils nous l'ont dit, et il a fallu que la mer se retire pour qu'on l'entende.
+Maëlle: La petite Tifenn, trois ans... Elle doit avoir des petits-enfants, maintenant, quelque part sur les grèves.
+Maëlle: Ce soir, j'enlève la chaise. Pas pour oublier : pour qu'il y ait de la place, le jour où l'un d'eux viendra s'asseoir.
+set chaise_vide = 1
+=> FIN
 
 ~ arrivee
 Maëlle: Tu sens la poussière des registres, {nom}. Tu as lu nos quatre cogues, n'est-ce pas ? La Patiente, la Mouette-Grise, la Sans-Retour, l'Aube-Têtue.

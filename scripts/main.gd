@@ -297,6 +297,11 @@ func _ready() -> void:
 					for i in 10:
 						await get_tree().process_frame
 					print("MAREE coffre_pris=", m.quetes.get("maree_coffre", 0), " pieces=", m.quetes.get("pieces", 0))
+		if "--epave" in args:     # la marée basse chez la Houle : l'épave de la Mouette-Grise, le héros à côté
+			print("EPAVE flaques=", m._flaques.size(), " epave=", m._epave != null, " coffre=", m._coffre_barque != null)
+			if m._epave != null:
+				m.joueur.position = m._epave.position + Vector2(-80 if "--lire" not in args else -40, -26)
+				m._camera(true)
 		if "--yara" in args:     # l'étal de Yara, la nuit : sa curiosité et le rachat des objets rares
 			m.quetes.merge({"sac_ambre_dune": 2, "sac_dent_scorbrase": 3, "sac_sel": 4, "pieces": 200}, true)
 			m._ouvrir_sac(true, false, false, "", true)
