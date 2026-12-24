@@ -221,6 +221,35 @@ func _derouler() -> void:
 				pieds.marche = false
 		elif d.has("dit"):
 			await _dire(d.get("qui", ""), d["dit"])
+		elif d.has("meduses"):
+			# Des méduses qui luisent sous l'eau noire : elles montent, dérivent, et palpitent.
+			var taille := get_viewport().get_visible_rect().size
+			var mat := CanvasItemMaterial.new()
+			mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			for k in int(d.get("nombre", 12)):
+				var m := Sprite2D.new()
+				m.texture = d["texture"]
+				m.material = mat
+				m.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				m.scale = Vector2.ONE * randf_range(1.6, 3.0)
+				var p0 := Vector2(randf() * taille.x, taille.y * randf_range(0.5, 0.74))    # au-dessus de la boîte de dialogue
+				m.position = p0 + Vector2(0, 60)
+				m.modulate = Color(1.5, 1.6, 1.8, 0.0)
+				var halo := Sprite2D.new()    # une lueur douce autour de la cloche
+				halo.texture = d["texture"]
+				halo.material = mat
+				halo.scale = Vector2.ONE * 2.6
+				halo.modulate = Color(0.35, 0.7, 0.9, 0.45)
+				halo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+				m.add_child(halo)
+				_scene.add_child(m)
+				var phase := randf() * TAU
+				var vitesse := randf_range(6.0, 14.0)
+				get_tree().process_frame.connect(func():
+					if is_instance_valid(m):
+						m.position.x = p0.x + sin(_t * 0.5 + phase) * 18.0
+						m.position.y = maxf(p0.y - 40.0, m.position.y - vitesse * get_process_delta_time())
+						m.modulate.a = minf(1.0, m.modulate.a + get_process_delta_time() * 0.6) * (0.65 + 0.35 * sin(_t * 2.0 + phase)))
 		elif d.has("etoiles"):
 			var ciel := Node2D.new()
 			var taille := get_viewport().get_visible_rect().size

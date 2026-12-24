@@ -93,6 +93,32 @@ static func traversee(aventurier: Dictionary, cogue: Texture2D) -> Array:
 	]
 
 
+## La passe de nuit (tâche 129) : la lanterne du quai rallumée, Bastien traverse de nuit vers La Hurlante.
+static func passe_nuit(aventurier: Dictionary, cogue: Texture2D, meduse: Texture2D, bete: Texture2D) -> Array:
+	return [
+		{"fond": ["0c1838", "020610"]},
+		{"etoiles": true},
+		{"vagues": true},
+		{"image": "cogue", "texture": cogue, "x": 0.25, "y": 0.6, "echelle": 3.0, "berce": true},
+		{"jour": 1.2},
+		{"qui": "Bastien", "dit": "Tu vois la lanterne de Rahim, derrière nous ? Tant qu'on la voit, on tient le chenal. Après, on suit les étoiles."},
+		{"bouge": "cogue", "x": 0.7, "duree": 16.0, "attendre": false},
+		{"meduses": true, "texture": meduse, "nombre": 16},
+		{"dit": "Autour de la coque, l'eau noire s'allume : des méduses, par dizaines, qui montent vers le fanal de proue."},
+		{"qui": "Bastien", "dit": "Des cloches-de-lune. Elles ne piquent pas. Elles nous escortent jusqu'au large, et puis elles redescendent dormir."},
+		{"qui": aventurier["nom"], "dit": "On dirait qu'elles connaissent la route."},
+		{"qui": "Bastien", "dit": "Mieux que moi, %s. Mieux que moi." % aventurier["nom"]},
+		{"image": "bete", "texture": bete, "x": 0.08, "y": 0.64, "echelle": 3.2},
+		{"apparait": "bete"},
+		{"dit": "Dans le sillage, une grande forme plate glisse sous la surface. Des taches pâles s'allument sur son dos, une à une."},
+		{"qui": "Bastien", "dit": "Une fondelune. On ne les voit que la nuit. Elle suit les fanaux, comme une bête suit un berger."},
+		{"bouge": "bete", "x": 0.42, "duree": 5.0},
+		{"qui": "Bastien", "dit": "Si elle nous suit jusqu'au port, tu la trouveras à l'aube, sur la grève, à se chauffer les ailes."},
+		{"dit": "Le ciel pâlit. La Hurlante se lève sur l'eau, le volcan rougeoyant ; dans l'écume de la grève, quelque chose luit encore."},
+		{"noir": 1.0},
+	]
+
+
 const HESPER := {"nom": "Hesper", "sexe": "femme", "classe": "pretre", "peau": "taupe", "coiffure": "ch_chignon",
 	"cheveux": "white", "yeux": "gray", "barbe": "", "tenue": "white", "style": "normale", "fantaisie": ""}
 

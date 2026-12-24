@@ -265,6 +265,11 @@ func _ready() -> void:
 				m.combat.aller = {"sac_branche": 14}
 				m.combat.retour = {"sac_fer": 6}
 				m.combat._maj()
+		if "--fondelune" in args:     # le matin d'une passe de nuit : la raie sur la grève du quai
+			m.quetes["passe_nuit"] = 1
+			m._poser_fondelune()
+			m.joueur.position = m._fondelune.position + Vector2(-70, -10)
+			m._camera(true)
 		if "--selle" in args:     # en selle sur le chameau, tourné vers --dir (0 haut, 1 gauche, 2 bas, 3 droite)
 			m.joueur.monter(true)
 			if "--dir" in args:
@@ -749,6 +754,8 @@ func _ready() -> void:
 		var etapes: Array = m.ScenesOvox.rite(m.donnees) if not "--releve" in args else m.ScenesOvox.releve(m.donnees, 1)
 		if "--traversee" in args:
 			etapes = m.ScenesOvox.traversee(m.donnees, ImageTexture.create_from_image(m.ile._bateau()))
+		if "--passe-nuit" in args:
+			etapes = m._etapes_passe_nuit()
 		m._cinematique(etapes)
 		var n := int(args[args.find("--capture-rite") + 2]) if args.size() > args.find("--capture-rite") + 2 and args[args.find("--capture-rite") + 2].is_valid_int() else 8
 		for i in n:

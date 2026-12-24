@@ -201,6 +201,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	_reperes()
 	_poser_creatures()
 	_poser_commis()
+	_poser_fondelune()
 
 	var cam := Camera2D.new()
 	cam.zoom = Vector2(2, 2)
@@ -791,6 +792,60 @@ func _suivre_compagnes() -> void:
 
 
 var _ewen = null    # Ewen, quand il voyage avec l'aventurier
+var _fondelune = null    # la raie des hauts-fonds, sur la grève d'Ambiosse au matin d'une passe de nuit
+
+
+## La passe de nuit : la cogue traverse vers La Hurlante, escortée de méduses ; une fondelune suit le sillage.
+func _passe_nuit() -> void:
+	quetes["passe_nuit"] = 1
+	quetes["passes_nuit"] = int(quetes.get("passes_nuit", 0)) + 1
+	await _cinematique(_etapes_passe_nuit(), "aventure")
+	_voyager("hurlante")
+
+
+func _etapes_passe_nuit() -> Array:
+	var feuille := ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path("res://assets/creatures/fondelune_ia.png")))
+	var bete := AtlasTexture.new()
+	bete.atlas = feuille
+	bete.region = Rect2(40, 120, 40, 40)    # tournée vers la droite, ailes à mi-battement
+	var meduse := ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path("res://assets/decor/meduse.png")))
+	return ScenesOvox.passe_nuit(donnees, ImageTexture.create_from_image(ile._bateau()), meduse, bete)
+
+
+## La case de sable la plus proche du quai qui touche l'eau : là où l'écume la dépose.
+func _greve_pres_du_quai() -> Vector2:
+	var q: Vector2 = ile.lieu("quai", 0, 0)
+	var c0 := Vector2i(q / ile.T)
+	var meilleur := Vector2.INF
+	for dy in range(-24, 25):
+		for dx in range(-24, 25):
+			var x := c0.x + dx
+			var y := c0.y + dy
+			if not ile.dans(x, y) or ile.sol[ile.idx(x, y)] not in [Ile.Sol.SABLE, Ile.Sol.SABLE_NOIR] or ile.deco[ile.idx(x, y)] != Ile.Deco.RIEN:
+				continue
+			var mouille := false
+			for v in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if ile.dans(x + v.x, y + v.y) and ile.sol[ile.idx(x + v.x, y + v.y)] == Ile.Sol.EAU:
+					mouille = true
+			var p: Vector2 = Vector2(x, y) * ile.T + Vector2(16, 20)
+			if mouille and (meilleur == Vector2.INF or p.distance_to(q) < meilleur.distance_to(q)):
+				meilleur = p
+	return meilleur if meilleur != Vector2.INF else ile.lieu("quai", -3, 4)
+
+
+## Au matin d'une passe de nuit, la fondelune se chauffe sur la grève, près du quai d'Ambiosse.
+func _poser_fondelune() -> void:
+	if region != "hurlante" or int(quetes.get("passe_nuit", 0)) != 1 or not fiches_creatures.has("fondelune"):
+		return
+	var c = Creature.new()
+	c.fiche = fiches_creatures["fondelune"]
+	c.ile = ile
+	c.niveau = randi_range(c.fiche["niveaux"][0], c.fiche["niveaux"][1])
+	c.position = _greve_pres_du_quai()
+	c.gite = c.position
+	entites.add_child(c)
+	sauvages.append(c)
+	_fondelune = c
 
 
 ## Ewen, le commis du ranch, une fois sa quête faite : il marche en queue de file, dans toutes les terres.
@@ -915,6 +970,9 @@ func _rencontre(c) -> void:
 
 func _fin_combat(resultat: String, c) -> void:
 	combat = null
+	if c == _fondelune:    # qu'on l'ait apprivoisée, vaincue ou fuie, elle regagne les hauts-fonds
+		quetes["passe_nuit"] = 2
+		_fondelune = null
 	hud.visible = true
 	_repit = 2.5
 	Style.musique(_piste_zone(zone_actuelle))
@@ -1850,6 +1908,9 @@ func _fin_dialogue() -> void:
 	elif int(quetes.get("voyage", 0)) == 1:
 		quetes["voyage"] = 0
 		_voyager("sablerive" if region == "hurlante" else "hurlante")
+	elif int(quetes.get("voyage", 0)) == 2:
+		quetes["voyage"] = 0
+		_passe_nuit()
 	# Un habitant donne une pièce d'équipement : « set equipe_<pièce> = 1 » dans son dialogue.
 	for k in quetes.keys():
 		if str(k).begins_with("equipe_") and int(quetes[k]) == 1:

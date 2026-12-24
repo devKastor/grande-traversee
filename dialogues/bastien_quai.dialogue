@@ -3,7 +3,14 @@
 Bastien: Sablerive, {nom} ! Le port des caravanes de Khar-Ashan. Les Marcheurs du désert vendent ici tout ce que le sable leur donne.
 Bastien: Moi, je décharge la cogue. Quand tu voudras revoir Ambiosse, je te ramène.
 - Ramène-moi sur La Hurlante. => repartir
+[si lanterne == 2] - La lanterne est rallumée. On peut traverser de nuit ? => nuit
 - Je vais explorer. => FIN
+
+~ nuit
+Bastien: De nuit ? Avec la lanterne de Rahim pour repère… Oui. Et tu vas voir quelque chose que les gens de jour ne voient jamais.
+Bastien: Monte. On part quand le soleil touche l'eau.
+set voyage = 2
+=> FIN
 
 ~ repartir
 Bastien: On largue les amarres. Le vent du large nous attend.
