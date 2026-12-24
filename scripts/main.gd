@@ -271,6 +271,10 @@ func _ready() -> void:
 			m._souk_nuit_voulu = true
 			m._nuit(true, 0.1)
 			m._souk_de_nuit(true)
+		if "--malle" in args:     # la malle de la caravane perdue, le héros à quelques pas
+			m.quetes["malle_perdue"] = 1
+			m._poser_malle()
+			m.joueur.position = m._malle.position + (Vector2(0, 6) if "--prendre" in args else Vector2(-90, 20))
 		if "--fondelune" in args:     # le matin d'une passe de nuit : la raie sur la grève du quai
 			m.quetes["passe_nuit"] = 1
 			m._poser_fondelune()

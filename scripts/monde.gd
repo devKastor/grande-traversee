@@ -196,6 +196,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	_poser_puits()
 	_poser_empreintes()
 	_poser_jarres()
+	_poser_malle()
 	_poser_cretes()
 	_poser_lanterne()
 	_poser_fleurs()
@@ -1222,6 +1223,8 @@ func _cible(q: Dictionary) -> Vector2:
 					meilleur = c[0].position
 			if meilleur != Vector2.INF:
 				return meilleur
+		"malle_perdue" when region == "sablerive" and _malle != null:
+			return _malle.position
 		"jarres" when region == "sablerive":    # la jarre restante la plus proche
 			for j in _jarres:
 				if joueur.position.distance_to(j[0].position) < joueur.position.distance_to(meilleur):
@@ -1861,6 +1864,8 @@ func _fin_dialogue() -> void:
 	if int(quetes.get("coquilles", 0)) == 2 and int(_avant_dialogue.get("coquilles", 0)) == 1:
 		Equipement.ajouter(aventurier_etat, "collier_coquilles")
 		hud.dire("Dagna t'offre un Collier de coquilles (I : équipement).", "quete")
+	if int(quetes.get("malle_perdue", 0)) == 1 and int(_avant_dialogue.get("malle_perdue", 0)) == 0:
+		_poser_malle()    # le cinquième conte de Nassim : la malle attend au bout des dunes
 	if int(quetes.get("fadil_conte", 0)) == 1:    # Fadil commence son histoire : on l'écoute comme on lit
 		quetes["fadil_conte"] = 2
 		_lire.call_deferred([0, 0, "conte_fadil", "Le conte du sel"])
@@ -2124,6 +2129,7 @@ func _process(_delta: float) -> void:
 	_vivre_puits()
 	_vivre_empreintes()
 	_vivre_jarres()
+	_vivre_malle()
 	_vivre_course_greve(_delta)
 	_vivre_the(_delta)
 	_compter_pas()
@@ -3600,6 +3606,8 @@ const LANTERNES_SOUK := [Vector2i(-9, -3), Vector2i(9, -4), Vector2i(-10, 7), Ve
 ## Le souk de nuit : à la nuit tombée, des lanternes s'allument entre les étals ; Nassim conte, Yara troque
 ## des curiosités contre des écailles de Khamsin ou du pollen, et des lanternelles boivent l'huile des lampes.
 func _souk_de_nuit(oui: bool) -> void:
+	if oui:
+		quetes["veillee_ok"] = 1    # Nassim a un conte de plus à dire cette nuit
 	_souk_nuit_ouvert = oui
 	for n in _souk_nuit:
 		if is_instance_valid(n):
@@ -4046,6 +4054,81 @@ func _vivre_jarres() -> void:
 			hud.dire("%s (%d/3)%s" % [MOTS_JARRES[k], n, "  Retourne voir Mansour, au souk." if n >= 3 else ""], "journal")
 			sauver()
 			return
+
+
+# ------------------------------------------------------------------ La malle de la caravane perdue
+
+## Le cinquième conte de Nassim : au bout des dunes du nord-est, la malle cerclée de cuivre. De jour, le
+## sable la recouvre et l'on ne voit rien ; de nuit, le cuivre rend la lumière des étoiles.
+const MALLE := Vector2(0.88, 0.1)
+var _malle: Sprite2D = null
+var _malle_lueur: PointLight2D = null
+var _malle_jour_dit := false
+
+
+func _poser_malle() -> void:
+	if _malle != null:
+		_malle.queue_free()
+		_malle = null
+	if region != "sablerive" or int(quetes.get("malle_perdue", 0)) != 1 or int(quetes.get("malle_trouvee", 0)) >= 1:
+		return
+	_malle = _sprite_tuile("coffre_caravane")
+	_malle.position = _case_libre_pres(MALLE)
+	entites.add_child(_malle)
+	_malle_lueur = PointLight2D.new()
+	_malle_lueur.texture = _texture_halo()
+	_malle_lueur.color = Color("ffd08a")
+	_malle_lueur.energy = 0.9
+	_malle_lueur.texture_scale = 0.6
+	_malle_lueur.position = Vector2(0, -12)
+	_malle.add_child(_malle_lueur)
+
+
+func _texture_halo() -> GradientTexture2D:
+	var g := GradientTexture2D.new()
+	g.fill = GradientTexture2D.FILL_RADIAL
+	g.fill_from = Vector2(0.5, 0.5)
+	g.fill_to = Vector2(0.5, 0.0)
+	g.gradient = Gradient.new()
+	g.gradient.set_color(0, Color(1, 1, 1, 1))
+	g.gradient.set_color(1, Color(1, 1, 1, 0))
+	return g
+
+
+func _vivre_malle() -> void:
+	if _malle == null or dedans != null or combat != null or dialogue.visible:
+		return
+	var nuit: bool = est_nuit()
+	_malle.visible = nuit    # de jour, le désert ment
+	_malle_lueur.energy = 0.7 + 0.3 * sin(_horloge * 2.4) if nuit else 0.0
+	var pres: bool = joueur.position.distance_to(_malle.position) < 40.0
+	if not pres:
+		_malle_jour_dit = false
+		return
+	if not nuit:
+		if not _malle_jour_dit:
+			_malle_jour_dit = true
+			hud.dire("Le sable est lisse, rien ne brille. « De jour, le désert ment. » Reviens de nuit.", "journal")
+		return
+	quetes["malle_trouvee"] = 1
+	var gain := 90
+	quetes["pieces"] = int(quetes.get("pieces", 0)) + gain
+	var objets := {}    # deux tirages ; deux fois le même objet se dit « 2 × »
+	for k in 2:
+		var o := _tirer_butin(Rarete.BONUS_COFFRE, true)
+		if o != "":
+			objets[o] = int(objets.get(o, 0)) + 1
+	var trouve := ["%d pièces" % gain]
+	for o in objets:
+		trouve.append(o if objets[o] == 1 else "2 × %s" % o)
+	var s := _malle
+	_malle = null
+	var tw := s.create_tween()
+	tw.tween_property(s, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(s.queue_free)
+	Style.jouer("quete", -2.0)
+	hud.dire("La malle perdue ! %s." % ", ".join(trouve), "quete")
+	sauver()
 
 
 ## Bodrik grave une rune sur l'arme portée, contre deux éclats d'arcanium : une fois, pour toujours.

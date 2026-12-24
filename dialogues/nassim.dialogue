@@ -1,20 +1,109 @@
 # Nassim, conteur du souk de nuit de Sablerive : il ne parle qu'à la lumière des lanternes.
+# Les veillées : un conte de plus par nuit (veillee = contes déjà dits ; veillee_ok = 1 tant que le conte
+# de la nuit n'a pas été dit, remis à 1 par le monde quand le souk se rallume). Le cinquième ouvre la
+# quête de la malle perdue.
 ~ debut
+[si malle_trouvee == 1] => malle_rendre
 Nassim: Approche, approche. La nuit, les marchands se taisent et c'est aux histoires de vendre.
+=> choix
+
+~ choix
+[si veillee < 5] - Une veillée, Nassim. La suite de tes contes. => veillee_test
 - Raconte-moi pourquoi le souk ouvre la nuit. => pourquoi
 - Raconte-moi la première lanterne. => lanterne
 - Une autre fois. => FIN
+
+~ veillee_test
+[si veillee_ok == 0] => demain
+[si veillee == 0] => conte1
+[si veillee == 1] => conte2
+[si veillee == 2] => conte3
+[si veillee == 3] => conte4
+[si veillee == 4] => conte5
+=> demain
+
+~ demain
+Nassim: Une histoire par nuit, pas une de plus. Les contes, c'est comme les dattes : trop d'un coup, et l'on ne goûte plus rien.
+Nassim: Reviens quand les lanternes se rallumeront.
+=> FIN
+
+~ conte1
+Nassim: Le premier conte, c'est celui des premiers Marcheurs. Ils n'avaient pas de ville, seulement des pas.
+Nassim: Ils allaient d'un puits à l'autre, et chaque puits avait un nom qu'on ne disait qu'en arrivant. Le dire avant, c'était le perdre.
+Nassim: Un soir, une vieille femme s'arrêta au bord de la mer et dit : « Ici, l'eau ne s'en va pas. » Les autres rirent : c'était de l'eau salée.
+Nassim: Elle creusa quand même, à dix pas du rivage, et trouva de l'eau douce sous le sable. C'est le puits du souk. Sablerive est née d'une vieille têtue.
+set veillee += 1
+set veillee_ok = 0
+Nassim: Demain soir, je te dirai ce qui nage au large. Si tu reviens.
+=> FIN
+
+~ conte2
+Nassim: Le deuxième conte parle de la Matriarche. Les pêcheurs la voient parfois, très loin, quand la mer est d'huile.
+Nassim: Une échine plus longue que trois cogues, et des ailes repliées comme des voiles qu'on a rentrées pour la nuit.
+Nassim: On dit qu'elle ne chasse pas. Qu'elle attend. Les dragons qui n'ont plus de place sur la terre vont la rejoindre, au large, et elle les garde.
+Nassim: Un pêcheur jura qu'elle l'avait regardé. Il revint au port, vendit son bateau, et ne parla plus jamais de poissons. Il disait seulement : « Elle sait compter. »
+set veillee += 1
+set veillee_ok = 0
+Nassim: Demain, le puits qui chante. Celui-là, tu pourrais presque l'entendre toi-même, si tu as l'oreille.
+=> FIN
+
+~ conte3
+Nassim: Tu as déjà écouté les dunes ? Elles chantent quand le vent les peigne. Mais il y avait un puits qui chantait, lui aussi.
+Nassim: Les caravaniers s'y arrêtaient pour l'écouter. Une note grave, longue, comme un chameau qui rêve.
+Nassim: Un marchand voulut garder le chant pour lui seul. Il fit couvrir le puits d'une dalle et vendit l'eau très cher.
+Nassim: Le puits se tut. Puis il sécha. Le chant, vois-tu, c'était l'eau qui remerciait ceux qui la partageaient.
+Nassim: On dit que c'était au pied des Dents Rouges. Hamid te dirait que c'est une vieille histoire de mineurs. Hamid ne chante jamais.
+set veillee += 1
+set veillee_ok = 0
+Nassim: Demain, la caravane perdue. C'est mon conte préféré, parce qu'il n'est pas fini.
+=> FIN
+
+~ conte4
+Nassim: Il y a quarante ans, une caravane quitta Sablerive pour Néfra avec vingt chameaux et une malle cerclée de cuivre.
+Nassim: Dans la malle, on disait des perles, de l'ambre, et un éclat tombé du ciel qu'un astronome avait payé de toute sa fortune.
+Nassim: Une tempête se leva au nord-est. Quand elle retomba, les chameaux rentrèrent seuls, un par un, la selle vide.
+Nassim: Personne n'a retrouvé la malle. Les chasseurs de trésors ont fouillé les dunes de jour, cent fois. Ils cherchaient au mauvais moment.
+set veillee += 1
+set veillee_ok = 0
+Nassim: Demain, je te dirai pourquoi. Et peut-être où.
+=> FIN
+
+~ conte5
+Nassim: Le dernier conte, c'est la lanterne d'Ambiosse. Tu viens de la Hurlante, toi. Tu l'as vue, la lampe du port des Exilés ?
+Nassim: Le guide de la caravane perdue était un Exilé. Il disait toujours : « De jour, le désert ment. De nuit, il se trahit. »
+Nassim: Car le cuivre boit le soleil et le rend aux étoiles. La nuit, une malle cerclée de cuivre brille comme une lanterne d'Ambiosse qu'on aurait oubliée dans le sable.
+Nassim: Le guide fit une marque avant de mourir, sur la selle de son chameau : trois traits qui se touchent. Trois crêtes, au nord-est, tout au bout des dunes.
+Nassim: Je suis trop vieux pour marcher si loin la nuit. Toi, tu as des jambes et des bêtes. Va voir. Et si tu la trouves...
+Nassim: ... reviens me dire comment finit mon conte. C'est tout ce que je demande. Le reste est à toi.
+set veillee += 1
+set veillee_ok = 0
+set malle_perdue = 1
+=> FIN
+
+~ malle_rendre
+Nassim: Tu as cette tête... Tu l'as trouvée ? La malle cerclée de cuivre ?
+- Elle était là, au bout des dunes. Elle brillait. => malle_fin
+- Pas encore. => FIN
+
+~ malle_fin
+Nassim: Quarante ans que je raconte cette histoire sans fin. Ce soir, elle en a une.
+Nassim: Je la raconterai autrement, maintenant. Avec un voyageur venu de la Hurlante, qui a cherché au bon moment.
+Nassim: Tiens. Les conteurs paient en monnaie de conteur : une place près du feu, et ce que les auditeurs ont laissé dans mon bol cette semaine.
+set pieces += 60
+set malle_trouvee = 2
+set malle_perdue = 2
+=> FIN
 
 ~ pourquoi
 Nassim: Autrefois, le souk n'ouvrait que le jour. Le soleil cuisait les dattes, faisait tourner le lait, et les marchands avec.
 Nassim: Une année, la chaleur fut si forte que les chameaux refusèrent d'entrer dans la ville. Alors les Marcheurs attendirent le soir.
 Nassim: Ils allumèrent des lampes, étalèrent leurs tapis, et découvrirent une chose : la nuit, on marchande mieux. On ne voit pas les défauts des pots, et l'on ne voit pas non plus son propre visage quand on ment.
 Nassim: Depuis, il y a deux souks à Sablerive. Celui du jour, pour ce dont on a besoin. Et celui de la nuit, pour ce dont on rêve.
-=> debut
+=> choix
 
 ~ lanterne
 Nassim: La première lanterne du port, c'est un enfant qui l'alluma. Son père était parti sur la mer, vers l'est, et ne rentrait pas.
 Nassim: Chaque soir, l'enfant montait au bout du quai avec une lampe d'argile. Chaque soir, le vent l'éteignait. Chaque soir, il la rallumait.
 Nassim: Au bout d'un mois, une cogue entra au port en pleine nuit. Le capitaine dit qu'il avait vu une petite lumière têtue, et qu'il l'avait suivie.
 Nassim: Ce n'était pas le père. Mais le père rentra le printemps suivant, guidé par la même lumière. Rahim descend de cet enfant, dit-on. Lui dit que non. Il ment très mal.
-=> debut
+=> choix
