@@ -1,5 +1,6 @@
 # Nadia, herboriste de la palmeraie : les épices de Saïna, puis les palmes d'aube.
 ~ debut
+[si lanterne_nadia == 1] => huile
 [si epices == 1] => epices
 => normal
 
@@ -79,3 +80,13 @@ Nadia: Tu sens la sauge et le sel, {nom}. C'est bon signe.
 ~ maitre
 Nadia: En cueillant. Beaucoup. Un maître ne choisit pas la plus belle plante : il choisit celle qui peut se passer d'une tige.
 => FIN
+
+~ huile
+set lanterne_nadia = 2
+set lanterne_pieces += 1
+set sac_huile += 1
+Nadia: La lanterne du quai ? Rahim t'envoie. Il n'ose jamais demander lui-même, cet homme-là.
+Nadia: Les graines des dunes, je les presse à froid, sous la palme. L'huile brûle clair et ne fume pas : c'est pour ça que les marins l'aiment.
+Nadia: Tiens, une fiole pleine. Et dis-lui que la palmeraie veut voir la lumière, elle aussi.
+=> FIN
+

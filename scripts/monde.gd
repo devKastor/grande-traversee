@@ -186,6 +186,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	_poser_empreintes()
 	_poser_jarres()
 	_poser_cretes()
+	_poser_lanterne()
 	_poser_greve(true)
 	_lister_portes()
 	_reperes()
@@ -446,6 +447,7 @@ func _vivre_caravane(delta: float) -> void:
 func _debut_halte(fadil) -> void:
 	_halte = HALTE_SECONDES
 	quetes["fadil_halte"] = 1
+	_nuit(true)
 	_feu_halte = Node2D.new()
 	_feu_halte.position = fadil.position + Vector2(-54, 14)
 	var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tuiles/nordhal_feu.png"))
@@ -491,6 +493,7 @@ func _debut_halte(fadil) -> void:
 func _fin_halte() -> void:
 	_halte = 0.0
 	quetes["fadil_halte"] = 0
+	_nuit(false)
 	if _feu_halte != null:
 		_feu_halte.queue_free()
 		_feu_halte = null
@@ -1646,6 +1649,9 @@ func _fin_dialogue() -> void:
 	if int(quetes.get("rune_demande", 0)) == 1:
 		quetes["rune_demande"] = 0
 		_graver_rune()
+	if int(quetes.get("lanterne_allumee", 0)) == 1:    # Rahim et l'aventurier vont l'allumer : la nuit tombe sur le port
+		quetes["lanterne_allumee"] = 2
+		_allumer_lanterne.call_deferred()
 	if quetes.has("lu_conte_fadil") and not quetes.has("empreintes"):    # au sortir du conte : les dunes du nord
 		quetes["empreintes"] = 1
 		hud.dire("Nouvelle quête : Les empreintes de Khamsin  (J : journal)", "quete")
@@ -3142,6 +3148,109 @@ func _vivre_empreintes() -> void:
 		hud.dire("Écaille de Khamsin × 1. Quête accomplie : Les empreintes de Khamsin", "quete")
 		_lire([0, 0, "empreintes_khamsin", "L'écaille tombée"])
 		sauver()
+
+
+# ------------------------------------------------------------------ La lanterne du quai et les nuits de Sablerive
+
+## Au bout du quai, la lanterne de Rahim : éteinte depuis la tempête, rallumée par la quête.
+## La nuit (la halte de Fadil, ou le soir où on l'allume), le port s'assombrit et elle brille de loin.
+var _lanterne: Sprite2D = null
+var _lumiere_lanterne: PointLight2D = null
+var _voile_nuit: CanvasModulate = null
+const NUIT := Color(0.34, 0.38, 0.62)
+
+
+func _poser_lanterne() -> void:
+	if _lanterne != null:
+		_lanterne.queue_free()
+		_lanterne = null
+		_lumiere_lanterne = null
+	if region != "sablerive" or not ile.lieux.has("bout_quai"):
+		return
+	var allumee := int(quetes.get("lanterne", 0)) == 2
+	_lanterne = _sprite_tuile("lanterne_quai" if allumee else "lanterne_quai_eteinte")
+	_lanterne.position = Vector2(ile.lieux["bout_quai"]) * ile.T + Vector2(16, 6)
+	entites.add_child(_lanterne)
+	if not allumee:
+		return
+	_lumiere_lanterne = PointLight2D.new()
+	var g := GradientTexture2D.new()
+	g.fill = GradientTexture2D.FILL_RADIAL
+	g.fill_from = Vector2(0.5, 0.5)
+	g.fill_to = Vector2(0.5, 0.0)
+	g.gradient = Gradient.new()
+	g.gradient.set_color(0, Color(1, 1, 1, 1))
+	g.gradient.set_color(1, Color(1, 1, 1, 0))
+	g.width = 256
+	g.height = 256
+	_lumiere_lanterne.texture = g
+	_lumiere_lanterne.texture_scale = 0.8
+	_lumiere_lanterne.color = Color(1.0, 0.78, 0.45)
+	_lumiere_lanterne.energy = 1.1
+	_lumiere_lanterne.position = Vector2(9, -24)    # la lanterne, au bout de la potence
+	_lumiere_lanterne.enabled = _voile_nuit != null
+	_lanterne.add_child(_lumiere_lanterne)
+	var tw := _lumiere_lanterne.create_tween().set_loops()    # la flamme respire
+	tw.tween_property(_lumiere_lanterne, "energy", 0.9, 0.7)
+	tw.tween_property(_lumiere_lanterne, "energy", 1.15, 0.9)
+
+
+## La nuit tombe (ou se lève) sur toute la carte ; seules les lumières (la lanterne) percent.
+func _nuit(oui: bool, duree := 2.5) -> void:
+	if oui and _voile_nuit == null:
+		_voile_nuit = CanvasModulate.new()
+		_voile_nuit.color = Color.WHITE
+		add_child(_voile_nuit)
+		create_tween().tween_property(_voile_nuit, "color", NUIT, duree)
+	elif not oui and _voile_nuit != null:
+		var v := _voile_nuit
+		_voile_nuit = null
+		var tw := create_tween()
+		tw.tween_property(v, "color", Color.WHITE, duree)
+		tw.tween_callback(v.queue_free)
+	if _lumiere_lanterne != null:
+		_lumiere_lanterne.enabled = oui
+
+
+## Le soir de la quête : Rahim mène au bout du quai, la nuit tombe, la flamme prend ; le matin revient ensuite.
+func _allumer_lanterne() -> void:
+	if _lanterne == null:
+		return
+	_ecran_noir_court()
+	await get_tree().create_timer(0.6).timeout
+	joueur.position = _lanterne.position + Vector2(-40, 20)
+	_camera(true)
+	_nuit(true, 0.1)
+	_lanterne.queue_free()
+	_lanterne = null
+	_poser_lanterne()
+	_lumiere_lanterne.enabled = true
+	_lumiere_lanterne.energy = 0.0
+	create_tween().tween_property(_lumiere_lanterne, "energy", 1.1, 2.0)
+	Style.jouer("quete", -4.0)
+	hud.dire("Le soir tombe sur Sablerive. Rahim tend la mèche, tu verses l'huile : la flamme prend, claire et sans fumée.", "quete")
+	await get_tree().create_timer(6.0).timeout
+	hud.dire("Au large, une voile répond : la cogue de la Hurlante a vu la lumière. Quête accomplie : La lanterne du quai", "quete")
+	await get_tree().create_timer(9.0).timeout
+	if _halte <= 0.0:
+		_nuit(false, 4.0)
+		hud.dire("L'aube revient sur le port. La lanterne veille désormais chaque nuit.", "lieu")
+	sauver()
+
+
+func _ecran_noir_court() -> void:
+	var c := CanvasLayer.new()
+	c.layer = 50
+	var r := ColorRect.new()
+	r.color = Color(0, 0, 0, 0)
+	r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_child(r)
+	add_child(c)
+	var tw := create_tween()
+	tw.tween_property(r, "color:a", 1.0, 0.5)
+	tw.tween_property(r, "color:a", 0.0, 0.8)
+	tw.tween_callback(c.queue_free)
 
 
 # ------------------------------------------------------------------ Le chant des dunes

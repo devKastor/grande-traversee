@@ -477,5 +477,28 @@
    "style": "legere",
    "fantaisie": ""
   }
+ },
+ {
+  "id": "zineb",
+  "nom": "Zineb",
+  "role": "tisserande du souk",
+  "lieu": [
+   "souk",
+   4,
+   3
+  ],
+  "rayon": 0,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "barde",
+   "peau": "amber",
+   "coiffure": "ch_tresse",
+   "cheveux": "dark_brown",
+   "yeux": "brown",
+   "barbe": "",
+   "tenue": "blue",
+   "style": "normale",
+   "fantaisie": ""
+  }
  }
 ]

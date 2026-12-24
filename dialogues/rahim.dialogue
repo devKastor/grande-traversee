@@ -35,7 +35,10 @@ Rahim: Prends ces quinze pièces : le port souhaite la bienvenue à ses invités
 => FIN
 
 ~ fini
+[si lanterne == 1] => lanterne_attente
 Rahim: L'eau t'a fait du bien, je le vois. Sablerive est à toi, {nom}.
+[si !lanterne] - Tu as l'air soucieux. => lanterne
+[si lanterne == 2] - La lanterne tient bon ? => lanterne_apres
 - Parle-moi de Khar-Ashan. => khar
 - Au revoir. => FIN
 
@@ -52,3 +55,40 @@ set message_remis = 1
 set message_yselle = 2
 Rahim: Et tiens. Elle a laissé ceci au relais, pour celui ou celle qui porterait son message. Les relayeurs font toujours ainsi.
 => FIN
+
+~ lanterne
+Rahim: Soucieux ? Tu vois clair. Au bout du quai, il y a une lanterne. Mon grand-père l'allumait, mon père aussi.
+Rahim: La nuit, la cogue de la Hurlante se guide sur elle pour passer entre les hauts-fonds. Depuis la tempête, elle est éteinte : plus d'huile, et la mèche a brûlé jusqu'au fer.
+Rahim: Bastien connaît la passe par cœur, mais Bastien ne sera pas toujours à la barre.
+- Je peux t'aider à la rallumer. => lanterne_accepte
+- Bonne chance. => FIN
+
+~ lanterne_accepte
+set lanterne = 1
+set lanterne_nadia = 1
+set lanterne_zineb = 1
+Rahim: Que l'eau te soit douce ! Il faut deux choses. De l'huile de graine des dunes : Nadia, à la palmeraie, sait la presser.
+Rahim: Et une mèche qui tienne toute la nuit : Zineb, au souk, tresse le coton comme personne.
+=> FIN
+
+~ lanterne_attente
+[si lanterne_pieces >= 2] => lanterne_rendre
+Rahim: L'huile chez Nadia, à la palmeraie. La mèche chez Zineb, au souk.
+[si lanterne_pieces == 1] Rahim: La moitié déjà ! La cogue te remerciera.
+=> FIN
+
+~ lanterne_rendre
+set lanterne = 2
+set sac_huile += -1
+set sac_meche += -1
+set pieces += 35
+set lanterne_allumee = 1
+Rahim: L'huile de Nadia, la mèche de Zineb… Il ne manque plus que la nuit.
+Rahim: Viens. On l'allume ensemble, au bout du quai. Mon grand-père disait : une lanterne qu'on allume seul, c'est une lanterne qu'on oublie.
+=> FIN
+
+~ lanterne_apres
+Rahim: Elle brûle toute la nuit, clair et sans fumée. Bastien dit qu'on la voit depuis le large, comme une étoile tombée sur l'eau.
+Rahim: Les Exilés ont fait dire qu'ils la voyaient briller, certains soirs, depuis les falaises de la Hurlante. Je ne sais pas si c'est vrai. J'aime le croire.
+=> FIN
+

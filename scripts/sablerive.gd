@@ -177,7 +177,8 @@ func _ambiosse() -> void:
 		batiments.append(["sprite", p[1], p[2], p[0], p[3], p[4]])
 	lieux = {"souk": Vector2i(vx - 8, vy + 6), "capitainerie": Vector2i(vx + 10, vy - 1),
 		"puits": Vector2i(vx - 8, vy + 10), "dents_rouges": Vector2i(int(W * 0.3) - 6, vy + 1),
-		"forge_site": Vector2i(vx + 7, vy + 10), "tal_ashir": Vector2i(rx + 2, ry - 3), "arene": Vector2i(vx - 22, vy - 7), "relais": Vector2i(5, cy - 1), "forge": Vector2i(vx + 9, vy + 12), "palmeraie": Vector2i(int(W * 0.52), int(H * 0.62) - 6)}
+		"forge_site": Vector2i(vx + 7, vy + 10), "tal_ashir": Vector2i(rx + 2, ry - 3), "arene": Vector2i(vx - 22, vy - 7), "relais": Vector2i(5, cy - 1), "forge": Vector2i(vx + 9, vy + 12), "palmeraie": Vector2i(int(W * 0.52), int(H * 0.62) - 6),
+		"bout_quai": Vector2i(cote + 8, vy)}
 	# Le vieux puits des mineurs, au sud des Dents Rouges : à sec depuis trois saisons (la quête de Hamid).
 	var pw := Vector2i(int(W * 0.3) - 6, vy + 9)
 	for y in range(pw.y - 3, pw.y + 4):

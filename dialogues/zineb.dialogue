@@ -1,0 +1,21 @@
+# Zineb, tisserande du souk : coton des oueds, laine de chameau, et la mèche de la lanterne du quai.
+~ debut
+[si lanterne_zineb == 1] => meche
+Zineb: Touche, si tu veux. Coton de l'oued, teint à l'indigo de Néfra. Le bleu des Marcheurs ne passe jamais au soleil.
+Zineb: Je tisse les voiles des caravanes, les tentes du souk, et les turbans des étourdis qui partent dans les dunes tête nue.
+- Les voiles des caravanes ? => voiles
+- Au revoir. => FIN
+
+~ voiles
+Zineb: Les tentes, oui. Les Marcheurs plantent leurs tentes comme des voiles : la pointe face au vent, pour que le sable glisse dessus.
+Zineb: Ma mère disait qu'un bon tissage se lit comme une carte. Le mien raconte la route du sel, nœud par nœud.
+=> FIN
+
+~ meche
+set lanterne_zineb = 2
+set lanterne_pieces += 1
+set sac_meche += 1
+Zineb: Une mèche pour la lanterne du quai ? Enfin ! Depuis la tempête, le port est noir comme un puits.
+Zineb: Trois brins tressés serré : un pour le vent de la mer, un pour le vent des dunes, un pour le vent d'ouest. Elle tiendra jusqu'à l'aube.
+Zineb: Tiens. Et ne la plie pas : une mèche pliée, c'est une flamme qui boite.
+=> FIN

@@ -426,6 +426,10 @@ func _ready() -> void:
 			m._camera(true)
 			await get_tree().create_timer(1.5).timeout
 			print("SUIVIES=", m.quetes.get("empreintes_suivies"), " QUETE=", m.quetes.get("empreintes"), " ECAILLES=", m.quetes.get("sac_ecaille"))
+		if "--lanterne" in args:     # avec --etat eau=2,lanterne=2,lanterne_allumee=1 : la scène du soir, au bout du quai
+			m._fin_dialogue()
+			await get_tree().create_timer(float(args[args.find("--lanterne") + 1]) if args.size() > args.find("--lanterne") + 1 and args[args.find("--lanterne") + 1].is_valid_float() else 4.0).timeout
+			print("LANTERNE=", m.quetes.get("lanterne"), " ALLUMEE=", m.quetes.get("lanterne_allumee"), " NUIT=", m._voile_nuit != null)
 		if "--chant" in args:     # avec --etat chant_dunes=1[,crete1=1,cretes_ecoutees=1] : grand vent, sur la crête suivante ; --ecouter : on y reste
 			m._poser_cretes()
 			m._vent_dunes = -50.0
