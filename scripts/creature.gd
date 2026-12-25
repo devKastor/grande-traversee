@@ -233,9 +233,10 @@ func _poser(image: int, y: float, souffle: float, marche: bool) -> void:
 		_sprite.rotation = 0.0
 		if marche:
 			var pas := _t * 9.0
+			# Elle marche sans sautiller : un léger tangage du corps, pas de bond.
 			if not _vole:
-				y -= absf(sin(pas)) * 2.5
-			_sprite.rotation = sin(pas) * (0.03 if _vole else 0.07)
+				y += absf(cos(pas)) * 0.6
+			_sprite.rotation = sin(pas * 0.5) * (0.02 if _vole else 0.025)
 		elif _vole:
 			_sprite.rotation = sin(_t * 1.1) * 0.03
 		_sprite.position.y = y

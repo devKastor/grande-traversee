@@ -87,21 +87,26 @@ static var _dune := {}            # vue -> texture réduite
 func _poser_dune_peint() -> void:
 	var d: int = perso.direction
 	var vue: String = {0: "dos", 1: "profil", 2: "face", 3: "profil"}[d]
-	if not _dune.has(vue):
-		var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/heros_hd/dune_%s.webp" % vue))
+	# En marche, le cycle à quatre temps (pas, repos, pas, repos) si les poses de pas existent.
+	var pose := vue
+	var temps_pas := int(_pas_dune) % 4
+	if _bouge and temps_pas in [0, 2] and FileAccess.file_exists("res://assets/heros_hd/dune_%s_pas2.webp" % vue):
+		pose = vue + ("_pas1" if temps_pas == 0 else "_pas2")
+	if not _dune.has(pose):
+		var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/heros_hd/dune_%s.webp" % pose))
 		var e := 180.0 / img.get_height()
 		img.resize(maxi(1, roundi(img.get_width() * e)), 180, Image.INTERPOLATE_LANCZOS)
 		img.generate_mipmaps()
-		_dune[vue] = ImageTexture.create_from_image(img)
-	var tex: Texture2D = _dune[vue]
+		_dune[pose] = ImageTexture.create_from_image(img)
+	var tex: Texture2D = _dune[pose]
 	var h := 84.0 if vue == "profil" else 80.0     # hauteur à l'écran du monde
 	var pas := _pas_dune * 1.6
 	monture.texture = tex
 	monture.flip_h = d == 3
-	monture.scale = Vector2.ONE * (h / tex.get_height()) * Vector2(1.0, 1.0 - (absf(sin(pas)) * 0.02 if _bouge else 0.0))
+	monture.scale = Vector2.ONE * (h / tex.get_height())
 	monture.offset = Vector2(0, -tex.get_height() / 2.0)
-	monture.position = Vector2(0, -absf(sin(pas)) * 1.5 if _bouge else 0.0)
-	monture.rotation = sin(pas) * 0.025 if _bouge and vue == "profil" else 0.0
+	monture.position = Vector2.ZERO
+	monture.rotation = sin(pas * 0.5) * 0.008 if _bouge and vue == "profil" else 0.0
 	move_child(monture, perso.get_index() if d == 2 else 0)
 	if d == 2 and monture.get_index() < perso.get_index():
 		move_child(monture, perso.get_index())

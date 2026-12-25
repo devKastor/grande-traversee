@@ -809,11 +809,17 @@ func _former_equipe() -> void:
 func _suivre_compagnes() -> void:
 	if _trace.is_empty() or _trace[0].distance_to(joueur.position) > 3.0:
 		_trace.push_front(joueur.position)
-		if _trace.size() > 120:
+		if _trace.size() > 240:
 			_trace.pop_back()
+	# Chacune à sa place dans la file, espacée selon sa taille (les peintures sont plus larges que l'ancien dessin) ;
+	# la première laisse de la place à l'aventurier, et au chameau quand il est en selle.
+	var recul := 46.0 if joueur.monture != null else 18.0
 	for k in compagnes.size():
-		var j := mini((k + 1) * 9, _trace.size() - 1)
-		compagnes[k].cible = _trace[j]
+		var f: Dictionary = compagnes[k].fiche
+		var taille: float = maxf(f["cadre"][0], f["cadre"][1]) * float(f["echelle"]) * 0.8
+		recul += taille / 2.0
+		compagnes[k].cible = _trace[mini(roundi(recul / 3.0), _trace.size() - 1)]
+		recul += taille / 2.0 + 4.0
 	_suivre_commis()
 
 

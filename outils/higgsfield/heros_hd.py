@@ -4,6 +4,7 @@ La face est générée d'après le texte ; le dos et le profil sont tirés de la
 pour que ce soit bien le même personnage sous les trois angles.
 
     .venv/bin/python outils/higgsfield/heros_hd.py [classe_sexe ...]   # sans argument : ceux qui manquent
+    .venv/bin/python outils/higgsfield/heros_hd.py --pas [classe_sexe ...]   # les poses de marche
 Sortie : assets/heros_hd/<classe>_<sexe>_<face|dos|profil>.webp (détourés, 512 px au plus).
 """
 import concurrent.futures as cf
@@ -44,6 +45,29 @@ VUES = {
 }
 
 
+# Les pas : deux poses par vue, tirées de la vue elle-même, pour un cycle de marche à quatre temps (pas, repos, pas, repos).
+PAS = {
+    "pas1": "Show exactly the same character, same clothes, colors, weapon, size and framing, same viewing angle, "
+            "now walking: mid-stride with the LEFT leg stepping forward and the right leg behind, arms swinging naturally. "
+            "Keep the flat pure green background.",
+    "pas2": "Show exactly the same character, same clothes, colors, weapon, size and framing, same viewing angle, "
+            "now walking: mid-stride with the RIGHT leg stepping forward and the left leg behind, arms swinging naturally. "
+            "Keep the flat pure green background.",
+}
+
+
+def pas(cle: str) -> str:
+    """Les deux poses de pas de chaque vue (face, dos, profil) d'un héros déjà peint."""
+    for vue in ("face", "dos", "profil"):
+        src = next(iter(sorted(hf.SORTIE.glob(f"heros_{cle}_{vue}.*"))))
+        url = hf.televerser(src)
+        for p, consigne in PAS.items():
+            brut = hf.generer(EDITION, {"prompt": consigne, "image_urls": [url], "resolution": "2k", "aspect_ratio": "1:1"},
+                              f"heros_{cle}_{vue}_{p}", plafond=0.05)[0]
+            detourer(str(brut), str(DEST / f"{cle}_{vue}_{p}.webp"))
+    return f"{cle} pas ok"
+
+
 def faire(cle: str) -> str:
     classe, sexe = cle.split("_")
     face = hf.generer(TEXTE, {"prompt": f"Character: {CLASSES[classe]}, a {SEXES[sexe]}, facing the viewer (front view). {STYLE}",
@@ -60,11 +84,16 @@ def faire(cle: str) -> str:
 def main() -> None:
     DEST.mkdir(parents=True, exist_ok=True)
     toutes = [f"{c}_{s}" for c in CLASSES for s in SEXES]
-    cles = sys.argv[1:] or [k for k in toutes if not (DEST / f"{k}_profil.webp").exists()]
+    marche = "--pas" in sys.argv
+    args = [a for a in sys.argv[1:] if a != "--pas"]
+    if marche:
+        cles = args or [k for k in toutes if not (DEST / f"{k}_profil_pas2.webp").exists()]
+    else:
+        cles = args or [k for k in toutes if not (DEST / f"{k}_profil.webp").exists()]
 
     def sur(k):
         try:
-            return faire(k)
+            return pas(k) if marche else faire(k)
         except Exception as e:  # noqa: BLE001
             return f"{k} ÉCHEC {str(e)[:160]}"
 
