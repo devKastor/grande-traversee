@@ -29,6 +29,7 @@ Un banc d'essai a comparé Muse Image 2.0, Z-Image Turbo, Recraft V4.1 et Qwen I
 | `decor_hd.py` | Arbres, sapins, rochers, buissons de la carte, détourés → `assets/decor/<sorte>_<n>.webp`. |
 | `heros_hd.py` | Un héros par classe et sexe : face générée, dos et profil tirés de la face par l'édition → `assets/heros_hd/`. |
 | `dune_hd.py` | Dune, le chameau sellé, en profil, face et dos. |
+| `marche_video.py` | Une pose devient une marche sur place (vidéo Seedance), découpée en 8 images dans un même cadre. |
 | `detourer.py` | Retire le fond vert : masque doux, vert retiré des bords, recadrage. |
 | `planche.py` | Planche de contrôle pour relire une série d'un coup d'œil. |
 
@@ -57,6 +58,8 @@ La clé de l'API vit dans `.env.local`, ignoré par Git. Lancer depuis la racine
 | Décor de La Hurlante (A7) : arbres, rochers, buisson | 7 | 0,07 $ |
 | Maisons, halle et tonneau d'Ambiosse (A7) | 5 | 0,05 $ |
 | Héros (A10) : 14 × 3 vues, deux lots, plus Dune | 87 | 0,87 $ |
+| Poses de pas (héros et Dune) | 90 | 0,90 $ |
+| Marche par vidéo, essai (paladine, profil) | 1 vidéo de 5 s | 0,60 $ |
 
 ## Licence des images
 
