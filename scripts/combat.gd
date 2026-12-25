@@ -689,6 +689,11 @@ func _attaquer(att: Dictionary, def: Dictionary, attaque: Array, de_mon_cote: bo
 	_toucher(vue_def, n)
 	_maj_vie(info_def, def)
 	await get_tree().create_timer(0.45).timeout
+	# Le drain rend la vie dès le coup porté, même quand il met l'adversaire à terre (sinon le coup fatal ne soignait pas).
+	if attaque.size() > 3 and attaque[3] == "drain":
+		att["pv"] = mini(att["pv_max"], att["pv"] + maxi(1, n / 2))
+		_maj_vie(info_actif if de_mon_cote else info_ennemi, att)
+		await _dire("%s reprend des forces." % att["nom"])
 	var e := R.efficacite(attaque[1], def["element"])
 	if e > 1.0:
 		await _dire("C'est très efficace !")
@@ -740,9 +745,7 @@ func _effet(att: Dictionary, def: Dictionary, attaque: Array, n: int, de_mon_cot
 			if not deja:
 				await _dire("La défense de %s faiblit." % def["nom"])
 		"drain":
-			att["pv"] = mini(att["pv_max"], att["pv"] + maxi(1, n / 2))
-			_maj_vie(info_actif if de_mon_cote else info_ennemi, att)
-			await _dire("%s reprend des forces." % att["nom"])
+			return     # déjà rendu au moment du coup (_attaquer)
 	_maj_vie(info_def, def, false)
 
 
