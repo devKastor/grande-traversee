@@ -970,18 +970,37 @@ func _poser_peint(image: Image, sorte: int, x: int, y: int) -> void:
 	var d: Array = DECOR_PEINT[sorte]
 	var h := (x * 7349 + y * 1931) & 0xffff
 	var nom: String = d[0][h % d[0].size()]
-	var cle := "%s|%d|%d" % [nom, (h >> 3) % 2, (h >> 5) % 2]
+	# Les arbres se règlent sur la hauteur, rochers et buissons sur la largeur ; une taille sur deux un peu plus grande.
+	var but: float = float(d[1]) * (1.1 if (h >> 3) % 2 == 1 else 1.0)
+	var pi: Array = _peinture(nom, but, d[2], (h >> 5) % 2 == 1, float(d[3]))
+	_poser_image(image, pi, Vector2i(x * T + T / 2, y * T + T - 2), 0.5)
+
+
+## Les maisons peintes d'Ambiosse : [image, fraction de la largeur où tombe le milieu de la porte].
+## La porte peinte est posée sur la case de la porte du jeu, pour qu'on entre là où on la voit.
+const MAISONS_PEINTES := [["maison_1", 0.41], ["maison_2", 0.42], ["maison_3", 0.41]]
+const HALLE_PEINTE := ["halle_1", 0.56]
+
+
+func _poser_image(image: Image, pi: Array, pied: Vector2i, porte: float) -> void:
+	var p: Image = pi[0]
+	var o: Image = pi[1]
+	image.blend_rect(o, Rect2i(Vector2i.ZERO, o.get_size()), pied - Vector2i(o.get_width() / 2, o.get_height() / 2 + 1))
+	image.blend_rect(p, Rect2i(Vector2i.ZERO, p.get_size()), pied - Vector2i(roundi(p.get_width() * porte), p.get_height()))
+
+
+## Une peinture du décor réduite (sur la hauteur ou la largeur), en miroir au besoin, et son ombre ; mise en cache.
+func _peinture(nom: String, but: float, sur_hauteur: bool, miroir: bool, large_ombre: float) -> Array:
+	var cle := "%s|%d|%d" % [nom, roundi(but), int(miroir)]
 	if not _peints.has(cle):
 		var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/decor/%s.webp" % nom))
 		img.convert(Image.FORMAT_RGBA8)
-		# Les arbres se règlent sur la hauteur, rochers et buissons sur la largeur ; une taille sur deux un peu plus grande.
-		var but: float = float(d[1]) * (1.1 if (h >> 3) % 2 == 1 else 1.0)
-		var e := but / float(img.get_height() if d[2] else img.get_width())
+		var e := but / float(img.get_height() if sur_hauteur else img.get_width())
 		img.resize(maxi(1, roundi(img.get_width() * e)), maxi(1, roundi(img.get_height() * e)), Image.INTERPOLATE_LANCZOS)
-		if (h >> 5) % 2 == 1:
+		if miroir:
 			img.flip_x()
-		# L'ombre : une ellipse douce, plus large que le pied, sous la ramure ou sous la pierre.
-		var lw := roundi(img.get_width() * float(d[3]))
+		# L'ombre : une ellipse douce, plus large que le pied, sous la ramure, la pierre ou le mur.
+		var lw := roundi(img.get_width() * large_ombre)
 		var lh := maxi(4, roundi(lw * 0.28))
 		var ombre := Image.create(lw, lh, false, Image.FORMAT_RGBA8)
 		for oy in lh:
@@ -990,16 +1009,24 @@ func _poser_peint(image: Image, sorte: int, x: int, y: int) -> void:
 				if q < 1.0:
 					ombre.set_pixel(ox, oy, Color(0.01, 0.03, 0.01, 0.5 * (1.0 - q * q)))
 		_peints[cle] = [img, ombre]
-	var p: Image = _peints[cle][0]
-	var o: Image = _peints[cle][1]
-	var pied := Vector2i(x * T + T / 2, y * T + T - 2)
-	image.blend_rect(o, Rect2i(Vector2i.ZERO, o.get_size()), pied - Vector2i(o.get_width() / 2, o.get_height() / 2 + 1))
-	image.blend_rect(p, Rect2i(Vector2i.ZERO, p.get_size()), pied - Vector2i(p.get_width() / 2, p.get_height()))
+	return _peints[cle]
 
 
 func _batiment(image: Image, b: Array) -> void:
 	var x: int = b[1] * T
 	var y: int = b[2] * T
+	if sols_peints() and FileAccess.file_exists("res://assets/decor/maison_1.webp"):
+		match b[0]:
+			"maison":
+				var mp: Array = MAISONS_PEINTES[int(b[3]) % MAISONS_PEINTES.size()]
+				_poser_image(image, _peinture(mp[0], 5 * T + 8, false, false, 0.95), Vector2i(x + 5 * T / 2, y + 5 * T), mp[1])
+				return
+			"halle":
+				_poser_image(image, _peinture(HALLE_PEINTE[0], 7 * T + 12, false, false, 0.95), Vector2i(x + 7 * T / 2, y + 6 * T), HALLE_PEINTE[1])
+				return
+			"tonneau":
+				_poser_image(image, _peinture("tonneau_1", 24, false, (b[1] + b[2]) % 2 == 1, 0.9), Vector2i(x + T / 2, y + T - 2), 0.5)
+				return
 	match b[0]:
 		"maison":
 			image.blend_rect(_maison(5, 3, 2, int(b[3])), Rect2i(0, 0, 5 * T, 5 * T), Vector2i(x, y))

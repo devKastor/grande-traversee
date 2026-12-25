@@ -53,6 +53,7 @@ La clé de l'API vit dans `.env.local`, ignoré par Git. Lancer depuis la racine
 | Interface (A3) : cadres, boutons, médaillons | 16 | 0,11 $ |
 | Sols de La Hurlante (A7) | 14 | 0,14 $ |
 | Décor de La Hurlante (A7) : arbres, rochers, buisson | 7 | 0,07 $ |
+| Maisons, halle et tonneau d'Ambiosse (A7) | 5 | 0,05 $ |
 
 ## Licence des images
 

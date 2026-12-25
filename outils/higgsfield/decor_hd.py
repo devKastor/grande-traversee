@@ -29,6 +29,13 @@ DECOR = {
     "rocher_1": "a low rounded grey boulder with patches of green moss, small and wide",
     "rocher_2": "a cluster of two dark volcanic stones, angular grey-black basalt with a little lichen, low and wide",
     "buisson_1": "a small low shrub of dry olive-green leaves and twigs, round and compact",
+    # Ambiosse, le port des Exilés : maisons humbles de bois et de pierre, toits de chaume (la porte au milieu du bas,
+    # là où le jeu fait entrer).
+    "maison_1": "a small square cottage of grey fieldstone and dark timber with a thick golden thatched roof, front facade facing the viewer, one wooden door exactly in the bottom middle, a small window on each side of the door, a stone chimney",
+    "maison_2": "a small square fisherman's cottage of whitewashed stone with a weathered thatched roof, front facade facing the viewer, one blue wooden door exactly in the bottom middle, a small window on each side, a fishing net hanging on the wall",
+    "maison_3": "a small square timber-framed cottage with ochre plaster walls and a mossy thatched roof, front facade facing the viewer, one wooden door exactly in the bottom middle, a small window on each side, a lantern by the door",
+    "halle_1": "a long communal hall of exiles built of heavy timber and stone, wide steep thatched roof, front facade facing the viewer, a large double wooden door exactly in the bottom middle, two windows on each side, carved banners above the door",
+    "tonneau_1": "a single upright wooden barrel with iron hoops, small",
 }
 
 
