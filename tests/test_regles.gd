@@ -165,6 +165,10 @@ func _rarete_equipement() -> void:
 	verifier(int(E.bonus(av).get("attaque", 0)) == int(E.stats(av["porte"]["arme"])["attaque"]), "le bonus porté suit l'instance")
 	verifier(E.valeur(E.creer("epee_fer", 20, 3)) > E.valeur(E.creer("epee_fer", 20, 0)), "une pièce épique vaut plus")
 	verifier(not E.fiche(av, av["porte"]["arme"]).is_empty(), "la fiche d'une pièce s'écrit")
+	var compte := [0, 0, 0, 0, 0]
+	for k in 1000:
+		compte[E.tirer_degre(E.chances_forge(45, 1), k / 1000.0)] += 1
+	verifier(absi(compte[3] - 280) <= 2 and absi(compte[2] - 420) <= 2, "forge niv. 45 : 28 %% d'épique, 42 %% de rare (%s)" % str(compte))
 	var f: Dictionary = {"id": "x", "nom": "X", "element": "feu", "famille": "Reptiles", "stats": {"pv": 20, "attaque": 8, "defense": 6, "vitesse": 7}}
 	var c0 := R.creature(f, 10)
 	var c2 := R.creature(f, 10, -1, 2)

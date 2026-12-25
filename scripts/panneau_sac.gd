@@ -424,7 +424,7 @@ func _ventes_paquetage() -> void:
 		if not Equipement.existe(id):
 			continue
 		var gain := int(Equipement.valeur(id) / surcout)
-		_achat("Vendre %s — +%d pièces" % [Equipement.piece(id)[0], gain], Equipement.icone(id), true,
+		_achat("Vendre %s — +%d pièces" % [Equipement.annonce(aventurier, id), gain], Equipement.icone(id), true,
 			func():
 				aventurier["equipements"].erase(id)
 				etat["pieces"] = int(etat.get("pieces", 0)) + gain
@@ -445,6 +445,12 @@ func _achat(txt: String, icone: String, possible: bool, f: Callable) -> void:
 		Style.jouer("ramasser", -4.0)
 		_maj())
 	_achats.add_child(b)
+	if txt.begins_with("Vendre ") and b.get_index() > 0:    # une pièce du paquetage : son nom dans la couleur de son degré
+		for id in aventurier.get("equipements", []):
+			if txt.contains(Equipement.annonce(aventurier, id)):
+				b.add_theme_color_override("font_color", Equipement.couleur(id))
+				b.tooltip_text = Equipement.fiche(aventurier, id)
+				break
 	if _achats.get_child_count() == 1:
 		b.grab_focus.call_deferred()
 

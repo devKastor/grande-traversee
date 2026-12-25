@@ -231,6 +231,12 @@ func _fabriquer(r: Array) -> void:
 	if str(r[0]).begins_with("eq_"):    # le nom prend la couleur de son degré
 		_message.text = "Sorti de la forge : %s." % Equipement.annonce(aventurier, _forgee)
 		_message.add_theme_color_override("font_color", Equipement.couleur(_forgee))
+		if Equipement.degre(_forgee) >= 3:    # épique ou légendaire : la forge éclate, le message bat
+			Style.jouer("quete", 0.0)
+			_message.pivot_offset = _message.size / 2.0
+			var tw := create_tween()
+			tw.tween_property(_message, "scale", Vector2(1.25, 1.25), 0.15)
+			tw.tween_property(_message, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_ELASTIC)
 	elif str(r[0]).begins_with("en_"):
 		_message.text = "Les runes s'allument : %s." % Equipement.nom(aventurier, str(r[0]).substr(3))
 	else:
