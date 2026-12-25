@@ -157,6 +157,8 @@ func _maj() -> void:
 		if k < cases.size():
 			var o: Array = cases[k][0]
 			var note: String = Sac.NOTES.get(o[0], "")
+			if str(o[0]).begins_with("sac_p_"):    # une potion d'alchimie : ce qu'elle fait en combat
+				note = preload("res://scripts/potions.gd").texte(o[0]) + " En combat (bouton Potion)."
 			var deg: int = Rarete.degre(o[0])
 			if deg > 0:    # la rareté se lit au bord de la case et en tête de l'infobulle
 				s.border_color = Rarete.couleur(o[0])

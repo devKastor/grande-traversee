@@ -9,7 +9,7 @@ const PLACES_MAX := 12    # par compartiment : deux rangées ; le prix grimpe (p
 const COMPARTIMENTS := [
 	["sac", "Sac", "sac", 4, "", "le marchand du village"],
 	["herbes", "Herbes", "trefle", 3, "herbo", "Nadia, l'herboriste"],
-	["soins", "Soins", "potion", 2, "alchimie", "Ilyas, l'alchimiste"],
+	["soins", "Soins", "potion", 4, "alchimie", "Ilyas, l'alchimiste"],
 	["minerai", "Minerai", "fer", 3, "minage", "Dagna, la mineuse"],
 	["forge", "Forge", "lingot_fer", 2, "forge", "Kadir, le forgeron"],
 	["arcanes", "Arcanes", "eclat_fil", 2, "enchant", "Cassien, l'enchanteur"],
@@ -18,6 +18,9 @@ const COMPARTIMENTS := [
 ## Où se range chaque objet ; ce qui n'est pas listé va dans le sac (objets de quête, curiosités).
 const RANGEMENT := {
 	"potions": "soins", "sac_the": "soins", "sac_onguent": "soins",
+	"sac_p_trefle": "soins", "sac_p_palme": "soins", "sac_p_cendre": "soins", "sac_p_ambre": "soins", "sac_p_remede": "soins",
+	"sac_p_lotus": "soins", "sac_p_fougere": "soins", "sac_p_lune": "soins", "sac_p_algue": "soins", "sac_p_veilleuse": "soins",
+	"sac_p_lichen": "soins", "sac_p_azur": "soins",
 	"sac_mousse": "herbes", "sac_palme": "herbes", "sac_racine": "herbes", "sac_armoise": "herbes", "sac_pollen": "herbes",
 	"sac_trefle": "herbes", "sac_lotus": "herbes", "sac_sauge": "herbes", "sac_fougere_argent": "herbes", "sac_lunaire": "herbes",
 	"sac_veilleuse": "herbes", "sac_fleur_azur": "herbes", "sac_lichen_givre": "herbes", "sac_algue_greve": "herbes",
@@ -31,7 +34,13 @@ const RANGEMENT := {
 	"sac_eclat_etoile": "arcanes",
 }
 ## [clé dans l'état, nom, icône]
-const OBJETS := [["potions", "Potion de soin", "potion"], ["sac_branche", "Branche de lande", "branche"],
+const OBJETS := [["potions", "Potion de soin", "potion"],
+	["sac_p_trefle", "Onguent de trèfle", "trefle"], ["sac_p_palme", "Élixir de palme", "palme"],
+	["sac_p_cendre", "Baume de cendre", "perle_cendre"], ["sac_p_ambre", "Élixir d'ambre", "ambre_dune"],
+	["sac_p_remede", "Remède des dunes", "racine"], ["sac_p_lotus", "Eau de lotus", "lotus"],
+	["sac_p_fougere", "Baume de fougère", "fougere_argent"], ["sac_p_lune", "Philtre de lune", "lunaire"],
+	["sac_p_algue", "Bouillon d'algue", "algue_greve"], ["sac_p_veilleuse", "Larme de veilleuse", "veilleuse"],
+	["sac_p_lichen", "Infusion de lichen", "lichen_givre"], ["sac_p_azur", "Élixir d'azur", "fleur_azur"], ["sac_branche", "Branche de lande", "branche"],
 	["sac_mousse", "Mousse lumineuse", "mousse"], ["sac_palme", "Palme d'aube", "palme"],
 	["sac_racine", "Racine-de-mirage", "racine"], ["sac_argile", "Argile de l'oued", "argile"],
 	["sac_epices", "Paquet d'épices", "epices"], ["sac_gourde", "Gourde de Nour", "fiole"], ["sac_sel", "Fleur de sel", "sel"],
@@ -53,8 +62,8 @@ const OBJETS := [["potions", "Potion de soin", "potion"], ["sac_branche", "Branc
 const NOTES := {
 	"sac_plume_hurlevent": "Une rémige tombée d'un hurlevent, raide comme une lame. Les archers d'Ambiosse en empennent leurs flèches.",
 	"sac_dent_scorbrase": "Un croc de scorbrase, encore chaud au bout. Les Marcheurs en font des pendentifs contre la soif.",
-	"sac_perle_cendre": "Une perle grise née dans la cendre du volcan. Ilyas en tire un baume : quatre doses.",
-	"sac_ambre_dune": "Une goutte d'ambre où dort un insecte d'avant les dunes. Ilyas en fait un élixir : cinq doses.",
+	"sac_perle_cendre": "Une perle grise née dans la cendre du volcan. Ilyas en tire un baume qui durcit la peau : deux doses.",
+	"sac_ambre_dune": "Une goutte d'ambre où dort un insecte d'avant les dunes. Ilyas en fait un élixir qui attise la force : deux doses.",
 	"sac_coeur_braise": "Une pierre qui bat comme un cœur, et qui chauffe la main. Cassien dit qu'une rune y tiendrait pour toujours.",
 	"sac_verre_foudre": "Là où la foudre frappe le sable, elle laisse une branche de verre. Les marchands de Sablerive en rêvent.",
 	"sac_eclat_etoile": "Un éclat tombé du ciel, qui luit sans flamme. On n'en trouve pas deux dans une vie. Ou peut-être que si.",
@@ -113,6 +122,8 @@ static func valeur(cle: String) -> int:
 		return 0
 	if cle == "potions":
 		return 5
+	if cle.begins_with("sac_p_"):    # les potions d'alchimie : plus chères qu'une potion de soin, sans plus
+		return 9
 	var r: int = preload("res://scripts/rarete.gd").prix(cle)    # la rareté fixe le prix plancher
 	if cle in PRECIEUX:
 		return maxi(12, r)

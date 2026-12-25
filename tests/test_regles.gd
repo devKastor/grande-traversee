@@ -26,6 +26,7 @@ func _init() -> void:
 	_hauts_faits()
 	_repos()
 	_places_sac()
+	_potions()
 	_rune_bodrik()
 	_quetes_realisables()
 	_sauvegarde()
@@ -129,6 +130,24 @@ func _rune_bodrik() -> void:
 	verifier(E.nom(a, "dague").ends_with(" à rune"), "l'arme gravée porte « à rune » dans son nom")
 	a["porte"] = {"arme": "cimeterre"}
 	verifier(not E.nom(a, "cimeterre").contains("rune"), "une autre arme ne profite pas de la rune")
+
+
+## Les potions d'alchimie en combat : trois effets durables au plus, pas de cumul, renforts modestes.
+func _potions() -> void:
+	var P = preload("res://scripts/potions.gd")
+	var c := {"nom": "x"}
+	var trois := [{"cle": "sac_p_ambre", "cible": c, "tours": 2}, {"cle": "sac_p_lune", "cible": "equipe", "tours": 3},
+		{"cle": "sac_p_lichen", "cible": "equipe", "tours": 1}]
+	verifier(P.refus("sac_p_palme", trois, true, true, false) != "", "potions : pas de quatrième effet durable")
+	verifier(P.refus("sac_p_ambre", trois.slice(0, 1), true, true, false) != "", "potions : la même ne se cumule pas")
+	verifier(P.refus("sac_p_lotus", trois, true, true, false) == "", "potions : un soin passe même avec trois effets actifs")
+	verifier(P.refus("potions", [], false, false, false) != "", "potions : pas de soin sans blessé")
+	verifier(is_equal_approx(P.facteur(trois, c, "attaque"), 1.2 * 1.1), "potions : renfort individuel et d'équipe se multiplient")
+	verifier(is_equal_approx(P.facteur(trois, {"nom": "y"}, "attaque"), 1.1), "potions : le renfort d'une créature ne touche qu'elle")
+	for k in P.CATALOGUE:
+		var r: Array = P.CATALOGUE[k].get("renfort", [])
+		verifier(r.is_empty() or float(r[1]) <= (1.1 if P.CATALOGUE[k]["cible"] == "equipe" else 1.2) + 0.001, "potions : renfort plafonné (%s)" % k)
+		verifier(preload("res://scripts/sac.gd").compartiment(k) == "soins", "potions : %s se range dans les soins" % k)
 
 
 func _places_sac() -> void:

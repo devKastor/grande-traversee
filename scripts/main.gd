@@ -901,6 +901,17 @@ func _ready() -> void:
 			if "--fiche-eq" in args:
 				m.combat._fiche_creature(m.combat.equipe[1])
 				await get_tree().create_timer(0.3).timeout
+		if "--potions" in args:     # le menu des potions (une de chaque), puis --boire : un élixir d'ambre bu et la fiche survolée
+			for k in ["sac_p_ambre", "sac_p_lune", "sac_p_remede", "sac_p_lichen", "sac_p_veilleuse"]:
+				m.quetes[k] = 2
+			await get_tree().create_timer(1.6).timeout
+			m.combat._choisir_potion()
+			await get_tree().create_timer(0.4).timeout
+			if "--boire" in args:
+				m.combat._tour({"type": "potion", "cle": "sac_p_ambre"})
+				await get_tree().create_timer(4.0).timeout
+				m.combat.info_actif["panneau"].mouse_entered.emit()
+				await get_tree().create_timer(0.3).timeout
 		if "--victoire" in args:     # victoire d'office : l'expérience de chacun, combattante ou non
 			await get_tree().create_timer(1.0).timeout
 			m.combat._fin = "victoire"

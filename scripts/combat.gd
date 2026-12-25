@@ -11,6 +11,7 @@ const EQUIPE_MAX := 6
 const Creature = preload("res://scripts/creature.gd")
 const BeteHD = preload("res://scripts/bete_hd.gd")
 const HerosCombat = preload("res://scripts/heros_combat.gd")
+const Potions = preload("res://scripts/potions.gd")
 const Ile = preload("res://scripts/ile.gd")
 const Personnage = preload("res://scripts/personnage.gd")
 const Bestiaire = preload("res://scripts/panneau_bestiaire.gd")
@@ -18,6 +19,7 @@ const ELEMENTS := {"feu": "Feu", "air": "Air", "lumiere": "Lumière", "plante": 
 	"poison": "Poison", "esprit": "Esprit", "neutre": "Neutre", "soin": "Soin"}
 
 var monde
+var _actives: Array = []     # les potions qui agissent encore : [{cle, cible (« equipe » ou le combattant), tours}], trois au plus
 var equipe: Array = []      # combattants (dictionnaires de regles_combat) de l'équipe
 var heros: Dictionary       # l'aventurier
 var ennemi: Dictionary
@@ -175,6 +177,8 @@ func _interface() -> void:
 	_socle(Vector2(taille.x * 0.27, taille.y * 0.7), 130)
 	info_ennemi = _fiche_vie(Vector2(40, 40))
 	info_actif = _fiche_vie(Vector2(taille.x - 400, taille.y * 0.5))
+	_survol(info_ennemi, false)
+	_survol(info_actif, true)
 	var bas := PanelContainer.new()
 	bas.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	bas.offset_top = -190
@@ -383,12 +387,16 @@ func _menu() -> void:
 		b.tooltip_text = comp["texte"] + ("" if libre else " (déjà utilisée dans ce combat)")
 	var debout := _debout().filter(func(c): return c != actif)
 	_bouton(actions, "Changer", func(): _choisir_creature(false), not debout.is_empty() and not actif.get("aventurier", false))
-	var potions := int(monde.quetes.get("potions", 0))
+	var potions := 0
+	for k in Potions.CATALOGUE:
+		potions += int(monde.quetes.get(k, 0))
 	var sans_potion: bool = epreuve.get("regles", {}).get("sans_potion", false)
-	var bp := _bouton(actions, "Potion (%d)" % potions, func(): _tour({"type": "potion"}),
-		potions > 0 and actif["pv"] < actif["pv_max"] and not sans_potion, "potion")
+	var bp := _bouton(actions, "Potion (%d)" % potions, _choisir_potion, potions > 0 and not sans_potion, "potion")
 	if sans_potion:
 		bp.tooltip_text = "Pas de potion dans cette épreuve."
+	elif not _actives.is_empty():
+		bp.tooltip_text = "Potions actives (%d/%d) : %s" % [_actives.size(), Potions.MAX_ACTIVES,
+			", ".join(_actives.map(func(a): return "%s, %d tour(s)" % [Potions.CATALOGUE[a["cle"]]["nom"], a["tours"]]))]
 	# Six créatures au plus : équipe pleine, la nouvelle (ou une ancienne) part au ranch, s'il y en a un.
 	var place: bool = monde.equipe.size() < EQUIPE_MAX or int(monde.quetes.get("ranch", 0)) >= 1
 	var libre: bool = ennemi.get("fiche", {}).get("capturable", true) and epreuve.is_empty()
@@ -401,6 +409,62 @@ func _menu() -> void:
 		ap.tooltip_text = "Ton équipe est complète (%d) et tu n'as pas encore de ranch où l'envoyer." % EQUIPE_MAX
 	_bouton(actions, "Abandonner" if not epreuve.is_empty() else "Fuir", func(): _tour({"type": "fuite"}))
 	(actions.get_child(0) as Button).grab_focus.call_deferred()
+
+
+## Le choix d'une potion : toutes celles du sac, chacune avec ce qu'elle fait ; boire coûte le tour.
+## Trois effets durables au plus en même temps, et la même potion ne se cumule pas (Potions.refus).
+func _choisir_potion() -> void:
+	_vider()
+	texte.text = "Quelle potion ? (elle coûte le tour)\n[color=#9a8a6c][font_size=15]Effets actifs : %d sur %d.[/font_size][/color]" \
+		% [_actives.size(), Potions.MAX_ACTIVES]
+	var blesse_equipe := false
+	for c in equipe + [heros]:
+		if c["pv"] > 0 and c["pv"] < c["pv_max"]:
+			blesse_equipe = true
+	var mal := int(actif.get("brulure", 0)) > 0 or int(actif.get("poison", 0)) > 0 or int(actif.get("sommeil", 0)) > 0
+	var premier: Button = null
+	for k in Potions.CATALOGUE:
+		var n := int(monde.quetes.get(k, 0))
+		if n <= 0:
+			continue
+		var cle: String = k
+		var p: Dictionary = Potions.CATALOGUE[k]
+		var non := Potions.refus(cle, _actives, actif["pv"] < actif["pv_max"], blesse_equipe, mal)
+		var b := _bouton(actions, "%s (%d)" % [p["nom"], n], func(): _tour({"type": "potion", "cle": cle}), non == "", p["icone"])
+		b.tooltip_text = Potions.texte(cle) + ("" if non == "" else "\n" + non)
+		b.add_theme_font_size_override("font_size", 14)
+		if premier == null and non == "":
+			premier = b
+	_bouton(actions, "Retour", _menu)
+	if premier != null:
+		premier.grab_focus.call_deferred()
+
+
+## Une potion bue : soin tout de suite, ou effet qui dure (compté parmi les trois).
+func _boire(cle: String) -> void:
+	var p: Dictionary = Potions.CATALOGUE[cle]
+	monde.quetes[cle] = int(monde.quetes.get(cle, 0)) - 1
+	Style.jouer("ramasser")
+	var cibles: Array = [actif]
+	if p["cible"] == "equipe":
+		cibles = (equipe + ([heros] if heros["pv"] > 0 else [])).filter(func(c): return c["pv"] > 0)
+	for c in cibles:
+		var soin := int(p.get("soin", 0)) + roundi(float(p.get("soin_pct", 0.0)) * float(c["pv_max"]))
+		if R.mana_seuil == "soins":
+			soin = soin / 2
+		if soin > 0:
+			c["pv"] = mini(c["pv_max"], c["pv"] + soin)
+		if p.get("guerit", false):
+			for etat in ["brulure", "poison", "sommeil"]:
+				c.erase(etat)
+	_maj_vie(info_actif, actif)
+	if Potions.dure(cle):
+		_actives.append({"cle": cle, "cible": "equipe" if p["cible"] == "equipe" else actif,
+			"tours": int(p.get("renfort", [0, 0, 0])[2]) if p.has("renfort") else int(p.get("regen", [0, 0])[1]) if p.has("regen") else int(p.get("protege", 0))})
+	var qui: String = "toute l'équipe" if p["cible"] == "equipe" else str(actif["nom"])
+	await _dire("%s : %s." % [p["nom"], Potions.texte(cle).split(" : ")[1].trim_suffix(".")] if p["cible"] == "equipe"
+		else ("%s boit %s." if actif.get("aventurier", false) else "Tu donnes %s à %s.") % ([actif["nom"], p["nom"].to_lower()]
+			if actif.get("aventurier", false) else [p["nom"].to_lower(), qui]))
 
 
 ## Le choix d'une créature : deux colonnes de trois, chacune avec sa vignette dans un cadre arrondi.
@@ -465,30 +529,78 @@ func _vignette(c: Dictionary) -> Button:
 
 ## La fiche d'une créature, dans le cadre du texte : stats, attaques, et ce qu'elle vaut face à l'adversaire.
 func _fiche_creature(c: Dictionary) -> void:
+	texte.text = _texte_fiche(c, ennemi)
+
+
+## La fiche, face à un adversaire (face) : stats (avec les renforts des potions), attaques et leur efficacité,
+## et le danger que représente l'adversaire. Sert au clic sur une vignette et au survol des cadres de vie.
+func _texte_fiche(c: Dictionary, face: Dictionary) -> String:
+	var mien := _de_mon_cote(c)
+	var st := {}
+	for k in ["attaque", "defense", "vitesse"]:
+		st[k] = roundi(c[k] * (Potions.facteur(_actives, c, k) if mien else 1.0))
 	var t := "[b]%s[/b]  niv. %d · %s · %d/%d PV\n" % [c["nom"], c["niveau"], ELEMENTS.get(c["element"], c["element"]), c["pv"], c["pv_max"]]
-	t += "[font_size=15]Attaque %d · Défense %d · Vitesse %d" % [c["attaque"], c["defense"], c["vitesse"]]
-	t += " — %s" % ("plus rapide que %s" % ennemi["nom"] if c["vitesse"] > ennemi["vitesse"] else "plus lente que %s" % ennemi["nom"])
+	t += "[font_size=15]Attaque %d · Défense %d · Vitesse %d" % [st["attaque"], st["defense"], st["vitesse"]]
+	t += " — %s" % ("plus rapide que %s" % face["nom"] if st["vitesse"] > face["vitesse"] else "plus lente que %s" % face["nom"])
 	var lignes: Array = []
 	for att in c["attaques"]:
 		var a: Array = att
-		var ef := R.efficacite(str(a[1]), str(ennemi["element"])) if a[1] != "soin" else 1.0
+		var ef := R.efficacite(str(a[1]), str(face["element"])) if a[1] != "soin" else 1.0
 		var note := "[color=#8dffb0]très efficace[/color]" if ef > 1.0 else ("[color=#ff9a8a]peu efficace[/color]" if ef < 1.0 else "normal")
-		lignes.append("%s (%s, %s)" % [a[0], ELEMENTS.get(a[1], a[1]) if a[1] != "soin" else "soin", note if a[1] != "soin" else "soigne"])
-	t += "\nAttaques : " + ", ".join(lignes)
-	# Ce que l'adversaire lui fait : la pire de ses attaques contre l'élément de la créature.
+		lignes.append("%s (%s, %s)" % [a[0], _decrire(a), note if a[1] != "soin" else "soigne"])
+	t += "\n" + "\n".join(lignes)
 	var pire := 1.0
-	for att in ennemi.get("attaques", []):
+	var subi := 1.0
+	for att in face.get("attaques", []):
 		if att[1] != "soin":
 			pire = maxf(pire, R.efficacite(str(att[1]), str(c["element"])))
-	var subi := 1.0
-	for att in ennemi.get("attaques", []):
-		if att[1] != "soin":
 			subi = minf(subi, R.efficacite(str(att[1]), str(c["element"])))
 	if pire > 1.0:
-		t += "\n[color=#ff9a8a]Attention : %s a une attaque très efficace contre elle.[/color]" % ennemi["nom"]
-	elif subi < 1.0 and pire <= 1.0:
-		t += "\n[color=#8dffb0]Elle résiste bien aux attaques de %s.[/color]" % ennemi["nom"]
-	texte.text = t + "[/font_size]"
+		t += "\n[color=#ff9a8a]Faiblesse : %s a une attaque très efficace contre elle.[/color]" % face["nom"]
+	elif subi < 1.0:
+		t += "\n[color=#8dffb0]Force : elle résiste aux attaques de %s.[/color]" % face["nom"]
+	if mien:
+		var siennes := _actives.filter(func(a): return a["cible"] is String or a["cible"] == c)
+		if not siennes.is_empty():
+			t += "\n[color=#c9a8ff]Potions : %s[/color]" % ", ".join(siennes.map(func(a): return "%s (%d tour(s))" % [Potions.CATALOGUE[a["cle"]]["nom"], a["tours"]]))
+	return t + "[/font_size]"
+
+
+## Le survol d'un cadre de vie : la fiche du combattant dans une bulle, sans toucher au texte du combat.
+var _bulle: PanelContainer
+var _bulle_texte: RichTextLabel
+
+
+func _survol(info: Dictionary, a_moi: bool) -> void:
+	var panneau: Control = info["panneau"]
+	panneau.mouse_filter = Control.MOUSE_FILTER_STOP
+	panneau.tooltip_text = ""
+	for n in panneau.find_children("*", "Control", true, false):
+		(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE    # la bulle ne clignote pas en passant sur la barre
+	panneau.mouse_entered.connect(func():
+		var c: Dictionary = actif if a_moi else ennemi
+		if c.is_empty() or (actif.is_empty() or ennemi.is_empty()):
+			return
+		if _bulle == null:
+			_bulle = PanelContainer.new()
+			_bulle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_bulle_texte = RichTextLabel.new()
+			_bulle_texte.bbcode_enabled = true
+			_bulle_texte.fit_content = true
+			_bulle_texte.custom_minimum_size = Vector2(520, 0)
+			_bulle_texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_bulle.add_child(_bulle_texte)
+			add_child(_bulle)
+		_bulle_texte.text = _texte_fiche(c, ennemi if a_moi else actif)
+		_bulle.reset_size()
+		var taille := get_viewport().get_visible_rect().size
+		var pos := panneau.global_position + Vector2(0, panneau.size.y + 6)
+		var dim := _bulle.get_combined_minimum_size()
+		_bulle.position = Vector2(clampf(pos.x, 8, taille.x - dim.x - 8), clampf(pos.y, 8, taille.y - dim.y - 8))
+		_bulle.visible = true)
+	panneau.mouse_exited.connect(func():
+		if _bulle:
+			_bulle.visible = false)
 
 
 # ------------------------------------------------------------------ Déroulement
@@ -505,8 +617,9 @@ func _tour(action: Dictionary) -> void:
 		heros["competence_faite"] = true
 		if comp["effet"] == "attaque":
 			action = {"type": "attaque", "attaque": comp["attaque"]}
-	var moi_d_abord: bool = action["type"] != "attaque" or actif["vitesse"] > ennemi["vitesse"] \
-		or (actif["vitesse"] == ennemi["vitesse"] and randf() < 0.5)
+	var ma_vitesse: float = actif["vitesse"] * Potions.facteur(_actives, actif, "vitesse")
+	var moi_d_abord: bool = action["type"] != "attaque" or ma_vitesse > ennemi["vitesse"] \
+		or (ma_vitesse == ennemi["vitesse"] and randf() < 0.5)
 	if moi_d_abord:
 		await _agir(action)
 		if _fin == "" and ennemi["pv"] > 0 and ennemi == face:
@@ -564,12 +677,7 @@ func _agir(action: Dictionary) -> void:
 			actif = action["vers"]
 			_montrer_actif()
 		"potion":
-			monde.quetes["potions"] = int(monde.quetes.get("potions", 0)) - 1
-			actif["pv"] = mini(actif["pv_max"], actif["pv"] + (12 if R.mana_seuil == "soins" else 25))
-			_maj_vie(info_actif, actif)
-			Style.jouer("ramasser")
-			await _dire("%s boit une potion de soin." % actif["nom"] if actif.get("aventurier", false)
-				else "Tu soignes %s avec une potion." % actif["nom"])
+			await _boire(str(action.get("cle", "potions")))
 		"competence":
 			await _competence()
 		"capture":
@@ -680,6 +788,9 @@ func _attaquer(att: Dictionary, def: Dictionary, attaque: Array, de_mon_cote: bo
 		tw.tween_property(vue_att, "position", vers, 0.12).set_ease(Tween.EASE_OUT)
 		tw.tween_property(vue_att, "position", depart, 0.18)
 		await tw.finished
+	# Les renforts des potions (ton côté seulement) : attaque de qui frappe, défense de qui encaisse.
+	att["mod_attaque"] = Potions.facteur(_actives, att, "attaque") if _de_mon_cote(att) else 1.0
+	def["mod_defense"] = Potions.facteur(_actives, def, "defense") if _de_mon_cote(def) else 1.0
 	var n := R.degats(att, def, attaque, randf_range(0.85, 1.0))
 	if epreuve.get("regles", {}).get("maree", false):
 		n = maxi(1, roundi(n * R.maree(_maree_tours, de_mon_cote)))
@@ -720,6 +831,9 @@ func _effet(att: Dictionary, def: Dictionary, attaque: Array, n: int, de_mon_cot
 	if R.CHANCE_EFFET.has(effet) and randf() >= float(R.CHANCE_EFFET[effet]):
 		return
 	var info_def: Dictionary = info_ennemi if de_mon_cote else info_actif
+	if effet in ["brulure", "poison", "sommeil"] and _de_mon_cote(def) and Potions.protege(_actives):
+		await _dire("L'infusion protège %s." % def["nom"])
+		return
 	match effet:
 		"brulure":
 			if int(def.get("brulure", 0)) > 0:
@@ -817,6 +931,18 @@ func _apres_tour() -> void:
 			if int(c0.get(etat, 0)) > 0:
 				c0[etat] -= 1
 				_maj_vie(info_actif if c0 == actif else info_ennemi, c0, false)
+	# Les potions qui durent : la régénération soigne, puis chacune s'use d'un tour.
+	for a in _actives.duplicate():
+		var p: Dictionary = Potions.CATALOGUE[a["cle"]]
+		if p.has("regen") and a["cible"] is Dictionary and a["cible"]["pv"] > 0:
+			var c: Dictionary = a["cible"]
+			c["pv"] = mini(c["pv_max"], c["pv"] + maxi(1, roundi(float(p["regen"][0]) * c["pv_max"])))
+			if c == actif:
+				_maj_vie(info_actif, actif)
+		a["tours"] -= 1
+		if a["tours"] <= 0:
+			_actives.erase(a)
+			await _dire("L'effet de %s s'épuise." % p["nom"].to_lower())
 	# Brûlure et poison blessent à la fin du tour ; l'affaiblissement s'use.
 	for c in [actif, ennemi]:
 		if c["pv"] <= 0:
@@ -1015,3 +1141,8 @@ func _premier_debout() -> Dictionary:
 
 func _debout() -> Array:
 	return equipe.filter(func(c): return c["pv"] > 0)
+
+
+func _de_mon_cote(c: Dictionary) -> bool:
+	return c == heros or c in equipe
+

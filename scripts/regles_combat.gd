@@ -216,8 +216,8 @@ static func maree(tour: int, de_mon_cote: bool) -> float:
 
 static func degats(att: Dictionary, def: Dictionary, attaque: Array, alea := 1.0) -> int:
 	var puissance := float(attaque[2])
-	var force := float(att["attaque"]) * (1.5 if att["furie"] > 0 else 1.0)
-	var defense := float(def["defense"]) * (2.0 if int(def.get("garde", 0)) > 0 else 1.0) \
+	var force := float(att["attaque"]) * (1.5 if att["furie"] > 0 else 1.0) * float(att.get("mod_attaque", 1.0))
+	var defense := float(def["defense"]) * float(def.get("mod_defense", 1.0)) * (2.0 if int(def.get("garde", 0)) > 0 else 1.0) \
 		* (0.75 if int(def.get("affaibli", 0)) > 0 else 1.0)
 	var special: String = attaque[3] if attaque.size() > 3 else ""
 	if special == "perce":
