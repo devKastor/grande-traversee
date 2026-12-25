@@ -184,7 +184,7 @@ func preparer(p_ile, titre: String) -> void:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(t)
 	for e in [["Reprendre", basculer_menu, "menu"], ["Sauvegarder", func(): sauvegarder.emit(), "sauver"],
-			["Établi portatif", func(): etabli_demande.emit(), "lingot_fer"], ["Apparence", func(): apparence_demande.emit(), "equipement"],
+			["Établi portatif", func(): etabli_demande.emit(), "lingot_fer"], ["Apparence", func(): apparence_demande.emit(), "equipement/tunique"],
 			["Commandes", _ouvrir_commandes, "clavier"], ["Retour à l'accueil", func(): accueil.emit(), "veilleuse"], ["Quitter le jeu", func(): quitter.emit(), "quitter"]]:
 		var b := Button.new()
 		b.text = e[0]

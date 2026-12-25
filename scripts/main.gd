@@ -92,6 +92,9 @@ func _ready() -> void:
 				m.quetes.merge({"sac_obsidienne": 2, "sac_sel": 3, "sac_fer": 5, "sac_cuivre": 1, "sac_armoise": 2,
 					"sac_fiole": 1, "sac_trefle": 1, "forge_rang": 1, "alchimie_rang": 1, "forge_xp": 3, "alchimie_xp": 1,
 					"enchant_rang": 1, "sac_encre_runique": 2, "sac_eclat_fil": 3})
+				if "--niveau" in args:    # un héros de ce niveau, assez de fer pour forger
+					m.aventurier_etat["niveau"] = int(args[args.find("--niveau") + 1])
+					m.quetes.merge({"sac_lingot_fer": 9, "sac_lingot_cuivre": 6}, true)
 				if args[args.find("--atelier") + 1] == "enchant":
 					m.aventurier_etat["porte"] = {"arme": "epee_fer", "tete": "casque_cuivre"}
 					m.aventurier_etat["equipements"] = ["gants_cuir"]
@@ -99,6 +102,12 @@ func _ready() -> void:
 				await get_tree().process_frame
 				if "--fabriquer" in args:
 					m.combat._fabriquer(m.combat._recettes()[0])
+				if "--fiche" in args:    # la fiche d'une pièce de forge, et cinq pièces sorties de la forge
+					var rs: Array = m.combat._recettes().filter(func(r): return str(r[0]).begins_with("eq_"))
+					print("FICHE=\n", rs[0][5])
+					for i in 5:
+						m.combat._fabriquer(rs[0])
+						print("FORGEE=", m.combat._message.text)
 				await get_tree().create_timer(0.6).timeout
 				print("FIOLES=", m.quetes.get("sac_fiole"), " POTIONS=", m.quetes.get("potions"), " XP=", m.quetes.get("forge_xp"), " ENCHANT=", m.aventurier_etat.get("enchant", {}), " ENCRE=", m.quetes.get("sac_encre_runique"))
 		if "--recolte" in args:
@@ -1017,7 +1026,7 @@ func _ready() -> void:
 		m.aventurier_etat.merge({"niveau": 4, "xp": 61, "points": 3, "attributs": {"force": 2, "endurance": 1}, "pv": 40}, true)
 		if "--onglet-equipement" in args:
 			m.aventurier_etat["porte"] = {"arme": "epee_fer", "torse": "tunique", "bijou": "amulette"}
-			m.aventurier_etat["equipements"] = ["casque_cuivre", "sandales", "dague", "plastron"]
+			m.aventurier_etat["equipements"] = ["casque_cuivre#4#1", "sandales", "dague", "plastron#4#3", "epee_fer#4#2"]
 			m._ouvrir_fiche(2)
 		elif "--onglet-equipe" in args:
 			m.equipe.assign([{"id": "braisille", "niveau": 5, "xp": 40, "pv": 12}, {"id": "lucibee", "niveau": 4, "xp": 10},

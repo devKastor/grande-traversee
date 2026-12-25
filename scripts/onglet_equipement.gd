@@ -56,7 +56,7 @@ func _titre(ou: Control, t: String) -> void:
 func _case(id) -> PanelContainer:
 	var c := PanelContainer.new()
 	c.custom_minimum_size = Vector2(44, 44)
-	c.add_theme_stylebox_override("panel", Style.boite(Color(0, 0, 0, 0.35), Style.OR if id != null else Color("5a4a36"), 2, 6))
+	c.add_theme_stylebox_override("panel", Style.boite(Color(0, 0, 0, 0.35), Equipement.couleur(id) if id != null else Color("5a4a36"), 2, 6))
 	if id != null:
 		var t := TextureRect.new()
 		t.texture = Style.icone(Equipement.icone(id))
@@ -80,7 +80,7 @@ func _maj() -> void:
 		var n := Label.new()
 		n.text = "%s : %s" % [e[1], Equipement.nom(aventurier, id) if id != null else "—"]
 		n.add_theme_font_size_override("font_size", 15)
-		n.add_theme_color_override("font_color", Color("f3e6c8") if id != null else Color("7a6c56"))
+		n.add_theme_color_override("font_color", Equipement.couleur(id) if id != null else Color("7a6c56"))
 		t.add_child(n)
 		if id != null:
 			var b := Label.new()
@@ -88,7 +88,7 @@ func _maj() -> void:
 			b.add_theme_font_size_override("font_size", 13)
 			b.add_theme_color_override("font_color", Color("8dffb0"))
 			t.add_child(b)
-			h.tooltip_text = Equipement.PIECES[id][4]
+			h.tooltip_text = Equipement.fiche(aventurier, id)
 		h.add_child(t)
 		if id != null:
 			var r := Button.new()
@@ -118,7 +118,7 @@ func _maj() -> void:
 	for id in sac:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 8)
-		h.tooltip_text = Equipement.PIECES[id][4]
+		h.tooltip_text = Equipement.fiche(aventurier, id)
 		h.add_child(_case(id))
 		var t := VBoxContainer.new()
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -126,13 +126,14 @@ func _maj() -> void:
 		var n := Label.new()
 		n.text = Equipement.nom(aventurier, id)
 		n.add_theme_font_size_override("font_size", 15)
+		n.add_theme_color_override("font_color", Equipement.couleur(id))
 		t.add_child(n)
 		var b := Label.new()
 		var emp_nom := ""
 		for e in Equipement.EMPLACEMENTS:
-			if e[0] == Equipement.PIECES[id][1]:
+			if e[0] == Equipement.piece(id)[1]:
 				emp_nom = e[1]
-		b.text = "%s · %s" % [emp_nom, Equipement.texte_bonus(id)]
+		b.text = "%s · %s%s" % [emp_nom, Equipement.texte_bonus(id), _ecart(id)]
 		b.add_theme_font_size_override("font_size", 12)
 		b.add_theme_color_override("font_color", Color("c8b48a"))
 		t.add_child(b)
@@ -147,3 +148,18 @@ func _maj() -> void:
 			change.emit())
 		h.add_child(p)
 		_droite.add_child(h)
+
+
+## Ce que la pièce change par rapport à celle qu'on porte au même endroit : « (▲ +3 Attaque) ».
+func _ecart(id: String) -> String:
+	var porte = aventurier.get("porte", {}).get(Equipement.piece(id)[1])
+	if porte == null:
+		return "  (rien de porté là)"
+	var a := Equipement.stats(id)
+	var b := Equipement.stats(porte)
+	var l: Array = []
+	for st in Equipement.NOMS_STATS:
+		var d := int(a.get(st, 0)) - int(b.get(st, 0))
+		if d != 0:
+			l.append("%s%d %s" % ["+" if d > 0 else "", d, Equipement.NOMS_STATS[st]])
+	return "  (pareil)" if l.is_empty() else "  (%s)" % ", ".join(l)

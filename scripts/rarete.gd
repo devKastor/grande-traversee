@@ -6,8 +6,8 @@ extends RefCounted
 
 ## [id, nom, couleur, chance]
 const DEGRES := [
-	["commun", "Commun", Color("e8dcc0"), 0.70],
-	["peu_commun", "Peu commun", Color("7fd17a"), 0.22],
+	["commun", "Commun", Color("c4c4c4"), 0.70],
+	["peu_commun", "Normal", Color("7fd17a"), 0.22],
 	["rare", "Rare", Color("5aa8ff"), 0.06],
 	["epique", "Épique", Color("c27aff"), 0.018],
 	["legendaire", "Légendaire", Color("ffa33a"), 0.002],

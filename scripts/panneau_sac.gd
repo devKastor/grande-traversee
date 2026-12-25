@@ -236,13 +236,14 @@ func _maj() -> void:
 					etat["pieces"] = pieces - prix_mt
 					etat[cle] = int(etat.get(cle, 0)) + 1)
 		var a_deja: Array = aventurier.get("equipements", []) + aventurier.get("porte", {}).values()
+		var niv := int(aventurier.get("niveau", 1))
 		for v in ventes:
-			var id: String = v[0]
-			var prix_eq := _prix(int(v[1]))
-			if id in a_deja:
-				_achat("%s — déjà dans ton paquetage" % Equipement.PIECES[id][0], Equipement.icone(id), false, func(): pass)
+			var id: String = Equipement.creer(v[0], niv, 0)    # le souk vend du commun, à ta mesure
+			var prix_eq := _prix(int(v[1]) * (10 + niv) / 12)
+			if a_deja.any(func(a): return Equipement.base(a) == v[0] and Equipement.niveau_objet(a) >= niv):
+				_achat("%s — déjà dans ton paquetage" % Equipement.piece(id)[0], Equipement.icone(id), false, func(): pass)
 				continue
-			_achat("%s (%s) — %d pièces" % [Equipement.PIECES[id][0], Equipement.texte_bonus(id), prix_eq], Equipement.icone(id),
+			_achat("%s (%s) — %d pièces" % [Equipement.piece(id)[0], Equipement.texte_bonus(id), prix_eq], Equipement.icone(id),
 				pieces >= prix_eq, func():
 					etat["pieces"] = pieces - prix_eq
 					Equipement.ajouter(aventurier, id))
@@ -361,7 +362,7 @@ func _rachats() -> void:
 	_achats.add_child(t)
 	var pieces := int(etat.get("pieces", 0))
 	for r in rachats.duplicate():
-		var nom: String = Equipement.PIECES[r[1]][0] if r[0] == "piece" else _nom_objet(str(r[1]))
+		var nom: String = Equipement.piece(r[1])[0] if r[0] == "piece" else _nom_objet(str(r[1]))
 		var ic: String = Equipement.icone(r[1]) if r[0] == "piece" else _icone_objet(str(r[1]))
 		var txt := "Racheter %s%s — %d pièces" % [nom, " ×%d" % r[2] if int(r[2]) > 1 else "", r[3]]
 		var place: bool = r[0] == "piece" or Sac.peut_ajouter(etat, str(r[1]))
@@ -420,10 +421,10 @@ func _ventes_paquetage() -> void:
 	t.add_theme_color_override("font_color", Color("f0cf7f"))
 	_achats.add_child(t)
 	for id in a_vendre.duplicate():
-		if not Equipement.PIECES.has(id):
+		if not Equipement.existe(id):
 			continue
 		var gain := int(Equipement.valeur(id) / surcout)
-		_achat("Vendre %s — +%d pièces" % [Equipement.PIECES[id][0], gain], Equipement.icone(id), true,
+		_achat("Vendre %s — +%d pièces" % [Equipement.piece(id)[0], gain], Equipement.icone(id), true,
 			func():
 				aventurier["equipements"].erase(id)
 				etat["pieces"] = int(etat.get("pieces", 0)) + gain

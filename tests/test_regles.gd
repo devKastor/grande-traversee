@@ -27,6 +27,7 @@ func _init() -> void:
 	_repos()
 	_places_sac()
 	_potions()
+	_rarete_equipement()
 	_rune_bodrik()
 	_quetes_realisables()
 	_sauvegarde()
@@ -133,6 +134,39 @@ func _rune_bodrik() -> void:
 
 
 ## Les potions d'alchimie en combat : trois effets durables au plus, pas de cumul, renforts modestes.
+func _rarete_equipement() -> void:
+	var E = preload("res://scripts/equipement.gd")
+	for t in E.FORGE_CHANCES:
+		var somme := 0.0
+		for c in t[1]:
+			somme += float(c)
+		verifier(absf(somme - 1.0) < 0.001, "forge : les chances jusqu'au niveau %d font 100 %%" % t[0])
+	for niv in [1, 15, 25, 35, 45, 60]:
+		for rang in [1, 2, 3]:
+			var c: Array = E.chances_forge(niv, rang)
+			var somme := 0.0
+			for x in c:
+				somme += float(x)
+			verifier(absf(somme - 1.0) < 0.001, "forge : chances niveau %d rang %d = 100 %%" % [niv, rang])
+			verifier(niv >= E.NIVEAU_LEGENDAIRE or float(c[4]) == 0.0, "forge : pas de légendaire au niveau %d" % niv)
+	verifier(E.degre(E.creer("epee_fer", 49, 4)) == 3, "légendaire refusé avant le niveau 50")
+	verifier(E.degre(E.creer("epee_fer", 50, 4)) == 4, "légendaire possible au niveau 50")
+	verifier(E.tirer_degre(E.chances_forge(5, 1), 0.0) == 0 and E.tirer_degre(E.chances_forge(5, 1), 0.99) == 1, "forge bas niveau : commun ou normal")
+	var c10 := int(E.stats(E.creer("epee_fer", 10, 0))["attaque"])
+	var r10 := int(E.stats(E.creer("epee_fer", 10, 2))["attaque"])
+	var c30 := int(E.stats(E.creer("epee_fer", 30, 0))["attaque"])
+	verifier(c10 >= 4 and c10 <= 6, "épée commune niv. 10 ≈ l'ancienne épée (%d)" % c10)
+	verifier(r10 > c10 and c30 > r10, "la rareté et le niveau comptent (%d < %d < %d)" % [c10, r10, c30])
+	var pl := E.stats(E.creer("plastron", 20, 1))
+	verifier(int(pl["vitesse"]) == -1 and int(pl["defense"]) > 0 and int(pl["pv_max"]) > 0, "le plastron garde son profil")
+	verifier(E.stats("lame_seuil")["attaque"] == 15 and E.degre("lame_seuil") == 2, "une pièce unique garde ses valeurs, rare")
+	verifier(E.degre("sandales") == 0 and E.existe("sandales#3#1") and E.base("sandales#3#1") == "sandales", "ids anciens et instances")
+	var av := {"porte": {"arme": E.creer("epee_fer", 20, 3)}, "equipements": []}
+	verifier(int(E.bonus(av).get("attaque", 0)) == int(E.stats(av["porte"]["arme"])["attaque"]), "le bonus porté suit l'instance")
+	verifier(E.valeur(E.creer("epee_fer", 20, 3)) > E.valeur(E.creer("epee_fer", 20, 0)), "une pièce épique vaut plus")
+	verifier(not E.fiche(av, av["porte"]["arme"]).is_empty(), "la fiche d'une pièce s'écrit")
+
+
 func _potions() -> void:
 	var P = preload("res://scripts/potions.gd")
 	var c := {"nom": "x"}

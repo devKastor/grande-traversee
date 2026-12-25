@@ -7,6 +7,7 @@ signal ferme
 const Sac = preload("res://scripts/sac.gd")
 const Metiers = preload("res://scripts/metiers.gd")
 const Equipement = preload("res://scripts/equipement.gd")
+const Rarete = preload("res://scripts/rarete.gd")
 
 var etat: Dictionary
 var metier := "forge"
@@ -15,6 +16,7 @@ var titre := ""                   # le nom de l'atelier, s'il n'est pas celui de
 var _liste: VBoxContainer
 var _rang: Label
 var _message: Label
+var _forgee := ""                 # la dernière pièce sortie de la forge
 
 
 func ouvrir(p_etat: Dictionary, p_metier: String) -> void:
@@ -75,13 +77,12 @@ func _recettes() -> Array:
 	var l: Array = Metiers.RECETTES[metier].filter(func(r): return r.size() < 7 or int(etat.get(r[6], 0)) >= 1)
 	if metier == "forge":
 		for f in Equipement.FORGE:
-			var p: Array = Equipement.PIECES[f[0]]
-			l.append(["eq_" + f[0], p[0], 1, f[1], f[2], "%s (%s)" % [p[4], Equipement.texte_bonus(f[0])]])
+			l.append(["eq_" + f[0], Equipement.PIECES[f[0]][0], 1, f[1], f[2], _fiche_forge(f[0])])
 	elif metier == "enchant":
 		# Les pièces du paquetage, portées d'abord ; le rang requis suit le niveau visé (+1 apprenti…).
 		var vues: Array = []
 		for id in aventurier.get("porte", {}).values() + aventurier.get("equipements", []):
-			if vues.has(id) or not Equipement.PIECES.has(id):
+			if vues.has(id) or not Equipement.existe(id):
 				continue
 			vues.append(id)
 			var n := Equipement.niveau_enchant(aventurier, id) + 1
@@ -90,9 +91,29 @@ func _recettes() -> Array:
 			if n > Equipement.ENCHANT_MAX:
 				l.append(["en_" + id, Equipement.nom(aventurier, id), 0, {}, 0, "Les runes ne tiennent pas davantage sur cette pièce."])
 			else:
-				l.append(["en_" + id, "%s → +%d" % [Equipement.PIECES[id][0], n], 0, Equipement.cout_enchant(n), n,
+				l.append(["en_" + id, "%s → +%d" % [Equipement.piece(id)[0], n], 0, Equipement.cout_enchant(n), n,
 					"Graver une rune de plus : %s (%s)." % [gain, Equipement.texte_bonus(id)]])
 	return l
+
+
+## Ce que la forge te donnera : la pièce à ton niveau, du commun au meilleur degré possible, et les chances.
+func _fiche_forge(b: String) -> String:
+	var niv := int(aventurier.get("niveau", 1))
+	var ch := Equipement.chances_forge(niv, Metiers.rang(etat, "forge"))
+	var emp := ""
+	for e in Equipement.EMPLACEMENTS:
+		if e[0] == Equipement.PIECES[b][1]:
+			emp = e[1]
+	var l: Array = ["%s · %s · forgée à ton niveau (%d)" % [Equipement.PIECES[b][0], emp, niv], ""]
+	for d in ch.size():
+		if float(ch[d]) > 0.0:
+			l.append("%s (%d %%) : %s" % [Rarete.DEGRES[d][1], roundi(float(ch[d]) * 100.0),
+				Equipement.texte_bonus(Equipement.creer(b, niv, d))])
+	if niv < Equipement.NIVEAU_LEGENDAIRE:
+		l.append("Légendaire : pas avant le niveau %d." % Equipement.NIVEAU_LEGENDAIRE)
+	l.append("")
+	l.append(Equipement.PIECES[b][4])
+	return "\n".join(l)
 
 
 func _icone(cle: String) -> String:
@@ -122,10 +143,16 @@ func _maj() -> void:
 		produit.custom_minimum_size = Vector2(36, 36)
 		ligne.add_child(produit)
 		var nom := Label.new()
-		nom.text = r[1] if int(r[2]) == 0 else "%s ×%d" % [r[1], r[2]]
+		nom.text = r[1] if int(r[2]) == 0 or str(r[0]).begins_with("eq_") else "%s ×%d" % [r[1], r[2]]
 		nom.custom_minimum_size = Vector2(200, 0)
 		nom.add_theme_font_size_override("font_size", 16)
 		nom.tooltip_text = r[5]
+		produit.tooltip_text = r[5]
+		produit.mouse_filter = Control.MOUSE_FILTER_PASS
+		if str(r[0]).begins_with("eq_"):    # sous le nom : ce que la pièce donne au plus commun, à ton niveau
+			var b := str(r[0]).substr(3)
+			nom.text += "\n" + Equipement.texte_bonus(Equipement.creer(b, int(aventurier.get("niveau", 1)), 0))
+			nom.add_theme_font_size_override("font_size", 14)
 		nom.mouse_filter = Control.MOUSE_FILTER_PASS
 		ligne.add_child(nom)
 		var possible := true
@@ -192,13 +219,19 @@ func _fabriquer(r: Array) -> void:
 	for cle in r[3]:
 		etat[cle] = int(etat.get(cle, 0)) - int(r[3][cle])
 	if str(r[0]).begins_with("eq_"):
-		Equipement.ajouter(aventurier, str(r[0]).substr(3))
+		var p := Equipement.forger(str(r[0]).substr(3), int(aventurier.get("niveau", 1)), Metiers.rang(etat, "forge"), randf())
+		Equipement.ajouter(aventurier, p)
+		_forgee = p
 	elif str(r[0]).begins_with("en_"):
 		Equipement.enchanter(aventurier, str(r[0]).substr(3))
 	else:
 		etat[r[0]] = int(etat.get(r[0], 0)) + int(r[2])
 	Style.jouer("coup" if metier == "forge" else ("quete" if metier == "enchant" else "ramasser"), -4.0)
-	if str(r[0]).begins_with("en_"):
+	_message.add_theme_color_override("font_color", Color("8dffb0"))
+	if str(r[0]).begins_with("eq_"):    # le nom prend la couleur de son degré
+		_message.text = "Sorti de la forge : %s." % Equipement.annonce(aventurier, _forgee)
+		_message.add_theme_color_override("font_color", Equipement.couleur(_forgee))
+	elif str(r[0]).begins_with("en_"):
 		_message.text = "Les runes s'allument : %s." % Equipement.nom(aventurier, str(r[0]).substr(3))
 	else:
 		_message.text = "%s ×%d : c'est fait." % [r[1], r[2]]

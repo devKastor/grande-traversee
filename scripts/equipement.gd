@@ -1,4 +1,5 @@
 extends RefCounted
+const Rarete = preload("res://scripts/rarete.gd")
 ## L'équipement de l'aventurier : six emplacements, des pièces qui ajoutent des statistiques.
 ## L'état vit dans monde.aventurier_etat : « equipements » (les pièces possédées, non portées)
 ## et « porte » (emplacement -> pièce portée).
@@ -97,7 +98,7 @@ const PIECES := {
 }
 
 ## Le butin de la nature, par région : ce qu'un voyageur a pu perdre (chance par victoire).
-const CHANCE_NATURE := 0.06
+const CHANCE_NATURE := 0.04
 const NATURE := {"hurlante": ["dague", "sandales"], "sablerive": ["gantelets", "turban", "tunique"]}
 ## Ce que vend le souk de Saïna : [pièce, prix]
 const SOUK := [["sandales", 30], ["tunique", 35], ["turban", 45], ["gantelets", 40], ["amulette", 120]]
@@ -115,14 +116,160 @@ const FORGE := [
 ]
 
 
+## La rareté de l'équipement (même échelle que les objets : `rarete.gd`). Une pièce forgée ou trouvée
+## naît à un niveau (celui du héros) et à un degré : son id devient « base#niveau#degré » (ex. « epee_fer#12#2 »).
+## Ses statistiques suivent alors le profil de la pièce de base : budget = (1,5 + 0,3 × niveau) × facteur du degré.
+## Les pièces uniques (quêtes, donjons nommés) gardent leurs valeurs écrites à la main et leur id simple.
+const FACTEURS := [1.0, 1.25, 1.55, 1.9, 2.4]
+const NIVEAU_LEGENDAIRE := 50    # aucune pièce légendaire avant ce niveau, où qu'on la cherche
+## Chances [commun, normal, rare, épique, légendaire] de la forge, par tranche de niveau du héros : [jusqu'au niveau, chances]
+const FORGE_CHANCES := [
+	[10, [0.85, 0.15, 0.0, 0.0, 0.0]],
+	[20, [0.55, 0.35, 0.10, 0.0, 0.0]],
+	[30, [0.30, 0.40, 0.25, 0.05, 0.0]],
+	[40, [0.15, 0.35, 0.35, 0.15, 0.0]],
+	[49, [0.05, 0.25, 0.42, 0.28, 0.0]],
+	[999, [0.0, 0.20, 0.40, 0.32, 0.08]],
+]
+const NATURE_CHANCES := [0.80, 0.18, 0.02, 0.0, 0.0]     # ce qu'un voyageur a perdu : surtout du commun
+const DONJON_CHANCES := [0.35, 0.35, 0.22, 0.08, 0.0]    # coffres et gardiens : jusqu'à l'épique
+const DECALAGE_RANG := 0.10    # chaque rang de forgeron au-delà d'apprenti fait monter cette part d'un degré
+
+
+static func base(id: String) -> String:
+	return id.get_slice("#", 0)
+
+
+static func existe(id: String) -> bool:
+	return PIECES.has(base(id))
+
+
+static func creer(b: String, niveau: int, deg: int) -> String:
+	if niveau < NIVEAU_LEGENDAIRE:
+		deg = mini(deg, 3)
+	return "%s#%d#%d" % [b, maxi(1, niveau), clampi(deg, 0, 4)]
+
+
+static func niveau_objet(id: String) -> int:
+	return int(id.get_slice("#", 1)) if id.contains("#") else 0
+
+
+## Le degré : celui de l'instance ; une pièce unique est rare, une pièce du souk ou de la forge sans instance, commune.
+static func degre(id: String) -> int:
+	if id.contains("#"):
+		return int(id.get_slice("#", 2))
+	return 0 if PIECES[id][3] in ["souk", "forge"] or NATURE.values().any(func(l): return id in l) else 2
+
+
+static func couleur(id: String) -> Color:
+	return Rarete.DEGRES[degre(id)][2]
+
+
+static func nom_degre(id: String) -> String:
+	return Rarete.DEGRES[degre(id)][1]
+
+
+## Les statistiques d'une pièce (instance : selon son niveau et son degré).
+static func stats(id: String) -> Dictionary:
+	var b: Dictionary = PIECES[base(id)][2]
+	if not id.contains("#"):
+		return b
+	var budget: float = (1.5 + 0.3 * niveau_objet(id)) * FACTEURS[degre(id)]
+	var poids := 0.0
+	for st in b:
+		if int(b[st]) > 0:
+			poids += float(b[st]) / (3.0 if st == "pv_max" else 1.0)
+	var out := {}
+	for st in b:
+		var v := float(b[st])
+		if v <= 0.0:
+			out[st] = int(v)
+		else:
+			var part: float = v / (3.0 if st == "pv_max" else 1.0) / poids * budget
+			out[st] = maxi(1, roundi(part * (3.0 if st == "pv_max" else 1.0)))
+	return out
+
+
+## [nom, emplacement, statistiques, provenance, texte] : la pièce telle qu'elle est.
+static func piece(id: String) -> Array:
+	var p: Array = PIECES[base(id)].duplicate()
+	p[2] = stats(id)
+	return p
+
+
+## Tire un degré selon des chances [commun…légendaire] (x entre 0 et 1, passé pour les tests).
+static func tirer_degre(chances: Array, x: float) -> int:
+	var cumul := 0.0
+	for d in chances.size():
+		cumul += float(chances[d])
+		if x < cumul:
+			return d
+	return 0
+
+
+## Les chances de la forge pour un héros de ce niveau et un forgeron de ce rang (1 apprenti, 2 compagnon, 3 maître).
+static func chances_forge(niveau: int, rang: int) -> Array:
+	var c: Array = []
+	for t in FORGE_CHANCES:
+		if niveau <= int(t[0]):
+			c = (t[1] as Array).duplicate()
+			break
+	for _i in maxi(0, rang - 1):    # le savoir-faire fait monter une part de chaque degré vers le suivant
+		for d in range(3, -1, -1):
+			var part: float = c[d] * DECALAGE_RANG
+			c[d] -= part
+			c[d + 1] += part
+	if niveau < NIVEAU_LEGENDAIRE:
+		c[3] += c[4]
+		c[4] = 0.0
+	return c
+
+
+## Ce que la forge ou la nature donnent : une pièce à la mesure du héros.
+static func forger(b: String, niveau: int, rang: int, x: float) -> String:
+	return creer(b, niveau, tirer_degre(chances_forge(niveau, rang), x))
+
+
+## Les pièces qui se trouvent partout (souk, forge, nature) : celles que la nature et les donjons font naître.
+static func courantes() -> Array:
+	var l: Array = []
+	for id in PIECES:
+		if PIECES[id][3] in ["souk", "forge"] or NATURE.values().any(func(n): return id in n):
+			l.append(id)
+	return l
+
+
+## « Épée de fer rouge (rare, niveau 12) » : pour les messages.
+static func annonce(aventurier: Dictionary, id: String) -> String:
+	if not id.contains("#"):
+		return nom(aventurier, id)
+	return "%s (%s, niveau %d)" % [nom(aventurier, id), nom_degre(id).to_lower(), niveau_objet(id)]
+
+
+static func trouver(b: String, niveau: int, donjon: bool, x: float) -> String:
+	return creer(b, niveau, tirer_degre(DONJON_CHANCES if donjon else NATURE_CHANCES, x))
+
+
+## L'infobulle d'une pièce : son nom, son degré, ce qu'elle donne, son histoire.
+static func fiche(aventurier: Dictionary, id: String) -> String:
+	var p := piece(id)
+	var emp := ""
+	for e in EMPLACEMENTS:
+		if e[0] == p[1]:
+			emp = e[1]
+	var niv := " · niveau %d" % niveau_objet(id) if id.contains("#") else " · pièce unique"
+	return "%s\n%s · %s%s\n%s\n\n%s" % [nom(aventurier, id), nom_degre(id), emp, niv, texte_bonus(id), p[4]]
+
+
 ## L'enchantement : +1 à +3 sur la qualité principale d'une pièce (la première qui est positive).
 ## Il vit dans aventurier["enchant"][id] ; deux pièces identiques partagent leur enchantement.
 const ENCHANT_MAX := 3
 
 
 static func stat_enchant(id: String) -> String:
-	for s in PIECES[id][2]:
-		if int(PIECES[id][2][s]) > 0:
+	var b := stats(id)
+	for s in b:
+		if int(b[s]) > 0:
 			return s
 	return "defense"
 
@@ -148,19 +295,20 @@ const RUNE_BODRIK := 2    # d'attaque, sur une seule arme, pour toujours
 static func nom(aventurier: Dictionary, id: String) -> String:
 	var n := niveau_enchant(aventurier, id)
 	var rune := " à rune" if aventurier.get("rune_bodrik", "") == id else ""    # « à rune » : juste au masculin comme au féminin
-	return PIECES[id][0] + rune + (" +%d" % n if n > 0 else "")
+	return PIECES[base(id)][0] + rune + (" +%d" % n if n > 0 else "")
 
 
 ## Ce qu'un marchand donne pour une pièce : selon ses bonus (les PV comptent moins).
 static func valeur(id: String) -> int:
 	var v := 6
-	for s in PIECES[id][2]:
-		v += absi(int(PIECES[id][2][s])) * (1 if s == "pv_max" else 3)
-	return v
+	var b := stats(id)
+	for s in b:
+		v += absi(int(b[s])) * (1 if s == "pv_max" else 3)
+	return roundi(v * (1.0 + degre(id) * 0.5))
 
 
 static func icone(id: String) -> String:
-	return "equipement/" + id
+	return "equipement/" + base(id)
 
 
 ## La somme des bonus des pièces portées.
@@ -168,9 +316,10 @@ static func bonus(aventurier: Dictionary) -> Dictionary:
 	var b := {}
 	for emp in aventurier.get("porte", {}):
 		var id: String = aventurier["porte"][emp]
-		if PIECES.has(id):
-			for s in PIECES[id][2]:
-				b[s] = int(b.get(s, 0)) + int(PIECES[id][2][s])
+		if existe(id):
+			var st := stats(id)
+			for s in st:
+				b[s] = int(b.get(s, 0)) + int(st[s])
 			var n := niveau_enchant(aventurier, id)
 			if n > 0:
 				var s := stat_enchant(id)
@@ -182,8 +331,9 @@ static func bonus(aventurier: Dictionary) -> Dictionary:
 
 static func texte_bonus(id: String) -> String:
 	var l: Array = []
-	for s in PIECES[id][2]:
-		var v := int(PIECES[id][2][s])
+	var b := stats(id)
+	for s in b:
+		var v := int(b[s])
 		l.append("%s%d %s" % ["+" if v > 0 else "", v, NOMS_STATS[s]])
 	return ", ".join(l)
 
@@ -195,7 +345,7 @@ static func ajouter(aventurier: Dictionary, id: String) -> void:
 
 
 static func porter(aventurier: Dictionary, id: String) -> void:
-	var emp: String = PIECES[id][1]
+	var emp: String = PIECES[base(id)][1]
 	if not aventurier.has("porte"):
 		aventurier["porte"] = {}
 	var avant = aventurier["porte"].get(emp)

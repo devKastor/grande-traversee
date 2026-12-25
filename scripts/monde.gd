@@ -2049,9 +2049,9 @@ func _fin_dialogue() -> void:
 		if str(k).begins_with("equipe_") and int(quetes[k]) == 1:
 			var piece := str(k).substr(7)
 			quetes.erase(k)
-			if Equipement.PIECES.has(piece):
+			if Equipement.existe(piece):
 				Equipement.ajouter(aventurier_etat, piece)
-				hud.dire("Tu reçois : %s (C : Équipement)." % Equipement.PIECES[piece][0], "quete")
+				hud.dire("Tu reçois : %s (C : Équipement)." % Equipement.piece(piece)[0], "quete")
 	# La bourse de filet d'Annaig : une place de plus dans le sac (ou, s'il les a déjà toutes, les pièces cachées au fond).
 	if int(quetes.get("bourse_annaig", 0)) == 1:
 		quetes["bourse_annaig"] = 2
@@ -2666,6 +2666,11 @@ func _fouiller() -> void:
 	if n % 2 == 0 and Sac.peut_ajouter(quetes, "potions"):
 		quetes["potions"] = int(quetes.get("potions", 0)) + 1
 		texte += " et une potion"
+	if (n * 3 + region.length()) % 4 == 1:    # une maison sur quatre garde aussi une pièce, presque toujours commune
+		var c: Array = Equipement.courantes()
+		var p := Equipement.trouver(c[(n * 5 + region.length()) % c.size()], int(aventurier_etat.get("niveau", 1)), false, randf())
+		Equipement.ajouter(aventurier_etat, p)
+		texte += ", et %s (C : Équipement)" % Equipement.annonce(aventurier_etat, p)
 	var peuple := "Marcheurs" if region == "sablerive" else "Exilés"
 	hud.dire("Le coffre du voyageur : %s. Les %s y laissent toujours un présent pour qui passe." % [texte, peuple], "piece")
 	Style.jouer("ramasser", -4.0)
@@ -3269,13 +3274,14 @@ func _boss_vaincu() -> void:
 	if fois == 0:
 		butin = Donjon.RECITS[_donjon]["butin"]
 	elif randf() < 0.35:
-		butin = ["cimeterre", "anneau", "bottes", "turban", "gants_cuir"][randi() % 5]
+		var c: Array = Equipement.courantes()    # un donjon revisité : une pièce à ta mesure, jusqu'à l'épique
+		butin = Equipement.trouver(c[randi() % c.size()], int(aventurier_etat.get("niveau", 1)), true, randf())
 	if butin != "":
 		Equipement.ajouter(aventurier_etat, butin)
 	Style.jouer("quete", -2.0)
 	var texte: String = Donjon.RECITS[_donjon]["boss"] % pieces
 	if butin != "":
-		texte += ", %s (C : Équipement)" % Equipement.PIECES[butin][0]
+		texte += ", %s (C : Équipement)" % Equipement.annonce(aventurier_etat, butin)
 	hud.dire(texte, "piece")
 	var suite: String = Donjon.RECITS[_donjon].get("suite", "")
 	if fois == 0 and suite != "":
@@ -3292,7 +3298,12 @@ func _fouiller_ruines() -> void:
 	var texte := "%d pièces anciennes" % pieces
 	if id != "":
 		Equipement.ajouter(aventurier_etat, id)
-		texte += " et %s" % Equipement.PIECES[id][0]
+		texte += " et %s" % Equipement.piece(id)[0]
+	if randf() < 0.3:    # parfois, une pièce oubliée dans le coffre, jusqu'à l'épique
+		var c: Array = Equipement.courantes()
+		var p := Equipement.trouver(c[randi() % c.size()], int(aventurier_etat.get("niveau", 1)), true, randf())
+		Equipement.ajouter(aventurier_etat, p)
+		texte += ", %s" % Equipement.annonce(aventurier_etat, p)
 	var rare := _tirer_butin(Rarete.BONUS_COFFRE, true)    # les coffres des donjons tirent bien mieux que la nature
 	if rare != "":
 		texte += ", et %s" % rare
@@ -5550,16 +5561,10 @@ func _butin_nature() -> void:
 	var E := preload("res://scripts/equipement.gd")
 	if randf() > E.CHANCE_NATURE:
 		return
-	var deja: Array = aventurier_etat.get("equipements", []) + aventurier_etat.get("porte", {}).values()
-	var possibles: Array = []
-	for id in E.NATURE.get(region, []):
-		if not id in deja:
-			possibles.append(id)
-	if possibles.is_empty():
-		return
-	var id: String = possibles[randi() % possibles.size()]
+	var possibles: Array = E.NATURE.get(region, E.courantes())    # partout, ce qu'un voyageur a pu perdre
+	var id := E.trouver(possibles[randi() % possibles.size()], int(aventurier_etat.get("niveau", 1)), false, randf())
 	E.ajouter(aventurier_etat, id)
-	hud.dire("Près du gîte, à demi enfoui : %s ! (C : Équipement)" % E.PIECES[id][0], E.icone(id))
+	hud.dire("Près du gîte, à demi enfoui : %s ! (C : Équipement)" % E.annonce(aventurier_etat, id), E.icone(id))
 	Style.jouer("quete", -6.0)
 
 

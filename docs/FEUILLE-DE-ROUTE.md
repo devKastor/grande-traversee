@@ -232,6 +232,29 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [ ] 175. Les nuits de tempête : une nuit sur cinq, la tempête frappe les Sept Mers (pluie, écume sur la grève, le phare qui respire plus vite, les bêtes terrées) ; Gwenn, la capitaine, demande de l'aide pour tirer trois barques au sec avant que la mer ne les prenne ; une récompense par nuit de tempête.
 - [ ] 176. Les vignettes du carnet : la première journée passée dans chaque région s'ouvre, dans le carnet, sur une petite vignette dessinée de la région (onze vignettes, dans l'esprit des constellations du Ciel).
 
+### Étape 3 — livrer sur Steam (mandat final de l'auteur, 2026-12-25 ; plan et coûts : `docs/PLAN-STEAM.md`)
+
+- [x] S1. La rareté de l'équipement : pièces à niveau et à degré (commun gris, normal vert, rare bleu, épique violet, légendaire orange), statistiques selon le niveau et le degré, aucune légendaire avant le niveau 50 ; la nature (4 %, surtout du commun), les maisons (une sur quatre) et les donjons (jusqu'à l'épique) en donnent ; le souk vend du commun à ta mesure.
+- [ ] S2. Les icônes de pièce bordées de leur couleur partout (sac, souk, rachats, butin à l'écran), et un éclat à la sortie d'une pièce épique ou légendaire.
+- [x] S3. La forge dit ce qu'elle fait : chaque pièce montre ses statistiques à ton niveau, et sa fiche les chances de chaque degré ; le rang du forgeron fait monter les chances.
+- [ ] S4. La rareté des créatures sauvages (une sur 12 normale, sur 40 rare, sur 150 épique) : nom coloré, aura sur la carte, stats et butin plus forts, apprivoisement plus dur.
+- [ ] S5. Les quêtes de métier : à chaque rang, un maître confie une quête qui raconte son art (forge, alchimie, enchantement, herboristerie, minage) ; récompense : le rang et une recette signature.
+- [ ] S6. Les commandes des villages : des demandes de fabrication renouvelées chaque jour de jeu, contre pièces, réputation et matériaux rares ; démonter une pièce rend une part de ses matériaux.
+- [ ] S7. Les alliances : les PNJ croisés en chemin (Korrun, Hrolf, les éclaireurs…) deviennent des alliés selon la réputation ; un allié vient en renfort une fois par combat difficile.
+- [ ] S8. La réputation des peuples (huit peuples) : elle ouvre quêtes, prix et recettes ; visible dans le carnet.
+- [ ] S9. Les chasses : une créature rare ou épique affichée au tableau d'un village, à traquer avec des indices.
+- [ ] S10. Le défi du donjon : étages tirés au sort, affixes, coffre de fin selon le temps et la difficulté.
+- [ ] S11. Les menus finis : écran-titre (Nouvelle partie, Continuer, Options, Crédits, Quitter), options (volumes, plein écran, taille et vitesse du texte, touches), confirmation avant de quitter.
+- [ ] S12. L'accueil du joueur : la première heure guidée par l'histoire ; chaque écran s'explique en deux lignes au premier passage.
+- [ ] S13. La mise en scène : cinématiques des actes, portraits des habitants dans les dialogues (A8), musique par région.
+- [ ] S14. La manette : tout le jeu jouable à la manette (Steam Deck).
+- [ ] S15. L'accessibilité : texte agrandissable, contrastes, degré écrit en toutes lettres (jamais la couleur seule), sous-titres des sons importants.
+- [ ] S16. La qualité : le joueur automatique mène l'acte I sans blocage ; aucune erreur de console sur une partie complète ; sauvegarde à l'épreuve d'une coupure.
+- [ ] S17. Le légal de la vente : exception de liaison GPL pour le SDK de Steam (à faire signer par l'auteur), écran de crédits LPC complet, déclaration du contenu généré par IA, recherche de marque « Héréga ».
+- [ ] S18. La page du magasin : capsules, cinq captures, bande-annonce de 60 à 90 s, description française et anglaise.
+- [ ] S19. La construction : exports Windows et Linux, GodotSteam (succès, Steam Cloud), version visible, canal bêta.
+- [ ] S20. La sortie : page « à venir » deux semaines avant, démo de l'acte I, lancement, correctifs de la première semaine.
+
 ### Grands chantiers (plus tard, hors de la file : à ouvrir quand le niveau du jeu le permet)
 
 - **Le vol à dos de dragon** (souhait de l'auteur, 2026-12-24) : le dragon paria d'un aventurier au lien fort des dragons reprend sa force avec la progression du héros ; à haut niveau, il exige une épreuve : un raid où l'aventurier mène 25 à 30 créatures de haut niveau (son équipe et celles de son ranch), contre son propre dragon, pour gagner son respect. Vaincu, le dragon accepte d'être monté : une monture volante qui survole Héréga (vue de haut, carte du monde parcourue en vol, voyage rapide entre les régions déjà découvertes). Plan détaillé à écrire dans `docs/gdd/01-illgarde-et-suite.md` avant toute ligne de code.
@@ -462,3 +485,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-25 : Créatures coupées au bord du cadre redessinées entières (Vitrogarde, Rôde-sans-nom, Harfroid défait, Herbeline, Sans-trace, Ronge-étai, Glacivore) d'après leur image d'origine (`creatures_hd.py --recadrer`, 8 images, 0,08 $) ; la consigne des créatures exige désormais une marge vide sur tous les côtés.
 - 2026-12-25 : Soins en combat (demande de l'auteur) — chaque recette d'alchimie donne sa potion (`scripts/potions.gd`, 13 potions : soins, guérison, renforts d'attaque/défense/vitesse pour une créature +20 % ou pour l'équipe +10 %, régénération, protection contre les maux) ; menu « Potion » qui les liste avec leur effet ; trois effets durables au plus, sans cumul de la même (test `_potions`) ; doses rééquilibrées (effets forts : deux) ; compartiment Soins à 4 places de départ. Fiche au survol des cadres de vie (stats avec renforts, attaques et efficacité, faiblesse ou force face à l'adversaire, potions actives).
 - 2026-12-25 : Attaques plus variées et animées (demande de l'auteur) — une attaque propre à chaque famille remplace le Coup (`R.SIGNATURES` : Piqué des Ailés qui frappe en premier, Essaim des Insectes de 2 à 4 coups, Coup de queue des Reptiles, Étreinte des Vers et Pollen collant des Flores qui ralentissent, Engloutir des Gelées qui draine, Frôlement glacé des Esprits et Griffes des Dragons qui percent) ; nouveaux effets priorité, coups multiples, ralenti (vitesse ×0,75, `R.vitesse`). Gestes : boule de feu en cloche, crachat de poison, trois rafales d'air qui repoussent, rayon de lumière avec éclair, âmes convergentes sous un voile sombre, secousse de la terre, essaim qui revient à la charge (capture `--geste N --delai S`). Tests d'équilibre inchangés.
+- 2026-12-25 : plan de livraison Steam (`docs/PLAN-STEAM.md` : rareté, métiers, alliances, finition, coûts ≈ 130 à 600 $, en ligne) et tâches S1 à S20 ; S1 et S3 faites : équipement à niveau et à degré (`Equipement.creer/stats/forger/trouver`, id « base#niveau#degré », anciens ids gardés), fiche de forge avec les chances, écart avec la pièce portée dans l'onglet Équipement, icône manquante du bouton Apparence corrigée.
