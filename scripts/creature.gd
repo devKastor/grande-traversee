@@ -1,6 +1,7 @@
 extends Node2D
 ## Une créature d'Héréga sur la carte : sauvage (elle erre près de son gîte) ou compagne
-## (elle suit l'aventurier). Dessin LPC recoloré, avec une lueur qui pulse doucement.
+## (elle suit l'aventurier). Peinte quand son image existe (assets/creatures_hd), sinon dessin LPC
+## recoloré ; une lueur qui pulse doucement.
 
 const VITESSE := 34.0
 const LISIERE := preload("res://scripts/teinte.gdshader")
@@ -26,38 +27,75 @@ var _t := 0.0
 var _pause := 0.0
 var _but := Vector2.ZERO
 var _rng := RandomNumberGenerator.new()
+var _peint := false            # l'image peinte : une seule pose, retournée selon le sens, animée par le code
+var _base := Vector2.ONE       # échelle de la peinture, avant le souffle
+var _vole := false
+
+static var _cartes: Dictionary = {}
+
+
+## La peinture réduite pour la carte (128 px au plus, marge transparente pour la lueur, mipmaps), mise en cache.
+static func peinture(id: String) -> Texture2D:
+	if not _cartes.has(id):
+		var t: Texture2D = null
+		var chemin := "res://assets/creatures_hd/%s.webp" % id
+		if FileAccess.file_exists(chemin):
+			var img := Image.load_from_file(ProjectSettings.globalize_path(chemin))
+			var e := 120.0 / maxf(img.get_width(), img.get_height())
+			img.resize(maxi(1, roundi(img.get_width() * e)), maxi(1, roundi(img.get_height() * e)), Image.INTERPOLATE_LANCZOS)
+			var cadre := Image.create(img.get_width() + 8, img.get_height() + 8, false, Image.FORMAT_RGBA8)
+			cadre.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i(4, 4))
+			cadre.generate_mipmaps()
+			t = ImageTexture.create_from_image(cadre)
+		_cartes[id] = t
+	return _cartes[id]
 
 
 func _ready() -> void:
 	_rng.randomize()
 	_t = _rng.randf() * TAU
-	var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/creatures/%s.png" % fiche["image"]))
-	var tex := ImageTexture.create_from_image(img)
 	var cadre: Array = fiche["cadre"]
+	var tex: Texture2D = peinture(str(fiche["id"]))
+	_peint = tex != null
+	_vole = fiche["famille"] in ["Ailés", "Insectes", "Esprits"]
 	_sprite = Sprite2D.new()
-	_sprite.texture = tex
-	_sprite.hframes = 3
-	_sprite.vframes = 4
-	_sprite.offset = Vector2(0, -cadre[1] / 2.0 + 4)
-	_sprite.scale = Vector2.ONE * float(fiche["echelle"])
-	var m := ShaderMaterial.new()
-	m.shader = LISIERE
-	var t: Array = fiche["teinte"]
-	m.set_shader_parameter("dh", t[0])
-	m.set_shader_parameter("sat", t[1])
-	m.set_shader_parameter("val", t[2])
-	_sprite.material = m
+	if _peint:
+		# La peinture garde la taille de l'ancien dessin : le côté le plus long vaut le cadre LPC.
+		var cote := maxf(cadre[0], cadre[1]) * float(fiche["echelle"]) * 0.9
+		_base = Vector2.ONE * cote / maxf(tex.get_width() - 8, tex.get_height() - 8)
+		_sprite.texture = tex
+		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_sprite.offset = Vector2(0, -tex.get_height() / 2.0 + 4)
+		_sprite.scale = _base
+	else:
+		var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/creatures/%s.png" % fiche["image"]))
+		tex = ImageTexture.create_from_image(img)
+		_sprite.texture = tex
+		_sprite.hframes = 3
+		_sprite.vframes = 4
+		_sprite.offset = Vector2(0, -cadre[1] / 2.0 + 4)
+		_sprite.scale = Vector2.ONE * float(fiche["echelle"])
+		var m := ShaderMaterial.new()
+		m.shader = LISIERE
+		var t: Array = fiche["teinte"]
+		m.set_shader_parameter("dh", t[0])
+		m.set_shader_parameter("sat", t[1])
+		m.set_shader_parameter("val", t[2])
+		_sprite.material = m
 	if fiche["lueur"] != "":
 		# Lueur : la même silhouette, floue de couleur, en mode additif derrière la créature.
 		_lueur = Sprite2D.new()
 		_lueur.texture = tex
-		_lueur.hframes = 3
-		_lueur.vframes = 4
+		_lueur.hframes = _sprite.hframes
+		_lueur.vframes = _sprite.vframes
+		_lueur.texture_filter = _sprite.texture_filter
 		_lueur.offset = _sprite.offset
 		_lueur.scale = _sprite.scale * 1.18
 		var lm := ShaderMaterial.new()
 		lm.shader = preload("res://scripts/lueur.gdshader")
 		lm.set_shader_parameter("couleur", Color(fiche["lueur"]))
+		if _peint:
+			_lueur.self_modulate.a = 0.5    # la peinture porte déjà sa lumière : un halo plus discret
 		_lueur.material = lm
 		add_child(_lueur)
 	add_child(_sprite)
@@ -110,25 +148,22 @@ func _zzz() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	if en_combat:
-		_sprite.frame = direction * 3 + (int(_t * 4.0) % 3)
-		_sprite.position.y = sin(_t * 3.0) * 2.0
+		_poser(int(_t * 4.0) % 3, sin(_t * 3.0) * 2.0, 3.0, false)
 		if _lueur:
-			_lueur.frame = _sprite.frame
-			_lueur.position.y = _sprite.position.y
 			_lueur.modulate.a = 0.45 + 0.25 * sin(_t * 2.2)
 		queue_redraw()
 		return
 	if blessee:
-		_sprite.frame = direction * 3 + 1
-		_sprite.position.y = sin(_t * 0.9) * 0.8
+		# Elle attend, tassée : un souffle lent et court.
+		_poser(1, sin(_t * 0.9) * 0.8, 0.9, false)
 		if _lueur:
-			_lueur.frame = _sprite.frame
 			_lueur.modulate.a = 0.25 + 0.15 * sin(_t * 1.3)
 		return
 	if (repos or au_feu) and not compagne:
-		# Elle dort : pas un pas, un souffle lent, un « z » de temps en temps.
-		_sprite.frame = direction * 3 + 1
-		_sprite.position.y = sin(_t * 1.4) * 1.0
+		# Elle dort : pas un pas, un souffle lent, un « z » de temps en temps ; la peinture se couche un peu.
+		_poser(1, sin(_t * 1.4) * 1.0, 1.4, false)
+		if _peint:
+			_sprite.scale.y *= 0.9
 		_z_t -= delta
 		if _z_t <= 0.0:
 			_z_t = 1.3
@@ -172,15 +207,44 @@ func _process(delta: float) -> void:
 		else:
 			direction = 0 if ecart.y < 0 else 2
 	var image := (int(_t * 6.0) % 3) if bouge else 1
-	_sprite.frame = direction * 3 + image
 	# Les créatures qui volent flottent ; les autres respirent à peine.
-	var flotte := sin(_t * 3.0) * (2.0 if fiche["famille"] in ["Ailés", "Insectes", "Esprits"] else 0.4)
-	_sprite.position.y = flotte
+	var flotte := sin(_t * 3.0) * (2.0 if _vole else 0.4)
+	if _peint and _vole:
+		flotte -= 5.0    # la peinture plane au-dessus de son ombre
+	_poser(image, flotte, 2.1, bouge)
 	if _lueur:
-		_lueur.frame = _sprite.frame
-		_lueur.position.y = flotte
 		_lueur.modulate.a = 0.45 + 0.25 * sin(_t * 2.2)
 	queue_redraw()
+
+
+## La pose du moment. Dessin LPC : l'image de la planche. Peinture : retournée selon le sens (elle regarde
+## à gauche), un souffle qui l'étire à peine, et en marche un petit balancement (pas sautillés, roulis léger).
+func _poser(image: int, y: float, souffle: float, marche: bool) -> void:
+	if not _peint:
+		_sprite.frame = direction * 3 + image
+		_sprite.position.y = y
+	else:
+		if direction == 1:
+			_sprite.flip_h = false
+		elif direction == 3:
+			_sprite.flip_h = true
+		var s := sin(_t * souffle)
+		_sprite.scale = _base * Vector2(1.0 - s * 0.015, 1.0 + s * 0.03)
+		_sprite.rotation = 0.0
+		if marche:
+			var pas := _t * 9.0
+			if not _vole:
+				y -= absf(sin(pas)) * 2.5
+			_sprite.rotation = sin(pas) * (0.03 if _vole else 0.07)
+		elif _vole:
+			_sprite.rotation = sin(_t * 1.1) * 0.03
+		_sprite.position.y = y
+	if _lueur:
+		_lueur.frame = _sprite.frame
+		_lueur.flip_h = _sprite.flip_h
+		_lueur.rotation = _sprite.rotation
+		_lueur.scale = _sprite.scale * 1.18
+		_lueur.position.y = _sprite.position.y
 
 
 func _draw() -> void:
