@@ -259,7 +259,7 @@ func _maj_vie(info: Dictionary, c: Dictionary, anime := true) -> void:
 	info["icone"].tooltip_text = ELEMENTS.get(c["element"], "")
 	var etats: Array = []
 	for e in [["furie", "furie"], ["bouclier", "bouclier"], ["garde", "garde"], ["sommeil", "endormi"],
-			["brulure", "brûlé"], ["poison", "empoisonné"], ["affaibli", "affaibli"], ["etourdi", "étourdi"]]:
+			["brulure", "brûlé"], ["poison", "empoisonné"], ["affaibli", "affaibli"], ["ralenti", "ralenti"], ["etourdi", "étourdi"]]:
 		if int(c.get(e[0], 0)) > 0:
 			etats.append(e[1])
 	info["nom"].text = "%s   niv. %d" % [c["nom"], c["niveau"]] + ("   (%s)" % ", ".join(etats) if etats else "")
@@ -617,9 +617,13 @@ func _tour(action: Dictionary) -> void:
 		heros["competence_faite"] = true
 		if comp["effet"] == "attaque":
 			action = {"type": "attaque", "attaque": comp["attaque"]}
-	var ma_vitesse: float = actif["vitesse"] * Potions.facteur(_actives, actif, "vitesse")
-	var moi_d_abord: bool = action["type"] != "attaque" or ma_vitesse > ennemi["vitesse"] \
-		or (ma_vitesse == ennemi["vitesse"] and randf() < 0.5)
+	# Qui frappe d'abord : une attaque prioritaire (Piqué) passe devant ; sinon la plus rapide (ralentie, renforcée).
+	var ma_vitesse: float = R.vitesse(actif) * Potions.facteur(_actives, actif, "vitesse")
+	var sa_vitesse: float = R.vitesse(ennemi)
+	var ma_prio: bool = action["type"] == "attaque" and action["attaque"].size() > 3 and action["attaque"][3] == "priorite"
+	var sa_prio: bool = riposte.size() > 3 and riposte[3] == "priorite"
+	var moi_d_abord: bool = action["type"] != "attaque" or (ma_prio and not sa_prio) or (ma_prio == sa_prio
+		and (ma_vitesse > sa_vitesse or (ma_vitesse == sa_vitesse and randf() < 0.5)))
 	if moi_d_abord:
 		await _agir(action)
 		if _fin == "" and ennemi["pv"] > 0 and ennemi == face:
@@ -778,8 +782,11 @@ func _attaquer(att: Dictionary, def: Dictionary, attaque: Array, de_mon_cote: bo
 		await _dire("%s prie : une lumière douce referme ses blessures." % att["nom"])
 		return
 	await _dire("%s utilise [b]%s[/b] !" % [att["nom"], attaque[0]], false)
-	# Élan vers l'adversaire, puis retour.
-	if vue_att.has_method("attaquer"):
+	var special: String = attaque[3] if attaque.size() > 3 else ""
+	# Les attaques à distance ont leur geste (boule de feu, rafales, rayon, crachat, âmes) ; les autres, l'élan.
+	if attaque[1] in ["feu", "air", "lumiere", "poison", "esprit"]:
+		await _animer(vue_att, vue_def, str(attaque[1]))
+	elif vue_att.has_method("attaquer"):
 		await vue_att.attaquer(vue_def.position).finished
 	else:
 		var depart: Vector2 = vue_att.position
@@ -791,7 +798,18 @@ func _attaquer(att: Dictionary, def: Dictionary, attaque: Array, de_mon_cote: bo
 	# Les renforts des potions (ton côté seulement) : attaque de qui frappe, défense de qui encaisse.
 	att["mod_attaque"] = Potions.facteur(_actives, att, "attaque") if _de_mon_cote(att) else 1.0
 	def["mod_defense"] = Potions.facteur(_actives, def, "defense") if _de_mon_cote(def) else 1.0
-	var n := R.degats(att, def, attaque, randf_range(0.85, 1.0))
+	var coups := randi_range(2, 4) if special == "multi" else 1
+	var n := 0
+	for k in coups:
+		if k > 0:     # l'essaim revient à la charge : un coup de plus, plus vite
+			var flash := create_tween()
+			flash.tween_property(vue_def, "modulate", Color(2.2, 2.2, 2.2), 0.04)
+			flash.tween_property(vue_def, "modulate", Color.WHITE, 0.1)
+			_eclat(vue_def, str(attaque[1]))
+			await _secouer(vue_def, 6.0, 0.14)
+		n += R.degats(att, def, attaque, randf_range(0.85, 1.0))
+	if attaque[1] == "terre":
+		_secouer(scene, 9.0, 0.3)     # la terre tremble sous le coup
 	if epreuve.get("regles", {}).get("maree", false):
 		n = maxi(1, roundi(n * R.maree(_maree_tours, de_mon_cote)))
 	def["pv"] = maxi(0, def["pv"] - n)
@@ -805,6 +823,8 @@ func _attaquer(att: Dictionary, def: Dictionary, attaque: Array, de_mon_cote: bo
 		att["pv"] = mini(att["pv_max"], att["pv"] + maxi(1, n / 2))
 		_maj_vie(info_actif if de_mon_cote else info_ennemi, att)
 		await _dire("%s reprend des forces." % att["nom"])
+	if coups > 1:
+		await _dire("Touché %d fois !" % coups)
 	var e := R.efficacite(attaque[1], def["element"])
 	if e > 1.0:
 		await _dire("C'est très efficace !")
@@ -853,6 +873,11 @@ func _effet(att: Dictionary, def: Dictionary, attaque: Array, n: int, de_mon_cot
 		"etourdi":
 			def["etourdi"] = 1
 			await _dire("%s est étourdi." % def["nom"])
+		"ralentir":
+			var lent := int(def.get("ralenti", 0)) > 0
+			def["ralenti"] = 3
+			if not lent:
+				await _dire("%s est ralenti." % def["nom"])
 		"affaiblir":
 			var deja := int(def.get("affaibli", 0)) > 0
 			def["affaibli"] = 3
@@ -954,9 +979,10 @@ func _apres_tour() -> void:
 				c["pv"] = maxi(0, c["pv"] - maxi(1, int(c["pv_max"]) / int(b[1])))
 				_maj_vie(info, c)
 				await _dire(b[2] % c["nom"])
-		if int(c.get("affaibli", 0)) > 0:
-			c["affaibli"] -= 1
-			_maj_vie(info, c, false)
+		for etat in ["affaibli", "ralenti"]:
+			if int(c.get(etat, 0)) > 0:
+				c[etat] -= 1
+				_maj_vie(info, c, false)
 	if ennemi["pv"] <= 0:
 		Style.jouer("ko", -8.0)
 		var t2 := create_tween()
@@ -1145,4 +1171,119 @@ func _debout() -> Array:
 
 func _de_mon_cote(c: Dictionary) -> bool:
 	return c == heros or c in equipe
+
+
+# ------------------------------------------------------------------ Gestes des attaques
+
+## Le centre du corps d'une vue de combat (peinte : selon sa hauteur ; dessin LPC : un peu au-dessus des pieds).
+func _centre(vue: Node2D) -> Vector2:
+	var h = vue.get("hauteur")
+	return vue.position + Vector2(0, -float(h) * 0.45 if h != null else -60.0)
+
+
+## Le geste d'une attaque à distance, jusqu'à l'impact (l'éclat de l'élément suit, dans _attaquer).
+func _animer(vue_att: Node2D, vue_def: Node2D, element: String) -> void:
+	var a := _centre(vue_att)
+	var b := _centre(vue_def)
+	# Elle se ramasse avant de lancer.
+	var tw := create_tween()
+	tw.tween_property(vue_att, "position", vue_att.position + (a - b).normalized() * 10.0, 0.1)
+	tw.tween_property(vue_att, "position", vue_att.position, 0.12)
+	match element:
+		"feu":
+			Style.jouer("coup", -10.0)
+			await _projectile(a, b, Color(1.0, 0.45, 0.1), 50.0, 22.0, 0.42)
+		"poison":
+			await _projectile(a, b, Color(0.65, 0.3, 1.0), 110.0, 12.0, 0.45)    # un crachat qui retombe
+		"air":
+			for k in 3:     # trois rafales coupantes, l'une après l'autre
+				_projectile(a + Vector2(0, (k - 1) * 18.0), b + Vector2(0, (k - 1) * 14.0), Color(0.85, 0.95, 1.0), 0.0, 6.0, 0.22)
+				await get_tree().create_timer(0.08).timeout
+			await get_tree().create_timer(0.2).timeout
+			var recul := create_tween()
+			recul.tween_property(vue_def, "position", vue_def.position + (b - a).normalized() * 18.0, 0.08)
+			recul.tween_property(vue_def, "position", vue_def.position, 0.2)
+		"lumiere":
+			var rayon := Line2D.new()
+			rayon.points = PackedVector2Array([a, b])
+			rayon.width = 14.0
+			rayon.default_color = Color(1.0, 0.95, 0.6, 0.0)
+			rayon.material = _additif()
+			scene.add_child(rayon)
+			var t2 := create_tween()
+			t2.tween_property(rayon, "default_color:a", 1.0, 0.08)
+			t2.tween_property(rayon, "width", 4.0, 0.25)
+			t2.parallel().tween_property(rayon, "default_color:a", 0.0, 0.25)
+			_eclair(Color(1, 1, 0.9, 0.45), 0.3)
+			await get_tree().create_timer(0.12).timeout
+			t2.finished.connect(rayon.queue_free)
+		"esprit":
+			_eclair(Color(0.05, 0.0, 0.12, 0.4), 0.6)    # l'air s'assombrit
+			for k in 6:     # des âmes qui convergent sur la cible
+				var depart := b + Vector2.from_angle(TAU * k / 6.0) * 120.0
+				_projectile(depart, b, Color(0.55, 0.85, 1.0), 0.0, 7.0, 0.4)
+			await get_tree().create_timer(0.42).timeout
+
+
+## Une boule lumineuse et sa traînée, de a à b (arc : hauteur de la courbe).
+func _projectile(a: Vector2, b: Vector2, couleur: Color, arc: float, taille: float, duree: float) -> void:
+	var boule := Polygon2D.new()
+	var pts := PackedVector2Array()
+	for k in 12:
+		pts.append(Vector2.from_angle(TAU * k / 12.0) * taille)
+	boule.polygon = pts
+	boule.color = couleur
+	boule.material = _additif()
+	scene.add_child(boule)
+	var trainee := CPUParticles2D.new()
+	trainee.amount = 40
+	trainee.lifetime = 0.35
+	trainee.local_coords = false
+	trainee.gravity = Vector2.ZERO
+	trainee.spread = 180.0
+	trainee.initial_velocity_min = 5.0
+	trainee.initial_velocity_max = 25.0
+	trainee.scale_amount_min = taille * 0.25
+	trainee.scale_amount_max = taille * 0.5
+	trainee.color = couleur
+	var fondu := Gradient.new()
+	fondu.set_color(0, couleur)
+	fondu.set_color(1, Color(couleur, 0.0))
+	trainee.color_ramp = fondu
+	trainee.material = _additif()
+	boule.add_child(trainee)
+	var tw := create_tween()
+	tw.tween_method(func(t: float): boule.position = a.lerp(b, t) + Vector2(0, -sin(t * PI) * arc), 0.0, 1.0, duree)
+	await tw.finished
+	trainee.emitting = false
+	boule.color.a = 0.0
+	get_tree().create_timer(0.5).timeout.connect(boule.queue_free)
+
+
+## Un voile de couleur sur tout l'écran, qui s'efface (éclair de lumière, ombre de l'esprit).
+func _eclair(couleur: Color, duree: float) -> void:
+	var voile := ColorRect.new()
+	voile.color = couleur
+	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(voile)
+	var tw := create_tween()
+	tw.tween_property(voile, "color:a", 0.0, duree)
+	tw.finished.connect(voile.queue_free)
+
+
+## Une secousse : la scène entière (séisme) ou une seule vue (coup de l'essaim).
+func _secouer(n: Node2D, force: float, duree: float) -> void:
+	var depart := n.position
+	var tw := create_tween()
+	for k in 6:
+		tw.tween_property(n, "position", depart + Vector2(randf_range(-force, force), randf_range(-force, force) * 0.5), duree / 6.0)
+	tw.tween_property(n, "position", depart, 0.04)
+	await tw.finished
+
+
+func _additif() -> CanvasItemMaterial:
+	var m := CanvasItemMaterial.new()
+	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	return m
 

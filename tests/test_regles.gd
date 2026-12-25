@@ -346,6 +346,12 @@ func _attaques() -> void:
 		for a in R.APPRISES[el]:
 			if int(a[0]) <= 10:
 				verifier(int(a[1][2]) <= 45, "attaque du niveau %d sous 45 de puissance (%s)" % [a[0], el])
+	# L'attaque de famille remplace le Coup : deux créatures du même élément ne se battent plus pareil.
+	for fam in R.SIGNATURES:
+		verifier(R.attaques_apprises("feu", 1, fam)[0] == R.SIGNATURES[fam], "attaque de famille dès le niveau 1 (%s)" % fam)
+		verifier(int(R.SIGNATURES[fam][2]) * (3 if R.SIGNATURES[fam][3] == "multi" else 1) <= 45, "attaque de famille sous 45 de puissance (%s)" % fam)
+	verifier(R.attaques_apprises("feu", 1)[0] == R.COUP, "sans famille connue, le Coup")
+	verifier(is_equal_approx(R.vitesse({"vitesse": 20, "ralenti": 2}), 15.0), "ralenti : vitesse ×0,75")
 	verifier(not R.prochaine_attaque("feu", 1).is_empty(), "la prochaine attaque est annoncée")
 	verifier(R.prochaine_attaque("feu", 12).is_empty(), "rien à annoncer une fois tout appris")
 	for c in R.CLASSES:

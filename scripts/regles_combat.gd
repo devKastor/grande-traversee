@@ -42,13 +42,28 @@ const APPRISES := {
 	"esprit": [[4, ["Cri hanté", "esprit", 30, "etourdi"]], [8, ["Drain d'âme", "esprit", 40, "drain"]], [12, ["Murmure hanté", "esprit", 55, ""]]],
 }
 ## Chance qu'un effet prenne (affaiblir et drain : toujours).
-const CHANCE_EFFET := {"brulure": 0.4, "poison": 0.5, "sommeil": 0.3, "etourdi": 0.3}
+const CHANCE_EFFET := {"brulure": 0.4, "poison": 0.5, "sommeil": 0.3, "etourdi": 0.3, "ralentir": 0.6}
 const NOMS_EFFETS := {"brulure": "brûlure", "poison": "poison", "sommeil": "sommeil", "etourdi": "étourdit",
-	"affaiblir": "affaiblit", "drain": "draine la vie", "perce": "perce la défense", "critique": "coup double"}
+	"affaiblir": "affaiblit", "drain": "draine la vie", "perce": "perce la défense", "critique": "coup double",
+	"priorite": "frappe en premier", "multi": "de 2 à 4 coups", "ralentir": "ralentit"}
+
+## L'attaque propre à chaque famille (demande de l'auteur : des attaques moins semblables). Elle remplace le Coup :
+## deux créatures du même élément mais de familles différentes ne se battent plus pareil.
+## priorite : frappe avant l'adversaire ; multi : de 2 à 4 coups de la puissance indiquée ; ralentir : vitesse ×0,75 trois tours.
+const SIGNATURES := {
+	"Ailés": ["Piqué", "neutre", 35, "priorite"],
+	"Insectes": ["Essaim", "neutre", 14, "multi"],
+	"Reptiles": ["Coup de queue", "neutre", 35, "etourdi"],
+	"Vers": ["Étreinte", "neutre", 30, "ralentir"],
+	"Gelées": ["Engloutir", "neutre", 30, "drain"],
+	"Flores": ["Pollen collant", "neutre", 25, "ralentir"],
+	"Esprits": ["Frôlement glacé", "neutre", 30, "perce"],
+	"Dragons": ["Griffes", "neutre", 40, "perce"],
+}
 
 
-static func attaques_apprises(element: String, niveau: int) -> Array:
-	var l: Array = [COUP, ATTAQUES[element]]
+static func attaques_apprises(element: String, niveau: int, famille := "") -> Array:
+	var l: Array = [SIGNATURES.get(famille, COUP), ATTAQUES[element]]
 	for a in APPRISES.get(element, []):
 		if niveau >= int(a[0]):
 			l.append(a[1])
@@ -164,7 +179,7 @@ static func creature(fiche: Dictionary, niveau: int, pv := -1) -> Dictionary:
 		"nom": fiche["nom"], "id": fiche["id"], "fiche": fiche, "niveau": niveau, "element": fiche["element"],
 		"pv_max": int(s["pv"]) + niveau * 4,
 		"attaque": int(s["attaque"]) + niveau, "defense": int(s["defense"]) + niveau, "vitesse": int(s["vitesse"]) + niveau,
-		"attaques": attaques_apprises(fiche["element"], niveau), "aventurier": false, "furie": 0,
+		"attaques": attaques_apprises(fiche["element"], niveau, str(fiche.get("famille", ""))), "aventurier": false, "furie": 0,
 	}
 	if fiche.get("famille", "") == "Dragons":
 		var f := force_dragon(eveil_dragons)
@@ -236,6 +251,11 @@ static func degats(att: Dictionary, def: Dictionary, attaque: Array, alea := 1.0
 static func chance_capture(cible: Dictionary, niveau_aventurier: int) -> float:
 	var blessure := 1.0 - float(cible["pv"]) / float(cible["pv_max"])
 	return clampf(0.15 + blessure * 0.65 + (niveau_aventurier - int(cible["niveau"])) * 0.04, 0.05, 0.95)
+
+
+## La vitesse au combat : ralentie (×0,75) par Étreinte ou Pollen collant.
+static func vitesse(c: Dictionary) -> float:
+	return float(c["vitesse"]) * (0.75 if int(c.get("ralenti", 0)) > 0 else 1.0)
 
 
 static func chance_fuite(moi: Dictionary, lui: Dictionary) -> float:

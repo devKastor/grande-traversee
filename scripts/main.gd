@@ -891,6 +891,9 @@ func _ready() -> void:
 			m.combat._tour({"type": "attaque", "attaque": m.combat.actif["attaques"][3]})
 			await get_tree().create_timer(7.0).timeout
 			print("EFFET ennemi=", m.combat.ennemi.get("affaibli", 0), " pv=", m.combat.ennemi["pv"], " attaques=", m.combat.actif["attaques"].map(func(x): return x[0]))
+		if "--geste" in args:     # une attaque saisie en plein geste : --geste <rang de l'attaque> --delai <secondes>
+			m.combat._tour({"type": "attaque", "attaque": m.combat.actif["attaques"][int(args[args.find("--geste") + 1])]})
+			await get_tree().create_timer(float(args[args.find("--delai") + 1]) if "--delai" in args else 1.0).timeout
 		if "--tour" in args:
 			m.combat._tour({"type": "attaque", "attaque": m.combat.actif["attaques"][1]})
 			await get_tree().create_timer(2.2).timeout
