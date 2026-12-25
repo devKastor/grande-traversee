@@ -8,7 +8,8 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 
-def detourer(entree: str, sortie: str, taille_max: int = 512) -> tuple[int, int]:
+def detourer(entree: str, sortie: str, taille_max: int = 512, boite_fixe: tuple | None = None) -> tuple[int, int]:
+    """boite_fixe : le même cadre pour toutes les images d'une animation (sinon recadré au plus juste)."""
     im = np.asarray(Image.open(entree).convert("RGB")).astype(np.float32) / 255.0
     r, g, b = im[..., 0], im[..., 1], im[..., 2]
     # Couleur du fond lue dans les coins (le vert n'est jamais tout à fait #00FF00).
@@ -37,7 +38,7 @@ def detourer(entree: str, sortie: str, taille_max: int = 512) -> tuple[int, int]
     # Un léger adoucissement du masque évite l'escalier.
     a = img.getchannel("A").filter(ImageFilter.GaussianBlur(0.6))
     img.putalpha(a)
-    boite = img.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()
+    boite = boite_fixe or img.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()
     if boite:
         img = img.crop(boite)
     img.thumbnail((taille_max, taille_max), Image.LANCZOS)
@@ -47,3 +48,17 @@ def detourer(entree: str, sortie: str, taille_max: int = 512) -> tuple[int, int]
 
 if __name__ == "__main__":
     print(detourer(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 512))
+
+
+def boite_commune(entrees: list[str]) -> tuple:
+    """Le cadre qui contient le sujet dans toutes les images (détourées à blanc, sans rien écrire)."""
+    import tempfile
+    boites = []
+    for e in entrees:
+        with tempfile.NamedTemporaryFile(suffix=".png") as t:
+            im = Image.open(e)
+            detourer(e, t.name, taille_max=max(im.size), boite_fixe=(0, 0) + im.size)
+            b = Image.open(t.name).getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()
+            if b:
+                boites.append(b)
+    return (min(b[0] for b in boites), min(b[1] for b in boites), max(b[2] for b in boites), max(b[3] for b in boites))

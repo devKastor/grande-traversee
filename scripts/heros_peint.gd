@@ -13,6 +13,7 @@ const BUSTE := 0.56 # part de la hauteur gardée quand il est assis
 var t := 0.0
 var _vues := {}     # direction -> texture
 var _pas := {}      # direction -> [pas1, pas2] (absent : la pose seule, balancée)
+var _cycle := {}    # direction -> 8 images d'une vraie marche, tirées d'une vidéo (prioritaires sur les pas)
 var _sprite: Sprite2D
 var _base := Vector2.ONE
 
@@ -44,8 +45,14 @@ func appliquer(d: Dictionary) -> void:
 	var profil := _texture(DOSSIER % [cle, "profil"])
 	_vues = {0: _texture(DOSSIER % [cle, "dos"]), 1: profil, 2: face, 3: profil}
 	_pas.clear()
+	_cycle.clear()
 	for sens in _vues:
 		var vue: String = {0: "dos", 1: "profil", 2: "face", 3: "profil"}[sens]
+		if FileAccess.file_exists(DOSSIER % [cle, vue + "_marche_7"]):
+			var images: Array = []
+			for k in 8:
+				images.append(_texture(DOSSIER % [cle, vue + "_marche_%d" % k]))
+			_cycle[sens] = images
 		if FileAccess.file_exists(DOSSIER % [cle, vue + "_pas2"]):
 			_pas[sens] = [_texture(DOSSIER % [cle, vue + "_pas1"]), _texture(DOSSIER % [cle, vue + "_pas2"])]
 	if _sprite == null:
@@ -66,7 +73,9 @@ func _image() -> void:
 	if _sprite == null:
 		return
 	var tex: Texture2D = _vues.get(direction)
-	if marche and not assis and _pas.has(direction):
+	if marche and not assis and _cycle.has(direction):
+		tex = _cycle[direction][int(t * 9.0) % 8]
+	elif marche and not assis and _pas.has(direction):
 		# Le cycle à quatre temps : pas gauche, repos, pas droit, repos.
 		var temps_pas := int(t * 7.0) % 4
 		if temps_pas == 0:
