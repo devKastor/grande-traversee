@@ -144,14 +144,27 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 		ile.bastion = true
 		ile.variante = "bastion"
 	ile.generer(7)
+	# Sols peints : le shader des sols, puis le relief et les objets par-dessus ; sinon la carte LPC entière.
+	var sols_peints: Node2D = ile.noeud_sols() if not ile.dessus.is_empty() else null
+	if sols_peints:
+		add_child(sols_peints)
+		for m in ile.dessus:
+			var s := Sprite2D.new()
+			s.texture = ImageTexture.create_from_image(m[0])
+			s.centered = false
+			s.position = m[1]
+			add_child(s)
 	for m in ile.morceaux:
-		var s := Sprite2D.new()
-		s.texture = ImageTexture.create_from_image(m[0])
-		s.centered = false
-		s.position = m[1]
-		add_child(s)
-		morceaux.append([s.texture, m[1]])
+		var tex := ImageTexture.create_from_image(m[0])
+		if sols_peints == null:
+			var s := Sprite2D.new()
+			s.texture = tex
+			s.centered = false
+			s.position = m[1]
+			add_child(s)
+		morceaux.append([tex, m[1]])
 	ile.morceaux.clear()
+	ile.dessus.clear()
 
 	# Personnages triés par profondeur : qui est plus bas passe devant.
 	entites = Node2D.new()

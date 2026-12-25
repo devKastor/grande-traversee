@@ -98,6 +98,7 @@ var niveau := PackedByteArray()   # hauteur de chaque case : 0 plaine, 1 et 2 pa
 var rampe := PackedByteArray()    # cases du sentier qui grimpent d'un palier à l'autre
 var pied := PackedByteArray()     # pied de falaise : infranchissable, sauf sur la rampe
 var morceaux: Array = []  # [Image, position en pixels]
+var dessus: Array = []    # [Image, position] : relief, quai et objets seuls (fond transparent), si les sols sont peints
 var depart := Vector2.ZERO
 var rng := RandomNumberGenerator.new()
 var batiments: Array = []  # [type, x tuile, y tuile, variante]
@@ -171,6 +172,13 @@ func _lire_cache(cle: String) -> bool:
 	depart = d["depart"]; batiments = d["batiments"]; arbres = d["arbres"]
 	vx = d["vx"]; vy = d["vy"]; cote = d["cote"]; lieux = d.get("lieux", {})
 	morceaux = images
+	dessus.clear()
+	if sols_peints():
+		for k in d["morceaux"].size():
+			var img := Image.load_from_file(ProjectSettings.globalize_path("%s/dessus_%d.png" % [chemin, k]))
+			if img == null:
+				return false
+			dessus.append([img, d["morceaux"][k]])
 	return true
 
 
@@ -193,6 +201,8 @@ func _ecrire_cache(cle: String) -> void:
 	var positions: Array = []
 	for k in morceaux.size():
 		(morceaux[k][0] as Image).save_png("%s/morceau_%d.png" % [chemin, k])
+		if k < dessus.size():
+			(dessus[k][0] as Image).save_png("%s/dessus_%d.png" % [chemin, k])
 		positions.append(morceaux[k][1])
 	# Le fichier de données est écrit en dernier : s'il existe, les images sont complètes.
 	var f := FileAccess.open(chemin + "/donnees.bin", FileAccess.WRITE)
@@ -689,15 +699,74 @@ func _rendre() -> void:
 				else:
 					for p in PIECES[m]:
 						image.blend_rect(tex, Rect2i(p[0] * T, p[1] * T, T, T), dest)
-	_dessiner_relief(image)
-	_quai(image)
-	_objets(image)
+	# Sols peints : tout ce qui se pose sur le sol va sur une couche à part, que le monde pose
+	# par-dessus le shader des sols ; l'image complète (sols LPC compris) reste pour le combat et la vérification.
+	var haut := Image.create(W * T, H * T, false, Image.FORMAT_RGBA8) if sols_peints() else image
+	_dessiner_relief(haut)
+	_quai(haut)
+	_objets(haut)
+	if haut != image:
+		image.blend_rect(haut, Rect2i(0, 0, W * T, H * T), Vector2i.ZERO)
 	# Découpe en morceaux pour des textures de taille raisonnable
 	for my in range(0, H * T, MORCEAU):
 		for mx in range(0, W * T, MORCEAU):
 			var w := mini(MORCEAU, W * T - mx)
 			var h := mini(MORCEAU, H * T - my)
 			morceaux.append([image.get_region(Rect2i(mx, my, w, h)), Vector2(mx, my)])
+			if haut != image:
+				dessus.append([haut.get_region(Rect2i(mx, my, w, h)), Vector2(mx, my)])
+
+
+## Les régions dont les sols sont peints (assets/sols/) ; les autres gardent les tuiles LPC.
+## Les intérieurs et les autres régions héritent de ce script : seule La Hurlante elle-même pour l'instant.
+func sols_peints() -> bool:
+	return get_script().resource_path == "res://scripts/ile.gd" and variante == ""
+
+
+## Les sols peints : la carte des sols (une case = un texel, rang de couche et eau profonde) lue par
+## un shader qui mêle les textures peintes avec des bords irréguliers, l'écume au rivage et l'eau qui bouge.
+func noeud_sols() -> Node2D:
+	var noms: Array = ["eau"]
+	for c in COUCHES:
+		noms.append(str(Sol.keys()[c[0]]).to_lower())
+	var images: Array[Image] = []
+	for n in noms:
+		var chemin := "res://assets/sols/%s.webp" % n
+		if not FileAccess.file_exists(chemin) and not FileAccess.file_exists(chemin + ".import"):
+			return null
+		var img := Image.load_from_file(ProjectSettings.globalize_path(chemin))
+		img.convert(Image.FORMAT_RGB8)
+		img.generate_mipmaps()
+		images.append(img)
+	var tableau := Texture2DArray.new()
+	tableau.create_from_images(images)
+	var rang := {}
+	for k in COUCHES.size():
+		rang[COUCHES[k][0]] = k + 1
+	var carte := Image.create(W, H, false, Image.FORMAT_RGBA8)
+	for y in H:
+		for x in W:
+			var s: int = sol[idx(x, y)]
+			carte.set_pixel(x, y, Color8(int(rang.get(s, 0)), 255 if s == Sol.EAU_PROFONDE else 0, 0))
+	var n := Sprite2D.new()
+	n.texture = ImageTexture.create_from_image(carte)
+	n.centered = false
+	n.scale = Vector2(T, T)
+	n.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://scripts/sols.gdshader")
+	m.set_shader_parameter("sols", tableau)
+	m.set_shader_parameter("couches", COUCHES.size())
+	m.set_shader_parameter("cases", Vector2(W, H))
+	m.set_shader_parameter("T", float(T))
+	# Les pierres des pavés et du basalte, peintes grosses, sont resserrées à la taille des personnages.
+	var echelles := PackedFloat32Array()
+	echelles.resize(14)
+	for k in noms.size():
+		echelles[k] = {"pave": 0.55, "roche_volc": 0.7, "lave": 0.8}.get(noms[k], 1.0)
+	m.set_shader_parameter("echelles", echelles)
+	n.material = m
+	return n
 
 
 func image_reduite(facteur: int) -> Image:

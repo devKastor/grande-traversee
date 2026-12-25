@@ -25,6 +25,7 @@ Un banc d'essai a comparé Muse Image 2.0, Z-Image Turbo, Recraft V4.1 et Qwen I
 | `hf.py` | Estimation du prix (gratuite) puis génération, téléchargement dans `sources/hf/` (non versionné), dépense notée. Un plafond par image empêche toute surprise. |
 | `creatures_hd.py` | Une créature par fiche de `donnees/creatures.json` → `assets/creatures_hd/<id>.webp` (512 px). |
 | `fonds_hd.py` | Un fond par zone, donjon ou intérieur → `assets/fonds_combat/<clé>.webp` (1920 × 1080). |
+| `sols_hd.py` | Une texture de sol vue de dessus par type de sol, rendue raccordable → `assets/sols/<sol>.webp` (512 px). |
 | `detourer.py` | Retire le fond vert : masque doux, vert retiré des bords, recadrage. |
 | `planche.py` | Planche de contrôle pour relire une série d'un coup d'œil. |
 
@@ -34,6 +35,7 @@ La clé de l'API vit dans `.env.local`, ignoré par Git. Lancer depuis la racine
 
 - `scripts/bete_hd.gd` : la créature peinte au combat. Elle respire, les ailées et les esprits planent au-dessus de leur ombre, une poussière de la couleur de leur lueur monte autour d'elles ; l'attaque se ramasse puis bondit, étirée.
 - Le combat prend le fond peint du lieu (zone, donjon ou maison) ; sans fond peint, il garde la vue de la carte.
+- La carte : les créatures y portent leur peinture (`creature.gd`), et les sols des régions peintes passent par `scripts/sols.gdshader` (une case = un texel de la carte des sols, textures mêlées, eau qui bouge, écume) ; le décor se pose par-dessus sur une couche à part.
 - Chaque coup fait jaillir une gerbe d'étincelles de la couleur de son élément.
 - L'interface : `Style.peint()` découpe `assets/ui/cadre.webp` et `assets/ui/bouton.webp` en neuf morceaux pour tous les panneaux et boutons ; les icônes d'élément sont des médaillons peints (`assets/icones/elements/`).
 - Une créature sans image peinte garde son ancien dessin : rien ne casse pendant le chantier.
@@ -48,6 +50,7 @@ La clé de l'API vit dans `.env.local`, ignoré par Git. Lancer depuis la racine
 | Accueil (3 essais) | 3 | 0,03 $ |
 | Variété (A2) | 27 | 0,27 $ |
 | Interface (A3) : cadres, boutons, médaillons | 16 | 0,11 $ |
+| Sols de La Hurlante (A7) | 14 | 0,14 $ |
 
 ## Licence des images
 
