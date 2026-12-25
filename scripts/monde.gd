@@ -101,6 +101,7 @@ var _flairee := false          # le message « elles ont flairé ta marque » n'
 var equipe: Array = []        # [{id, niveau}] : les créatures qui suivent l'aventurier (6 au plus)
 var compagnes: Array = []
 var morceaux: Array = []     # [texture, position] : la carte, pour le décor des combats
+var _dessus: Array = []      # [texture, position] : relief et objets d'une région aux sols peints (pour le plan)
 var aventurier_etat: Dictionary = {"niveau": 1, "xp": 0}
 var combat = null
 var _repit := 0.0             # quelques secondes sans rencontre après un combat
@@ -155,6 +156,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 			s.centered = false
 			s.position = m[1]
 			add_child(s)
+			_dessus.append([s.texture, m[1]])
 	for m in ile.morceaux:
 		var tex := ImageTexture.create_from_image(m[0])
 		if sols_peints == null:
@@ -242,6 +244,19 @@ func _hud() -> void:
 	add_child(hud)
 	_traces_connues()
 	hud.preparer(ile, "%s — %s" % [donnees["nom"], donnees.get("classe_nom", "")])
+	# Le plan zoomable : la même carte que le monde, sols peints compris.
+	hud.plan_vue.garnir(morceaux, ile.noeud_sols() if not _dessus.is_empty() else null, _dessus)
+	hud.testeur_demande.connect(func():
+		quetes["testeur"] = 0 if int(quetes.get("testeur", 0)) == 1 else 1
+		hud.mettre_testeur(int(quetes["testeur"]) == 1)
+		hud.dire("Mode testeur " + ("allumé : M, clic droit sur le plan pour s'y téléporter ; clic sur une région du monde pour y aller." if int(quetes["testeur"]) == 1 else "éteint."), "lieu")
+		sauver())
+	hud.teleporter.connect(_teleporter)
+	hud.voyager_vers.connect(func(r):
+		if int(quetes.get("testeur", 0)) == 1 and REGIONS.has(r) and r != region:
+			hud.basculer_plan()
+			_voyager(r))
+	hud.mettre_testeur(OS.is_debug_build() and int(quetes.get("testeur", 0)) == 1)
 	_appliquer_lien()
 	hud.quitter.connect(func():
 		sauver()
@@ -5440,6 +5455,34 @@ func _ouvrir_atelier(quel: String, titre := "") -> void:
 	combat = null
 	_repit = 0.5
 	sauver()
+
+
+## Testeur : l'aventurier va là où l'on a visé sur le plan (la case marchable la plus proche), sa file avec lui.
+func _teleporter(p: Vector2) -> void:
+	if int(quetes.get("testeur", 0)) != 1 or not OS.is_debug_build() or combat != null:
+		return
+	var vise := p
+	for r in 12:
+		var trouve := false
+		for k in 16:
+			var q: Vector2 = p + Vector2.from_angle(TAU * k / 16.0) * r * ile.T
+			if r == 0:
+				q = p
+			if ile.marchable_px(q):
+				vise = q
+				trouve = true
+				break
+		if trouve:
+			break
+	if not ile.marchable_px(vise):
+		hud.dire("Rien de marchable par là.", "lieu")
+		return
+	joueur.position = vise
+	joueur.chemin.clear()
+	_trace.clear()
+	_camera(true)
+	hud.basculer_plan()
+	hud.dire("Téléporté.", "lieu")
 
 
 ## L'établi portatif (menu Échap) : au rang compagnon d'un métier d'atelier, on fabrique où l'on veut,

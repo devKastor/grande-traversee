@@ -5,6 +5,9 @@ extends CanvasLayer
 signal sauvegarder
 signal quitter
 signal etabli_demande    # l'établi portatif, depuis le menu
+signal testeur_demande   # le mode testeur (jeu lancé en DEBUG seulement)
+signal teleporter(pos_px: Vector2)          # testeur : clic droit sur le plan
+signal voyager_vers(region: String)         # testeur : clic sur une région de la carte du monde
 
 const DIAMETRE := 196.0
 const TUILES_VUES := 56.0
@@ -13,7 +16,6 @@ const PanneauCommandes = preload("res://scripts/panneau_commandes.gd")
 var ile
 var carte: TextureRect
 var plan: PanelContainer
-var point_plan: ColorRect
 var monde_vue: Control
 var bandeau: Label
 var indice: Label
@@ -32,14 +34,15 @@ var pages_journal := {}               # « Quêtes », « Hauts faits », « Zon
 signal sac_demande
 
 
-var _grand: TextureRect
+var plan_vue: Control      # le plan de la région, zoomable (plan_region.gd)
+var bouton_testeur: Button
 
 
 ## Redessine la carte du coin et le grand plan (un sentier vient d'être appris, par exemple).
 func maj_carte() -> void:
 	var tex := ImageTexture.create_from_image(ile.carte_mini())
 	carte.texture = tex
-	_grand.texture = tex
+	plan_vue.maj_traces()
 
 
 func preparer(p_ile, titre: String) -> void:
@@ -107,17 +110,14 @@ func preparer(p_ile, titre: String) -> void:
 	var onglets := HBoxContainer.new()
 	onglets.add_theme_constant_override("separation", 6)
 	boite.add_child(onglets)
-	var grand := TextureRect.new()
-	_grand = grand
-	grand.texture = tex
-	grand.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	grand.custom_minimum_size = Vector2(ile.W, ile.H) * 4
-	grand.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	grand.stretch_mode = TextureRect.STRETCH_SCALE
-	boite.add_child(grand)
+	plan_vue = preload("res://scripts/plan_region.gd").new()
+	plan_vue.preparer(ile)
+	plan_vue.teleporter.connect(func(p): teleporter.emit(p))
+	boite.add_child(plan_vue)
 	# Le monde : la carte des cartographes, avec les blocs de l'Illgarde.
 	monde_vue = preload("res://scripts/carte_monde.gd").new()
 	monde_vue.preparer(str(ile.get("region")))
+	monde_vue.voyager_vers.connect(func(r): voyager_vers.emit(r))
 	monde_vue.visible = false
 	boite.add_child(monde_vue)
 	for o in [["Cette région", "plan", false], ["Le monde", "lieu", true]]:
@@ -130,10 +130,6 @@ func preparer(p_ile, titre: String) -> void:
 			montrer_monde(vers_monde)
 			Style.jouer("clic"))
 		onglets.add_child(b)
-	point_plan = ColorRect.new()
-	point_plan.color = Color("e01818")
-	point_plan.size = Vector2(8, 8)
-	grand.add_child(point_plan)
 	plan.visible = false
 	add_child(_centre(plan))
 
@@ -195,6 +191,15 @@ func preparer(p_ile, titre: String) -> void:
 		b.custom_minimum_size = Vector2(240, 42)
 		b.pressed.connect(e[1])
 		col.add_child(b)
+	# Le mode testeur : seulement quand le jeu tourne en DEBUG (depuis l'éditeur), jamais chez un joueur.
+	if OS.is_debug_build():
+		bouton_testeur = Button.new()
+		bouton_testeur.text = "Mode testeur : non"
+		bouton_testeur.icon = Style.icone("lieu")
+		bouton_testeur.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		bouton_testeur.custom_minimum_size = Vector2(240, 42)
+		bouton_testeur.pressed.connect(func(): testeur_demande.emit())
+		col.add_child(bouton_testeur)
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 8)
 	var nm := _etiquette(16)
@@ -336,11 +341,13 @@ func haut_fait(nom: String, texte: String, titre: String) -> void:
 ## Le grand plan montre la région (la carte du jeu) ou le monde (la carte des cartographes).
 func montrer_monde(oui: bool) -> void:
 	monde_vue.visible = oui
-	point_plan.get_parent().visible = not oui
+	plan_vue.visible = not oui
 
 
 func basculer_plan() -> void:
 	plan.visible = not plan.visible
+	if plan.visible:
+		plan_vue.recadrer()
 	Style.jouer("ouvrir" if plan.visible else "fermer")
 	_apparaitre(plan)
 
@@ -348,7 +355,7 @@ func basculer_plan() -> void:
 func suivre(pos_px: Vector2) -> void:
 	var tuile: Vector2 = pos_px / float(ile.T)
 	(carte.material as ShaderMaterial).set_shader_parameter("centre", Vector2(tuile.x / ile.W, tuile.y / ile.H))
-	point_plan.position = tuile * 4 - Vector2(4, 4)
+	plan_vue.suivre(pos_px)
 
 
 func lieu(nom: String) -> void:
@@ -416,3 +423,13 @@ func _ecrire_touches() -> void:
 		var nom := "Échap" if l[1] == "" else Touches.nom(l[1])
 		lab.text = nom
 		(l[2] as Button).tooltip_text = "%s (%s)" % [l[3], nom]
+
+
+## Le mode testeur allumé ou éteint : le plan téléporte, la carte du monde fait voyager partout.
+func mettre_testeur(oui: bool) -> void:
+	plan_vue.mettre_testeur(oui)
+	monde_vue.testeur = oui
+	for c in monde_vue.find_children("*", "Control", true, false):
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE    # le clic va à la carte elle-même
+	if bouton_testeur:
+		bouton_testeur.text = "Mode testeur : " + ("oui" if oui else "non")

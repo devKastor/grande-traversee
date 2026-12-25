@@ -982,10 +982,12 @@ const MAISONS_PEINTES := [["maison_1", 0.41], ["maison_2", 0.42], ["maison_3", 0
 const HALLE_PEINTE := ["halle_1", 0.56]
 
 
-func _poser_image(image: Image, pi: Array, pied: Vector2i, porte: float) -> void:
+func _poser_image(image: Image, pi: Array, pied: Vector2i, porte: float, ombre := true) -> void:
 	var p: Image = pi[0]
 	var o: Image = pi[1]
-	image.blend_rect(o, Rect2i(Vector2i.ZERO, o.get_size()), pied - Vector2i(o.get_width() / 2, o.get_height() / 2 + 1))
+	# Pas d'ombre ovale sous les bâtiments (retour de l'auteur : elle les faisait flotter) ; la peinture porte son appui.
+	if ombre:
+		image.blend_rect(o, Rect2i(Vector2i.ZERO, o.get_size()), pied - Vector2i(o.get_width() / 2, o.get_height() / 2 + 1))
 	image.blend_rect(p, Rect2i(Vector2i.ZERO, p.get_size()), pied - Vector2i(roundi(p.get_width() * porte), p.get_height()))
 
 
@@ -1019,13 +1021,13 @@ func _batiment(image: Image, b: Array) -> void:
 		match b[0]:
 			"maison":
 				var mp: Array = MAISONS_PEINTES[int(b[3]) % MAISONS_PEINTES.size()]
-				_poser_image(image, _peinture(mp[0], 5 * T + 8, false, false, 0.95), Vector2i(x + 5 * T / 2, y + 5 * T), mp[1])
+				_poser_image(image, _peinture(mp[0], 5 * T + 8, false, false, 0.95), Vector2i(x + 5 * T / 2, y + 5 * T), mp[1], false)
 				return
 			"halle":
-				_poser_image(image, _peinture(HALLE_PEINTE[0], 7 * T + 12, false, false, 0.95), Vector2i(x + 7 * T / 2, y + 6 * T), HALLE_PEINTE[1])
+				_poser_image(image, _peinture(HALLE_PEINTE[0], 7 * T + 12, false, false, 0.95), Vector2i(x + 7 * T / 2, y + 6 * T), HALLE_PEINTE[1], false)
 				return
 			"tonneau":
-				_poser_image(image, _peinture("tonneau_1", 24, false, (b[1] + b[2]) % 2 == 1, 0.9), Vector2i(x + T / 2, y + T - 2), 0.5)
+				_poser_image(image, _peinture("tonneau_1", 24, false, (b[1] + b[2]) % 2 == 1, 0.9), Vector2i(x + T / 2, y + T - 2), 0.5, false)
 				return
 	match b[0]:
 		"maison":

@@ -21,6 +21,26 @@ const CONCLAVE := Vector2(372, 150)
 const OUVERTS := ["hurlante", "sablerive", "nefra", "orvent", "elenwe", "khazdur", "azurea", "nordhal", "septmers", "marches"]
 const ECHELLE := 1.25
 
+signal voyager_vers(region: String)   # testeur : un clic sur une région y emmène
+var testeur := false
+
+
+func _gui_input(e: InputEvent) -> void:
+	if not testeur or not (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT):
+		return
+	var proche := ""
+	var d := 60.0
+	for b in BLOCS:
+		var ecart: float = (b[3] * ECHELLE).distance_to(e.position)
+		if ecart < d:
+			d = ecart
+			proche = b[0]
+	if CONCLAVE.distance_to(e.position / ECHELLE) * ECHELLE < d:
+		proche = "conclave"
+	if proche != "":
+		voyager_vers.emit(proche)
+		accept_event()
+
 
 func preparer(region: String) -> void:
 	custom_minimum_size = Vector2(640, 400) * ECHELLE

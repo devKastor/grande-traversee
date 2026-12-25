@@ -665,6 +665,17 @@ func _ready() -> void:
 				await get_tree().create_timer(0.5).timeout
 				print("CONTE=", m.quetes.get("lu_conte_fadil"), " FC=", m.quetes.get("fadil_conte"))
 			print("HALTE=", m._halte > 0.0, " Q=", m.quetes.get("fadil_halte"))
+		if "--plan" in args:     # le plan de la région ouvert (M) ; avec --zoom N, N crans de molette au centre
+			for i in 10:
+				await get_tree().process_frame
+			m.hud.basculer_plan()
+			m.hud.mettre_testeur(true)
+			for k in int(args[args.find("--zoom") + 1]) if "--zoom" in args else 0:
+				var e := InputEventMouseButton.new()
+				e.button_index = MOUSE_BUTTON_WHEEL_UP
+				e.pressed = true
+				e.position = m.hud.plan_vue.size / 2.0
+				m.hud.plan_vue._gui_input(e)
 		if "--etabli" in args:     # l'établi portatif déplié depuis le menu (avec --avant forge_rang=2,…)
 			for i in 10:
 				await get_tree().process_frame
