@@ -4,11 +4,13 @@ extends Node2D
 ## recoloré ; une lueur qui pulse doucement.
 
 const Pixel = preload("res://scripts/pixel.gd")
+const Rarete = preload("res://scripts/rarete.gd")
 const VITESSE := 34.0
 const LISIERE := preload("res://scripts/teinte.gdshader")
 
 var fiche: Dictionary
 var niveau := 1
+var rarete := 0                # 1 normale, 2 rare, 3 épique : un halo de sa couleur, le nom aussi
 var ile
 var gite := Vector2.ZERO
 var compagne := false
@@ -88,7 +90,7 @@ func _ready() -> void:
 		m.set_shader_parameter("sat", t[1])
 		m.set_shader_parameter("val", t[2])
 		_sprite.material = m
-	if fiche["lueur"] != "":
+	if fiche["lueur"] != "" or rarete > 0:
 		# Lueur : la même silhouette, floue de couleur, en mode additif derrière la créature.
 		_lueur = Sprite2D.new()
 		_lueur.texture = tex
@@ -99,14 +101,16 @@ func _ready() -> void:
 		_lueur.scale = _sprite.scale * 1.18
 		var lm := ShaderMaterial.new()
 		lm.shader = preload("res://scripts/lueur.gdshader")
-		lm.set_shader_parameter("couleur", Color(fiche["lueur"]))
-		if _peint:
+		lm.set_shader_parameter("couleur", Rarete.DEGRES[rarete][2] if rarete > 0 else Color(fiche["lueur"]))
+		if _peint and rarete == 0:
 			_lueur.self_modulate.a = 0.5    # la peinture porte déjà sa lumière : un halo plus discret
 		_lueur.material = lm
 		add_child(_lueur)
 	add_child(_sprite)
 	_etiquette = Label.new()
-	_etiquette.text = "%s  niv. %d" % [fiche["nom"], niveau]
+	_etiquette.text = _nom()
+	if rarete > 0:
+		_etiquette.add_theme_color_override("font_color", Rarete.DEGRES[rarete][2])
 	_etiquette.add_theme_font_size_override("font_size", 9)
 	_etiquette.add_theme_color_override("font_outline_color", Color("1a120b"))
 	_etiquette.add_theme_constant_override("outline_size", 3)
@@ -120,6 +124,10 @@ func _ready() -> void:
 	_but = position
 
 
+func _nom() -> String:
+	return "%s%s  niv. %d" % [fiche["nom"], " (%s)" % Rarete.DEGRES[rarete][1].to_lower() if rarete > 0 else "", niveau]
+
+
 func montrer_nom(oui: bool) -> void:
 	_etiquette.visible = oui
 
@@ -127,7 +135,7 @@ func montrer_nom(oui: bool) -> void:
 ## Au ranch : ses PV sous son nom, et le repos tant qu'elle est blessée.
 func maj_repos(pv: int, pv_max: int) -> void:
 	repos = pv < pv_max
-	_etiquette.text = "%s  niv. %d" % [fiche["nom"], niveau]
+	_etiquette.text = _nom()
 	if repos:
 		_etiquette.text += "\nse repose — %d / %d PV" % [pv, pv_max]
 	_etiquette.size = Vector2(160 if repos else 100, 24 if repos else 12)
@@ -258,6 +266,8 @@ func _draw() -> void:
 	var r: float = 9.0 * float(fiche["echelle"]) * (fiche["cadre"][0] / 32.0)
 	draw_set_transform(Vector2(0, 1), 0, Vector2(1, 0.4))
 	draw_circle(Vector2.ZERO, clampf(r, 7, 16), Color(0, 0, 0, 0.25))
+	if rarete > 0:    # l'anneau de sa rareté, au sol, qui bat doucement
+		draw_arc(Vector2.ZERO, clampf(r, 7, 16) + 3.0, 0.0, TAU, 28, Color(Rarete.DEGRES[rarete][2], 0.6 + 0.3 * sin(_t * 2.4)), 2.0)
 	if fiche["lueur"] != "":
 		# Halo de bioluminescence : des disques très pâles, qui respirent avec la créature.
 		draw_set_transform(Vector2.ZERO)

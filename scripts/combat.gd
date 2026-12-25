@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Rarete = preload("res://scripts/rarete.gd")
 ## Le combat au tour par tour, 1 contre 1, sur une scène isolée qui reprend le décor de la carte.
 ## Les créatures de l'équipe se battent d'abord ; quand toutes sont tombées, l'aventurier entre
 ## en duel (le barbare entre en furie). Actions : deux attaques, changer de créature (coûte le tour),
@@ -49,13 +50,13 @@ func commencer(p_monde, sauvage) -> void:
 	R.eveil_dragons = int(monde.quetes.get("sceaux", 0))
 	layer = 5
 	for e in monde.equipe:
-		var c := R.creature(monde.fiches_creatures[e["id"]], int(e["niveau"]), int(e.get("pv", -1)))
+		var c := R.creature(monde.fiches_creatures[e["id"]], int(e["niveau"]), int(e.get("pv", -1)), int(e.get("rarete", 0)))
 		c["entree"] = e
 		equipe.append(c)
 	var a: Dictionary = monde.aventurier_etat
 	heros = R.aventurier(monde.donnees["nom"], monde.donnees["classe"], int(a["niveau"]), int(a.get("pv", -1)), a.get("attributs", {}),
 		preload("res://scripts/equipement.gd").bonus(a))
-	ennemi = R.creature(sauvage.fiche, sauvage.niveau)
+	ennemi = R.creature(sauvage.fiche, sauvage.niveau, -1, int(sauvage.rarete))
 	if epreuve.get("regles", {}).get("trois", false) and equipe.size() > 3:
 		equipe.resize(3)    # l'épreuve du nombre : les trois premières de l'équipe
 	# Lien fort : avantages de combat de l'équipe.
@@ -70,6 +71,9 @@ func commencer(p_monde, sauvage) -> void:
 	_montrer_ennemi()
 	_montrer_actif()
 	var arrivee := "Un %s sauvage surgit !" % ennemi["nom"] if not _feminin(ennemi) else "Une %s sauvage surgit !" % ennemi["nom"]
+	if int(ennemi.get("rarete", 0)) > 0:    # une bête d'exception : son degré dit dans sa couleur
+		var d: Array = Rarete.DEGRES[int(ennemi["rarete"])]
+		arrivee = "%s [color=#%s](%s)[/color] te barre la route !" % [ennemi["nom"], d[2].to_html(false), d[1].to_lower()]
 	if not epreuve.is_empty():
 		await _dire("[b]%s[/b] : « %s »" % [epreuve["dresseur"], epreuve["regles"]["texte"]])
 		arrivee = "%s envoie %s !" % [epreuve["dresseur"], ennemi["nom"]]
@@ -262,7 +266,13 @@ func _maj_vie(info: Dictionary, c: Dictionary, anime := true) -> void:
 			["brulure", "brûlé"], ["poison", "empoisonné"], ["affaibli", "affaibli"], ["ralenti", "ralenti"], ["etourdi", "étourdi"]]:
 		if int(c.get(e[0], 0)) > 0:
 			etats.append(e[1])
-	info["nom"].text = "%s   niv. %d" % [c["nom"], c["niveau"]] + ("   (%s)" % ", ".join(etats) if etats else "")
+	var deg := int(c.get("rarete", 0))
+	info["nom"].text = "%s%s   niv. %d" % [c["nom"], "  · %s" % Rarete.DEGRES[deg][1].to_lower() if deg > 0 else "", c["niveau"]] \
+		+ ("   (%s)" % ", ".join(etats) if etats else "")
+	if deg > 0:
+		info["nom"].add_theme_color_override("font_color", Rarete.DEGRES[deg][2])
+	else:
+		info["nom"].remove_theme_color_override("font_color")
 	info["barre"].max_value = c["pv_max"]
 	var ratio := float(c["pv"]) / float(c["pv_max"])
 	info["plein"].bg_color = Color("5cc456") if ratio > 0.5 else (Color("e8b947") if ratio > 0.2 else Color("d9473a"))
@@ -289,6 +299,7 @@ func _montrer_ennemi() -> void:
 	vue_ennemi = BeteHD.new() if hd else Creature.new()
 	vue_ennemi.fiche = ennemi["fiche"]
 	vue_ennemi.niveau = ennemi["niveau"]
+	vue_ennemi.rarete = int(ennemi.get("rarete", 0))
 	vue_ennemi.en_combat = true
 	vue_ennemi.direction = 2
 	vue_ennemi.position = Vector2(taille.x * 0.72, taille.y * (0.47 if hd else 0.42))

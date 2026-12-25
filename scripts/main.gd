@@ -861,6 +861,8 @@ func _ready() -> void:
 			m.equipe.assign([{"id": "braisille", "niveau": 8}])
 			m._former_equipe()
 			cible.niveau = 9
+		if "--rare" in args:    # une bête d'exception : 1 normale, 2 rare, 3 épique
+			cible.rarete = int(args[args.find("--rare") + 1])
 		if "--gardien" in args:
 			cible.fiche = m.fiches_creatures["gardien_ensable"]
 			cible.niveau = 11

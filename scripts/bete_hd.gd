@@ -9,6 +9,7 @@ const VOLANTES := ["Ailés", "Esprits"]
 
 var fiche: Dictionary
 var niveau := 1
+var rarete := 0                 # 1 normale, 2 rare, 3 épique : une aura et des étincelles de sa couleur
 var en_combat := true
 var direction := 2              # 2 : face au héros (regarde à gauche) ; 0 : de dos, côté héros (regarde à droite)
 var hauteur := 220.0            # taille à l'écran, en pixels
@@ -68,6 +69,9 @@ func _ready() -> void:
 	_poussiere.scale_amount_min = 1.5
 	_poussiere.scale_amount_max = 3.5
 	var c := Color(str(fiche.get("lueur", "ffffff")) if str(fiche.get("lueur", "")) != "" else "ffffff")
+	if rarete > 0:
+		c = preload("res://scripts/rarete.gd").DEGRES[rarete][2]
+		_poussiere.amount = 30 + rarete * 12
 	var g := Gradient.new()
 	g.set_color(0, Color(c, 0.0))
 	g.add_point(0.25, Color(c.lightened(0.3), 0.85))
@@ -105,6 +109,13 @@ func _draw() -> void:
 		var a := TAU * k / 32.0
 		pts.append(Vector2(cos(a) * r.x, sin(a) * r.y + 4))
 	draw_colored_polygon(pts, Color(0, 0, 0, 0.38 - lev * 0.12))
+	if rarete > 0:    # l'anneau de sa rareté, qui bat doucement au sol
+		var c: Color = preload("res://scripts/rarete.gd").DEGRES[rarete][2]
+		var anneau := PackedVector2Array()
+		for k in 33:
+			var a := TAU * k / 32.0
+			anneau.append(Vector2(cos(a) * r.x * 1.12, sin(a) * r.y * 1.12 + 4))
+		draw_polyline(anneau, Color(c, 0.55 + 0.25 * sin(_t * 2.4)), 3.0, true)
 
 
 ## L'attaque : se ramasser, puis bondir étirée vers la cible, puis revenir. Rend le tween à attendre.

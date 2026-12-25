@@ -78,7 +78,7 @@ func _maj(focus := true) -> void:
 ## Une rangée : visage, nom, niveau et barre de vie. Un clic la choisit.
 func _carte(e: Dictionary) -> Button:
 	var f: Dictionary = fiches.get(e["id"], {})
-	var c := R.creature(f, int(e["niveau"]), int(e.get("pv", -1)))
+	var c := R.creature(f, int(e["niveau"]), int(e.get("pv", -1)), int(e.get("rarete", 0)))
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(318, 52)
 	b.toggle_mode = true
@@ -138,7 +138,7 @@ func _montrer() -> void:
 	var f: Dictionary = fiches.get(e["id"], {})
 	if f.is_empty():
 		return
-	var c := R.creature(f, int(e["niveau"]), int(e.get("pv", -1)))
+	var c := R.creature(f, int(e["niveau"]), int(e.get("pv", -1)), int(e.get("rarete", 0)))
 	var tete := HBoxContainer.new()
 	tete.add_theme_constant_override("separation", 12)
 	_detail.add_child(tete)
@@ -229,7 +229,7 @@ func _montrer() -> void:
 func _soigner() -> void:
 	var e: Dictionary = _choix
 	var f: Dictionary = fiches.get(e["id"], {})
-	var c := R.creature(f, int(e["niveau"]), int(e.get("pv", -1)))
+	var c := R.creature(f, int(e["niveau"]), int(e.get("pv", -1)), int(e.get("rarete", 0)))
 	if int(quetes.get("potions", 0)) <= 0 or c["pv"] >= c["pv_max"]:
 		return
 	quetes["potions"] = int(quetes["potions"]) - 1

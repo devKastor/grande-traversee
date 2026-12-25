@@ -353,6 +353,8 @@ func _poser_creatures() -> void:
 			c.fiche = f
 			c.ile = ile
 			c.niveau = rng.randi_range(f["niveaux"][0], f["niveaux"][1])
+			if f.get("capturable", true) and not f.get("defaite", false):
+				c.rarete = Regles.tirer_rarete(randf())    # une sur 12 normale, sur 40 rare, sur 150 épique
 			c.position = Vector2(i % ile.W, i / ile.W) * ile.T + Vector2(16, 24)
 			c.gite = c.position
 			entites.add_child(c)
@@ -776,6 +778,7 @@ func _installer_ranch() -> void:
 		c.fiche = fiches_creatures[e["id"]]
 		c.ile = ile
 		c.niveau = int(e["niveau"])
+		c.rarete = int(e.get("rarete", 0))
 		c.position = ranch_lieu.centre_px() + Vector2(rng.randf_range(-60, 60), rng.randf_range(-30, 30))
 		if not ile.marchable_px(c.position):
 			c.position = ranch_lieu.centre_px()
@@ -788,7 +791,7 @@ func _installer_ranch() -> void:
 
 func _maj_repos(b) -> void:
 	var e: Dictionary = b.get_meta("entree")
-	var c := Regles.creature(b.fiche, int(e["niveau"]), int(e.get("pv", -1)))
+	var c := Regles.creature(b.fiche, int(e["niveau"]), int(e.get("pv", -1)), int(e.get("rarete", 0)))
 	b.maj_repos(int(c["pv"]), int(c["pv_max"]))
 
 
@@ -817,6 +820,7 @@ func _former_equipe() -> void:
 		c.fiche = fiches_creatures[e["id"]]
 		c.ile = ile
 		c.niveau = int(e["niveau"])
+		c.rarete = int(e.get("rarete", 0))
 		c.compagne = true
 		c.position = joueur.position
 		c.cible = joueur.position
@@ -1068,7 +1072,7 @@ func _fin_combat(resultat: String, c) -> void:
 					quetes["defaites_vaincues"] = int(quetes.get("defaites_vaincues", 0)) + 1
 					if int(quetes.get("repentir", 0)) == 1:
 						quetes["repentir_vaincues"] = int(quetes.get("repentir_vaincues", 0)) + 1
-				var gain: int = 2 + int(c.niveau) * 3
+				var gain: int = (2 + int(c.niveau) * 3) * (1 + int(c.rarete))    # une bête rare paie mieux
 				quetes["pieces"] = int(quetes.get("pieces", 0)) + gain
 				hud.dire("+%d pièces" % gain, "piece")
 				_butin_nature()
@@ -1088,11 +1092,11 @@ func _fin_combat(resultat: String, c) -> void:
 					carnet("%s me suit désormais. La première de son espèce." % fiche["nom"])
 				quetes["pris_creature_" + fiche["id"]] = 1
 				if equipe.size() < EQUIPE_MAX:
-					equipe.append({"id": fiche["id"], "niveau": c.niveau, "xp": 0})
+					equipe.append(_entree_capture(c))
 					_former_equipe()
 					hud.dire("%s rejoint ton équipe." % fiche["nom"], "quete")
 				elif int(quetes.get("ranch", 0)) >= 1:    # le ranch est à Ambiosse, mais les bêtes savent y aller de partout
-					_place_capture({"id": fiche["id"], "niveau": c.niveau, "xp": 0}, fiche)
+					_place_capture(_entree_capture(c), fiche)
 				else:
 					# Ne devrait pas arriver : sans ranch, le combat refuse d'apprivoiser quand l'équipe est pleine.
 					hud.dire("Ton équipe est complète : %s retourne à la nature." % fiche["nom"], "quete")
@@ -2396,7 +2400,7 @@ func _process(_delta: float) -> void:
 			_seve = 0.0
 			for e in equipe:
 				if e.has("pv"):
-					var max_pv: int = Regles.creature(fiches_creatures[e["id"]], int(e["niveau"]))["pv_max"]
+					var max_pv: int = Regles.creature(fiches_creatures[e["id"]], int(e["niveau"]), -1, int(e.get("rarete", 0)))["pv_max"]
 					e["pv"] = int(e["pv"]) + 1
 					if int(e["pv"]) >= max_pv:
 						e.erase("pv")
@@ -2765,7 +2769,7 @@ func _boire(cle: String) -> void:
 		return
 	for e in equipe:
 		if e.has("pv") and fiches_creatures.has(e["id"]):
-			var c := Regles.creature(fiches_creatures[e["id"]], int(e["niveau"]), int(e["pv"]))
+			var c := Regles.creature(fiches_creatures[e["id"]], int(e["niveau"]), int(e["pv"]), int(e.get("rarete", 0)))
 			e["pv"] = int(e["pv"]) + int(c["pv_max"] * 0.25)
 			if int(e["pv"]) >= int(c["pv_max"]):
 				e.erase("pv")
@@ -3425,7 +3429,7 @@ func _recolter(r) -> void:
 ## Le danger de l'éclat de l'Envers : il brûle qui le touche, et l'équipe le sent (−15 % de vie).
 func _brulure_envers() -> void:
 	for e in equipe:
-		var c := Regles.creature(fiches_creatures[e["id"]], int(e["niveau"]), int(e.get("pv", -1)))
+		var c := Regles.creature(fiches_creatures[e["id"]], int(e["niveau"]), int(e.get("pv", -1)), int(e.get("rarete", 0)))
 		e["pv"] = maxi(1, int(c["pv"]) - int(c["pv_max"] * 0.15))
 	hud.dire("L'éclat te brûle les doigts. Tes créatures frissonnent : chacune perd un peu de sa vie.", "quete")
 	Style.jouer("rate", -6.0)
@@ -5520,13 +5524,22 @@ func _etabli_portatif() -> void:
 		dialogue.ouvrir({"id": "etabli_portatif", "nom": donnees["nom"], "role": "établi portatif", "apparence": donnees, "salut": ""}, donnees, quetes)
 
 
+## L'entrée d'équipe d'une bête apprivoisée : elle garde sa rareté (et ses statistiques plus fortes).
+func _entree_capture(c) -> Dictionary:
+	var e := {"id": c.fiche["id"], "niveau": c.niveau, "xp": 0}
+	if int(c.rarete) > 0:
+		e["rarete"] = int(c.rarete)
+	return e
+
+
 ## Le butin d'une créature vaincue : une fois sur quatre, un objet tiré selon la rareté (rarete.gd) ;
 ## un gardien défait par la Brèche tire bien mieux.
 func _butin_creature(c) -> void:
 	var gardien: bool = c.fiche.get("defaite", false) or not c.fiche.get("capturable", true)
-	if not gardien and randf() > Rarete.CHANCE_BUTIN:
+	var rare := int(c.rarete)    # une bête rare laisse toujours quelque chose, et de meilleur degré
+	if not gardien and rare == 0 and randf() > Rarete.CHANCE_BUTIN:
 		return
-	var t := _tirer_butin(Rarete.BONUS_GARDIEN if gardien else 1.0, gardien)
+	var t := _tirer_butin(Rarete.BONUS_GARDIEN if gardien else 1.0 + rare * 1.5, gardien or rare >= 2)
 	if t != "":
 		hud.dire("%s laisse derrière elle : %s" % [c.fiche["nom"], t], "sac")
 

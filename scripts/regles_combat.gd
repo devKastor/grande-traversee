@@ -173,7 +173,23 @@ static func reposer(entree: Dictionary, fiche: Dictionary, secondes: float) -> v
 		entree["pv"] = pv
 
 
-static func creature(fiche: Dictionary, niveau: int, pv := -1) -> Dictionary:
+## La rareté d'une créature (même échelle que les objets) : ses statistiques montent d'autant.
+const FACTEURS_RARETE := [1.0, 1.10, 1.20, 1.35, 1.55]
+## Chances qu'une créature sauvage naisse normale, rare ou épique (le reste : commune ; la légendaire n'est jamais tirée au hasard).
+const CHANCES_RARETE := [0.0, 1.0 / 12.0, 1.0 / 40.0, 1.0 / 150.0]
+
+
+static func tirer_rarete(x: float) -> int:
+	if x < CHANCES_RARETE[3]:
+		return 3
+	if x < CHANCES_RARETE[3] + CHANCES_RARETE[2]:
+		return 2
+	if x < CHANCES_RARETE[3] + CHANCES_RARETE[2] + CHANCES_RARETE[1]:
+		return 1
+	return 0
+
+
+static func creature(fiche: Dictionary, niveau: int, pv := -1, rarete := 0) -> Dictionary:
 	var s: Dictionary = fiche["stats"]
 	var c := {
 		"nom": fiche["nom"], "id": fiche["id"], "fiche": fiche, "niveau": niveau, "element": fiche["element"],
@@ -185,6 +201,10 @@ static func creature(fiche: Dictionary, niveau: int, pv := -1) -> Dictionary:
 		var f := force_dragon(eveil_dragons)
 		for k in ["pv_max", "attaque", "defense", "vitesse"]:
 			c[k] = maxi(1, roundi(c[k] * f))
+	if rarete > 0:
+		for k in ["pv_max", "attaque", "defense", "vitesse"]:
+			c[k] = maxi(1, roundi(c[k] * FACTEURS_RARETE[rarete]))
+		c["rarete"] = rarete
 	c["pv"] = c["pv_max"] if pv < 0 else mini(pv, c["pv_max"])
 	return c
 
@@ -250,7 +270,8 @@ static func degats(att: Dictionary, def: Dictionary, attaque: Array, alea := 1.0
 ## Chance d'apprivoiser une créature sauvage : plus elle est blessée, plus c'est facile.
 static func chance_capture(cible: Dictionary, niveau_aventurier: int) -> float:
 	var blessure := 1.0 - float(cible["pv"]) / float(cible["pv_max"])
-	return clampf(0.15 + blessure * 0.65 + (niveau_aventurier - int(cible["niveau"])) * 0.04, 0.05, 0.95)
+	var p := 0.15 + blessure * 0.65 + (niveau_aventurier - int(cible["niveau"])) * 0.04
+	return clampf(p * (1.0 - 0.15 * int(cible.get("rarete", 0))), 0.05, 0.95)    # une bête rare se donne moins vite
 
 
 ## La vitesse au combat : ralentie (×0,75) par Étreinte ou Pollen collant.

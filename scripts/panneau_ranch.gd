@@ -201,7 +201,7 @@ func _reprendre(cle: String) -> void:
 
 func _carte(liste: VBoxContainer, e: Dictionary, _info: String) -> Button:
 	var f: Dictionary = fiches.get(e["id"], {})
-	var c := R.creature(f, int(e["niveau"]), int(e.get("pv", -1)))
+	var c := R.creature(f, int(e["niveau"]), int(e.get("pv", -1)), int(e.get("rarete", 0)))
 	var b := Button.new()
 	b.text = "%s   niv. %d   %d/%d PV" % [f.get("nom", e["id"]), int(e["niveau"]), c["pv"], c["pv_max"]]
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT

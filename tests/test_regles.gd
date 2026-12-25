@@ -165,6 +165,12 @@ func _rarete_equipement() -> void:
 	verifier(int(E.bonus(av).get("attaque", 0)) == int(E.stats(av["porte"]["arme"])["attaque"]), "le bonus porté suit l'instance")
 	verifier(E.valeur(E.creer("epee_fer", 20, 3)) > E.valeur(E.creer("epee_fer", 20, 0)), "une pièce épique vaut plus")
 	verifier(not E.fiche(av, av["porte"]["arme"]).is_empty(), "la fiche d'une pièce s'écrit")
+	var f: Dictionary = {"id": "x", "nom": "X", "element": "feu", "famille": "Reptiles", "stats": {"pv": 20, "attaque": 8, "defense": 6, "vitesse": 7}}
+	var c0 := R.creature(f, 10)
+	var c2 := R.creature(f, 10, -1, 2)
+	verifier(c2["attaque"] > c0["attaque"] and c2["pv"] == c2["pv_max"] and int(c2["rarete"]) == 2, "une créature rare est plus forte")
+	verifier(R.chance_capture(c2, 10) < R.chance_capture(c0, 10), "une créature rare s'apprivoise moins vite")
+	verifier(R.tirer_rarete(0.0) == 3 and R.tirer_rarete(0.02) == 2 and R.tirer_rarete(0.05) == 1 and R.tirer_rarete(0.5) == 0, "tirage de rareté des créatures")
 
 
 func _potions() -> void:
