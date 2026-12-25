@@ -618,9 +618,11 @@ func _competence() -> void:
 
 func _apprivoiser() -> void:
 	await _dire("Tu tends la main vers %s, doucement…" % ennemi["nom"])
+	# La bête hésite : elle tremble autour de sa propre échelle (×3 pour le dessin LPC, ×1 pour la peinture).
+	var base: Vector2 = vue_ennemi.scale
 	var tw := create_tween().set_loops(3)
-	tw.tween_property(vue_ennemi, "scale", Vector2(2.7, 3.3), 0.18)
-	tw.tween_property(vue_ennemi, "scale", Vector2(3, 3), 0.18)
+	tw.tween_property(vue_ennemi, "scale", base * Vector2(0.9, 1.1), 0.18)
+	tw.tween_property(vue_ennemi, "scale", base, 0.18)
 	await tw.finished
 	var bonus := 0.15 if ennemi["fiche"]["famille"] == monde.lien() else 0.0
 	if monde.marque():
