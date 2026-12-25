@@ -124,6 +124,27 @@ func _ready() -> void:
 	_but = position
 
 
+## Une rareté décidée après l'arrivée (la chasse du jour) : le nom et le halo suivent.
+func fixer_rarete(r: int) -> void:
+	rarete = r
+	_etiquette.text = _nom()
+	_etiquette.add_theme_color_override("font_color", Rarete.DEGRES[rarete][2])
+	if _lueur == null:
+		_lueur = Sprite2D.new()
+		_lueur.texture = _sprite.texture
+		_lueur.hframes = _sprite.hframes
+		_lueur.vframes = _sprite.vframes
+		_lueur.texture_filter = _sprite.texture_filter
+		_lueur.offset = _sprite.offset
+		_lueur.scale = _sprite.scale * 1.18
+		_lueur.material = ShaderMaterial.new()
+		add_child(_lueur)
+		move_child(_lueur, _sprite.get_index())
+	(_lueur.material as ShaderMaterial).shader = preload("res://scripts/lueur.gdshader")
+	(_lueur.material as ShaderMaterial).set_shader_parameter("couleur", Rarete.DEGRES[rarete][2])
+	_lueur.self_modulate.a = 1.0
+
+
 func _nom() -> String:
 	return "%s%s  niv. %d" % [fiche["nom"], " (%s)" % Rarete.DEGRES[rarete][1].to_lower() if rarete > 0 else "", niveau]
 

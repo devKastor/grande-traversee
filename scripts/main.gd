@@ -722,6 +722,14 @@ func _ready() -> void:
 					m._camera(true)
 					m.parler(h)
 			await get_tree().create_timer(1.5).timeout
+		if "--chasse" in args:    # la chasse du jour annoncée, l'aventurier près de la bête traquée
+			await get_tree().create_timer(3.0).timeout
+			for c in m.sauvages:
+				if c.has_meta("traquee"):
+					m.joueur.position = c.position + Vector2(-60, 10)
+					c.montrer_nom(true)
+					print("TRAQUEE=", c.fiche["nom"], " RARETE=", c.rarete)
+			await get_tree().create_timer(0.5).timeout
 		await _capturer(args[args.find("--capture-monde") + 1])
 		return
 	if "--capture-dialogue" in args:

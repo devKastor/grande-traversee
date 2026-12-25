@@ -364,6 +364,32 @@ func _poser_creatures() -> void:
 	_installer_ranch()
 	if region == "marches":
 		_terres_grises()
+	_chasse.call_deferred()
+
+
+func _prime(c) -> void:
+	quetes["chasse_%s_%d" % [region, int(c.get_meta("traquee"))]] = 1
+	var prime: int = 20 + int(c.niveau) * 4
+	quetes["pieces"] = int(quetes.get("pieces", 0)) + prime
+	var d := Peuples.gagner(quetes, Peuples.de_region(region), 8)
+	hud.dire("Chasse réussie : %d pièces de prime.%s" % [prime, " %s : te voilà %s." % [Peuples.PEUPLES[Peuples.de_region(region)][0], d] if d != "" else ""], "piece")
+
+
+## La chasse du jour : dans chaque région, une bête rare que les gens du coin ont vue rôder.
+## Une par région et par jour de jeu ; la vaincre ou l'apprivoiser rapporte pièces et réputation.
+func _chasse() -> void:
+	var jour := int(float(quetes.get("temps_jeu", 0.0)) / (JOUR_SECONDES + NUIT_SECONDES))
+	if quetes.has("chasse_%s_%d" % [region, jour]) or Peuples.de_region(region) == "":
+		return
+	var l: Array = sauvages.filter(func(c): return c.fiche.get("capturable", true) and not c.fiche.get("defaite", false) and not gardiens.has(c))
+	if l.is_empty():
+		return
+	var c = l[absi(hash("%s%d" % [region, jour])) % l.size()]
+	c.fixer_rarete(maxi(2, int(c.rarete)))
+	c.set_meta("traquee", jour)
+	await get_tree().create_timer(2.5).timeout
+	if is_instance_valid(c) and hud != null:
+		hud.dire("On parle d'un %s rare qui rôde %s. Une prime pour qui le traque." % [c.fiche["nom"], _cote(c.position - joueur.position)], "quete")
 
 
 ## Les Terres grises (acte II, provisoire) : au nord-est des marches, le monde déteint à mesure qu'on
@@ -1066,6 +1092,8 @@ func _fin_combat(resultat: String, c) -> void:
 	match resultat:
 		"victoire", "capture":
 			quetes["victoires_lien"] = int(quetes.get("victoires_lien", 0)) + 1
+			if c.has_meta("traquee"):    # la chasse du jour : la prime, vaincue ou apprivoisée
+				_prime(c)
 			if resultat == "victoire":
 				var tues := "vaincu_" + str(c.fiche["id"])
 				quetes[tues] = int(quetes.get(tues, 0)) + 1
