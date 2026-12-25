@@ -17,6 +17,9 @@ var etiquette: Label
 var signe: Label            # « ! » jaune (une quête à prendre), « ? » jaune (une quête à rendre)
 var bulle: Label            # « … » : il a quelque chose à dire
 var _t := 0.0
+var monture: Sprite2D = null    # Ewen en selle quand l'aventurier l'est : un chameau du ranch, comme Dune
+var _selle: Sprite2D = null
+var _pas := 0.0
 var suit := false           # Ewen, le commis : le monde le mène derrière l'aventurier, il ne flâne pas
 
 
@@ -92,6 +95,13 @@ func _process(delta: float) -> void:
 		perso.marche = false
 		return
 	if suit:
+		if monture:
+			# Son chameau marche au pas du cavalier : quatre temps par foulée, la tête vers où il regarde.
+			if perso.marche:
+				_pas += delta * 7.0
+			var f: int = int(perso.direction) * 4 + (int(_pas) % 4 if perso.marche else 0)
+			monture.frame = f
+			_selle.frame = f
 		return
 	if pause > 0.0:
 		pause -= delta
@@ -136,3 +146,34 @@ func regarder(p: Vector2) -> void:
 		perso.direction = 3 if v.x > 0.0 else 1
 	else:
 		perso.direction = 2 if v.y > 0.0 else 0
+
+
+## En selle ou à pied (Ewen suit l'aventurier : quand celui-ci monte Dune, il monte un chameau du ranch).
+func monter(oui: bool) -> void:
+	if oui and monture == null:
+		monture = _feuille("chameau_marche")
+		add_child(monture)
+		move_child(monture, 0)
+		_selle = _feuille("chameau_selle")
+		add_child(_selle)
+		move_child(_selle, 1)
+		perso.position.y = -26
+	elif not oui and monture != null:
+		monture.queue_free()
+		_selle.queue_free()
+		monture = null
+		_selle = null
+		perso.position.y = 0
+
+
+func _feuille(nom: String) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path("res://assets/decor/%s.png" % nom)))
+	s.hframes = 4
+	s.vframes = 4
+	s.position = Vector2(0, -30)
+	s.scale = Vector2(1.5, 1.5)
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	s.modulate = Color(1.08, 1.0, 0.9)     # une robe un peu plus claire que Dune : on les distingue
+	return s
+

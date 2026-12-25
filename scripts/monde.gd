@@ -953,7 +953,10 @@ func _suivre_commis() -> void:
 	if _ewen == null:
 		return
 	_ewen.visible = dedans == null and not Commis.en_route(quetes)
-	var j := mini((compagnes.size() + 1) * 9 + 4, _trace.size() - 1)
+	# En selle, Ewen suit son chameau au pas de Dune ; il monte et descend avec l'aventurier.
+	if (_ewen.monture != null) != (joueur.monture != null):
+		_ewen.monter(joueur.monture != null)
+	var j := mini((compagnes.size() + 1) * 9 + 4 + (10 if _ewen.monture else 0), _trace.size() - 1)
 	if j < 0:
 		return
 	var v: Vector2 = _trace[j] - _ewen.position
