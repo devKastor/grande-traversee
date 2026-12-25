@@ -5,6 +5,7 @@ const Ile = preload("res://scripts/ile.gd")
 const Joueur = preload("res://scripts/joueur.gd")
 const Pnj = preload("res://scripts/pnj.gd")
 const Artisans = preload("res://scripts/artisans.gd")
+const Portrait = preload("res://scripts/portrait.gd")
 const Dialogue = preload("res://scripts/dialogue.gd")
 const Apparence = preload("res://scripts/apparence.gd")
 const Hud = preload("res://scripts/hud.gd")
@@ -266,6 +267,7 @@ func _hud() -> void:
 	hud.meta_journal.connect(_meta_journal)
 	hud.sac_demande.connect(func(): if combat == null and not dialogue.visible: _ouvrir_sac(false))
 	hud.etabli_demande.connect(_etabli_portatif)
+	hud.apparence_demande.connect(_ajuster_apparence)
 	hud.sauvegarder.connect(func():
 		hud.dire("Partie sauvegardée." if sauver() else "La sauvegarde a échoué.", "sauver")
 		hud.basculer_menu())
@@ -5568,4 +5570,35 @@ func _retour_accueil() -> void:
 	queue_free()
 	if p.has_method("_accueil"):
 		p.call_deferred("_accueil")
+
+
+## L'écran d'apparence en cours de partie (menu Échap) : le créateur, sans la classe ni le sexe. Le portrait des combats
+## suit ; s'il n'est pas encore peint à cette image, il l'est en arrière-plan (depuis les sources seulement).
+func _ajuster_apparence() -> void:
+	if combat != null or dialogue.visible:
+		return
+	if hud.menu.visible:
+		hud.basculer_menu()
+	var couche := CanvasLayer.new()
+	couche.layer = 60
+	add_child(couche)
+	var c = preload("res://scripts/creation.gd").new()
+	c.ajustement = true
+	c.retour_possible = true
+	c.d = donnees.duplicate()
+	c.d.merge(Apparence.defaut())     # les champs nés après la partie (la carrure) prennent leur valeur par défaut
+	joueur.process_mode = Node.PROCESS_MODE_DISABLED
+	var fermer := func():
+		joueur.process_mode = Node.PROCESS_MODE_INHERIT
+		couche.queue_free()
+	c.termine.connect(func(nd: Dictionary):
+		for k in nd:
+			if k not in ["sexe", "classe"]:
+				donnees[k] = nd[k]
+		joueur.perso.appliquer(donnees)
+		Portrait.peindre(donnees)
+		sauver()
+		fermer.call())
+	c.retour.connect(fermer)
+	couche.add_child(c)
 

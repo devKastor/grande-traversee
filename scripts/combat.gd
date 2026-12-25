@@ -10,6 +10,7 @@ const R = preload("res://scripts/regles_combat.gd")
 const EQUIPE_MAX := 6
 const Creature = preload("res://scripts/creature.gd")
 const BeteHD = preload("res://scripts/bete_hd.gd")
+const HerosCombat = preload("res://scripts/heros_combat.gd")
 const Ile = preload("res://scripts/ile.gd")
 const Personnage = preload("res://scripts/personnage.gd")
 const Bestiaire = preload("res://scripts/panneau_bestiaire.gd")
@@ -301,7 +302,13 @@ func _montrer_actif() -> void:
 	if vue_actif:
 		vue_actif.queue_free()
 	var taille := get_viewport().get_visible_rect().size
-	if actif.get("aventurier", false):
+	if actif.get("aventurier", false) and HerosCombat.existe(monde.donnees):
+		# En combat, l'aventurier est peint (son portrait sur mesure, sinon celui de sa classe) ; en pixel art sur la carte.
+		vue_actif = HerosCombat.new()
+		vue_actif.hauteur = taille.y * 0.42
+		scene.add_child(vue_actif)
+		vue_actif.appliquer(monde.donnees)
+	elif actif.get("aventurier", false):
 		vue_actif = Personnage.new()
 		scene.add_child(vue_actif)
 		vue_actif.appliquer(monde.donnees)

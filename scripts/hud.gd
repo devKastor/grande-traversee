@@ -5,6 +5,7 @@ extends CanvasLayer
 signal sauvegarder
 signal quitter
 signal accueil          # retour au feu de camp (changer de partie sans quitter le jeu)
+signal apparence_demande  # changer d'allure (et de portrait de combat) en cours de partie
 signal etabli_demande    # l'établi portatif, depuis le menu
 signal testeur_demande   # le mode testeur (jeu lancé en DEBUG seulement)
 signal teleporter(pos_px: Vector2)          # testeur : clic droit sur le plan
@@ -183,7 +184,7 @@ func preparer(p_ile, titre: String) -> void:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(t)
 	for e in [["Reprendre", basculer_menu, "menu"], ["Sauvegarder", func(): sauvegarder.emit(), "sauver"],
-			["Établi portatif", func(): etabli_demande.emit(), "lingot_fer"],
+			["Établi portatif", func(): etabli_demande.emit(), "lingot_fer"], ["Apparence", func(): apparence_demande.emit(), "equipement"],
 			["Commandes", _ouvrir_commandes, "clavier"], ["Retour à l'accueil", func(): accueil.emit(), "veilleuse"], ["Quitter le jeu", func(): quitter.emit(), "quitter"]]:
 		var b := Button.new()
 		b.text = e[0]

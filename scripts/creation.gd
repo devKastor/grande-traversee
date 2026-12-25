@@ -6,6 +6,7 @@ signal retour    # « Retour au feu » : on s'est trompé de souche, on revient 
 
 const Apparence = preload("res://scripts/apparence.gd")
 const Apercu = preload("res://scripts/apercu.gd")
+const Portrait = preload("res://scripts/portrait.gd")
 const PARCHEMIN := Color("f3e6c4")
 const ROLES := {
 	"mage": "Maîtrise les éléments. Fragile, mais frappe de loin.",
@@ -24,6 +25,11 @@ var champ_nom: LineEdit
 var apercu
 var role: Label
 ## Les classes qui ont déjà leur partie : une seule partie par classe, pour ne jamais en écraser une.
+var portrait: TextureRect
+var etat_portrait: Label
+var bouton_peindre: Button
+var _veille := 0.0
+var ajustement := false        # depuis le menu Échap : même classe, même sexe, l'apparence seule change
 var retour_possible := false    # ouverte depuis le feu de camp : le bouton Retour s'affiche
 
 
@@ -61,12 +67,13 @@ func _ready() -> void:
 	col.add_theme_constant_override("separation", 3)
 	cadre.add_child(col)
 
-	var titre := _texte("Ajuste ton aventurier", 32)
+	var titre := _texte("Ton apparence" if ajustement else "Ajuste ton aventurier", 32)
 	titre.add_theme_color_override("font_color", Color("f0cf7f"))
 	titre.add_theme_color_override("font_outline_color", Color("1a120b"))
 	titre.add_theme_constant_override("outline_size", 6)
 	col.add_child(titre)
-	var sous := _texte("Les Exilés de l'Illgarde t'attendent à Ambiosse, sur La Hurlante.", 16)
+	var sous := _texte("Ta classe ne change pas : seule ton allure change, sur la carte et en combat." if ajustement
+		else "Les Exilés de l'Illgarde t'attendent à Ambiosse, sur La Hurlante.", 16)
 	sous.add_theme_color_override("font_color", Color("c9b48a"))
 	col.add_child(sous)
 
@@ -82,8 +89,9 @@ func _ready() -> void:
 	ligne_nom.add_child(champ_nom)
 	col.add_child(ligne_nom)
 
-	col.add_child(_choix("Sexe", "sexe", Apparence.SEXES))
-	col.add_child(_choix("Classe", "classe", Apparence.CLASSES))
+	if not ajustement:
+		col.add_child(_choix("Sexe", "sexe", Apparence.SEXES))
+		col.add_child(_choix("Classe", "classe", Apparence.CLASSES))
 	col.add_child(_choix("Peau", "peau", Apparence.PEAUX))
 	col.add_child(_choix("Yeux", "yeux", Apparence.YEUX))
 	col.add_child(_choix("Coiffure", "coiffure", Apparence.COIFFURES))
@@ -92,9 +100,10 @@ func _ready() -> void:
 	col.add_child(_choix("Tenue", "style", Apparence.STYLES))
 	col.add_child(_choix("Couleur", "tenue", Apparence.TENUES))
 	col.add_child(_choix("Fantaisie", "fantaisie", Apparence.FANTAISIES))
+	col.add_child(_choix("Carrure", "carrure", Apparence.CARRURES))
 
 	var partir := Button.new()
-	partir.text = "Partir pour La Hurlante"
+	partir.text = "Garder cette apparence" if ajustement else "Partir pour La Hurlante"
 	partir.add_theme_font_size_override("font_size", 21)
 	partir.custom_minimum_size = Vector2(420, 48)
 	partir.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -103,7 +112,7 @@ func _ready() -> void:
 		var bas := HBoxContainer.new()
 		bas.add_theme_constant_override("separation", 12)
 		var arriere := Button.new()
-		arriere.text = "Retour au feu"
+		arriere.text = "Annuler" if ajustement else "Retour au feu"
 		arriere.add_theme_font_size_override("font_size", 18)
 		arriere.custom_minimum_size = Vector2(180, 48)
 		arriere.pressed.connect(func(): retour.emit())
@@ -118,13 +127,38 @@ func _ready() -> void:
 	var dcol := VBoxContainer.new()
 	dcol.add_theme_constant_override("separation", 8)
 	droite.add_child(dcol)
+	# Côte à côte : l'aventurier de la carte (pixel art) et celui des combats (peint, à son image).
+	var duo := HBoxContainer.new()
+	duo.add_theme_constant_override("separation", 6)
+	dcol.add_child(duo)
 	apercu = Apercu.new()
-	apercu.custom_minimum_size = Vector2(420, 520)
-	dcol.add_child(apercu)
+	apercu.custom_minimum_size = Vector2(230, 460)
+	duo.add_child(apercu)
 	apercu.montrer(d)
+	portrait = TextureRect.new()
+	portrait.custom_minimum_size = Vector2(270, 460)
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	duo.add_child(portrait)
+	var legendes := HBoxContainer.new()
+	var l1 := _texte("Sur la carte", 15)
+	l1.custom_minimum_size.x = 236
+	l1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	legendes.add_child(l1)
+	etat_portrait = _texte("", 15)
+	etat_portrait.custom_minimum_size.x = 270
+	etat_portrait.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	legendes.add_child(etat_portrait)
+	dcol.add_child(legendes)
+	bouton_peindre = Button.new()
+	bouton_peindre.add_theme_font_size_override("font_size", 16)
+	bouton_peindre.pressed.connect(_peindre)
+	bouton_peindre.visible = Portrait.possible()
+	dcol.add_child(bouton_peindre)
+	_maj_portrait()
 	role = _texte("", 16)
 	role.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	role.custom_minimum_size = Vector2(420, 48)
+	role.custom_minimum_size = Vector2(500, 48)
 	role.add_theme_color_override("font_color", Color("c9b48a"))
 	dcol.add_child(role)
 	_role()
@@ -201,6 +235,7 @@ func _changer(cle: String, pas: int) -> void:
 	_afficher(cle)
 	apercu.montrer(d)
 	_role()
+	_maj_portrait()
 
 
 func _role() -> void:
@@ -218,4 +253,34 @@ func _afficher(cle: String) -> void:
 func _partir() -> void:
 	if d["nom"].strip_edges() == "":
 		d["nom"] = "Voyageuse" if d["sexe"] == "femme" else "Voyageur"
+	Portrait.peindre(d)     # s'il n'existe pas encore : peint pendant le voyage, prêt pour le premier combat
 	termine.emit(d)
+
+
+## Le portrait des combats suit l'apparence : sur mesure s'il est peint, sinon celui de la classe.
+func _maj_portrait() -> void:
+	portrait.texture = Portrait.texture(d)
+	if Portrait.en_cours(d):
+		etat_portrait.text = "En combat — peinture en cours…"
+	elif Portrait.sur_mesure(d):
+		etat_portrait.text = "En combat — ton portrait"
+	else:
+		etat_portrait.text = "En combat — portrait de la classe"
+	bouton_peindre.disabled = Portrait.en_cours(d)
+	bouton_peindre.text = "Repeindre le portrait (0,01 $)" if Portrait.sur_mesure(d) else "Peindre à son image (0,01 $)"
+
+
+## Peindre, ou repeindre : une nouvelle clé (repeint + 1) donne un nouveau dessin, l'ancien reste gardé.
+func _peindre() -> void:
+	if Portrait.sur_mesure(d):
+		d["repeint"] = int(d.get("repeint", 0)) + 1
+	Portrait.peindre(d)
+	_maj_portrait()
+
+
+func _process(delta: float) -> void:
+	_veille += delta
+	if _veille > 0.5 and portrait:
+		_veille = 0.0
+		if etat_portrait.text.ends_with("…"):
+			_maj_portrait()

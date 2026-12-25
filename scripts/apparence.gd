@@ -26,6 +26,9 @@ const STYLES := [["normale", "Normale"], ["legere", "Légère"]]
 const FANTAISIES := [["", "Aucune"], ["oreilles_elfiques", "Oreilles elfiques"], ["cornes", "Cornes"],
 	["ailes_plumes", "Ailes à plumes"], ["ailes_chauve_souris", "Ailes de chauve-souris"],
 	["elfe_ailee", "Oreilles elfiques et ailes"]]
+## La carrure : seulement pour le portrait peint des combats (les corps LPC de la carte ne changent pas).
+const CARRURES := [["", "Selon la classe"], ["mince", "Mince"], ["athletique", "Athlétique"],
+	["genereuse", "Généreuse"], ["musclee", "Musclée"]]
 
 ## Couleur de tenue -> variante la plus proche pour les pièces qui n'existent qu'en variantes.
 const PROCHES := {
@@ -42,7 +45,7 @@ const BOUCLIERS := {"blue": "kite_blue_blue", "navy": "kite_blue_gray", "red": "
 static func defaut() -> Dictionary:
 	return {"nom": "Voyageuse", "sexe": "femme", "classe": "mage", "peau": "light",
 		"coiffure": "ch_longue", "cheveux": "chestnut", "yeux": "green", "barbe": "",
-		"tenue": "blue", "style": "normale", "fantaisie": ""}
+		"tenue": "blue", "style": "normale", "fantaisie": "", "carrure": ""}
 
 
 static func variante(variantes: Array, couleur: String, repli: String) -> String:
