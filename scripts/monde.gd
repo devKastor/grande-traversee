@@ -4,6 +4,7 @@ extends Node2D
 const Ile = preload("res://scripts/ile.gd")
 const Joueur = preload("res://scripts/joueur.gd")
 const Pnj = preload("res://scripts/pnj.gd")
+const Artisans = preload("res://scripts/artisans.gd")
 const Dialogue = preload("res://scripts/dialogue.gd")
 const Apparence = preload("res://scripts/apparence.gd")
 const Hud = preload("res://scripts/hud.gd")
@@ -185,6 +186,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	entites.add_child(joueur)
 
 	var fiches = JSON.parse_string(FileAccess.get_file_as_string(REGIONS[region][1]))
+	fiches.append_array(Artisans.pour(region, quetes))    # un métier d'atelier appris : son artisan dans chaque village
 	for f in fiches:
 		if f.has("si") and int(quetes.get(f["si"][0], 0)) < int(f["si"][1]):
 			continue    # pas encore là : il arrive avec l'histoire (ex. Aubert, une fois ramené du Seuil)
@@ -247,6 +249,7 @@ func _hud() -> void:
 	hud.journal_demande.connect(func(): hud.basculer_journal(Quetes.journal(quetes, _quete_suivie().get("id", "")), _pages_journal()))
 	hud.meta_journal.connect(_meta_journal)
 	hud.sac_demande.connect(func(): if combat == null and not dialogue.visible: _ouvrir_sac(false))
+	hud.etabli_demande.connect(_etabli_portatif)
 	hud.sauvegarder.connect(func():
 		hud.dire("Partie sauvegardée." if sauver() else "La sauvegarde a échoué.", "sauver")
 		hud.basculer_menu())
@@ -1848,6 +1851,14 @@ func parler(h) -> void:
 	h.occupe = true
 	h.regarder(joueur.position)
 	hud.indice.text = ""
+	if h.donnees.has("artisan"):
+		# L'artisan du village : un mot, et son atelier s'ouvre.
+		var m: String = h.donnees["artisan"]
+		hud.dire("%s : « %s »" % [h.donnees["nom"], h.donnees["salut"]], "quete")
+		await _ouvrir_atelier(m, Artisans.ATELIERS[m] % h.donnees["nom"])
+		joueur.bloque = false
+		h.occupe = false
+		return
 	_marquer_tete(true)
 	_avant_dialogue = quetes.duplicate()
 	dialogue.ouvrir(h.donnees, donnees, quetes)
@@ -1923,6 +1934,9 @@ func _fin_dialogue() -> void:
 		_ouvrir_atelier(quel)
 	if int(quetes.get("forge", 0)) == 2 and int(_avant_dialogue.get("forge", 0)) == 1:
 		_batir_forge()
+	for m in Artisans.METIERS:
+		if Artisans.appris(quetes, m) and not Artisans.appris(_avant_dialogue, m):
+			hud.dire("%s apprise : dans chaque village d'Héréga, un artisan t'ouvre désormais son atelier." % Metiers.METIERS[m], "quete")
 	if int(quetes.get("message_yselle", 0)) == 2 and int(_avant_dialogue.get("message_yselle", 0)) == 1:
 		Equipement.ajouter(aventurier_etat, "plume_relayeuse")
 		hud.dire("Pour Yselle, Rahim te remet une Plume de relayeuse (I : équipement).", "quete")
@@ -5409,17 +5423,35 @@ func _batir_forge() -> void:
 	sauver()
 
 
-func _ouvrir_atelier(quel: String) -> void:
+func _ouvrir_atelier(quel: String, titre := "") -> void:
 	var p = PanneauAtelier.new()
 	combat = p
 	add_child(p)
 	p.aventurier = aventurier_etat
-	p.titre = {"khazdur": {"forge": "La forge de Hilde"}, "azurea": {"alchimie": "L'alambic de Mirelle"}}.get(region, {}).get(quel, "")
+	p.titre = titre if titre != "" else {"khazdur": {"forge": "La forge de Hilde"}, "azurea": {"alchimie": "L'alambic de Mirelle"}}.get(region, {}).get(quel, "")
 	p.ouvrir(quetes, quel)
 	await p.ferme
 	combat = null
 	_repit = 0.5
 	sauver()
+
+
+## L'établi portatif (menu Échap) : au rang compagnon d'un métier d'atelier, on fabrique où l'on veut,
+## hors combat. Plusieurs métiers : on choisit lequel déplier.
+func _etabli_portatif() -> void:
+	if hud.menu.visible:
+		hud.basculer_menu()
+	if combat != null or dialogue.visible:
+		return
+	var m := Artisans.portatifs(quetes)
+	if m.is_empty():
+		hud.dire("Pas encore d'établi portatif : il vient au rang compagnon de la forge, de l'alchimie ou de l'enchantement. En attendant, l'artisan du village t'ouvre son atelier.", "quete")
+	elif m.size() == 1:
+		_ouvrir_atelier(m[0], "Ton établi portatif — %s" % Metiers.METIERS[m[0]].to_lower())
+	else:
+		joueur.bloque = true
+		_avant_dialogue = quetes.duplicate()
+		dialogue.ouvrir({"id": "etabli_portatif", "nom": donnees["nom"], "role": "établi portatif", "apparence": donnees, "salut": ""}, donnees, quetes)
 
 
 ## Le butin d'une créature vaincue : une fois sur quatre, un objet tiré selon la rareté (rarete.gd) ;

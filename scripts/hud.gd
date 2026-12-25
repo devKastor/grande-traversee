@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal sauvegarder
 signal quitter
+signal etabli_demande    # l'établi portatif, depuis le menu
 
 const DIAMETRE := 196.0
 const TUILES_VUES := 56.0
@@ -185,6 +186,7 @@ func preparer(p_ile, titre: String) -> void:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(t)
 	for e in [["Reprendre", basculer_menu, "menu"], ["Sauvegarder", func(): sauvegarder.emit(), "sauver"],
+			["Établi portatif", func(): etabli_demande.emit(), "lingot_fer"],
 			["Commandes", _ouvrir_commandes, "clavier"], ["Quitter le jeu", func(): quitter.emit(), "quitter"]]:
 		var b := Button.new()
 		b.text = e[0]

@@ -665,6 +665,10 @@ func _ready() -> void:
 				await get_tree().create_timer(0.5).timeout
 				print("CONTE=", m.quetes.get("lu_conte_fadil"), " FC=", m.quetes.get("fadil_conte"))
 			print("HALTE=", m._halte > 0.0, " Q=", m.quetes.get("fadil_halte"))
+		if "--etabli" in args:     # l'établi portatif déplié depuis le menu (avec --avant forge_rang=2,…)
+			for i in 10:
+				await get_tree().process_frame
+			m._etabli_portatif()
 		if "--parler" in args:     # parler à un habitant, avec --tete <créature> en tête de l'équipe
 			for i in 10:
 				await get_tree().process_frame

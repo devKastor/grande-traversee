@@ -1,0 +1,19 @@
+# L'établi portatif : au rang compagnon, l'aventurier déplie l'atelier de son choix où qu'il soit.
+~ debut
+{nom}: Je déplie mon établi. Quel ouvrage ?
+[si forge_rang >= 2] - La forge. => forge
+[si alchimie_rang >= 2] - L'alchimie. => alchimie
+[si enchant_rang >= 2] - L'enchantement. => enchant
+- Rien, je replie tout. => FIN
+
+~ forge
+set atelier = 1
+=> FIN
+
+~ alchimie
+set atelier = 2
+=> FIN
+
+~ enchant
+set atelier = 3
+=> FIN

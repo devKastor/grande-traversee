@@ -205,6 +205,8 @@ func _fabriquer(r: Array) -> void:
 	var nouveau := Metiers.pratiquer(etat, metier)
 	if nouveau > 0:
 		_message.text += "  Te voilà %s en %s !" % [Metiers.RANGS[nouveau], Metiers.METIERS[metier].to_lower()]
+		if nouveau == 2:
+			_message.text += " Ton établi portatif te suit désormais (Échap : Établi portatif)."
 		Style.jouer("quete", -4.0)
 	_maj()
 
