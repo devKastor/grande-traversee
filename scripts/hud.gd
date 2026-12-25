@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal sauvegarder
 signal quitter
+signal accueil          # retour au feu de camp (changer de partie sans quitter le jeu)
 signal etabli_demande    # l'établi portatif, depuis le menu
 signal testeur_demande   # le mode testeur (jeu lancé en DEBUG seulement)
 signal teleporter(pos_px: Vector2)          # testeur : clic droit sur le plan
@@ -183,7 +184,7 @@ func preparer(p_ile, titre: String) -> void:
 	col.add_child(t)
 	for e in [["Reprendre", basculer_menu, "menu"], ["Sauvegarder", func(): sauvegarder.emit(), "sauver"],
 			["Établi portatif", func(): etabli_demande.emit(), "lingot_fer"],
-			["Commandes", _ouvrir_commandes, "clavier"], ["Quitter le jeu", func(): quitter.emit(), "quitter"]]:
+			["Commandes", _ouvrir_commandes, "clavier"], ["Retour à l'accueil", func(): accueil.emit(), "veilleuse"], ["Quitter le jeu", func(): quitter.emit(), "quitter"]]:
 		var b := Button.new()
 		b.text = e[0]
 		b.icon = Style.icone(e[2])

@@ -3,6 +3,7 @@ extends Node2D
 
 const Personnage = preload("res://scripts/personnage.gd")
 const HerosPeint = preload("res://scripts/heros_peint.gd")
+const Pixel = preload("res://scripts/pixel.gd")
 const VITESSE := 110.0
 var bonus_vitesse := 1.0   # lien fort des Ailés : +20 %
 
@@ -26,7 +27,7 @@ var _bouge := false
 
 ## En selle : le chameau sous l'aventurier, qui monte d'un cran ; à pied : on le range.
 func monter(oui: bool) -> void:
-	if oui and monture == null and FileAccess.file_exists("res://assets/heros_hd/dune_profil.webp"):
+	if oui and monture == null and not Pixel.ACTIF and FileAccess.file_exists("res://assets/heros_hd/dune_profil.webp"):
 		# Dune peint : une vue par direction, le cavalier assis dessus (devant le chameau, sauf de face).
 		monture = Sprite2D.new()
 		monture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -124,7 +125,8 @@ func _draw() -> void:
 
 func _ready() -> void:
 	# Le héros peint quand sa classe et son sexe le sont ; sinon l'aventurier LPC.
-	perso = HerosPeint.new() if HerosPeint.existe(donnees) else Personnage.new()
+	# Pixel art (Pixel.ACTIF) : l'aventurier LPC, avec sa vraie marche et l'apparence choisie.
+	perso = HerosPeint.new() if HerosPeint.existe(donnees) and not Pixel.ACTIF else Personnage.new()
 	add_child(perso)
 	perso.appliquer(donnees)
 

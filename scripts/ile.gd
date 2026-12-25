@@ -5,6 +5,7 @@ extends RefCounted
 ## Rendu avec les tuiles LPC (assets/tuiles) : transitions calculées par coins (grille duale).
 
 const T := 32
+const Pixel = preload("res://scripts/pixel.gd")
 const W := 180
 const H := 130
 const MORCEAU := 1024  # taille des textures de la carte, en pixels
@@ -735,8 +736,12 @@ func noeud_sols() -> Node2D:
 		if not FileAccess.file_exists(chemin) and not FileAccess.file_exists(chemin + ".import"):
 			return null
 		var img := Image.load_from_file(ProjectSettings.globalize_path(chemin))
-		img.convert(Image.FORMAT_RGB8)
-		img.generate_mipmaps()
+		if Pixel.ACTIF:
+			# Pixel art : 256 pixels de texture pour 256 pixels du monde, pavés et basalte resserrés de moitié.
+			img = Pixel.sol(img, 256, {"pave": 0.5, "roche_volc": 0.5}.get(n, 1.0))
+		else:
+			img.convert(Image.FORMAT_RGB8)
+			img.generate_mipmaps()
 		images.append(img)
 	var tableau := Texture2DArray.new()
 	tableau.create_from_images(images)
@@ -754,7 +759,7 @@ func noeud_sols() -> Node2D:
 	n.scale = Vector2(T, T)
 	n.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var m := ShaderMaterial.new()
-	m.shader = preload("res://scripts/sols.gdshader")
+	m.shader = preload("res://scripts/sols_pixel.gdshader") if Pixel.ACTIF else preload("res://scripts/sols.gdshader")
 	m.set_shader_parameter("sols", tableau)
 	m.set_shader_parameter("couches", COUCHES.size())
 	m.set_shader_parameter("cases", Vector2(W, H))
@@ -763,7 +768,7 @@ func noeud_sols() -> Node2D:
 	var echelles := PackedFloat32Array()
 	echelles.resize(14)
 	for k in noms.size():
-		echelles[k] = {"pave": 0.55, "roche_volc": 0.7, "lave": 0.8}.get(noms[k], 1.0)
+		echelles[k] = 1.0 if Pixel.ACTIF else {"pave": 0.55, "roche_volc": 0.7, "lave": 0.8}.get(noms[k], 1.0)
 	m.set_shader_parameter("echelles", echelles)
 	n.material = m
 	return n
@@ -999,6 +1004,8 @@ func _peinture(nom: String, but: float, sur_hauteur: bool, miroir: bool, large_o
 		img.convert(Image.FORMAT_RGBA8)
 		var e := but / float(img.get_height() if sur_hauteur else img.get_width())
 		img.resize(maxi(1, roundi(img.get_width() * e)), maxi(1, roundi(img.get_height() * e)), Image.INTERPOLATE_LANCZOS)
+		if Pixel.ACTIF:
+			img = Pixel.pixeliser(img)
 		if miroir:
 			img.flip_x()
 		# L'ombre : une ellipse douce, plus large que le pied, sous la ramure, la pierre ou le mur.

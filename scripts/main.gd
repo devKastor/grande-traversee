@@ -58,6 +58,10 @@ func _ready() -> void:
 		d["classe"] = "archer"
 		d["fantaisie"] = "oreilles_elfiques"
 		var m = _lancer_monde(d)
+		if "--retour" in args:     # le bouton « Retour à l'accueil » du menu : le feu de camp revient
+			for i in 20:
+				await get_tree().process_frame
+			m._retour_accueil()
 		if "--creatures" in args:
 			# Trois compagnes de test, et l'aventurier au milieu des Lucibées (sans rencontre).
 			for i in 10:

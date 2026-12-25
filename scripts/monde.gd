@@ -261,6 +261,7 @@ func _hud() -> void:
 	hud.quitter.connect(func():
 		sauver()
 		get_tree().quit())
+	hud.accueil.connect(_retour_accueil)
 	hud.journal_demande.connect(func(): hud.basculer_journal(Quetes.journal(quetes, _quete_suivie().get("id", "")), _pages_journal()))
 	hud.meta_journal.connect(_meta_journal)
 	hud.sac_demande.connect(func(): if combat == null and not dialogue.visible: _ouvrir_sac(false))
@@ -5555,3 +5556,16 @@ func _butin_nature() -> void:
 	E.ajouter(aventurier_etat, id)
 	hud.dire("Près du gîte, à demi enfoui : %s ! (C : Équipement)" % E.PIECES[id][0], E.icone(id))
 	Style.jouer("quete", -6.0)
+
+
+## Retour au feu de camp : la partie est sauvée, le monde fermé, puis l'accueil choisit une autre partie (ou en crée une).
+func _retour_accueil() -> void:
+	if combat != null:
+		hud.dire("Pas en plein combat.", "menu")
+		return
+	sauver()
+	var p := get_parent()
+	queue_free()
+	if p.has_method("_accueil"):
+		p.call_deferred("_accueil")
+

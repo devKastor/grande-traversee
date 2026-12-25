@@ -3,6 +3,7 @@ extends Node2D
 ## (elle suit l'aventurier). Peinte quand son image existe (assets/creatures_hd), sinon dessin LPC
 ## recoloré ; une lueur qui pulse doucement.
 
+const Pixel = preload("res://scripts/pixel.gd")
 const VITESSE := 34.0
 const LISIERE := preload("res://scripts/teinte.gdshader")
 
@@ -35,27 +36,32 @@ static var _cartes: Dictionary = {}
 
 
 ## La peinture réduite pour la carte (128 px au plus, marge transparente pour la lueur, mipmaps), mise en cache.
-static func peinture(id: String) -> Texture2D:
-	if not _cartes.has(id):
+static func peinture(id: String, cote := 120.0) -> Texture2D:
+	# Pixel art (Pixel.ACTIF) : la peinture est réduite à sa taille à l'écran du monde, 1 pixel pour 1 pixel.
+	var cle := "%s@%d" % [id, roundi(cote)] if Pixel.ACTIF else id
+	if not _cartes.has(cle):
 		var t: Texture2D = null
 		var chemin := "res://assets/creatures_hd/%s.webp" % id
 		if FileAccess.file_exists(chemin):
 			var img := Image.load_from_file(ProjectSettings.globalize_path(chemin))
-			var e := 120.0 / maxf(img.get_width(), img.get_height())
+			var e := (cote if Pixel.ACTIF else 120.0) / maxf(img.get_width(), img.get_height())
 			img.resize(maxi(1, roundi(img.get_width() * e)), maxi(1, roundi(img.get_height() * e)), Image.INTERPOLATE_LANCZOS)
 			var cadre := Image.create(img.get_width() + 8, img.get_height() + 8, false, Image.FORMAT_RGBA8)
 			cadre.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i(4, 4))
-			cadre.generate_mipmaps()
+			if Pixel.ACTIF:
+				cadre = Pixel.pixeliser(cadre)
+			else:
+				cadre.generate_mipmaps()
 			t = ImageTexture.create_from_image(cadre)
-		_cartes[id] = t
-	return _cartes[id]
+		_cartes[cle] = t
+	return _cartes[cle]
 
 
 func _ready() -> void:
 	_rng.randomize()
 	_t = _rng.randf() * TAU
 	var cadre: Array = fiche["cadre"]
-	var tex: Texture2D = peinture(str(fiche["id"]))
+	var tex: Texture2D = peinture(str(fiche["id"]), maxf(cadre[0], cadre[1]) * float(fiche["echelle"]) * 0.9)
 	_peint = tex != null
 	_vole = fiche["famille"] in ["Ailés", "Insectes", "Esprits"]
 	_sprite = Sprite2D.new()
@@ -64,7 +70,7 @@ func _ready() -> void:
 		var cote := maxf(cadre[0], cadre[1]) * float(fiche["echelle"]) * 0.9
 		_base = Vector2.ONE * cote / maxf(tex.get_width() - 8, tex.get_height() - 8)
 		_sprite.texture = tex
-		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if Pixel.ACTIF else CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		_sprite.offset = Vector2(0, -tex.get_height() / 2.0 + 4)
 		_sprite.scale = _base
 	else:
