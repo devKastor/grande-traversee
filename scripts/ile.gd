@@ -733,12 +733,14 @@ func noeud_sols() -> Node2D:
 	var images: Array[Image] = []
 	for n in noms:
 		var chemin := "res://assets/sols/%s.webp" % n
+		if Pixel.ACTIF and FileAccess.file_exists("res://assets/pixel/%s.webp" % n):
+			chemin = "res://assets/pixel/%s.webp" % n    # le pixel art LPC enrichi (outils/higgsfield/pixel_hd.py)
 		if not FileAccess.file_exists(chemin) and not FileAccess.file_exists(chemin + ".import"):
 			return null
 		var img := Image.load_from_file(ProjectSettings.globalize_path(chemin))
 		if Pixel.ACTIF:
-			# Pixel art : 256 pixels de texture pour 256 pixels du monde, pavés et basalte resserrés de moitié.
-			img = Pixel.sol(img, 256, {"pave": 0.5, "roche_volc": 0.5}.get(n, 1.0))
+			# Pixel art : 256 pixels de texture pour 256 pixels du monde.
+			img = Pixel.sol(img, 256)
 		else:
 			img.convert(Image.FORMAT_RGB8)
 			img.generate_mipmaps()
@@ -985,6 +987,9 @@ func _poser_peint(image: Image, sorte: int, x: int, y: int) -> void:
 ## La porte peinte est posée sur la case de la porte du jeu, pour qu'on entre là où on la voit.
 const MAISONS_PEINTES := [["maison_1", 0.41], ["maison_2", 0.42], ["maison_3", 0.41]]
 const HALLE_PEINTE := ["halle_1", 0.56]
+# Pixel art (Pixel.ACTIF) : chaque bâtiment porte sa cour de terre ; [nom, porte en x, part de l'image sous la porte, largeur].
+const MAISONS_PIXEL := [["maison_1", 0.49, 0.10, 6 * T + 16], ["maison_2", 0.53, 0.12, 6 * T + 16], ["maison_3", 0.51, 0.10, 6 * T + 16]]
+const HALLE_PIXEL := ["halle_1", 0.5, 0.13, 8 * T + 16]
 
 
 func _poser_image(image: Image, pi: Array, pied: Vector2i, porte: float, ombre := true) -> void:
@@ -1000,7 +1005,8 @@ func _poser_image(image: Image, pi: Array, pied: Vector2i, porte: float, ombre :
 func _peinture(nom: String, but: float, sur_hauteur: bool, miroir: bool, large_ombre: float) -> Array:
 	var cle := "%s|%d|%d" % [nom, roundi(but), int(miroir)]
 	if not _peints.has(cle):
-		var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/decor/%s.webp" % nom))
+		var dossier := "pixel" if Pixel.ACTIF and FileAccess.file_exists("res://assets/pixel/%s.webp" % nom) else "decor"
+		var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/%s/%s.webp" % [dossier, nom]))
 		img.convert(Image.FORMAT_RGBA8)
 		var e := but / float(img.get_height() if sur_hauteur else img.get_width())
 		img.resize(maxi(1, roundi(img.get_width() * e)), maxi(1, roundi(img.get_height() * e)), Image.INTERPOLATE_LANCZOS)
@@ -1026,6 +1032,15 @@ func _batiment(image: Image, b: Array) -> void:
 	var y: int = b[2] * T
 	if sols_peints() and FileAccess.file_exists("res://assets/decor/maison_1.webp"):
 		match b[0]:
+			"maison" when Pixel.ACTIF:
+				var mx: Array = MAISONS_PIXEL[int(b[3]) % MAISONS_PIXEL.size()]
+				var pm: Array = _peinture(mx[0], mx[3], false, false, 0.95)
+				_poser_image(image, pm, Vector2i(x + 5 * T / 2, y + 5 * T + roundi(pm[0].get_height() * mx[2])), mx[1], false)
+				return
+			"halle" when Pixel.ACTIF:
+				var ph: Array = _peinture(HALLE_PIXEL[0], HALLE_PIXEL[3], false, false, 0.95)
+				_poser_image(image, ph, Vector2i(x + 7 * T / 2, y + 6 * T + roundi(ph[0].get_height() * HALLE_PIXEL[2])), HALLE_PIXEL[1], false)
+				return
 			"maison":
 				var mp: Array = MAISONS_PEINTES[int(b[3]) % MAISONS_PEINTES.size()]
 				_poser_image(image, _peinture(mp[0], 5 * T + 8, false, false, 0.95), Vector2i(x + 5 * T / 2, y + 5 * T), mp[1], false)
