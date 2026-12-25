@@ -8,6 +8,7 @@ const Sac = preload("res://scripts/sac.gd")
 const Metiers = preload("res://scripts/metiers.gd")
 const Equipement = preload("res://scripts/equipement.gd")
 const Rarete = preload("res://scripts/rarete.gd")
+const Commandes = preload("res://scripts/commandes.gd")
 
 var etat: Dictionary
 var metier := "forge"
@@ -16,6 +17,9 @@ var titre := ""                   # le nom de l'atelier, s'il n'est pas celui de
 var _liste: VBoxContainer
 var _rang: Label
 var _message: Label
+var region := ""                 # pour la commande du jour
+var jour := 0
+var _demandes: VBoxContainer     # les quêtes de métier et la commande du jour, au-dessus des recettes
 var _forgee := ""                 # la dernière pièce sortie de la forge
 
 
@@ -45,9 +49,22 @@ func ouvrir(p_etat: Dictionary, p_metier: String) -> void:
 	_rang.add_theme_font_size_override("font_size", 14)
 	_rang.add_theme_color_override("font_color", Color("c8b48a"))
 	col.add_child(_rang)
+	_demandes = VBoxContainer.new()
+	_demandes.add_theme_constant_override("separation", 6)
+	col.add_child(_demandes)
+	var defile := ScrollContainer.new()    # la liste défile : la forge a plus de recettes que l'écran n'a de place
+	defile.custom_minimum_size = Vector2(0, 330)
+	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	defile.follow_focus = true
+	col.add_child(defile)
+	var marge := MarginContainer.new()    # de l'air entre les boutons et la barre de défilement
+	marge.add_theme_constant_override("margin_right", 16)
+	marge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	defile.add_child(marge)
 	_liste = VBoxContainer.new()
 	_liste.add_theme_constant_override("separation", 6)
-	col.add_child(_liste)
+	_liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	marge.add_child(_liste)
 	_message = Label.new()
 	_message.add_theme_font_size_override("font_size", 15)
 	_message.add_theme_color_override("font_color", Color("8dffb0"))
@@ -77,7 +94,20 @@ func _recettes() -> Array:
 	var l: Array = Metiers.RECETTES[metier].filter(func(r): return r.size() < 7 or int(etat.get(r[6], 0)) >= 1)
 	if metier == "forge":
 		for f in Equipement.FORGE:
+			if f.size() > 3 and int(etat.get(f[3], 0)) < 1:
+				continue    # une pièce de signature : apprise par une quête de métier
 			l.append(["eq_" + f[0], Equipement.PIECES[f[0]][0], 1, f[1], f[2], _fiche_forge(f[0])])
+		var vues: Array = []
+		for id in aventurier.get("equipements", []):    # démonter : rendre une part des matériaux
+			if vues.has(id) or not Equipement.existe(id):
+				continue
+			vues.append(id)
+			var rend := Commandes.demontage(id, Equipement.FORGE)
+			var t: Array = []
+			for cle in rend:
+				t.append("%s ×%d" % [_nom(cle), rend[cle]])
+			l.append(["de_" + id, "Démonter : " + Equipement.annonce(aventurier, id), 0, {}, 1,
+				"Défaire la pièce au marteau. Elle rend : %s." % ", ".join(t)])
 	elif metier == "enchant":
 		# Les pièces du paquetage, portées d'abord ; le rang requis suit le niveau visé (+1 apprenti…).
 		var vues: Array = []
@@ -117,7 +147,7 @@ func _fiche_forge(b: String) -> String:
 
 
 func _icone(cle: String) -> String:
-	if cle.begins_with("eq_") or cle.begins_with("en_"):
+	if cle.begins_with("eq_") or cle.begins_with("en_") or cle.begins_with("de_"):
 		return Equipement.icone(cle.substr(3))
 	for o in Sac.OBJETS:
 		if o[0] == cle:
@@ -127,6 +157,7 @@ func _icone(cle: String) -> String:
 
 func _maj() -> void:
 	_rang.text = Metiers.texte(etat, metier).replace("récoltes", "ouvrages")
+	_maj_demandes()
 	var focus := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
 	var rang_focus := -1
 	if focus != null and focus.has_meta("rang"):
@@ -191,7 +222,7 @@ func _maj() -> void:
 			b.text = "Sac plein"
 			b.disabled = true
 		else:
-			b.text = "Enchanter" if metier == "enchant" else "Fabriquer"
+			b.text = "Enchanter" if metier == "enchant" else ("Démonter" if str(r[0]).begins_with("de_") else "Fabriquer")
 		b.tooltip_text = r[5]
 		b.pressed.connect(_fabriquer.bind(r))
 		ligne.add_child(b)
@@ -201,10 +232,124 @@ func _maj() -> void:
 		k += 1
 
 
+## Les demandes de l'atelier : les quêtes de métier (une carte avec le récit du maître), puis la commande du jour.
+func _maj_demandes() -> void:
+	for c in _demandes.get_children():
+		c.queue_free()
+	for q in Commandes.quetes(etat, metier):
+		_carte("Quête de métier · %s — %s" % [q[2], q[3]], q[4], q[5], Color("f0cf7f"), func():
+			Commandes.retirer(etat, aventurier, q[5])
+			etat["qm_%s_%d" % [q[0], q[1]]] = 1
+			_message.add_theme_color_override("font_color", Color("f0cf7f"))
+			_message.text = "%s est content%s de toi : %s." % [q[2], "e" if q[2] in ["Dagna", "Nadia", "Hilde", "Mirelle", "Talwë"] else "", _recompenser(q[6])]
+			Style.jouer("quete", -2.0)
+			_maj())
+	var c := Commandes.commande(etat, metier, region, jour)
+	if not c.is_empty():
+		var gain := Commandes.gain_commande(c)
+		_carte("Commande du jour · %s" % c[3], "%s demande %d × %s, contre %d pièces." % [c[3], c[1], _nom_demande(str(c[0])), gain],
+			{c[0]: c[1]}, Color("9fd8ff"), func():
+				Commandes.retirer(etat, aventurier, {c[0]: c[1]})
+				etat[Commandes.cle_commande(metier, region, jour)] = 1
+				var objets := {}
+				if randf() < 0.25:    # un client généreux : un matériau rare en plus
+					objets = {["sac_ambre_dune", "sac_perle_cendre", "sac_eclat_fil"][randi() % 3]: 1}
+				_message.add_theme_color_override("font_color", Color("9fd8ff"))
+				_message.text = "Commande livrée : %s. Une autre demain." % _recompenser({"pieces": gain, "objets": objets})
+				Style.jouer("piece", -4.0)
+				_maj())
+
+
+func _nom_demande(cle: String) -> String:
+	return Equipement.PIECES[cle.substr(3)][0] if cle.begins_with("eq_") else _nom(cle)
+
+
+## Donne la récompense et la décrit : « 40 pièces, la recette de Lame de Kadir ».
+func _recompenser(r: Dictionary) -> String:
+	var l: Array = []
+	if int(r.get("pieces", 0)) > 0:
+		etat["pieces"] = int(etat.get("pieces", 0)) + int(r["pieces"])
+		l.append("%d pièces" % int(r["pieces"]))
+	for cle in r.get("objets", {}):
+		etat[cle] = int(etat.get(cle, 0)) + int(r["objets"][cle])    # une récompense passe même sac plein
+		l.append("%s ×%d" % [_nom(cle), int(r["objets"][cle])])
+	if r.has("recette"):
+		etat[r["recette"]] = 1
+		var nom := ""
+		for f in Equipement.FORGE:
+			if f.size() > 3 and f[3] == r["recette"]:
+				nom = Equipement.PIECES[f[0]][0]
+		for rc in Metiers.RECETTES["alchimie"]:
+			if rc.size() > 6 and rc[6] == r["recette"]:
+				nom = rc[1]
+		l.append("la recette : %s" % nom)
+	if r.has("piece"):
+		Equipement.ajouter(aventurier, r["piece"])
+		l.append(Equipement.PIECES[r["piece"]][0])
+	return ", ".join(l)
+
+
+func _carte(titre_c: String, texte_c: String, demande: Dictionary, couleur: Color, remettre: Callable) -> void:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", Style.boite(Color(0, 0, 0, 0.3), couleur.darkened(0.3), 1, 6))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	p.add_child(h)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 2)
+	h.add_child(v)
+	var t := Label.new()
+	t.text = titre_c
+	t.add_theme_font_size_override("font_size", 15)
+	t.add_theme_color_override("font_color", couleur)
+	v.add_child(t)
+	var r := Label.new()
+	r.text = texte_c
+	r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	r.custom_minimum_size = Vector2(520, 0)
+	r.add_theme_font_size_override("font_size", 13)
+	r.add_theme_color_override("font_color", Color("e8dcc0"))
+	v.add_child(r)
+	var ing := HBoxContainer.new()
+	ing.add_theme_constant_override("separation", 6)
+	v.add_child(ing)
+	for cle in demande:
+		var a := Commandes.possede(etat, aventurier, cle)
+		var i := TextureRect.new()
+		i.texture = Style.icone(_icone(cle))
+		i.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		i.custom_minimum_size = Vector2(28, 28)
+		i.tooltip_text = _nom_demande(cle)
+		ing.add_child(i)
+		var q := Label.new()
+		q.text = "%d/%d" % [a, int(demande[cle])]
+		q.add_theme_font_size_override("font_size", 13)
+		q.add_theme_color_override("font_color", Color("8dffb0") if a >= int(demande[cle]) else Color("ff8a7a"))
+		ing.add_child(q)
+	var b := Button.new()
+	b.text = "Remettre"
+	b.custom_minimum_size = Vector2(130, 36)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.disabled = not Commandes.peut_remettre(etat, aventurier, demande)
+	b.pressed.connect(remettre)
+	h.add_child(b)
+	_demandes.add_child(p)
+
+
 ## Vrai si tout le produit tient dans le sac (les ingrédients libèrent leur place d'abord).
 func _place(r: Array) -> bool:
 	if str(r[0]).begins_with("eq_") or str(r[0]).begins_with("en_"):
 		return true   # l'équipement va au paquetage, pas dans le sac
+	if str(r[0]).begins_with("de_"):
+		var essai := etat.duplicate()
+		var rend := Commandes.demontage(str(r[0]).substr(3), Equipement.FORGE)
+		for cle in rend:
+			for n in int(rend[cle]):
+				if not Sac.peut_ajouter(essai, cle):
+					return false
+				essai[cle] = int(essai.get(cle, 0)) + 1
+		return true
 	var essai := etat.duplicate()
 	for cle in r[3]:
 		essai[cle] = int(essai.get(cle, 0)) - int(r[3][cle])
@@ -224,6 +369,11 @@ func _fabriquer(r: Array) -> void:
 		_forgee = p
 	elif str(r[0]).begins_with("en_"):
 		Equipement.enchanter(aventurier, str(r[0]).substr(3))
+	elif str(r[0]).begins_with("de_"):
+		var id := str(r[0]).substr(3)
+		for cle in Commandes.demontage(id, Equipement.FORGE):
+			etat[cle] = int(etat.get(cle, 0)) + int(Commandes.demontage(id, Equipement.FORGE)[cle])
+		aventurier["equipements"].erase(id)
 	else:
 		etat[r[0]] = int(etat.get(r[0], 0)) + int(r[2])
 	Style.jouer("coup" if metier == "forge" else ("quete" if metier == "enchant" else "ramasser"), -4.0)
@@ -237,6 +387,8 @@ func _fabriquer(r: Array) -> void:
 			var tw := create_tween()
 			tw.tween_property(_message, "scale", Vector2(1.25, 1.25), 0.15)
 			tw.tween_property(_message, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_ELASTIC)
+	elif str(r[0]).begins_with("de_"):
+		_message.text = "Défaite au marteau : %s." % str(r[1]).trim_prefix("Démonter : ")
 	elif str(r[0]).begins_with("en_"):
 		_message.text = "Les runes s'allument : %s." % Equipement.nom(aventurier, str(r[0]).substr(3))
 	else:

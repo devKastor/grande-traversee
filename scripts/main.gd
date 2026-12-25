@@ -102,6 +102,12 @@ func _ready() -> void:
 				await get_tree().process_frame
 				if "--fabriquer" in args:
 					m.combat._fabriquer(m.combat._recettes()[0])
+				if "--remettre" in args:    # la première quête de métier remise
+					await get_tree().process_frame
+					for b in m.combat._demandes.get_child(0).find_children("*", "Button", true, false):
+						b.pressed.emit()
+					await get_tree().process_frame
+					print("REMIS=", m.combat._message.text, " SIG=", m.quetes.get("sig_lame_kadir"))
 				if "--fiche" in args:    # la fiche d'une pièce de forge, et cinq pièces sorties de la forge
 					var rs: Array = m.combat._recettes().filter(func(r): return str(r[0]).begins_with("eq_"))
 					print("FICHE=\n", rs[0][5])

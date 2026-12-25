@@ -25,6 +25,7 @@ const CATALOGUE := {
 	"sac_p_algue": {"nom": "Bouillon d'algue", "icone": "algue_greve", "cible": "equipe", "renfort": ["vitesse", 1.1, 3]},
 	"sac_p_veilleuse": {"nom": "Larme de veilleuse", "icone": "veilleuse", "cible": "une", "regen": [0.08, 4]},
 	"sac_p_lichen": {"nom": "Infusion de lichen", "icone": "lichen_givre", "cible": "equipe", "protege": 3},
+	"sac_p_ilyas": {"nom": "Élixir d'Ilyas", "icone": "potion", "cible": "equipe", "soin": 20},
 	"sac_p_azur": {"nom": "Élixir d'azur", "icone": "fleur_azur", "cible": "equipe", "soin_pct": 0.3},
 }
 

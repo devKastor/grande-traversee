@@ -93,6 +93,14 @@ const PIECES := {
 		"La broche d'un éclaireur revenu d'en bas. Aubert te l'a donnée sans un mot ; elle est froide, et elle te rassure."],
 	"lame_seuil": ["Lame du seuil", "arme", {"attaque": 15, "vitesse": 2}, "Faille aux Disparus",
 		"Un éclat de l'Envers serti sur une garde d'éclaireur. Il ne brûle plus la main qui le tient ; personne ne sait pourquoi."],
+	"lame_kadir": ["Lame de Kadir", "arme", {"attaque": 6, "vitesse": 2}, "forge",
+		"La lame que Kadir apprend à ses apprentis : fine, longue, trempée deux fois dans l'eau de l'oued."],
+	"heaume_caravane": ["Heaume de caravanier", "tete", {"defense": 3, "pv_max": 6, "vitesse": 1}, "forge",
+		"Cuivre et cuir, une visière contre le sable. Les gardes de Fadil le portent jusqu'au relais."],
+	"marteau_hilde": ["Marteau de Hilde", "arme", {"attaque": 8, "defense": 2, "pv_max": 4}, "forge",
+		"La tête d'argent-de-roche chante à chaque coup. Hilde n'en forge qu'un par maître."],
+	"anneau_cassien": ["Anneau de Cassien", "bijou", {"attaque": 3, "vitesse": 3, "pv_max": 6}, "la Tour d'Azur",
+		"Une rune réveillée sous la pierre bleue. Cassien dit qu'elle se souvient de qui l'a gravée."],
 	"medaille": ["Médaille des Mirages", "bijou", {"attaque": 3, "defense": 3}, "Arène des Mirages",
 		"La médaille de ceux qui ont vaincu l'Arène des Mirages."],
 }
@@ -113,7 +121,13 @@ const FORGE := [
 	["ecailles_paria", {"sac_ecaille": 4, "sac_lingot_fer": 1}, 2],
 	["hache_khazdur", {"sac_lingot_argent": 2, "sac_lingot_fer": 1}, 2],
 	["heaume_givre", {"sac_pierre_givre": 2, "sac_lingot_argent": 1}, 3],
+	# Les pièces de signature, apprises par les quêtes de métier (4e case : la clé de la recette).
+	["lame_kadir", {"sac_lingot_fer": 2, "sac_lingot_cuivre": 1}, 1, "sig_lame_kadir"],
+	["heaume_caravane", {"sac_lingot_cuivre": 2, "sac_lingot_fer": 1}, 2, "sig_heaume_caravane"],
+	["marteau_hilde", {"sac_lingot_argent": 3, "sac_pierre_givre": 1}, 3, "sig_marteau_hilde"],
 ]
+## Les pièces sans icône propre : celle d'une pièce voisine.
+const ICONES := {"lame_kadir": "epee_fer", "heaume_caravane": "casque_cuivre", "marteau_hilde": "marteau_fil", "anneau_cassien": "anneau"}
 
 
 ## La rareté de l'équipement (même échelle que les objets : `rarete.gd`). Une pièce forgée ou trouvée
@@ -308,7 +322,7 @@ static func valeur(id: String) -> int:
 
 
 static func icone(id: String) -> String:
-	return "equipement/" + base(id)
+	return "equipement/" + ICONES.get(base(id), base(id))
 
 
 ## La somme des bonus des pièces portées.

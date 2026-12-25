@@ -76,6 +76,8 @@ const RECETTES := {
 			"La recette d'Annaig : l'algue des grèves, bouillie avec un peu de sel. Deux doses qui sentent la marée."],
 		["sac_encre_runique", "Encre runique", 2, {"sac_fiole": 1, "sac_fleur_azur": 2, "sac_eclat_fil": 1}, 2,
 			"La fleur d'azur broyée avec un éclat du Fil : l'encre des enchanteurs. Rang compagnon."],
+		["sac_p_ilyas", "Élixir d'Ilyas", 2, {"sac_fiole": 1, "sac_racine": 1, "sac_trefle": 1}, 2,
+			"Le remède de la caravane, appris d'Ilyas : deux doses qui soignent toute l'équipe.", "sig_elixir_ilyas"],
 		["sac_p_azur", "Élixir d'azur", 2, {"sac_fiole": 1, "sac_fleur_azur": 2, "sac_veilleuse": 1}, 3,
 			"La recette de Mirelle : deux doses dans une seule fiole, mais d'une lueur si dense qu'elles soignent toute l'équipe. Rang maître."],
 	],

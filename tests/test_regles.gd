@@ -28,6 +28,7 @@ func _init() -> void:
 	_places_sac()
 	_potions()
 	_rarete_equipement()
+	_commandes()
 	_rune_bodrik()
 	_quetes_realisables()
 	_sauvegarde()
@@ -175,6 +176,31 @@ func _rarete_equipement() -> void:
 	verifier(c2["attaque"] > c0["attaque"] and c2["pv"] == c2["pv_max"] and int(c2["rarete"]) == 2, "une créature rare est plus forte")
 	verifier(R.chance_capture(c2, 10) < R.chance_capture(c0, 10), "une créature rare s'apprivoise moins vite")
 	verifier(R.tirer_rarete(0.0) == 3 and R.tirer_rarete(0.02) == 2 and R.tirer_rarete(0.05) == 1 and R.tirer_rarete(0.5) == 0, "tirage de rareté des créatures")
+
+
+func _commandes() -> void:
+	var C = preload("res://scripts/commandes.gd")
+	var E = preload("res://scripts/equipement.gd")
+	var etat := {"forge_rang": 1, "minage_rang": 1, "sac_lingot_fer": 3}
+	var av := {"equipements": ["cuirasse_fer#5#2", "cuirasse_fer#5#0"]}
+	var q: Array = C.quetes(etat, "forge")
+	verifier(q.size() == 2 and q[0][2] == "Kadir", "quêtes de métier : Kadir et Dagna à la forge")
+	verifier(C.peut_remettre(etat, av, q[0][5]) and not C.peut_remettre(etat, av, q[1][5]), "quête : on peut remettre ce qu'on a")
+	C.retirer(etat, av, {"eq_cuirasse_fer": 1, "sac_lingot_fer": 3})
+	verifier(av["equipements"] == ["cuirasse_fer#5#2"] and int(etat["sac_lingot_fer"]) == 0, "remettre ôte la pièce la plus commune d'abord")
+	etat["qm_forge_1"] = 1
+	verifier(C.quetes(etat, "forge").size() == 1, "une quête faite ne revient pas")
+	var c1: Array = C.commande(etat, "forge", "sablerive", 3)
+	verifier(not c1.is_empty() and c1 == C.commande(etat, "forge", "sablerive", 3), "la commande du jour est la même toute la journée")
+	etat[C.cle_commande("forge", "sablerive", 3)] = 1
+	verifier(C.commande(etat, "forge", "sablerive", 3).is_empty(), "une commande livrée attend le lendemain")
+	verifier(C.commande({}, "forge", "sablerive", 3).is_empty(), "pas de commande sans le métier")
+	var d: Dictionary = C.demontage("plastron#20#3", E.FORGE)
+	verifier(int(d["sac_lingot_fer"]) == 2 and int(d["sac_eclat_fil"]) == 1 and int(d["sac_arcanium"]) == 1, "démonter un plastron épique")
+	verifier(C.demontage("sandales", E.FORGE) == {"sac_lingot_fer": 1}, "démonter une pièce hors forge")
+	for qq in C.QUETES:
+		for cle in qq[5]:
+			verifier(str(cle).begins_with("eq_") and E.PIECES.has(str(cle).substr(3)) or preload("res://scripts/sac.gd").RANGEMENT.has(cle) or cle == "potions", "quête %s : %s existe" % [qq[3], cle])
 
 
 func _potions() -> void:

@@ -5470,6 +5470,8 @@ func _ouvrir_atelier(quel: String, titre := "") -> void:
 	combat = p
 	add_child(p)
 	p.aventurier = aventurier_etat
+	p.region = region
+	p.jour = int(float(quetes.get("temps_jeu", 0.0)) / (JOUR_SECONDES + NUIT_SECONDES))
 	p.titre = titre if titre != "" else {"khazdur": {"forge": "La forge de Hilde"}, "azurea": {"alchimie": "L'alambic de Mirelle"}}.get(region, {}).get(quel, "")
 	p.ouvrir(quetes, quel)
 	await p.ferme
