@@ -74,7 +74,7 @@ FORMES = {
     "venturne": "a huge eagle soaring, broad brown and gold wings fully spread, fierce steppe raptor",
 }
 STYLE = ("Single creature concept art for a 2D fantasy RPG battle screen. Three-quarter view facing left, full body visible, centered, "
-         "occupying most of the frame. Hand-painted painterly style, soft rim light, rich saturated colors, crisp clean readable silhouette, "
+         "occupying most of the frame but with an empty margin on every side: no part of the creature touches or crosses the image edges. Hand-painted painterly style, soft rim light, rich saturated colors, crisp clean readable silhouette, "
          "original design inspired by exotic alien-like wildlife, medieval fantasy world. Wide, low and organic body proportions, "
          "never a smooth upright cylinder or pillar shape. "
          "Isolated on a perfectly flat solid pure green background (#00FF00), no shadow, no ground, no smoke, no text, no border, no frame.")
@@ -103,8 +103,34 @@ def faire(c: dict) -> str:
     return f"{c['id']} {taille}"
 
 
+EDITION = "meta/muse-image-2.0/edit"
+RECADRER = ("Zoom out: show this exact same creature, unchanged in design, colors and pose, smaller in the frame so that its "
+            "whole body fits with a wide empty margin on every side; extend the flat pure green background (#00FF00). "
+            "Nothing touches the image edges. No shadow, no ground, no text.")
+
+
+def recadrer(cid: str) -> str:
+    """Une bête coupée au bord du cadre : la même, dézoomée d'après son image d'origine (rien n'est réinventé)."""
+    src = next(iter(sorted(hf.SORTIE.glob(f"creature_{cid}.*"))))
+    brut = hf.generer(EDITION, {"prompt": RECADRER, "image_urls": [hf.televerser(src)], "resolution": "2k", "aspect_ratio": "1:1"},
+                      f"creature_{cid}_recadree", plafond=0.05)[0]
+    taille = detourer(str(brut), str(DEST / f"{cid}.webp"), 512)
+    return f"{cid} recadrée {taille}"
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if "--recadrer" in args:     # --recadrer id … : les bêtes coupées au bord, dézoomées
+        with cf.ThreadPoolExecutor(4) as ex:
+            def sur_r(cid):
+                try:
+                    return recadrer(cid)
+                except Exception as e:  # noqa: BLE001
+                    return f"{cid} ÉCHEC {str(e)[:120]}"
+            for r in ex.map(sur_r, [a for a in args if not a.startswith("--")]):
+                print(r, flush=True)
+        print(f"dépense totale : {hf.total():.3f} $")
+        sys.exit(0)
     refaire = "--refaire" in args
     ids = [a for a in args if not a.startswith("--")]
     toutes = json.loads((RACINE / "donnees" / "creatures.json").read_text(encoding="utf-8"))
