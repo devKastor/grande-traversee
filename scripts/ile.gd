@@ -721,7 +721,29 @@ func _rendre() -> void:
 ## Les régions dont les sols sont peints (assets/sols/) ; les autres gardent les tuiles LPC.
 ## Les intérieurs et les autres régions héritent de ce script : seule La Hurlante elle-même pour l'instant.
 func sols_peints() -> bool:
-	return get_script().resource_path == "res://scripts/ile.gd" and variante == ""
+	# Pixel art (Pixel.ACTIF) : toutes les régions, dehors ; les intérieurs (variante) gardent leurs tuiles.
+	return variante == "" and (Pixel.ACTIF or get_script().resource_path == "res://scripts/ile.gd")
+
+
+## Pixel art : le style des objets de la région (palmiers du désert, maisons de pierre des Monts, tentes des Steppes…).
+func style_region() -> String:
+	if desert: return "desert"
+	if pierre: return "pierre"
+	if nord: return "nord"
+	if arcane: return "azur"
+	if sylve: return "sylve"
+	if steppe: return "steppe"
+	return ""
+
+
+static func px_existe(nom: String) -> bool:
+	return FileAccess.file_exists("res://assets/pixel/%s.webp" % nom)
+
+
+## L'image pixel art propre au style de la région si elle existe (desert_arbre_1), sinon la commune (arbre_1).
+func px_nom(nom: String) -> String:
+	var st := style_region()
+	return "%s_%s" % [st, nom] if st != "" and Pixel.ACTIF and px_existe("%s_%s" % [st, nom]) else nom
 
 
 ## Les sols peints : la carte des sols (une case = un texel, rang de couche et eau profonde) lue par
@@ -731,16 +753,29 @@ func noeud_sols() -> Node2D:
 	for c in COUCHES:
 		noms.append(str(Sol.keys()[c[0]]).to_lower())
 	var images: Array[Image] = []
-	for n in noms:
+	var sortes: Array = [Sol.EAU]
+	for c in COUCHES:
+		sortes.append(c[0])
+	for i in noms.size():
+		var n: String = noms[i]
+		var teinte: Array = []
 		var chemin := "res://assets/sols/%s.webp" % n
-		if Pixel.ACTIF and FileAccess.file_exists("res://assets/pixel/%s.webp" % n):
-			chemin = "res://assets/pixel/%s.webp" % n    # le pixel art LPC enrichi (outils/higgsfield/pixel_hd.py)
+		if Pixel.ACTIF:
+			# Le pixel art LPC enrichi (outils/higgsfield/pixel_hd.py) : le sol propre à la région (nordhal_sable : la neige),
+			# sinon celui de son fichier de tuiles (glace, dalles_azur), sinon le commun, teinté comme la région le veut.
+			for cand in ["%s_%s" % [region, n], "%s_%s" % [style_region(), n] if style_region() != "" else "", str(fichiers.get(sortes[i], "")), n]:
+				if cand != "" and px_existe(cand):
+					chemin = "res://assets/pixel/%s.webp" % cand
+					teinte = teintes.get(sortes[i], []) if cand == n else []
+					break
 		if not FileAccess.file_exists(chemin) and not FileAccess.file_exists(chemin + ".import"):
 			return null
 		var img := Image.load_from_file(ProjectSettings.globalize_path(chemin))
 		if Pixel.ACTIF:
 			# Pixel art : 256 pixels de texture pour 256 pixels du monde.
 			img = Pixel.sol(img, 256)
+			if not teinte.is_empty():
+				img = _teinter(img, teinte)
 		else:
 			img.convert(Image.FORMAT_RGB8)
 			img.generate_mipmaps()
@@ -976,7 +1011,9 @@ func _poser_peint(image: Image, sorte: int, x: int, y: int) -> void:
 		return
 	var d: Array = DECOR_PEINT[sorte]
 	var h := (x * 7349 + y * 1931) & 0xffff
-	var nom: String = d[0][h % d[0].size()]
+	var nom: String = px_nom(d[0][h % d[0].size()])
+	if Pixel.ACTIF and sorte == Deco.BUISSON_SEC and buisson != "" and px_existe(buisson):
+		nom = buisson     # les buissons propres à la région : givre du Nordhal, fleurs d'azur, ronces de la Brèche…
 	# Les arbres se règlent sur la hauteur, rochers et buissons sur la largeur ; une taille sur deux un peu plus grande.
 	var but: float = float(d[1]) * (1.1 if (h >> 3) % 2 == 1 else 1.0)
 	var pi: Array = _peinture(nom, but, d[2], (h >> 5) % 2 == 1, float(d[3]))
@@ -990,6 +1027,20 @@ const HALLE_PEINTE := ["halle_1", 0.56]
 # Pixel art (Pixel.ACTIF) : chaque bâtiment porte sa cour de terre ; [nom, porte en x, part de l'image sous la porte, largeur].
 const MAISONS_PIXEL := [["maison_1", 0.49, 0.10, 6 * T + 16], ["maison_2", 0.53, 0.12, 6 * T + 16], ["maison_3", 0.51, 0.10, 6 * T + 16]]
 const HALLE_PIXEL := ["halle_1", 0.5, 0.13, 8 * T + 16]
+## Les maisons des villages des régions (sprites de tuiles/) et leur dessin pixel art (assets/pixel/).
+const SPRITES_PIXEL := {"desert_maison": "desert_maison_1", "desert_maison2": "desert_maison_2",
+	"desert_capitainerie": "desert_halle_1", "nordhal_maison": "nord_maison_1", "nordhal_maison2": "nord_maison_2",
+	"nordhal_hall": "nord_halle_1", "khazdur_maison": "pierre_maison_1", "khazdur_maison2": "pierre_maison_3",
+	"khazdur_hall": "pierre_halle_1", "azurea_maison": "azur_maison_1", "azurea_maison2": "azur_maison_2",
+	"elenwe_maison": "sylve_maison_1", "elenwe_maison2": "sylve_maison_3", "orvent_tente": "steppe_maison_1",
+	"orvent_tente2": "steppe_maison_2", "orvent_conseil": "steppe_halle_1", "houle_maison": "maison_2",
+	"houle_maison2": "maison_1", "houle_halle": "halle_1"}
+## Les bâtiments des régions : où tombe le milieu de leur porte (part de la largeur), relevé sur chaque image.
+const PORTES_PIXEL := {"desert_maison_1": 0.40, "desert_maison_2": 0.57, "desert_maison_3": 0.41,
+	"pierre_maison_1": 0.36, "pierre_maison_2": 0.52, "pierre_maison_3": 0.63, "pierre_halle_1": 0.49,
+	"nord_maison_1": 0.46, "nord_maison_2": 0.46, "nord_maison_3": 0.48, "nord_halle_1": 0.59,
+	"azur_maison_1": 0.5, "azur_maison_2": 0.5, "azur_maison_3": 0.51, "sylve_maison_1": 0.53,
+	"sylve_maison_2": 0.49, "sylve_maison_3": 0.55, "steppe_maison_1": 0.5, "steppe_maison_2": 0.5, "steppe_maison_3": 0.5}
 
 
 func _poser_image(image: Image, pi: Array, pied: Vector2i, porte: float, ombre := true) -> void:
@@ -1032,20 +1083,22 @@ func _batiment(image: Image, b: Array) -> void:
 	var y: int = b[2] * T
 	if sols_peints() and FileAccess.file_exists("res://assets/decor/maison_1.webp"):
 		match b[0]:
-			"maison" when Pixel.ACTIF:
+			"maison" when Pixel.ACTIF and (style_region() == "" or px_existe(style_region() + "_maison_1")):
 				var mx: Array = MAISONS_PIXEL[int(b[3]) % MAISONS_PIXEL.size()]
-				var pm: Array = _peinture(mx[0], mx[3], false, false, 0.95)
-				_poser_image(image, pm, Vector2i(x + 5 * T / 2, y + 5 * T + roundi(pm[0].get_height() * mx[2])), mx[1], false)
+				var nm := px_nom(mx[0])
+				var pm: Array = _peinture(nm, mx[3], false, false, 0.95)
+				_poser_image(image, pm, Vector2i(x + 5 * T / 2, y + 5 * T + roundi(pm[0].get_height() * mx[2])), PORTES_PIXEL.get(nm, mx[1]), false)
 				return
-			"halle" when Pixel.ACTIF:
-				var ph: Array = _peinture(HALLE_PIXEL[0], HALLE_PIXEL[3], false, false, 0.95)
-				_poser_image(image, ph, Vector2i(x + 7 * T / 2, y + 6 * T + roundi(ph[0].get_height() * HALLE_PIXEL[2])), HALLE_PIXEL[1], false)
+			"halle" when Pixel.ACTIF and (style_region() == "" or px_existe(style_region() + "_halle_1")):
+				var nh := px_nom(HALLE_PIXEL[0])
+				var ph: Array = _peinture(nh, HALLE_PIXEL[3], false, false, 0.95)
+				_poser_image(image, ph, Vector2i(x + 7 * T / 2, y + 6 * T + roundi(ph[0].get_height() * HALLE_PIXEL[2])), PORTES_PIXEL.get(nh, HALLE_PIXEL[1]), false)
 				return
-			"maison":
+			"maison" when not Pixel.ACTIF:
 				var mp: Array = MAISONS_PEINTES[int(b[3]) % MAISONS_PEINTES.size()]
 				_poser_image(image, _peinture(mp[0], 5 * T + 8, false, false, 0.95), Vector2i(x + 5 * T / 2, y + 5 * T), mp[1], false)
 				return
-			"halle":
+			"halle" when not Pixel.ACTIF:
 				_poser_image(image, _peinture(HALLE_PEINTE[0], 7 * T + 12, false, false, 0.95), Vector2i(x + 7 * T / 2, y + 6 * T), HALLE_PEINTE[1], false)
 				return
 			"tonneau":
@@ -1060,6 +1113,14 @@ func _batiment(image: Image, b: Array) -> void:
 			image.blend_rect(_tuile("barrel"), Rect2i(0, 0, T, 2 * T), Vector2i(x, y - T))
 		"panneau":
 			image.blend_rect(_tuile("signs"), Rect2i(0, 0, T, T), Vector2i(x, y))
+		"sprite" when Pixel.ACTIF and sols_peints() and SPRITES_PIXEL.has(str(b[3])) and px_existe(SPRITES_PIXEL[str(b[3])]):
+			# Pixel art : la maison du village remplacée par son dessin LPC enrichi, cour comprise ; la porte peinte au
+			# milieu du bas de l'emprise, là où le jeu fait entrer.
+			var nom: String = SPRITES_PIXEL[str(b[3])]
+			var w: int = int(b[4]) * T
+			var pp: Array = _peinture(nom, roundi(w * 1.28) + 8, false, false, 0.95)
+			var dessous := 0.13 if nom.ends_with("halle_1") else 0.11
+			_poser_image(image, pp, Vector2i(x + w / 2, y + int(b[5]) * T + roundi(pp[0].get_height() * dessous)), PORTES_PIXEL.get(nom, 0.5), false)
 		"sprite":
 			# [« sprite », x, y, image, largeur, hauteur occupée] : posé au bas de son emprise, centré.
 			var p := _tuile(str(b[3]))
