@@ -902,12 +902,16 @@ func _objets(image: Image) -> void:
 	var tronc := _tuile("trunk")
 	var roc := _tuile("rock")
 	var mont := _tuile("mountains")
+	var peint := sols_peints() and FileAccess.file_exists("res://assets/decor/arbre_1.webp")
 	for e in liste:
 		var x: int = e[1]
 		var y: int = e[2]
 		if e[0] == "arbre":
 			var px := x * T - T
 			var py := y * T
+			if peint:
+				_poser_peint(image, e[3], x, y)
+				continue
 			match e[3]:
 				Deco.ARBRE_ROND when desert:
 					var p := _tuile("desert_palmier")
@@ -947,6 +951,50 @@ func _objets(image: Image) -> void:
 					image.blend_rect(mont, Rect2i(0, 8 * T, T, T), Vector2i(x * T, y * T))
 		else:
 			_batiment(image, e[3])
+
+
+## Le décor peint (assets/decor/) : deux images par sorte, deux tailles, en miroir une fois sur deux,
+## posées par le pied au bas de leur case, une ombre douce dessous. Les cases bloquées ne changent pas.
+const DECOR_PEINT := {
+	Deco.ARBRE_ROND: [["arbre_1", "arbre_2"], 118.0, true, 0.62],
+	Deco.SAPIN: [["sapin_1", "sapin_2"], 158.0, true, 0.5],
+	Deco.ROCHER: [["rocher_1", "rocher_2"], 40.0, false, 0.9],
+	Deco.BUISSON_SEC: [["buisson_1"], 34.0, false, 0.85],
+}
+var _peints := {}
+
+
+func _poser_peint(image: Image, sorte: int, x: int, y: int) -> void:
+	if not DECOR_PEINT.has(sorte):
+		return
+	var d: Array = DECOR_PEINT[sorte]
+	var h := (x * 7349 + y * 1931) & 0xffff
+	var nom: String = d[0][h % d[0].size()]
+	var cle := "%s|%d|%d" % [nom, (h >> 3) % 2, (h >> 5) % 2]
+	if not _peints.has(cle):
+		var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/decor/%s.webp" % nom))
+		img.convert(Image.FORMAT_RGBA8)
+		# Les arbres se règlent sur la hauteur, rochers et buissons sur la largeur ; une taille sur deux un peu plus grande.
+		var but: float = float(d[1]) * (1.1 if (h >> 3) % 2 == 1 else 1.0)
+		var e := but / float(img.get_height() if d[2] else img.get_width())
+		img.resize(maxi(1, roundi(img.get_width() * e)), maxi(1, roundi(img.get_height() * e)), Image.INTERPOLATE_LANCZOS)
+		if (h >> 5) % 2 == 1:
+			img.flip_x()
+		# L'ombre : une ellipse douce, plus large que le pied, sous la ramure ou sous la pierre.
+		var lw := roundi(img.get_width() * float(d[3]))
+		var lh := maxi(4, roundi(lw * 0.28))
+		var ombre := Image.create(lw, lh, false, Image.FORMAT_RGBA8)
+		for oy in lh:
+			for ox in lw:
+				var q := Vector2((ox + 0.5) / lw * 2.0 - 1.0, (oy + 0.5) / lh * 2.0 - 1.0).length()
+				if q < 1.0:
+					ombre.set_pixel(ox, oy, Color(0.01, 0.03, 0.01, 0.5 * (1.0 - q * q)))
+		_peints[cle] = [img, ombre]
+	var p: Image = _peints[cle][0]
+	var o: Image = _peints[cle][1]
+	var pied := Vector2i(x * T + T / 2, y * T + T - 2)
+	image.blend_rect(o, Rect2i(Vector2i.ZERO, o.get_size()), pied - Vector2i(o.get_width() / 2, o.get_height() / 2 + 1))
+	image.blend_rect(p, Rect2i(Vector2i.ZERO, p.get_size()), pied - Vector2i(p.get_width() / 2, p.get_height()))
 
 
 func _batiment(image: Image, b: Array) -> void:

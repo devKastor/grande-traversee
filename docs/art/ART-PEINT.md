@@ -26,6 +26,7 @@ Un banc d'essai a comparé Muse Image 2.0, Z-Image Turbo, Recraft V4.1 et Qwen I
 | `creatures_hd.py` | Une créature par fiche de `donnees/creatures.json` → `assets/creatures_hd/<id>.webp` (512 px). |
 | `fonds_hd.py` | Un fond par zone, donjon ou intérieur → `assets/fonds_combat/<clé>.webp` (1920 × 1080). |
 | `sols_hd.py` | Une texture de sol vue de dessus par type de sol, rendue raccordable → `assets/sols/<sol>.webp` (512 px). |
+| `decor_hd.py` | Arbres, sapins, rochers, buissons de la carte, détourés → `assets/decor/<sorte>_<n>.webp`. |
 | `detourer.py` | Retire le fond vert : masque doux, vert retiré des bords, recadrage. |
 | `planche.py` | Planche de contrôle pour relire une série d'un coup d'œil. |
 
@@ -51,6 +52,7 @@ La clé de l'API vit dans `.env.local`, ignoré par Git. Lancer depuis la racine
 | Variété (A2) | 27 | 0,27 $ |
 | Interface (A3) : cadres, boutons, médaillons | 16 | 0,11 $ |
 | Sols de La Hurlante (A7) | 14 | 0,14 $ |
+| Décor de La Hurlante (A7) : arbres, rochers, buisson | 7 | 0,07 $ |
 
 ## Licence des images
 

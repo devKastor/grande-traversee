@@ -8,7 +8,7 @@ import concurrent.futures as cf
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageFilter
+from PIL import Image, ImageChops, ImageEnhance, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).parent))
 import hf  # noqa: E402
@@ -40,7 +40,11 @@ SOLS = {
 }
 
 
-def raccorder(im: Image.Image) -> Image.Image:
+# Retouches après génération : [luminosité, saturation]. Le sol de la jungle, trop sombre, noyait les arbres peints.
+RETOUCHES = {"jungle": [1.45, 0.9]}
+
+
+def raccorder(im: Image.Image, cle: str = "") -> Image.Image:
     """Rend l'image raccordable : les bords viennent de l'image décalée d'une demi-largeur, le centre de l'originale."""
     im = im.convert("RGB").resize((COTE, COTE), Image.LANCZOS)
     dec = ImageChops.offset(im, COTE // 2, COTE // 2)
@@ -52,13 +56,16 @@ def raccorder(im: Image.Image) -> Image.Image:
             t = min(1.0, max(0.0, (r - 0.5) / 0.45))
             px[x, y] = int(255 * t * t * (3 - 2 * t))
     masque = masque.filter(ImageFilter.GaussianBlur(4))
-    return Image.composite(dec, im, masque)
+    im = Image.composite(dec, im, masque)
+    if cle in RETOUCHES:
+        im = ImageEnhance.Color(ImageEnhance.Brightness(im).enhance(RETOUCHES[cle][0])).enhance(RETOUCHES[cle][1])
+    return im
 
 
 def faire(cle: str) -> str:
     brut = hf.generer(MODELE, {"prompt": f"Texture: {SOLS[cle]}. {STYLE}", "resolution": "2k", "aspect_ratio": "1:1"},
                       f"sol_{cle}", plafond=0.05)[0]
-    raccorder(Image.open(brut)).save(DEST / f"{cle}.webp", quality=86, method=6)
+    raccorder(Image.open(brut), cle).save(DEST / f"{cle}.webp", quality=86, method=6)
     return f"{cle} ok"
 
 
@@ -68,7 +75,7 @@ def main() -> None:
         for cle in SOLS:
             src = next(iter(sorted(hf.SORTIE.glob(f"sol_{cle}.*"))), None)
             if src:
-                raccorder(Image.open(src)).save(DEST / f"{cle}.webp", quality=86, method=6)
+                raccorder(Image.open(src), cle).save(DEST / f"{cle}.webp", quality=86, method=6)
         return
     cles = [a for a in sys.argv[1:]] or [k for k in SOLS if not (DEST / f"{k}.webp").exists()]
 
