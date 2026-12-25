@@ -29,6 +29,7 @@ func _init() -> void:
 	_potions()
 	_rarete_equipement()
 	_commandes()
+	_peuples()
 	_rune_bodrik()
 	_quetes_realisables()
 	_sauvegarde()
@@ -201,6 +202,21 @@ func _commandes() -> void:
 	for qq in C.QUETES:
 		for cle in qq[5]:
 			verifier(str(cle).begins_with("eq_") and E.PIECES.has(str(cle).substr(3)) or preload("res://scripts/sac.gd").RANGEMENT.has(cle) or cle == "potions", "quête %s : %s existe" % [qq[3], cle])
+
+
+func _peuples() -> void:
+	var P = preload("res://scripts/peuples.gd")
+	var e := {}
+	verifier(P.de_region("nefra") == "marcheurs" and P.de_region("nulle_part") == "", "peuple d'une région")
+	verifier(P.gagner(e, "marcheurs", 20) == "connu" and P.gagner(e, "marcheurs", 5) == "", "un degré franchi se dit une fois")
+	verifier(P.allie(e, "sablerive") == "", "pas d'allié avant 70")
+	P.gagner(e, "nains", 80)
+	verifier(P.allie(e, "sablerive") == "nains", "loin de chez lui, l'allié le plus fidèle répond")
+	P.gagner(e, "marcheurs", 60)
+	verifier(P.allie(e, "sablerive") == "marcheurs" and P.rep(e, "marcheurs") == 85, "chez lui, l'allié de la région répond")
+	P.gagner(e, "nains", 50)
+	verifier(P.rep(e, "nains") == 100 and P.force(e, "nains") > P.force(e, "marcheurs"), "frère d'armes : renfort plus fort, plafond 100")
+	verifier(P.gagner(e, "", 10) == "", "réputation sans peuple : rien")
 
 
 func _potions() -> void:

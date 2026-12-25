@@ -867,6 +867,8 @@ func _ready() -> void:
 			m.equipe.assign([{"id": "braisille", "niveau": 8}])
 			m._former_equipe()
 			cible.niveau = 9
+		if "--allie" in args:    # Ysolde, alliée des Exilés, vient à l'appel
+			m.quetes["rep_exiles"] = 80
 		if "--rare" in args:    # une bête d'exception : 1 normale, 2 rare, 3 épique
 			cible.rarete = int(args[args.find("--rare") + 1])
 		if "--gardien" in args:
@@ -1036,6 +1038,9 @@ func _ready() -> void:
 			m.aventurier_etat["porte"] = {"arme": "epee_fer", "torse": "tunique", "bijou": "amulette"}
 			m.aventurier_etat["equipements"] = ["casque_cuivre#4#1", "sandales", "dague", "plastron#4#3", "epee_fer#4#2"]
 			m._ouvrir_fiche(2)
+		elif "--onglet-peuples" in args:
+			m.quetes.merge({"rep_exiles": 75, "rep_marcheurs": 42, "rep_nains": 16, "rep_centaures": 100}, true)
+			m._ouvrir_fiche(3)
 		elif "--onglet-equipe" in args:
 			m.equipe.assign([{"id": "braisille", "niveau": 5, "xp": 40, "pv": 12}, {"id": "lucibee", "niveau": 4, "xp": 10},
 				{"id": "vitrogarde", "niveau": 6, "xp": 90, "pv": 5}, {"id": "plumaube", "niveau": 3, "xp": 0}])

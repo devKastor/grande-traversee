@@ -9,6 +9,7 @@ const Metiers = preload("res://scripts/metiers.gd")
 const Equipement = preload("res://scripts/equipement.gd")
 const Rarete = preload("res://scripts/rarete.gd")
 const Commandes = preload("res://scripts/commandes.gd")
+const Peuples = preload("res://scripts/peuples.gd")
 
 var etat: Dictionary
 var metier := "forge"
@@ -240,8 +241,10 @@ func _maj_demandes() -> void:
 		_carte("Quête de métier · %s — %s" % [q[2], q[3]], q[4], q[5], Color("f0cf7f"), func():
 			Commandes.retirer(etat, aventurier, q[5])
 			etat["qm_%s_%d" % [q[0], q[1]]] = 1
+			_reputation(Peuples.MAITRES.get(q[2], ""), 12)
 			_message.add_theme_color_override("font_color", Color("f0cf7f"))
-			_message.text = "%s est content%s de toi : %s." % [q[2], "e" if q[2] in ["Dagna", "Nadia", "Hilde", "Mirelle", "Talwë"] else "", _recompenser(q[6])]
+			_message.text = "%s est content%s de toi : %s.%s" % [q[2], "e" if q[2] in ["Dagna", "Nadia", "Hilde", "Mirelle", "Talwë"] else "", _recompenser(q[6]), _rep_msg]
+			_rep_msg = ""
 			Style.jouer("quete", -2.0)
 			_maj())
 	var c := Commandes.commande(etat, metier, region, jour)
@@ -251,13 +254,25 @@ func _maj_demandes() -> void:
 			{c[0]: c[1]}, Color("9fd8ff"), func():
 				Commandes.retirer(etat, aventurier, {c[0]: c[1]})
 				etat[Commandes.cle_commande(metier, region, jour)] = 1
+				_reputation(Peuples.de_region(region), 6)
 				var objets := {}
 				if randf() < 0.25:    # un client généreux : un matériau rare en plus
 					objets = {["sac_ambre_dune", "sac_perle_cendre", "sac_eclat_fil"][randi() % 3]: 1}
 				_message.add_theme_color_override("font_color", Color("9fd8ff"))
-				_message.text = "Commande livrée : %s. Une autre demain." % _recompenser({"pieces": gain, "objets": objets})
+				_message.text = "Commande livrée : %s. Une autre demain.%s" % [_recompenser({"pieces": gain, "objets": objets}), _rep_msg]
+				_rep_msg = ""
 				Style.jouer("piece", -4.0)
 				_maj())
+
+
+## La réputation gagnée, dite si elle franchit un degré (le message suit celui de la remise).
+func _reputation(peuple: String, n: int) -> void:
+	var d := Peuples.gagner(etat, peuple, n)
+	if d != "":
+		_rep_msg = "  %s : te voilà %s." % [Peuples.PEUPLES[peuple][0], d]
+
+
+var _rep_msg := ""
 
 
 func _nom_demande(cle: String) -> String:

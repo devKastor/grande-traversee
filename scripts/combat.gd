@@ -13,6 +13,7 @@ const Creature = preload("res://scripts/creature.gd")
 const BeteHD = preload("res://scripts/bete_hd.gd")
 const HerosCombat = preload("res://scripts/heros_combat.gd")
 const Potions = preload("res://scripts/potions.gd")
+const Peuples = preload("res://scripts/peuples.gd")
 const Ile = preload("res://scripts/ile.gd")
 const Personnage = preload("res://scripts/personnage.gd")
 const Bestiaire = preload("res://scripts/panneau_bestiaire.gd")
@@ -31,6 +32,7 @@ var _fin := ""
 ## Vide pour une rencontre sauvage. Dans l'arène, seules les créatures se battent.
 var epreuve: Dictionary = {}
 var _vaincus := 0
+var _appel_fait := false      # l'allié ne vient qu'une fois par combat
 var _rival_entre := false       # duel d'aventuriers : le héros rival s'est avancé
 var _participants: Array = []   # les créatures entrées en combat : elles gagnent l'expérience pleine
 
@@ -418,8 +420,35 @@ func _menu() -> void:
 		ap.tooltip_text = "Un gardien défait par la Brèche ne se laisse pas apprivoiser : il ne sait plus suivre personne."
 	elif not place:
 		ap.tooltip_text = "Ton équipe est complète (%d) et tu n'as pas encore de ranch où l'envoyer." % EQUIPE_MAX
+	var qui := Peuples.allie(monde.quetes, str(monde.region))
+	if qui != "" and epreuve.is_empty():    # un allié d'un peuple : une fois par combat, sans coûter le tour
+		var p: Array = Peuples.PEUPLES[qui]
+		var ba := _bouton(actions, "Appeler %s" % p[1], _appeler.bind(qui), not _appel_fait, "quete")
+		ba.tooltip_text = "%s, %s (%s) : %s. Une fois par combat, sans perdre ton tour." % [p[1], p[2], p[0],
+			"frappe l'adversaire sans l'achever" if p[3] == "frappe" else "soigne toute l'équipe"]
 	_bouton(actions, "Abandonner" if not epreuve.is_empty() else "Fuir", func(): _tour({"type": "fuite"}))
 	(actions.get_child(0) as Button).grab_focus.call_deferred()
+
+
+## Le renfort d'un allié : il frappe (jamais le coup fatal : la victoire reste à l'équipe) ou il soigne.
+func _appeler(qui: String) -> void:
+	_appel_fait = true
+	_vider()
+	var p: Array = Peuples.PEUPLES[qui]
+	var f := Peuples.force(monde.quetes, qui)
+	Style.jouer("quete", -4.0)
+	if p[3] == "frappe":
+		var d := maxi(1, roundi(f * float(ennemi["pv_max"])))
+		ennemi["pv"] = maxi(1, int(ennemi["pv"]) - d)
+		_secouer(vue_ennemi, 10.0, 0.3)
+		_maj_vie(info_ennemi, ennemi)
+		await _dire("%s surgit à tes côtés et frappe %s !" % [p[1], ennemi["nom"]])
+	else:
+		for c in (equipe + [heros]).filter(func(c): return c["pv"] > 0):
+			c["pv"] = mini(c["pv_max"], c["pv"] + roundi(f * float(c["pv_max"])))
+		_maj_vie(info_actif, actif)
+		await _dire("%s arrive et soigne toute ton équipe." % p[1])
+	_menu()
 
 
 ## Le choix d'une potion : toutes celles du sac, chacune avec ce qu'elle fait ; boire coûte le tour.

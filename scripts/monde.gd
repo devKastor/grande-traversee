@@ -36,6 +36,7 @@ const Commis = preload("res://scripts/commis.gd")
 const Rarete = preload("res://scripts/rarete.gd")
 const PanneauCommis = preload("res://scripts/panneau_commis.gd")
 const Equipement = preload("res://scripts/equipement.gd")
+const Peuples = preload("res://scripts/peuples.gd")
 const Metiers = preload("res://scripts/metiers.gd")
 const Recolte = preload("res://scripts/recolte.gd")
 const PanneauAtelier = preload("res://scripts/panneau_atelier.gd")
@@ -1073,6 +1074,10 @@ func _fin_combat(resultat: String, c) -> void:
 					if int(quetes.get("repentir", 0)) == 1:
 						quetes["repentir_vaincues"] = int(quetes.get("repentir_vaincues", 0)) + 1
 				var gain: int = (2 + int(c.niveau) * 3) * (1 + int(c.rarete))    # une bête rare paie mieux
+				if int(c.rarete) > 0:    # chasser une bête d'exception rend service au peuple de ces terres
+					var d := Peuples.gagner(quetes, Peuples.de_region(region), 3 * int(c.rarete))
+					if d != "":
+						hud.dire("%s : te voilà %s." % [Peuples.PEUPLES[Peuples.de_region(region)][0], d], "quete")
 				quetes["pieces"] = int(quetes.get("pieces", 0)) + gain
 				hud.dire("+%d pièces" % gain, "piece")
 				_butin_nature()

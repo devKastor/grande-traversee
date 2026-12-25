@@ -49,9 +49,9 @@ func ouvrir(p_donnees: Dictionary, p_etat: Dictionary, equipe: Array = [], ranch
 	barre.add_theme_constant_override("separation", 6)
 	cadre.add_child(barre)
 	var groupe := ButtonGroup.new()
-	for i in 3:
+	for i in 4:
 		var o := Button.new()
-		o.text = ["Aventurier", "Équipe (%d)" % equipe.size(), "Équipement"][i]
+		o.text = ["Aventurier", "Équipe (%d)" % equipe.size(), "Équipement", "Peuples"][i]
 		o.toggle_mode = true
 		o.button_group = groupe
 		o.focus_mode = Control.FOCUS_NONE
@@ -71,7 +71,10 @@ func ouvrir(p_donnees: Dictionary, p_etat: Dictionary, equipe: Array = [], ranch
 	var page_equipement = OngletEquipement.new()
 	cadre.add_child(page_equipement)
 	page_equipement.preparer(etat)
-	_pages = [col, page_equipe, page_equipement]
+	var page_peuples = preload("res://scripts/onglet_peuples.gd").new()
+	page_peuples.quetes = metiers_etat
+	cadre.add_child(page_peuples)
+	_pages = [col, page_equipe, page_equipement, page_peuples]
 
 	# En-tête : portrait en pied dans un médaillon, nom, classe, niveau et expérience.
 	var tete := HBoxContainer.new()
