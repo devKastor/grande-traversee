@@ -78,6 +78,7 @@ var _grille: Sprite2D = null
 var _donjon := "tal_ashir"     # quel donjon : tal_ashir, citernes ou racines
 var _tempete := 0.0              # secondes avant la prochaine tempête (positif) ou restantes (négatif)
 var _voile_tempete: CanvasLayer = null
+var _sable_tempete: CPUParticles2D = null    # les grains de la tempête, dans le monde
 var _khamsin := 0.0             # secondes avant que l'ombre du dragon repasse
 var _arene_pnj: Array = []      # les fiches des dresseurs, qui vivent dans l'arène
 var _dresseurs: Array = []     # leurs personnages, quand on est dedans
@@ -2786,23 +2787,30 @@ func _voile(oui: bool, force := 0.62) -> void:
 		sable.amount = 260
 		sable.lifetime = 1.6
 		sable.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-		sable.emission_rect_extents = Vector2(40, 400)
-		sable.position = Vector2(1320, 360)
+		# Les grains volent dans le monde (au zoom 2, mesures de l'écran divisées par deux) : ils ne suivent
+		# pas le héros ; seul le bord d'où ils partent se tient à droite de l'écran.
+		sable.emission_rect_extents = Vector2(20, 200)
 		sable.direction = Vector2(-1, 0.15)
 		sable.spread = 8.0
-		sable.initial_velocity_min = 700.0
-		sable.initial_velocity_max = 1100.0
+		sable.initial_velocity_min = 350.0
+		sable.initial_velocity_max = 550.0
 		sable.gravity = Vector2.ZERO
-		sable.scale_amount_min = 2.0
-		sable.scale_amount_max = 5.0
+		sable.scale_amount_min = 1.0
+		sable.scale_amount_max = 2.5
 		sable.color = Color(0.95, 0.82, 0.58, 0.7)
 		sable.emitting = false
-		_voile_tempete.add_child(sable)
+		_sable_tempete = sable
 		add_child(_voile_tempete)
+		var dessus := CanvasLayer.new()    # au-dessus du voile ocre, mais qui suit la caméra : des grains du monde
+		dessus.follow_viewport_enabled = true
+		dessus.layer = 0    # sous l'interface (couche 1)
+		dessus.add_child(sable)
+		add_child(dessus)
 	var r: ColorRect = _voile_tempete.get_child(0)
 	var cible := force if oui else 0.0
 	r.color.a = move_toward(r.color.a, cible, 0.01)
-	(_voile_tempete.get_child(1) as CPUParticles2D).emitting = r.color.a > 0.2
+	_sable_tempete.position = joueur.position + Vector2(340, 0)
+	_sable_tempete.emitting = r.color.a > 0.2
 
 
 # ------------------------------------------------------------------ Le chameau
@@ -4175,7 +4183,7 @@ const MOTS_CRETES := ["Le sable gronde sous tes pieds, très bas, comme une cord
 	"Ici, deux voix. L'une vient de la dune, l'autre de dessous, plus proche. Quelque chose respire dans le sable.",
 	"La troisième crête chante plus fort que les autres. Le grondement suit un rythme : un battement d'ailes, très lent."]
 var _vent_dunes := 0.0          # > 0 : secondes avant le grand vent ; < 0 : il souffle encore -x secondes
-var _voile_vent: CanvasLayer = null
+var _voile_vent: Node2D = null    # le voile de sable des crêtes, dans le monde
 var _cretes: Array = []          # [Sprite2D, cle]
 var _ecoute := 0.0
 var _ecoute_pos := Vector2.INF
@@ -4544,7 +4552,9 @@ func _nuit_illgarde() -> void:
 			var luc := CPUParticles2D.new()
 			luc.amount = 170
 			luc.preprocess = 5.0    # déjà là quand la nuit tombe
-			luc.local_coords = true    # l'essaim suit le héros d'un bout à l'autre de la Sylve
+			# Chaque luciole reste où elle est née (coordonnées du monde) ; seul le point d'où elles naissent
+			# suit le héros, pour qu'il y en ait partout où il va.
+			luc.local_coords = false
 			luc.lifetime = 5.0
 			luc.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 			luc.emission_rect_extents = Vector2(700, 420)
@@ -5125,26 +5135,27 @@ func _vent_des_dunes(delta: float, z: int) -> void:
 ## Un voile de sable léger, en travers de l'écran : rien à voir avec les tempêtes du Grand Erg.
 func _souffle(oui: bool) -> void:
 	if _voile_vent == null:
-		_voile_vent = CanvasLayer.new()
-		_voile_vent.layer = 0
+		_voile_vent = Node2D.new()
 		var sable := CPUParticles2D.new()
 		sable.amount = 110
 		sable.lifetime = 2.2
 		sable.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-		sable.emission_rect_extents = Vector2(30, 380)
-		sable.position = Vector2(1320, 380)
+		# Dans le monde, comme la tempête : les grains ne suivent pas le héros.
+		sable.emission_rect_extents = Vector2(15, 190)
 		sable.direction = Vector2(-1, 0.08)
 		sable.spread = 4.0
-		sable.initial_velocity_min = 420.0
-		sable.initial_velocity_max = 640.0
+		sable.initial_velocity_min = 210.0
+		sable.initial_velocity_max = 320.0
 		sable.gravity = Vector2.ZERO
-		sable.scale_amount_min = 2.0
-		sable.scale_amount_max = 4.0
+		sable.scale_amount_min = 1.0
+		sable.scale_amount_max = 2.0
 		sable.color = Color(0.98, 0.9, 0.7, 0.6)
 		sable.emitting = false
+		sable.z_index = 45
 		_voile_vent.add_child(sable)
 		add_child(_voile_vent)
 	var p: CPUParticles2D = _voile_vent.get_child(0)
+	p.position = joueur.position + Vector2(340, 0)
 	if p.emitting != oui:
 		p.emitting = oui
 
