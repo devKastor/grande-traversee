@@ -232,6 +232,19 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [ ] 175. Les nuits de tempête : une nuit sur cinq, la tempête frappe les Sept Mers (pluie, écume sur la grève, le phare qui respire plus vite, les bêtes terrées) ; Gwenn, la capitaine, demande de l'aide pour tirer trois barques au sec avant que la mer ne les prenne ; une récompense par nuit de tempête.
 - [ ] 176. Les vignettes du carnet : la première journée passée dans chaque région s'ouvre, dans le carnet, sur une petite vignette dessinée de la région (onze vignettes, dans l'esprit des constellations du Ciel).
 
+### Étape 4 — le grand monde (demande de l'auteur, 2026-12-25, prioritaire ; plan : `docs/gdd/02-grand-monde.md`)
+
+- [ ] M1. La base technique : taille de région variable (fin des constantes 180 × 130), silhouette tirée de la carte d'Héréga avec un bord naturel, morceaux de carte chargés autour de l'aventurier ; essai sur Sablerive sans rien perdre des sauvegardes.
+- [ ] M2. Les lieux et les chemins décrits en données (`donnees/regions/<region>.json`) : villes, villages, hameaux, camps, ruines, routes tracées selon le terrain, zones de faune dont le niveau monte en s'éloignant.
+- [ ] M3. Sablerive en longue côte : le port, un village de pêcheurs, le caravansérail de l'oasis, le camp des pilleurs, Tal-Ashir et l'Arène, reliés par la piste.
+- [ ] M4. Les obstacles visibles et nommés (gué noyé, éboulis, ronces, poste de garde, tempête, eaux profondes, sceau) et ce qui les ouvre.
+- [ ] M5. Les clans dans une région (deux ou trois par région, alliés ou rivaux), branchés sur la réputation.
+- [ ] M6. Khar-Ashan et Néfra en grand désert : plusieurs puits-relais, un village de sauniers, l'erg profond.
+- [ ] M7. Orvent : le camp du clan des Vents, les relais, le marché aux chevaux, deux clans centaures.
+- [ ] M8. Elenwë sur tout l'ouest : plusieurs villages-troncs, clairières habitées, sanctuaire, ronces.
+- [ ] M9. Khazdur et le Nordhal : cité naine, villages miniers, cols enneigés.
+- [ ] M10. Azuréa et les Sept Mers : la ville, la Tour, les ports de pêche, brumes et eaux profondes.
+
 ### Étape 3 — livrer sur Steam (mandat final de l'auteur, 2026-12-25 ; plan et coûts : `docs/PLAN-STEAM.md`)
 
 - [x] S1. La rareté de l'équipement : pièces à niveau et à degré (commun gris, normal vert, rare bleu, épique violet, légendaire orange), statistiques selon le niveau et le degré, aucune légendaire avant le niveau 50 ; la nature (4 %, surtout du commun), les maisons (une sur quatre) et les donjons (jusqu'à l'épique) en donnent ; le souk vend du commun à ta mesure.
@@ -491,3 +504,5 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-25 : S5 et S6 faites (`scripts/commandes.gd`) : 12 quêtes de métier remises à l'atelier (Kadir, Hilde, Dagna, Brann, Ilyas, Mirelle, Nadia, Talwë, Cassien ; textes provisoires), recettes de signature (Lame de Kadir, Heaume de caravanier, Marteau de Hilde, Élixir d'Ilyas) et Anneau de Cassien ; commande du jour par atelier et par région ; démontage à la forge (moitié des matériaux, éclats selon le degré) ; liste de l'atelier qui défile.
 - 2026-12-25 : S7 et S8 faites (`scripts/peuples.gd`, onglet « Peuples » de la fiche) : neuf peuples, réputation de 0 à 100 (inconnu, connu, estimé, allié, frère d'armes) gagnée par les commandes (+6), les quêtes de métier (+12) et les bêtes d'exception (+3 par degré) ; à « allié », bouton « Appeler <allié> » une fois par combat, sans perdre le tour (frappe sans achever ou soin de l'équipe ; plus fort à 100). Alliés provisoires : Ysolde, Hamid, Korrun, Brann, Cassien, Talwë, Sigrun, Morgane, Garance. Les prix et les recettes par réputation restent à faire.
 - 2026-12-25 : S9 faite : la chasse du jour, une bête rare par région et par jour de jeu (au moins « rare », halo et nom bleus), annoncée avec sa direction ; vaincue ou apprivoisée : prime (20 + 4 × niveau) et +8 de réputation (`monde._chasse/_prime`, `creature.fixer_rarete`).
+
+- 2026-12-25 : plan du grand monde (`docs/gdd/02-grand-monde.md`) et tâches M1 à M10, prioritaires : régions à la forme et à la taille de la carte d'Héréga, plusieurs lieux par région décrits en données, chemins, obstacles, clans.
