@@ -525,3 +525,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-26 : pièces forgées pareilles distinctes (`Equipement._libre` : numéro « #2 »… ; `distinguer` au chargement) : l'atelier les montre toutes (démonter, enchanter), la rune ne va qu'à la pièce gravée.
 - 2026-12-26 : Ressac redessiné en pixel art LPC enrichi (`pixel_hd.py dragon_paria`, rocher sec sans écume) ; la clé du cache de carte suit la date des dessins de `assets/pixel`.
 - 2026-12-26 : on passe derrière les objets : le haut des cimes, toits et sprites (plus d'une case au-dessus du pied) va sur une couche `ile.devant` posée sur les personnages (z 20), éclaircie autour de l'aventurier (`devant.gdshader`) ; +60 Mo de textures à Ambiosse.
+- 2026-12-26 : outils du testeur sur le plan (M) : GPS des créatures par rareté (pastilles, bilan, la plus proche, y aller) et « Régénérer » (`regenerer_creatures`, `_semer_sauvages`).

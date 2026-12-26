@@ -749,6 +749,15 @@ func _ready() -> void:
 		if "--lieu" in args:    # l'aventurier posé à un lieu de la région (le grand monde)
 			m.joueur.position = m.ile.lieu(args[args.find("--lieu") + 1], -4 if "--haut" in args else 0, 2 if "--haut" in args else 6)
 			await get_tree().create_timer(1.0).timeout
+		if "--gps" in args:    # testeur : le plan ouvert, le GPS des créatures sur le filtre donné (--regenerer : ressemées d'abord)
+			m.quetes["testeur"] = 1
+			m.hud.mettre_testeur(true)
+			if "--regenerer" in args:
+				m.regenerer_creatures()
+			m.hud.basculer_plan()
+			m.hud.plan_vue._filtre.select(int(args[args.find("--gps") + 1]))
+			m.hud.plan_vue.maj_gps()
+			await get_tree().create_timer(0.6).timeout
 		if "--decale" in args:    # l'aventurier déplacé de « dx,dy » pixels (derrière une maison, un arbre…)
 			var dd: PackedStringArray = args[args.find("--decale") + 1].split(",")
 			m.joueur.position += Vector2(float(dd[0]), float(dd[1]))

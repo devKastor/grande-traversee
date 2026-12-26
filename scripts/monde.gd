@@ -271,6 +271,10 @@ func _hud() -> void:
 		hud.dire("Mode testeur " + ("allumé : M, clic droit sur le plan pour s'y téléporter ; clic sur une région du monde pour y aller." if int(quetes["testeur"]) == 1 else "éteint."), "lieu")
 		sauver())
 	hud.teleporter.connect(_teleporter)
+	hud.plan_vue.fournir_creatures = gps_creatures
+	hud.plan_vue.regenerer.connect(func():
+		regenerer_creatures()
+		hud.plan_vue.maj_gps())
 	hud.voyager_vers.connect(func(r):
 		if int(quetes.get("testeur", 0)) == 1 and REGIONS.has(r) and r != region:
 			hud.basculer_plan()
@@ -350,8 +354,19 @@ func _repousser_objets() -> void:
 func _poser_creatures() -> void:
 	for f in JSON.parse_string(FileAccess.get_file_as_string("res://donnees/creatures.json")):
 		fiches_creatures[f["id"]] = f
+	_semer_sauvages(11)
+	_former_equipe()
+	_installer_ranch()
+	if region == "marches":
+		_terres_grises()
+	_chasse.call_deferred()
+
+
+## Les bêtes de la nature : chaque espèce dans sa zone et sur ses sols, sa rareté tirée au sort.
+## graine 11 au chargement (mêmes places) ; le testeur peut tout ressemer avec une autre graine.
+func _semer_sauvages(graine: int) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 11
+	rng.seed = graine
 	for f in fiches_creatures.values():
 		if f.get("donjon", false):
 			continue    # les gardiens des donjons n'errent pas dans la nature
@@ -375,13 +390,31 @@ func _poser_creatures() -> void:
 				c.rarete = Regles.tirer_rarete(randf())    # une sur 12 normale, sur 40 rare, sur 150 épique
 			c.position = Vector2(i % ile.W, i / ile.W) * ile.T + Vector2(16, 24)
 			c.gite = c.position
+			c.set_meta("semee", true)
 			entites.add_child(c)
 			sauvages.append(c)
-	_former_equipe()
-	_installer_ranch()
-	if region == "marches":
-		_terres_grises()
-	_chasse.call_deferred()
+
+
+## Testeur : les bêtes de la nature ressemées (autres places, autres raretés) ; gardiens et bêtes de quête restent.
+func regenerer_creatures() -> void:
+	if int(quetes.get("testeur", 0)) != 1 or not OS.is_debug_build() or combat != null:
+		return
+	for c in sauvages.duplicate():
+		if is_instance_valid(c) and c.has_meta("semee"):
+			sauvages.erase(c)
+			c.queue_free()
+	_semer_sauvages(randi())
+	_chasse()
+	hud.dire("Créatures ressemées : %d bêtes." % sauvages.size(), "lieu")
+
+
+## Testeur : le GPS du plan. [position, rareté, nom, niveau, traquée] des bêtes de la nature.
+func gps_creatures() -> Array:
+	var l: Array = []
+	for c in sauvages:
+		if is_instance_valid(c) and c.visible:
+			l.append([c.position, int(c.rarete), str(c.fiche["nom"]), int(c.niveau), c.has_meta("traquee")])
+	return l
 
 
 func _prime(c) -> void:
