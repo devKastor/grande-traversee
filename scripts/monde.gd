@@ -233,8 +233,8 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	cam.zoom = Vector2(2, 2)
 	cam.limit_left = 0
 	cam.limit_top = 0
-	cam.limit_right = Ile.W * Ile.T
-	cam.limit_bottom = Ile.H * Ile.T
+	cam.limit_right = ile.W * Ile.T
+	cam.limit_bottom = ile.H * Ile.T
 	cam.position_smoothing_enabled = true
 	joueur.add_child(cam)
 
@@ -2642,8 +2642,8 @@ func _camera(dehors: bool) -> void:
 			if dehors:
 				c.limit_left = 0
 				c.limit_top = 0
-				c.limit_right = Ile.W * Ile.T
-				c.limit_bottom = Ile.H * Ile.T
+				c.limit_right = ile.W * Ile.T
+				c.limit_bottom = ile.H * Ile.T
 			else:
 				# Dedans, la pièce reste cadrée : centrée si elle tient à l'écran, sinon bornée à ses murs.
 				var vue: Vector2 = get_viewport_rect().size / c.zoom

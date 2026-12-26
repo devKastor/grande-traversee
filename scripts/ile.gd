@@ -6,8 +6,8 @@ extends RefCounted
 
 const T := 32
 const Pixel = preload("res://scripts/pixel.gd")
-const W := 180
-const H := 130
+var W := 180   # la taille de la région, en cases : chaque région peut la changer (le grand monde, M1)
+var H := 130
 const MORCEAU := 1024  # taille des textures de la carte, en pixels
 
 enum Sol { EAU_PROFONDE, EAU, SABLE, SABLE_NOIR, HERBE_SECHE, TERRE_ARIDE, JUNGLE, PRAIRIE,
