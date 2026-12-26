@@ -839,7 +839,9 @@ func _ready() -> void:
 		for i in 3:
 			await get_tree().process_frame
 		print("APRES=", m.quetes.get(cle), " RESTE=", m.objets.size())
-		m.hud.basculer_journal(m.Quetes.journal(m.quetes))
+		if "--sceaux" in args:    # la quête du Conclave en cours, deux sceaux sur six
+			m.quetes.merge({"conclave": 1, "sceaux": 2, "sceau_marcheurs": 1, "sceau_vents": 1}, true)
+		m.hud.basculer_journal(m.Quetes.journal(m.quetes, "conclave" if "--sceaux" in args else ""))
 		await _capturer(args[args.find("--capture-journal") + 1])
 		return
 	if "--capture-carnet" in args:     # l'onglet « Carnet » du journal, après quelques jours de route

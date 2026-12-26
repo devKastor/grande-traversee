@@ -352,6 +352,23 @@ static func page_ciel(etat: Dictionary) -> String:
 	return t + "[/table]"
 
 
+## Les six sceaux des peuples (les champions des arènes) : [clé, nom, peuple].
+const SCEAUX := [["sceau_marcheurs", "Sceau des Marcheurs", "les Marcheurs des sables"], ["sceau_vents", "Sceau des Vents", "le clan des Vents"],
+	["sceau_enclume", "Sceau de l'Enclume", "les Nains de Khazdur"], ["sceau_fil", "Sceau de la Tour", "les Arcanistes d'Azuréa"],
+	["sceau_nord", "Sceau du Nord", "les gens du Nordhal"], ["sceau_houle", "Sceau de la Houle", "les gens des Sept Mers"]]
+
+
+## Le détail des sceaux sous la quête du Conclave : obtenus en vert, à faire en gris.
+static func liste_sceaux(etat: Dictionary) -> String:
+	var l: Array = []
+	for sc in SCEAUX:
+		if int(etat.get(sc[0], 0)) >= 1:
+			l.append("[color=#8dffb0]✓ %s[/color]" % sc[1])
+		else:
+			l.append("[color=#8a8478]○ %s (%s)[/color]" % [sc[1], sc[2]])
+	return "\n".join(l) + "\n"
+
+
 static func journal(etat: Dictionary, suivie := "") -> String:
 	var en_cours := ""
 	var faites := ""
@@ -361,8 +378,9 @@ static func journal(etat: Dictionary, suivie := "") -> String:
 			var fini := finie(q, etat)
 			var suivre: String = "[color=#8dffb0]◆ Suivie dans le bandeau[/color]" if q["id"] == suivie \
 				else "[url=suivre:%s][color=#e8c27a]▸ Suivre cette quête[/color][/url]" % q["id"]
-			var bloc := "[b][color=#e8c27a]%s[/color][/b] — %s\n%s %s\n%s\n\n" % [q["titre"], q["qui"], q["but"],
-				("[color=#8dffb0]Fait : retourne voir %s.[/color]" % q["qui"]) if fini else progres(q, etat), suivre]
+			var bloc := "[b][color=#e8c27a]%s[/color][/b] — %s\n%s %s\n%s%s\n\n" % [q["titre"], q["qui"], q["but"],
+				("[color=#8dffb0]Fait : retourne voir %s.[/color]" % q["qui"]) if fini else progres(q, etat),
+				liste_sceaux(etat) if q.get("compte", "") == "sceaux" else "", suivre]
 			en_cours = (bloc + en_cours) if q["id"] == suivie else (en_cours + bloc)    # la suivie en tête
 		elif v == 2:
 			faites += "[color=#9a8f78]✓ %s — %s[/color]\n" % [q["titre"], q["qui"]]

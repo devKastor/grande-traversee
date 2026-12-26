@@ -33,6 +33,7 @@ func _init() -> void:
 	_cortege()
 	_signes_champions()
 	_fiches_objets()
+	_sceaux_journal()
 	_doublons_forges()
 	_rune_bodrik()
 	_quetes_realisables()
@@ -235,6 +236,12 @@ func _doublons_forges() -> void:
 	var vieux := {"equipements": ["plastron#4#3", "plastron#4#3"], "enchant": {"plastron#4#3": 2}}
 	E.distinguer(vieux)
 	verifier(vieux["equipements"] == ["plastron#4#3", "plastron#4#3#2"] and E.niveau_enchant(vieux, "plastron#4#3#2") == 2, "une vieille partie : le doublon reçoit son numéro et garde sa rune")
+
+
+func _sceaux_journal() -> void:
+	var Q = preload("res://scripts/quetes.gd")
+	var t: String = Q.journal({"conclave": 1, "sceaux": 2, "sceau_marcheurs": 1, "sceau_vents": 1})
+	verifier(t.contains("[color=#8dffb0]✓ Sceau des Vents") and t.contains("[color=#8a8478]○ Sceau de la Houle"), "le Conclave : sceaux obtenus en vert, à faire en gris")
 
 
 func _fiches_objets() -> void:
