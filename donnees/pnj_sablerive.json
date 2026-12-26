@@ -604,5 +604,197 @@
    "style": "normale",
    "fantaisie": ""
   }
+ },
+ {
+  "id": "mounir",
+  "nom": "Mounir",
+  "role": "pêcheur de Sahil",
+  "lieu": [
+   "sahil",
+   0,
+   3
+  ],
+  "rayon": 3,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "barbare",
+   "peau": "bronze",
+   "coiffure": "ch_rase",
+   "cheveux": "gray",
+   "yeux": "brown",
+   "barbe": "barbe_courte",
+   "tenue": "navy",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Bourru et rieur, il juge les gens à la façon dont ils tiennent une corde.",
+  "raison": "Que la mer rende chaque barque partie le matin.",
+  "quotidien": "Il sort au large avant l'aube et répare ses filets l'après-midi, sur la grève.",
+  "salut": "Bienvenue à Sahil. Ici, on a plus de poisson que de maisons, et plus de vent que de poisson.",
+  "secours": [
+   "Le port est riche, mais c'est nous qui le nourrissons.",
+   "Quand la mer blanchit au large, on tire les barques sur le sable.",
+   "La route de l'oasis passe derrière les dunes basses, à l'est."
+  ]
+ },
+ {
+  "id": "safia",
+  "nom": "Safia",
+  "role": "saleuse de poisson",
+  "lieu": [
+   "sahil",
+   -6,
+   1
+  ],
+  "rayon": 3,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "pretre",
+   "peau": "olive",
+   "coiffure": "ch_longue",
+   "cheveux": "black",
+   "yeux": "amber",
+   "barbe": "",
+   "tenue": "white",
+   "style": "legere",
+   "fantaisie": ""
+  },
+  "personnalite": "Vive et franche ; elle compte tout, les poissons comme les jours.",
+  "raison": "Garder assez de réserves pour passer la saison des tempêtes.",
+  "quotidien": "Elle sale et sèche le poisson sur des claies, puis l'envoie au souk par la piste.",
+  "salut": "Attention à mes claies ! Le poisson sèche mieux sans bottes dedans.",
+  "secours": [
+   "Le sel de la grève vaut celui du port, mais personne ne veut le croire.",
+   "Les pilleurs des Dents Rouges ne descendent jamais jusqu'ici : la mer leur fait peur.",
+   "Un bon poisson séché tient tout un voyage en caravane."
+  ]
+ },
+ {
+  "id": "zoubeida",
+  "nom": "Zoubeida",
+  "role": "tenancière du caravansérail",
+  "lieu": [
+   "caravanserail_oasis",
+   0,
+   4
+  ],
+  "rayon": 3,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "barde",
+   "peau": "amber",
+   "coiffure": "ch_tresse",
+   "cheveux": "dark_brown",
+   "yeux": "green",
+   "barbe": "",
+   "tenue": "maroon",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Accueillante et rusée ; elle sait tout ce qui se dit autour de l'eau.",
+  "raison": "Que nul voyageur ne reparte sans avoir bu.",
+  "quotidien": "Elle tient le caravansérail : de l'eau, de l'ombre, des nouvelles, contre quelques pièces.",
+  "salut": "L'eau d'abord, les affaires ensuite. C'est la règle des Marcheurs, et c'est la mienne.",
+  "secours": [
+   "Les caravanes de Hamid font halte ici avant de monter vers Néfra.",
+   "On dit que les pilleurs guettent la piste de l'ouest, du haut des mesas.",
+   "Nadia cueille ses plantes juste à côté : demande-lui ce qui pousse près de l'eau."
+  ]
+ },
+ {
+  "id": "malik",
+  "nom": "Malik",
+  "role": "chamelier",
+  "lieu": [
+   "caravanserail_oasis",
+   3,
+   6
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "archer",
+   "peau": "brown",
+   "coiffure": "ch_courte",
+   "cheveux": "black",
+   "yeux": "brown",
+   "barbe": "barbe_pleine",
+   "tenue": "brown",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Silencieux et patient ; il parle plus volontiers aux chameaux qu'aux gens.",
+  "raison": "Que chaque bête arrive au bout de la route.",
+  "quotidien": "Il soigne, abreuve et charge les chameaux des caravanes de passage.",
+  "salut": "Doucement… celui-là mord quand on arrive par la gauche.",
+  "secours": [
+   "Un chameau sent l'eau à une journée de marche.",
+   "Ne charge jamais une bête plus que tu ne voudrais porter toi-même.",
+   "Les dunes du nord-est mènent aux ruines de Tal-Ashir : les bêtes n'aiment pas y aller."
+  ]
+ },
+ {
+  "id": "rassa",
+  "nom": "Rassa",
+  "role": "cheffe des pilleurs des Dents Rouges",
+  "lieu": [
+   "camp_pilleurs",
+   0,
+   0
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "femme",
+   "classe": "assassin",
+   "peau": "taupe",
+   "coiffure": "ch_queue_haute",
+   "cheveux": "black",
+   "yeux": "yellow",
+   "barbe": "",
+   "tenue": "black",
+   "style": "legere",
+   "fantaisie": ""
+  },
+  "personnalite": "Méfiante, fière, et d'une loyauté farouche envers les siens.",
+  "raison": "Que les mesas restent à ceux qui y ont toujours vécu.",
+  "quotidien": "Elle guette la piste de l'ouest et prélève sa part sur les caravanes qui passent.",
+  "salut": "Tu es loin de ton port, voyageur. Dis vite ce que tu veux, avant que mes guetteurs ne décident pour toi.",
+  "secours": [
+   "Les Marcheurs du port nous appellent pilleurs. Nous, nous disons péage.",
+   "Personne ne connaît les Dents Rouges mieux que nous : pas même la mineuse naine.",
+   "Rends service au camp, et la piste de l'ouest deviendra plus sûre pour toi."
+  ]
+ },
+ {
+  "id": "sefar",
+  "nom": "Sefar",
+  "role": "vigie du camp",
+  "lieu": [
+   "camp_pilleurs",
+   8,
+   -1
+  ],
+  "rayon": 2,
+  "apparence": {
+   "sexe": "homme",
+   "classe": "archer",
+   "peau": "olive",
+   "coiffure": "ch_ebouriffee",
+   "cheveux": "chestnut",
+   "yeux": "gray",
+   "barbe": "",
+   "tenue": "red",
+   "style": "normale",
+   "fantaisie": ""
+  },
+  "personnalite": "Jeune, nerveux, il veut prouver sa valeur à Rassa.",
+  "raison": "Devenir la meilleure vigie des mesas.",
+  "quotidien": "Il passe ses journées en haut de la vigie, l'arc sur les genoux.",
+  "salut": "Halte ! … Ah, tu es seul. Rassa est au milieu du camp, ne fais pas de gestes brusques.",
+  "secours": [
+   "D'en haut, on voit la poussière des caravanes une heure avant qu'elles arrivent.",
+   "La mer ? Je ne l'ai vue que de loin. Elle me fait un peu peur.",
+   "Rassa dit qu'un jour, le port devra traiter avec nous."
+  ]
  }
 ]

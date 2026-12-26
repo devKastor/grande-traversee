@@ -512,6 +512,24 @@ func _marches(image: Image, px: Vector2i, horizontales: bool) -> void:
 			image.fill_rect(Rect2i(px.x + o + 6, px.y, 2, T), creux)
 
 
+## Un lieu habité de plus dans la région (le grand monde) : une place dégagée, des bâtiments posés autour d'un centre.
+## poses : [image, dx, dy, largeur, hauteur occupée] ; les bâtiments s'ajoutent à la fin (les maisons d'avant gardent leur numéro).
+func _hameau(cle: String, centre: Vector2i, poses: Array, sol_place: int, zone_place := -1) -> void:
+	var r := Rect2i(centre, Vector2i.ONE)
+	for p in poses:
+		r = r.merge(Rect2i(centre.x + int(p[1]), centre.y + int(p[2]), int(p[3]), int(p[4]) + 1))
+	r = r.grow(3)
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			if dans(x, y) and not _est_eau(x, y) and sol[idx(x, y)] != Sol.FALAISE:
+				_poser(x, y, sol_place, zone_place if zone_place >= 0 else zone[idx(x, y)])
+				deco[idx(x, y)] = Deco.RIEN
+	for p in poses:
+		_occuper(centre.x + int(p[1]), centre.y + int(p[2]), int(p[3]), int(p[4]))
+		batiments.append(["sprite", centre.x + int(p[1]), centre.y + int(p[2]), p[0], int(p[3]), int(p[4])])
+	lieux[cle] = centre
+
+
 ## Un chemin qui suit le terrain d'un point à un autre (contourne l'eau, les falaises, la lave et les bâtiments) ;
 ## courbe : de légers détours pour qu'il ne soit pas tiré au cordeau. Rend faux si aucun passage n'existe.
 func _route(de: Vector2i, a: Vector2i) -> bool:

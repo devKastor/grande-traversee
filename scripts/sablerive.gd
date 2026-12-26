@@ -220,6 +220,33 @@ func _ambiosse() -> void:
 	lieux["abreuvoir"] = Vector2i(ox + 8, cy + 1)
 	lieux["guet"] = Vector2i(ox + 11, cy - 4)    # au pied de la tour de guet du relais    # au relais : l'eau y revient quand le puits est rouvert
 	depart = Vector2((cote - 3) * T + 16, vy * T + 28)
+	_lieux_du_grand_monde()
+
+
+## Le grand monde (M3) : d'autres lieux habités que le port. Noms provisoires, l'auteur ajustera.
+func _lieux_du_grand_monde() -> void:
+	# Sahil, le hameau des pêcheurs : sur la grève sud du grand corps, ses barques tirées sur le sable.
+	var hx := int(W * 0.24)
+	var hy := int(H * 0.8)
+	while hy < H - 2 and not _est_eau(hx, hy + 6):
+		hy += 1
+	_hameau("sahil", Vector2i(hx, hy), [["desert_maison", -9, -6, 5, 5], ["desert_maison2", -2, -7, 6, 5],
+		["desert_maison", 6, -6, 5, 5], ["desert_jarres", -4, 0, 1, 1], ["desert_etal", 2, 0, 3, 2], ["desert_jarres", 8, 1, 1, 1]],
+		Sol.SABLE, Zone.SABLERIVE)
+	for x in range(hx - 1, hx + 2):    # un ponton pour les barques
+		for y in range(hy + 3, hy + 10):
+			if dans(x, y) and _est_eau(x, y):
+				sol[idx(x, y)] = Sol.PONTON
+	batiments.append(["bateau", hx + 3, hy + 8, 0])
+	# Le caravansérail de la palmeraie : là où les caravanes font boire les bêtes avant le désert.
+	var oasis := Vector2i(int(W * 0.40), int(H * 0.72))
+	_hameau("caravanserail_oasis", oasis + Vector2i(19, -3), [["desert_maison2", -3, -7, 6, 5], ["desert_tente", -9, 1, 4, 2],
+		["desert_tente", 4, 1, 4, 2], ["desert_chameau", -2, 3, 2, 1], ["desert_chameau", 1, 4, 2, 1], ["desert_puits", 5, -3, 2, 1],
+		["desert_jarres", -6, -3, 1, 1]], Sol.TERRE_ARIDE)
+	# Le camp des pilleurs, caché dans les Dents Rouges : des tentes sombres, une vigie, du butin entassé.
+	_hameau("camp_pilleurs", Vector2i(int(W * 0.17), int(H * 0.7)), [["desert_tente", -6, -4, 4, 2], ["desert_tente", 2, -5, 4, 2],
+		["desert_tente", -2, 2, 4, 2], ["desert_jarres", 5, 1, 1, 1], ["desert_jarres", 6, 2, 1, 1], ["desert_chameau", -8, 2, 2, 1],
+		["guet_relais", 8, -4, 2, 1]], Sol.TERRE_ARIDE, Zone.DENTS_ROUGES)
 
 
 ## La route des caravanes part du port vers l'ouest ; une piste monte aux dunes, une autre
@@ -229,3 +256,7 @@ func _chemins() -> void:
 	_route(Vector2i(vx - 20, vy), lieux["relais"] + Vector2i(4, 1))
 	_route(Vector2i(vx - 20, vy + 2), lieux["palmeraie"] + Vector2i(0, -4))
 	_route(Vector2i(vx - 8, vy - 11), lieux["tal_ashir"] + Vector2i(0, 4))
+	# Les lieux du grand monde : la piste de la grève vers Sahil, celle du caravansérail, une sente vers le camp.
+	_route(lieux["palmeraie"] + Vector2i(-6, 8), lieux["sahil"] + Vector2i(0, 2))
+	_route(lieux["palmeraie"] + Vector2i(8, 2), lieux["caravanserail_oasis"] + Vector2i(0, 2))
+	_route(lieux["relais"] + Vector2i(6, -4), lieux["camp_pilleurs"] + Vector2i(0, 4))
