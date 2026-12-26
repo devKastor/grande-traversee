@@ -16,12 +16,17 @@ static func existe(d: Dictionary) -> bool:
 
 
 func appliquer(d: Dictionary) -> void:
-	var tex := Portrait.texture(d)
+	montrer(Portrait.texture(d))
+
+
+## Une peinture donnée (le rival d'un duel) ; miroir : tournée vers la gauche, face à l'aventurier.
+func montrer(tex: Texture2D, miroir := false) -> void:
 	if _sprite == null:
 		_sprite = Sprite2D.new()
 		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		add_child(_sprite)
 	_sprite.texture = tex
+	_sprite.flip_h = miroir
 	_base = Vector2.ONE * (hauteur / float(tex.get_height()))
 	_sprite.offset = Vector2(0, -tex.get_height() * 0.5)
 	_t = randf() * TAU

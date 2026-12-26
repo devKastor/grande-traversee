@@ -288,6 +288,18 @@ func _maj_vie(info: Dictionary, c: Dictionary, anime := true) -> void:
 
 func _montrer_ennemi() -> void:
 	var taille := get_viewport().get_visible_rect().size
+	var peint := "res://assets/heros_hd/rival_%s.webp" % ennemi.get("id_rival", "")
+	if ennemi.get("aventurier", false) and FileAccess.file_exists(peint):
+		# Le rival d'un duel, peint comme l'aventurier en combat, tourné vers lui.
+		vue_ennemi = HerosCombat.new()
+		vue_ennemi.hauteur = taille.y * 0.36
+		scene.add_child(vue_ennemi)
+		var img := Image.load_from_file(ProjectSettings.globalize_path(peint))
+		img.generate_mipmaps()
+		vue_ennemi.montrer(ImageTexture.create_from_image(img), true)
+		vue_ennemi.position = Vector2(taille.x * 0.72, taille.y * 0.48)    # les pieds au-dessus du cadre de vie de l'aventurier
+		_maj_vie(info_ennemi, ennemi, false)
+		return
 	if ennemi.get("aventurier", false):    # le héros rival d'un duel
 		vue_ennemi = Personnage.new()
 		scene.add_child(vue_ennemi)

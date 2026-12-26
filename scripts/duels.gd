@@ -62,6 +62,7 @@ static func heros_rival(r: Dictionary, niveau_heros: int) -> Dictionary:
 	var h := R.aventurier(r["nom"], r["classe"], niv, -1, attributs(r, niv), {})
 	h["apparence"] = r["apparence"]
 	h["rival"] = true
+	h["id_rival"] = r["id"]    # son portrait peint de combat : assets/heros_hd/rival_<id>.webp
 	return h
 
 
