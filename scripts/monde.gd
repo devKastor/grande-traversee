@@ -139,6 +139,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	equipe = partie.get("equipe", [])
 	ranch = partie.get("ranch", [])
 	aventurier_etat = partie.get("aventurier", aventurier_etat)
+	Equipement.distinguer(aventurier_etat)    # les doublons forgés avant le correctif reçoivent leur numéro
 	region = partie.get("region", "hurlante")
 	if not REGIONS.has(region):
 		region = "hurlante"

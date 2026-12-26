@@ -355,7 +355,38 @@ static func texte_bonus(id: String) -> String:
 static func ajouter(aventurier: Dictionary, id: String) -> void:
 	if not aventurier.has("equipements"):
 		aventurier["equipements"] = []
-	aventurier["equipements"].append(id)
+	aventurier["equipements"].append(_libre(aventurier, id))
+
+
+## Deux pièces forgées pareilles (même pièce, niveau, degré) ne doivent pas porter le même nom : l'atelier
+## n'en montrait qu'une, et la rune gravée sur l'une allait à toutes. La copie reçoit un numéro (« #2 »…),
+## que rien n'affiche : niveau et degré se lisent toujours aux mêmes places.
+static func _libre(aventurier: Dictionary, id: String) -> String:
+	if not id.contains("#"):
+		return id    # une pièce unique ou du souk : son nom suffit
+	var pris: Array = aventurier.get("equipements", []) + aventurier.get("porte", {}).values()
+	if not pris.has(id):
+		return id
+	var racine := "#".join(id.split("#").slice(0, 3))
+	var k := 2
+	while pris.has("%s#%d" % [racine, k]):
+		k += 1
+	return "%s#%d" % [racine, k]
+
+
+## Les parties d'avant : les doublons du paquetage reçoivent leur numéro, avec la rune qu'ils semblaient porter.
+static func distinguer(aventurier: Dictionary) -> void:
+	var l: Array = aventurier.get("equipements", [])
+	var vus: Array = aventurier.get("porte", {}).values()
+	for i in l.size():
+		if vus.has(l[i]) and str(l[i]).contains("#"):
+			var avant: String = l[i]
+			l[i] = ""
+			aventurier["equipements"] = l
+			l[i] = _libre(aventurier, avant)
+			if niveau_enchant(aventurier, avant) > 0:
+				aventurier["enchant"][l[i]] = niveau_enchant(aventurier, avant)
+		vus.append(l[i])
 
 
 static func porter(aventurier: Dictionary, id: String) -> void:

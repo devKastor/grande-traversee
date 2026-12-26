@@ -33,6 +33,7 @@ func _init() -> void:
 	_cortege()
 	_signes_champions()
 	_fiches_objets()
+	_doublons_forges()
 	_rune_bodrik()
 	_quetes_realisables()
 	_sauvegarde()
@@ -220,6 +221,20 @@ func _peuples() -> void:
 	P.gagner(e, "nains", 50)
 	verifier(P.rep(e, "nains") == 100 and P.force(e, "nains") > P.force(e, "marcheurs"), "frère d'armes : renfort plus fort, plafond 100")
 	verifier(P.gagner(e, "", 10) == "", "réputation sans peuple : rien")
+
+
+func _doublons_forges() -> void:
+	var E = preload("res://scripts/equipement.gd")
+	var a := {"equipements": [], "porte": {"tete": "casque_cuivre#4#1"}}
+	for i in 3:
+		E.ajouter(a, "casque_cuivre#4#1")
+	verifier(a["equipements"] == ["casque_cuivre#4#1#2", "casque_cuivre#4#1#3", "casque_cuivre#4#1#4"], "trois casques forgés pareils : trois noms distincts")
+	verifier(E.niveau_objet("casque_cuivre#4#1#3") == 4 and E.degre("casque_cuivre#4#1#3") == 1, "le numéro ne change ni niveau ni degré")
+	E.enchanter(a, "casque_cuivre#4#1#3")
+	verifier(E.niveau_enchant(a, "casque_cuivre#4#1#2") == 0, "la rune ne va qu'à la pièce gravée")
+	var vieux := {"equipements": ["plastron#4#3", "plastron#4#3"], "enchant": {"plastron#4#3": 2}}
+	E.distinguer(vieux)
+	verifier(vieux["equipements"] == ["plastron#4#3", "plastron#4#3#2"] and E.niveau_enchant(vieux, "plastron#4#3#2") == 2, "une vieille partie : le doublon reçoit son numéro et garde sa rune")
 
 
 func _fiches_objets() -> void:
