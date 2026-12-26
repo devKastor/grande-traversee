@@ -1063,6 +1063,22 @@ func _ready() -> void:
 			m.aventurier_etat["porte"] = {"arme": "epee_fer", "torse": "tunique", "bijou": "amulette"}
 			m.aventurier_etat["equipements"] = ["casque_cuivre#4#1", "sandales", "dague", "plastron#4#3", "epee_fer#4#2"]
 			m._ouvrir_fiche(2)
+		elif "--onglet-cortege" in args:    # six créatures, la forme donnée ; l'onglet ouvert, ou (--sur-carte) la carte
+			m.equipe.assign([{"id": "braisille", "niveau": 5, "xp": 0}, {"id": "lucibee", "niveau": 4, "xp": 0},
+				{"id": "vitrogarde", "niveau": 6, "xp": 0}, {"id": "plumaube", "niveau": 3, "xp": 0},
+				{"id": "sablovore", "niveau": 7, "xp": 0}, {"id": "brumaile", "niveau": 2, "xp": 0}])
+			m.quetes.merge({"cortege_nombre": 6, "cortege_forme": args[args.find("--onglet-cortege") + 1],
+				"cortege_taille": 1}, true)
+			if "--sur-carte" in args:    # quelques pas vers l'est sur la rue pavée : le cortège se tient à l'ouest
+				m.joueur.position += Vector2(-200, 40)
+				m._former_equipe()
+				for i in 100:
+					m.joueur.position.x += 3.0
+					await get_tree().process_frame
+				for i in 40:
+					await get_tree().process_frame
+			else:
+				m._ouvrir_fiche(4)
 		elif "--onglet-peuples" in args:
 			m.quetes.merge({"rep_exiles": 75, "rep_marcheurs": 42, "rep_nains": 16, "rep_centaures": 100}, true)
 			m._ouvrir_fiche(3)

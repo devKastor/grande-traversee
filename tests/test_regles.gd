@@ -30,6 +30,7 @@ func _init() -> void:
 	_rarete_equipement()
 	_commandes()
 	_peuples()
+	_cortege()
 	_rune_bodrik()
 	_quetes_realisables()
 	_sauvegarde()
@@ -217,6 +218,26 @@ func _peuples() -> void:
 	P.gagner(e, "nains", 50)
 	verifier(P.rep(e, "nains") == 100 and P.force(e, "nains") > P.force(e, "marcheurs"), "frère d'armes : renfort plus fort, plafond 100")
 	verifier(P.gagner(e, "", 10) == "", "réputation sans peuple : rien")
+
+
+func _cortege() -> void:
+	var C = preload("res://scripts/cortege.gd")
+	verifier(C.nombre({}, 6) == 3 and C.nombre({"cortege_nombre": 6}, 2) == 2 and C.nombre({"cortege_nombre": 0}, 6) == 0,
+		"cortège : 3 par défaut, jamais plus que l'équipe, aucune possible")
+	verifier(C.places("file", "derriere", 4, 40.0, Vector2.RIGHT, 18.0).is_empty(), "la file derrière suit la trace")
+	for f in C.FORMES:
+		for cote in C.COTES:
+			var p: Array = C.places(f, cote, 6, 40.0, Vector2.RIGHT, 18.0)
+			if f == "file" and cote == "derriere":
+				continue
+			var ok: bool = p.size() == 6
+			for i in p.size():
+				ok = ok and p[i].length() >= 17.0    # personne sur l'aventurier
+				for j in range(i + 1, p.size()):
+					ok = ok and p[i].distance_to(p[j]) >= 30.0    # ni l'une sur l'autre
+			verifier(ok, "cortège %s %s : six places, écartées" % [f, cote])
+	var derriere: Array = C.places("ligne", "derriere", 3, 40.0, Vector2.RIGHT, 18.0)
+	verifier(derriere.all(func(v): return v.x < 0.0), "en marchant vers l'est, la ligne derrière se tient à l'ouest")
 
 
 func _potions() -> void:

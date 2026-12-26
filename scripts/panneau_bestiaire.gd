@@ -151,6 +151,7 @@ func ouvrir(p_fiches: Dictionary, p_etat: Dictionary, onglet := 0) -> void:
 	if premier:
 		premier.grab_focus.call_deferred()
 	_onglet(onglet, false)
+	_egaliser.call_deferred()
 
 
 ## L'onglet « Faune défaite » : chaque bête que la Brèche a vidée, et ce que la couleur perdue lui a pris.
@@ -335,6 +336,16 @@ func _ligne(txt: String, couleur: Color) -> void:
 	l.add_theme_font_size_override("font_size", 14)
 	l.add_theme_color_override("font_color", couleur)
 	_detail.add_child(l)
+
+
+## Tous les onglets à la taille du plus grand : le panneau ne change pas de taille d'un onglet à l'autre.
+func _egaliser() -> void:
+	await get_tree().process_frame
+	var dim := Vector2.ZERO
+	for pg in _pages:
+		dim = dim.max(pg.get_combined_minimum_size())
+	for pg in _pages:
+		pg.custom_minimum_size = dim
 
 
 func _onglet(i: int, son := true) -> void:

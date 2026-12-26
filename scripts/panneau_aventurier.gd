@@ -1,5 +1,5 @@
 extends CanvasLayer
-## La fiche de l'aventurier (touche C), en trois onglets (le troisième : « Équipement ») :
+## La fiche de l'aventurier (touche C), en cinq onglets (Aventurier, Équipe, Équipement, Peuples, Cortège ; tous de la même hauteur) :
 ## « Aventurier » (portrait, niveau, expérience, statistiques, attributs à répartir, attaques de la classe)
 ## et « Équipe » (ordre de combat, détail des créatures, échange avec le ranch). Tab passe d'un onglet à l'autre.
 
@@ -19,6 +19,7 @@ var metiers_etat: Dictionary = {}   # l'état des quêtes, où vivent les rangs 
 const Metiers = preload("res://scripts/metiers.gd")
 var _stats: VBoxContainer
 var _attributs: VBoxContainer
+var _metiers: VBoxContainer    # sous les attributs, à droite : la fiche tient dans l'écran
 var _points: Label
 var _niveau: Label
 var _xp: ProgressBar
@@ -49,13 +50,13 @@ func ouvrir(p_donnees: Dictionary, p_etat: Dictionary, equipe: Array = [], ranch
 	barre.add_theme_constant_override("separation", 6)
 	cadre.add_child(barre)
 	var groupe := ButtonGroup.new()
-	for i in 4:
+	for i in 5:
 		var o := Button.new()
-		o.text = ["Aventurier", "Équipe (%d)" % equipe.size(), "Équipement", "Peuples"][i]
+		o.text = ["Aventurier", "Équipe (%d)" % equipe.size(), "Équipement", "Peuples", "Cortège"][i]
 		o.toggle_mode = true
 		o.button_group = groupe
 		o.focus_mode = Control.FOCUS_NONE
-		o.custom_minimum_size = Vector2(150, 36)
+		o.custom_minimum_size = Vector2(140, 36)
 		o.pressed.connect(_onglet.bind(i))
 		barre.add_child(o)
 		_onglets.append(o)
@@ -74,7 +75,12 @@ func ouvrir(p_donnees: Dictionary, p_etat: Dictionary, equipe: Array = [], ranch
 	var page_peuples = preload("res://scripts/onglet_peuples.gd").new()
 	page_peuples.quetes = metiers_etat
 	cadre.add_child(page_peuples)
-	_pages = [col, page_equipe, page_equipement, page_peuples]
+	var page_cortege = preload("res://scripts/onglet_cortege.gd").new()
+	page_cortege.quetes = metiers_etat
+	page_cortege.equipe = equipe
+	page_cortege.fiches = fiches
+	cadre.add_child(page_cortege)
+	_pages = [col, page_equipe, page_equipement, page_peuples, page_cortege]
 
 	# En-tête : portrait en pied dans un médaillon, nom, classe, niveau et expérience.
 	var tete := HBoxContainer.new()
@@ -145,6 +151,10 @@ func ouvrir(p_donnees: Dictionary, p_etat: Dictionary, equipe: Array = [], ranch
 	_attributs = VBoxContainer.new()
 	_attributs.add_theme_constant_override("separation", 6)
 	droite.add_child(_attributs)
+	_metiers = VBoxContainer.new()
+	_metiers.add_theme_constant_override("separation", 6)
+	_metiers.custom_minimum_size = Vector2(380, 0)
+	droite.add_child(_metiers)
 
 	var aide := Label.new()
 	aide.text = Touches.texte("Tab : changer d'onglet   ·   {aventurier} ou Échap : fermer")
@@ -156,7 +166,20 @@ func ouvrir(p_donnees: Dictionary, p_etat: Dictionary, equipe: Array = [], ranch
 	p.modulate.a = 0.0
 	create_tween().tween_property(p, "modulate:a", 1.0, 0.15)
 	_maj()
+	for k in range(1, _pages.size()):
+		_pages[k]._maj()
 	_onglet(onglet, false)
+	_egaliser.call_deferred()
+
+
+## Tous les onglets à la hauteur du plus haut : le panneau garde sa taille d'un onglet à l'autre.
+func _egaliser() -> void:
+	await get_tree().process_frame
+	var dim := Vector2.ZERO
+	for pg in _pages:
+		dim = dim.max(pg.get_combined_minimum_size())
+	for pg in _pages:
+		pg.custom_minimum_size = dim
 
 
 func _onglet(i: int, son := true) -> void:
@@ -181,6 +204,7 @@ func _maj() -> void:
 	_xp_texte.text = "%d / %d points d'expérience" % [int(etat.get("xp", 0)), R.seuil(niv)]
 
 	for c in _stats.get_children():
+		_stats.remove_child(c)
 		c.queue_free()
 	_titre(_stats, "Statistiques")
 	_ligne(_stats, "Points de vie", "%d / %d" % [a["pv"], a["pv_max"]])
@@ -208,7 +232,10 @@ func _maj() -> void:
 		t.add_theme_font_size_override("font_size", 13)
 		t.add_theme_color_override("font_color", Color("9a8a6c") if debloquee else Color("6a5c48"))
 		_stats.add_child(t)
-	_titre(_stats, "Métiers")
+	for c in _metiers.get_children():
+		_metiers.remove_child(c)
+		c.queue_free()
+	_titre(_metiers, "Métiers")
 	for m in Metiers.METIERS:
 		var r := Metiers.rang(metiers_etat, m)
 		var xp := int(metiers_etat.get(m + "_xp", 0))
@@ -217,7 +244,7 @@ func _maj() -> void:
 			droite = "maître"
 		elif r >= 1:
 			droite = "%s · %d/%d" % [Metiers.RANGS[r], xp, Metiers.SEUILS[r + 1]]
-		var l := _ligne(_stats, Metiers.METIERS[m], droite)
+		var l := _ligne(_metiers, Metiers.METIERS[m], droite)
 		l.tooltip_text = Metiers.texte(metiers_etat, m)
 		if r == 0:
 			l.modulate = Color(1, 1, 1, 0.5)

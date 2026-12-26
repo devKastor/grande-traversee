@@ -14,6 +14,7 @@ const Quetes = preload("res://scripts/quetes.gd")
 const HautsFaits = preload("res://scripts/hauts_faits.gd")
 const Objet = preload("res://scripts/objet.gd")
 const Creature = preload("res://scripts/creature.gd")
+const Cortege = preload("res://scripts/cortege.gd")
 const Combat = preload("res://scripts/combat.gd")
 const Cinematique = preload("res://scripts/cinematique.gd")
 const ScenesOvox = preload("res://scripts/scenes_ovox.gd")
@@ -840,10 +841,11 @@ func _former_equipe() -> void:
 	for c in compagnes:
 		c.queue_free()
 	compagnes.clear()
-	for e in equipe.slice(0, EQUIPE_MAX):
+	for e in equipe.slice(0, Cortege.nombre(quetes, mini(equipe.size(), EQUIPE_MAX))):
 		if not fiches_creatures.has(e["id"]):
 			continue
 		var c = Creature.new()
+		c.reduction = Cortege.taille(quetes)
 		c.fiche = fiches_creatures[e["id"]]
 		c.ile = ile
 		c.niveau = int(e["niveau"])
@@ -860,19 +862,51 @@ func _suivre_compagnes() -> void:
 		_trace.push_front(joueur.position)
 		if _trace.size() > 240:
 			_trace.pop_back()
-	# Chacune à sa place dans la file, espacée selon sa taille (les peintures sont plus larges que l'ancien dessin) ;
-	# la première laisse de la place à l'aventurier, et au chameau quand il est en selle.
+	# Le cortège choisi par le joueur (onglet « Cortège ») : la file suit la trace, chacune espacée selon sa
+	# taille ; les autres formes tiennent des places autour de l'aventurier, tournées dans le sens de sa marche.
+	# La première laisse de la place à l'aventurier, et au chameau quand il est en selle.
 	var recul := 46.0 if joueur.monture != null else 18.0
+	var esp := Cortege.espace(quetes)
+	var red := Cortege.taille(quetes)
+	var forme := str(Cortege.reglage(quetes, "cortege_forme"))
+	var cote := str(Cortege.reglage(quetes, "cortege_cote"))
+	var pas := 0.0
+	for c in compagnes:
+		pas = maxf(pas, maxf(c.fiche["cadre"][0], c.fiche["cadre"][1]) * float(c.fiche["echelle"]) * 0.8 * red)
+	if _dir_cortege == Vector2.ZERO:    # à l'arrêt, au début : le sens où regarde l'aventurier
+		_dir_cortege = [Vector2.UP, Vector2.LEFT, Vector2.DOWN, Vector2.RIGHT][clampi(int(joueur.perso.direction), 0, 3)]
+	var j := mini(8, _trace.size() - 1)
+	if _trace[0].distance_to(_trace[j]) > 6.0:
+		var d: Vector2 = (_trace[0] - _trace[j]).normalized()
+		_dir_cortege = d if _dir_cortege == Vector2.ZERO else _dir_cortege.slerp(d, 0.12)    # il tourne sans à-coup
+	var poses := Cortege.places(forme, cote, compagnes.size(), (pas + 6.0) * esp, _dir_cortege, recul)
+	var fin := recul    # là où le cortège s'arrête derrière l'aventurier : Ewen marche après
 	for k in compagnes.size():
-		var f: Dictionary = compagnes[k].fiche
-		var taille: float = maxf(f["cadre"][0], f["cadre"][1]) * float(f["echelle"]) * 0.8
-		recul += taille / 2.0
-		compagnes[k].cible = _trace[mini(roundi(recul / 3.0), _trace.size() - 1)]
-		recul += taille / 2.0 + 4.0
+		if poses.is_empty():
+			var f: Dictionary = compagnes[k].fiche
+			var taille: float = maxf(f["cadre"][0], f["cadre"][1]) * float(f["echelle"]) * 0.8 * red
+			recul += taille / 2.0 * esp
+			compagnes[k].cible = _trace[mini(roundi(recul / 3.0), _trace.size() - 1)]
+			recul += (taille / 2.0 + 4.0) * esp
+			fin = recul
+		else:
+			# Une place dans l'eau ou un mur : elle se rapproche de l'aventurier, sinon elle reprend la trace.
+			var cible: Vector2 = _trace[mini(roundi(poses[k].length() / 3.0), _trace.size() - 1)]
+			for f in [1.0, 0.7, 0.45]:
+				var p: Vector2 = joueur.position + poses[k] * f
+				if ile.marchable_px(p):
+					cible = p
+					break
+			compagnes[k].cible = cible
+			if cote == "derriere" or forme in ["flancs", "cercle"]:
+				fin = maxf(fin, -poses[k].dot(_dir_cortege))
+	_fin_cortege = fin + 14.0
 	_suivre_commis()
 
 
 var _ewen = null    # Ewen, quand il voyage avec l'aventurier
+var _dir_cortege := Vector2.ZERO    # le sens de la marche, lissé : le cortège se tourne avec l'aventurier
+var _fin_cortege := 18.0            # la distance derrière l'aventurier où finit le cortège : la place d'Ewen
 var _fondelune = null    # la raie des hauts-fonds, sur la grève d'Ambiosse au matin d'une passe de nuit
 
 
@@ -987,10 +1021,16 @@ func _suivre_commis() -> void:
 	# En selle, Ewen suit son chameau au pas de Dune ; il monte et descend avec l'aventurier.
 	if (_ewen.monture != null) != (joueur.monture != null):
 		_ewen.monter(joueur.monture != null)
-	var j := mini((compagnes.size() + 1) * 9 + 4 + (10 if _ewen.monture else 0), _trace.size() - 1)
+	# Il marche juste après le cortège, quelle que soit sa forme (l'ancien compte par bête le perdait au milieu).
+	var j := mini(roundi((_fin_cortege + (34.0 if _ewen.monture else 14.0)) / 3.0), _trace.size() - 1)
 	if j < 0:
 		return
 	var v: Vector2 = _trace[j] - _ewen.position
+	if not _ewen.visible:
+		# Parti au ranch (ou l'aventurier dedans) : sa place le suit, il réapparaît là, sans traverser la carte.
+		_ewen.position = _trace[j]
+		_ewen.perso.marche = false
+		return
 	if v.length() > 320.0:
 		_ewen.position = _trace[j]
 	elif v.length() > 6.0:

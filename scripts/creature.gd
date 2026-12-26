@@ -33,6 +33,7 @@ var _rng := RandomNumberGenerator.new()
 var _peint := false            # l'image peinte : une seule pose, retournée selon le sens, animée par le code
 var _base := Vector2.ONE       # échelle de la peinture, avant le souffle
 var _vole := false
+var reduction := 1.0           # compagne : la taille choisie pour le cortège (avant _ready), la peinture refaite à cette taille
 
 static var _cartes: Dictionary = {}
 
@@ -63,13 +64,13 @@ func _ready() -> void:
 	_rng.randomize()
 	_t = _rng.randf() * TAU
 	var cadre: Array = fiche["cadre"]
-	var tex: Texture2D = peinture(str(fiche["id"]), maxf(cadre[0], cadre[1]) * float(fiche["echelle"]) * 0.9)
+	var tex: Texture2D = peinture(str(fiche["id"]), maxf(cadre[0], cadre[1]) * float(fiche["echelle"]) * 0.9 * reduction)
 	_peint = tex != null
 	_vole = fiche["famille"] in ["Ailés", "Insectes", "Esprits"]
 	_sprite = Sprite2D.new()
 	if _peint:
 		# La peinture garde la taille de l'ancien dessin : le côté le plus long vaut le cadre LPC.
-		var cote := maxf(cadre[0], cadre[1]) * float(fiche["echelle"]) * 0.9
+		var cote := maxf(cadre[0], cadre[1]) * float(fiche["echelle"]) * 0.9 * reduction
 		_base = Vector2.ONE * cote / maxf(tex.get_width() - 8, tex.get_height() - 8)
 		_sprite.texture = tex
 		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if Pixel.ACTIF else CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -82,7 +83,7 @@ func _ready() -> void:
 		_sprite.hframes = 3
 		_sprite.vframes = 4
 		_sprite.offset = Vector2(0, -cadre[1] / 2.0 + 4)
-		_sprite.scale = Vector2.ONE * float(fiche["echelle"])
+		_sprite.scale = Vector2.ONE * float(fiche["echelle"]) * reduction
 		var m := ShaderMaterial.new()
 		m.shader = LISIERE
 		var t: Array = fiche["teinte"]
@@ -114,7 +115,7 @@ func _ready() -> void:
 	_etiquette.add_theme_font_size_override("font_size", 9)
 	_etiquette.add_theme_color_override("font_outline_color", Color("1a120b"))
 	_etiquette.add_theme_constant_override("outline_size", 3)
-	_etiquette.position = Vector2(-50, -cadre[1] * float(fiche["echelle"]) - 6)
+	_etiquette.position = Vector2(-50, -cadre[1] * float(fiche["echelle"]) * reduction - 6)
 	_etiquette_y = _etiquette.position.y
 	_etiquette.z_index = 20    # le nom passe devant les voisins, jamais caché par une autre bête
 	_etiquette.size = Vector2(100, 12)
