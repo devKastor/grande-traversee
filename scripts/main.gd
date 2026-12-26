@@ -1103,12 +1103,14 @@ func _ready() -> void:
 			m.ranch.assign([{"id": "sablovore", "niveau": 7, "xp": 20}, {"id": "brumaile", "niveau": 2, "xp": 5}])
 			m.quetes["ranch"] = 1
 			m._installer_ranch()
-			m.quetes["potions"] = 2
+			m.quetes["potions"] = 0 if "--sans-base" in args else 2
+			if "--sans-base" in args:    # pas de potion de base : les soins de l'alchimie servent quand même
+				m.quetes.merge({"sac_p_lotus": 1, "sac_p_remede": 2}, true)
 			m._ouvrir_fiche(1)
 			if "--soigner" in args:     # une potion sur la première créature, puis le compte
 				await get_tree().process_frame
-				m.combat._pages[1]._soigner()
-				print("SOIN pv=", m.equipe[0].get("pv"), " potions=", m.quetes["potions"])
+				m.combat._pages[1]._soigner("sac_p_remede" if "--sans-base" in args else "potions")
+				print("SOIN pv=", m.equipe[0].get("pv"), " pv3=", m.equipe[2].get("pv"), " potions=", m.quetes["potions"], " remede=", m.quetes.get("sac_p_remede", 0))
 		else:
 			m._ouvrir_fiche()
 		await get_tree().create_timer(1.0).timeout

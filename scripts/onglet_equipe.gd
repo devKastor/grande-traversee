@@ -7,7 +7,7 @@ extends HBoxContainer
 const R = preload("res://scripts/regles_combat.gd")
 const Bestiaire = preload("res://scripts/panneau_bestiaire.gd")
 const EQUIPE_MAX := 6
-const SOIN := 25                # ce que rend une potion, comme en combat
+const Potions = preload("res://scripts/potions.gd")
 const ELEMENTS := {"feu": "Feu", "air": "Air", "lumiere": "Lumière", "plante": "Plante", "terre": "Terre",
 	"poison": "Poison", "esprit": "Esprit", "neutre": "Neutre"}
 const GRIS := Color("9a8a6c")
@@ -215,25 +215,57 @@ func _montrer() -> void:
 		if equipe.size() >= EQUIPE_MAX:
 			prendre.tooltip_text = "Ton équipe est complète : envoie d'abord une créature au ranch."
 		prendre.pressed.connect(_echanger)
-	var fioles := int(quetes.get("potions", 0))
+	# Toutes les potions qui soignent, pas seulement la potion de base : celles de l'alchimie aussi
+	# (une créature, ou toute l'équipe). Un bouton par potion que le sac contient.
+	var soins := HFlowContainer.new()    # plusieurs potions : elles passent à la ligne, le panneau garde sa largeur
+	soins.add_theme_constant_override("h_separation", 8)
+	soins.add_theme_constant_override("v_separation", 6)
+	_detail.add_child(soins)
 	var blesse: bool = c["pv"] < c["pv_max"]
-	var soin := _geste(gestes, "Soigner (%d)" % fioles, "Une potion de soin : +%d points de vie." % SOIN, fioles > 0 and blesse)
-	if not blesse:
-		soin.tooltip_text = "Elle est en pleine forme."
-	elif fioles <= 0:
-		soin.tooltip_text = "Plus de potion dans ton sac : l'alchimiste en vend, et on en prépare au ranch."
-	soin.pressed.connect(_soigner)
+	var equipe_blessee := equipe.any(func(x): return _vie(x)[0] < _vie(x)[1])
+	var offertes := 0
+	for cle in Potions.CATALOGUE:
+		var pf: Dictionary = Potions.CATALOGUE[cle]
+		var n := int(quetes.get(cle, 0))
+		if n <= 0 or not (pf.has("soin") or pf.has("soin_pct")):
+			continue
+		offertes += 1
+		var utile: bool = equipe_blessee if pf["cible"] == "equipe" else blesse
+		var b := _geste(soins, "%s (%d)" % [pf["nom"], n], Potions.texte(cle), utile)
+		b.icon = Style.icone(pf["icone"])
+		b.add_theme_constant_override("icon_max_width", 18)
+		if not utile:
+			b.tooltip_text = "Toute ton équipe est en pleine forme." if pf["cible"] == "equipe" else "Elle est en pleine forme."
+		b.pressed.connect(_soigner.bind(cle))
+	if offertes == 0:
+		var aucun := _geste(soins, "Soigner", "", false)
+		aucun.tooltip_text = "Aucune potion de soin dans ton sac : l'alchimiste en vend, et on en prépare au ranch."
 
 
-## Une potion du sac, comme en combat : +SOIN points de vie, sans dépasser le maximum.
-func _soigner() -> void:
-	var e: Dictionary = _choix
-	var f: Dictionary = fiches.get(e["id"], {})
-	var c := R.creature(f, int(e["niveau"]), int(e.get("pv", -1)), int(e.get("rarete", 0)))
-	if int(quetes.get("potions", 0)) <= 0 or c["pv"] >= c["pv_max"]:
+## Les PV d'une créature de l'équipe : [actuels, maximum].
+func _vie(e: Dictionary) -> Array:
+	var c := R.creature(fiches.get(e["id"], {}), int(e["niveau"]), int(e.get("pv", -1)), int(e.get("rarete", 0)))
+	return [int(c["pv"]), int(c["pv_max"])]
+
+
+## Une potion du sac, comme en combat : ses PV (ou sa part des PV max), à la créature choisie ou à toute
+## l'équipe, sans dépasser le maximum. Elle n'est pas bue pour rien : il faut au moins une blessée.
+func _soigner(cle: String) -> void:
+	var pf: Dictionary = Potions.CATALOGUE[cle]
+	if int(quetes.get(cle, 0)) <= 0:
 		return
-	quetes["potions"] = int(quetes["potions"]) - 1
-	e["pv"] = mini(int(c["pv_max"]), int(c["pv"]) + SOIN)
+	var qui: Array = equipe if pf["cible"] == "equipe" else [_choix]
+	var soignee := false
+	for e in qui:
+		var v := _vie(e)
+		if v[0] >= v[1]:
+			continue
+		var gain: int = int(pf["soin"]) if pf.has("soin") else ceili(v[1] * float(pf["soin_pct"]))
+		e["pv"] = mini(v[1], v[0] + gain)
+		soignee = true
+	if not soignee:
+		return
+	quetes[cle] = int(quetes[cle]) - 1
 	Style.jouer("ramasser", -4.0)
 	_maj()
 
@@ -264,7 +296,7 @@ func _echanger() -> void:
 	_maj()
 
 
-func _geste(ou: HBoxContainer, txt: String, aide: String, actif: bool) -> Button:
+func _geste(ou: Container, txt: String, aide: String, actif: bool) -> Button:
 	var b := Button.new()
 	b.text = txt
 	b.tooltip_text = aide
