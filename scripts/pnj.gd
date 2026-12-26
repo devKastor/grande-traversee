@@ -156,7 +156,7 @@ func monter(oui: bool) -> void:
 		move_child(monture, 0)
 		_selle = _feuille("chameau_selle")
 		add_child(_selle)
-		move_child(_selle, 1)
+		move_child(_selle, perso.get_index() + 1)    # la selle par-dessus le cavalier : elle cache ses jambes, comme pour Dune
 		perso.position.y = -26
 	elif not oui and monture != null:
 		monture.queue_free()
