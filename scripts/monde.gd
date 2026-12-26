@@ -875,10 +875,12 @@ func _suivre_compagnes() -> void:
 		pas = maxf(pas, maxf(c.fiche["cadre"][0], c.fiche["cadre"][1]) * float(c.fiche["echelle"]) * 0.8 * red)
 	if _dir_cortege == Vector2.ZERO:    # à l'arrêt, au début : le sens où regarde l'aventurier
 		_dir_cortege = [Vector2.UP, Vector2.LEFT, Vector2.DOWN, Vector2.RIGHT][clampi(int(joueur.perso.direction), 0, 3)]
-	var j := mini(8, _trace.size() - 1)
-	if _trace[0].distance_to(_trace[j]) > 6.0:
+	# Le sens de la marche sur un bon bout de trace (60 px), et tourné lentement : un zigzag des touches
+	# ne fait pas onduler tout le cortège.
+	var j := mini(20, _trace.size() - 1)
+	if _trace[0].distance_to(_trace[j]) > 24.0:
 		var d: Vector2 = (_trace[0] - _trace[j]).normalized()
-		_dir_cortege = d if _dir_cortege == Vector2.ZERO else _dir_cortege.slerp(d, 0.12)    # il tourne sans à-coup
+		_dir_cortege = d if _dir_cortege == Vector2.ZERO else _dir_cortege.slerp(d, 0.05)
 	var poses := Cortege.places(forme, cote, compagnes.size(), (pas + 6.0) * esp, _dir_cortege, recul)
 	var fin := recul    # là où le cortège s'arrête derrière l'aventurier : Ewen marche après
 	for k in compagnes.size():
