@@ -2,11 +2,19 @@ extends "res://scripts/ile.gd"
 ## Sablerive, premier bloc de l'Illgarde : le port des caravanes de Khar-Ashan, au bord du Grand Désert.
 ## Même base que La Hurlante (tuiles, relief, rendu, village et quai) ; seuls le terrain,
 ## les sentiers et les noms des lieux changent.
+## Le grand monde (M1) : la région a la forme de sa couleur sur la carte d'Héréga, une longue côte en
+## équerre : le grand corps à l'ouest (les Dents Rouges, l'oasis, l'oued), un bras de dunes qui monte au
+## nord-est vers Tal-Ashir, la mer au sud-est, face à La Hurlante.
+const Silhouette = preload("res://scripts/silhouette.gd")
+const CADRE := Rect2i(277, 204, 256, 147)    # Sablerive sur la carte d'Héréga, en pixels
+var _sil := PackedByteArray()
 
 
 func _init() -> void:
 	region = "sablerive"
 	desert = true
+	W = 330
+	H = 120
 	# Les Dents Rouges sont rouges ; la terre battue du souk est ocre.
 	teintes = {Sol.ROCHE: [-0.035, 1.5, 0.9], Sol.TERRE_ARIDE: [-0.005, 0.9, 1.12],
 		Sol.HERBE_SECHE: [-0.19, 0.5, 1.22]}
@@ -33,6 +41,7 @@ func _decor() -> void:
 		arbres = arbres.filter(func(a): return not Rect2i(pw.x - 4, pw.y - 3, 11, 7).has_point(Vector2i(a[1], a[2])))
 
 func _terrain(graine: int) -> void:
+	_sil = Silhouette.masque(Color8(216, 164, 90), CADRE, W, H)
 	var n1 := FastNoiseLite.new()
 	n1.seed = graine
 	n1.frequency = 0.03
@@ -44,24 +53,31 @@ func _terrain(graine: int) -> void:
 	n3.seed = graine + 2
 	n3.frequency = 0.05
 	n3.fractal_octaves = 2
-	# L'oasis de la palmeraie, au milieu des terres ; l'oued à sec serpente d'ouest en est.
-	var oasis := Vector2(W * 0.52, H * 0.62)
+	# L'oasis de la palmeraie, au cœur du grand corps ; l'oued à sec le traverse d'ouest en est.
+	var oasis := Vector2(W * 0.40, H * 0.72)
 	for y in H:
 		for x in W:
 			var b := n1.get_noise_2d(x, y)
 			var f := n2.get_noise_2d(x, y)
-			# La mer à l'est et au sud-est : la côte des caravanes.
-			var mer := float(x) / W + maxf(0.0, float(y) / H - 0.75) * 0.6 + b * 0.06
-			var oued_y := H * 0.78 + sin(x * 0.07) * 5.0 + b * 4.0
+			var oued_y := H * 0.86 + sin(x * 0.07) * 5.0 + b * 4.0
 			var d_oasis := Vector2(x, y).distance_to(oasis) + f * 3.0
 			var s: int
 			var z: int
-			if mer > 0.95:
-				s = Sol.EAU_PROFONDE; z = Zone.MER
-			elif mer > 0.9:
-				s = Sol.EAU; z = Zone.MER
-			elif mer > 0.86:
-				s = Sol.SABLE; z = Zone.SABLERIVE
+			var m := _sil[y * W + x]
+			if m == Silhouette.MER:
+				s = Sol.EAU if _pres(x, y, Silhouette.MER, false, 3) else Sol.EAU_PROFONDE
+				z = Zone.MER
+			elif m == Silhouette.TERRE:
+				# Le bord de la région : une ligne de falaises rouges, puis des terres rocailleuses hors d'atteinte.
+				z = Zone.DENTS_ROUGES
+				if _pres(x, y, Silhouette.DEDANS, false, 2):
+					s = Sol.FALAISE
+				else:
+					s = Sol.ROCHE    # le haut plateau, au-dessus des falaises : on le voit, on n'y monte pas
+					if f > 0.3:
+						deco[idx(x, y)] = Deco.ROCHER
+			elif _pres(x, y, Silhouette.MER, true, 2):
+				s = Sol.SABLE; z = Zone.SABLERIVE    # la grève
 			elif d_oasis < 3.5:
 				s = Sol.EAU; z = Zone.PALMERAIE
 			elif d_oasis < 11.0:
@@ -75,8 +91,8 @@ func _terrain(graine: int) -> void:
 				s = Sol.TERRE_ARIDE; z = Zone.OUED
 			elif y > oued_y:
 				s = Sol.HERBE_SECHE; z = Zone.OUED
-			elif y < H * 0.38 + b * 10.0:
-				s = Sol.SABLE; z = Zone.DUNES
+			elif y < H * 0.5 + b * 8.0:
+				s = Sol.SABLE; z = Zone.DUNES    # le bras de dunes, vers Tal-Ashir et Khar-Ashan
 			else:
 				s = Sol.HERBE_SECHE if f > -0.2 else Sol.SABLE
 				z = Zone.SABLERIVE
@@ -85,14 +101,27 @@ func _terrain(graine: int) -> void:
 			zone[i] = z
 
 
+## Vrai si une case de ce genre est à moins de r cases (autre : on cherche depuis une case qui n'en est pas).
+func _pres(x: int, y: int, genre: int, autre: bool, r: int) -> bool:
+	for dy in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			var xx := x + dx
+			var yy := y + dy
+			if xx >= 0 and yy >= 0 and xx < W and yy < H and _sil[yy * W + xx] == genre:
+				if autre or dx != 0 or dy != 0:
+					return true
+	return false
+
+
 ## Le port : la capitainerie près du quai, une rangée de maisons de terre crue au nord de la rue,
 ## le souk au sud (étals, puits, tentes de caravane), des palmiers le long des rues.
 func _ambiosse() -> void:
-	vy = int(H * 0.5)
+	# Le port, sur la côte qui regarde La Hurlante : la première eau en allant vers l'est.
+	vy = int(H * 0.6)
 	cote = W - 1
-	for x in range(W - 1, 0, -1):
-		if not _est_eau(x, vy):
-			cote = x
+	for x in range(int(W * 0.5), W):
+		if _est_eau(x, vy):
+			cote = x - 1
 			break
 	vx = cote - 20
 	# Le sol du village : du sable tassé, jusqu'au bord de l'eau.
@@ -146,8 +175,8 @@ func _ambiosse() -> void:
 			arbres.append([Deco.ARBRE_ROND, c[0], c[1]])
 	batiments.append(["bateau", cote + 4, vy + 2, 0])
 	# Les Ruines de Tal-Ashir : une arche à demi ensablée, au bout de la piste des dunes.
-	var ry := int(H * 0.2)
-	var rx := vx - 30 + int(sin(ry * 0.13) * 4.0) + 3
+	var ry := int(H * 0.14)    # tout au bout du bras de dunes
+	var rx := int(W * 0.88)
 	for y in range(ry - 4, ry + 3):
 		for x in range(rx - 1, rx + 7):
 			if dans(x, y) and not _est_eau(x, y):
@@ -166,18 +195,19 @@ func _ambiosse() -> void:
 	_occuper(vx - 25, vy - 9, 7, 5)
 	batiments.append(["sprite", vx - 25, vy - 9, "desert_arene", 7, 5])
 	# Le relais des caravanes, au bout de la route de l'ouest : la piste de Néfra part d'ici.
-	var cy := vy + int(sin(6 * 0.11) * 2.0)
+	var cy := int(H * 0.88)    # à l'extrémité ouest du grand corps
+	var ox := int(W * 0.06)
 	for y in range(cy - 6, cy + 5):
-		for x in range(1, 14):
+		for x in range(ox + 1, ox + 14):
 			if dans(x, y):
 				deco[idx(x, y)] = Deco.RIEN    # on dégage le campement, sans toucher au sol des mesas
-	for p in [["desert_tente", 2, cy - 5, 4, 2], ["desert_chameau", 8, cy - 4, 2, 1], ["desert_chameau", 10, cy + 3, 2, 1],
-			["desert_jarres", 7, cy - 5, 1, 1], ["desert_jarres", 2, cy + 3, 1, 1], ["guet_relais", 11, cy - 6, 2, 1]]:
+	for p in [["desert_tente", ox + 2, cy - 5, 4, 2], ["desert_chameau", ox + 8, cy - 4, 2, 1], ["desert_chameau", ox + 10, cy + 3, 2, 1],
+			["desert_jarres", ox + 7, cy - 5, 1, 1], ["desert_jarres", ox + 2, cy + 3, 1, 1], ["guet_relais", ox + 11, cy - 6, 2, 1]]:
 		_occuper(p[1], p[2], p[3], p[4])
 		batiments.append(["sprite", p[1], p[2], p[0], p[3], p[4]])
 	lieux = {"souk": Vector2i(vx - 8, vy + 6), "capitainerie": Vector2i(vx + 10, vy - 1),
 		"puits": Vector2i(vx - 8, vy + 10), "dents_rouges": Vector2i(int(W * 0.3) - 6, vy + 1),
-		"forge_site": Vector2i(vx + 7, vy + 10), "tal_ashir": Vector2i(rx + 2, ry - 3), "arene": Vector2i(vx - 22, vy - 7), "relais": Vector2i(5, cy - 1), "forge": Vector2i(vx + 9, vy + 12), "palmeraie": Vector2i(int(W * 0.52), int(H * 0.62) - 6),
+		"forge_site": Vector2i(vx + 7, vy + 10), "tal_ashir": Vector2i(rx + 2, ry - 3), "arene": Vector2i(vx - 22, vy - 7), "relais": Vector2i(ox + 5, cy - 1), "forge": Vector2i(vx + 9, vy + 12), "palmeraie": Vector2i(int(W * 0.40), int(H * 0.72) - 6),
 		"bout_quai": Vector2i(cote + 8, vy)}
 	# Le vieux puits des mineurs, au sud des Dents Rouges : à sec depuis trois saisons (la quête de Hamid).
 	var pw := Vector2i(int(W * 0.3) - 6, vy + 9)
@@ -187,21 +217,15 @@ func _ambiosse() -> void:
 	_occuper(pw.x, pw.y, 2, 1)
 	batiments.append(["sprite", pw.x, pw.y, "puits_sec", 2, 1])
 	lieux["puits_sec"] = pw
-	lieux["abreuvoir"] = Vector2i(8, cy + 1)
-	lieux["guet"] = Vector2i(11, cy - 4)    # au pied de la tour de guet du relais    # au relais : l'eau y revient quand le puits est rouvert
+	lieux["abreuvoir"] = Vector2i(ox + 8, cy + 1)
+	lieux["guet"] = Vector2i(ox + 11, cy - 4)    # au pied de la tour de guet du relais    # au relais : l'eau y revient quand le puits est rouvert
 	depart = Vector2((cote - 3) * T + 16, vy * T + 28)
 
 
 ## La route des caravanes part du port vers l'ouest ; une piste monte aux dunes, une autre
 ## descend à la palmeraie.
 func _chemins() -> void:
-	for x in range(vx - 15, 2, -1):
-		if not _sentier(x, vy + int(sin(x * 0.11) * 2.0)):
-			break
-	var jx := vx - 30
-	for y in range(vy - 2, 2, -1):
-		if not _sentier(jx + int(sin(y * 0.13) * 4.0), y):
-			break
-	for y in range(vy + 2, int(H * 0.62)):
-		if not _sentier(int(W * 0.52) + int(sin(y * 0.2) * 3.0) + 12, y):
-			break
+	# La route des caravanes, du port au relais de l'ouest ; une piste vers l'oasis ; une autre monte le bras de dunes.
+	_route(Vector2i(vx - 20, vy), lieux["relais"] + Vector2i(4, 1))
+	_route(Vector2i(vx - 20, vy + 2), lieux["palmeraie"] + Vector2i(0, -4))
+	_route(Vector2i(vx - 8, vy - 11), lieux["tal_ashir"] + Vector2i(0, 4))

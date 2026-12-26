@@ -512,6 +512,30 @@ func _marches(image: Image, px: Vector2i, horizontales: bool) -> void:
 			image.fill_rect(Rect2i(px.x + o + 6, px.y, 2, T), creux)
 
 
+## Un chemin qui suit le terrain d'un point à un autre (contourne l'eau, les falaises, la lave et les bâtiments) ;
+## courbe : de légers détours pour qu'il ne soit pas tiré au cordeau. Rend faux si aucun passage n'existe.
+func _route(de: Vector2i, a: Vector2i) -> bool:
+	var g := AStarGrid2D.new()
+	g.region = Rect2i(0, 0, W, H)
+	g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+	g.update()
+	for y in H:
+		for x in W:
+			var i := idx(x, y)
+			if sol[i] in BLOQUANTS or sol[i] == Sol.FALAISE or deco[i] == Deco.OCCUPE:
+				g.set_point_solid(Vector2i(x, y))
+			elif sol[i] == Sol.ROCHE:
+				g.set_point_weight_scale(Vector2i(x, y), 4.0)    # on évite la roche quand on peut
+	g.set_point_solid(de, false)
+	g.set_point_solid(a, false)
+	var l := g.get_id_path(de, a)
+	if l.is_empty():
+		return false
+	for p in l:
+		_sentier(p.x, p.y)
+	return true
+
+
 func _sentier(x: int, y: int) -> bool:
 	## Pose deux tuiles de sentier ; renvoie faux si on touche l'eau, une falaise ou la lave.
 	if not dans(x, y) or _est_eau(x, y):

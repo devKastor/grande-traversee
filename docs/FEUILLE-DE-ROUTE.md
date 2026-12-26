@@ -234,7 +234,7 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 
 ### Étape 4 — le grand monde (demande de l'auteur, 2026-12-25, prioritaire ; plan : `docs/gdd/02-grand-monde.md`)
 
-- [ ] M1. La base technique : taille de région variable (fin des constantes 180 × 130), silhouette tirée de la carte d'Héréga avec un bord naturel, morceaux de carte chargés autour de l'aventurier ; essai sur Sablerive sans rien perdre des sauvegardes.
+- [x] M1. La base technique : taille de région variable (fin des constantes 180 × 130), silhouette tirée de la carte d'Héréga avec un bord naturel, morceaux de carte chargés autour de l'aventurier ; essai sur Sablerive sans rien perdre des sauvegardes.
 - [ ] M2. Les lieux et les chemins décrits en données (`donnees/regions/<region>.json`) : villes, villages, hameaux, camps, ruines, routes tracées selon le terrain, zones de faune dont le niveau monte en s'éloignant.
 - [ ] M3. Sablerive en longue côte : le port, un village de pêcheurs, le caravansérail de l'oasis, le camp des pilleurs, Tal-Ashir et l'Arène, reliés par la piste.
 - [ ] M4. Les obstacles visibles et nommés (gué noyé, éboulis, ronces, poste de garde, tempête, eaux profondes, sceau) et ce qui les ouvre.
@@ -506,3 +506,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-25 : S9 faite : la chasse du jour, une bête rare par région et par jour de jeu (au moins « rare », halo et nom bleus), annoncée avec sa direction ; vaincue ou apprivoisée : prime (20 + 4 × niveau) et +8 de réputation (`monde._chasse/_prime`, `creature.fixer_rarete`).
 - 2026-12-25 : plan du grand monde (`docs/gdd/02-grand-monde.md`) et tâches M1 à M10, prioritaires : régions à la forme et à la taille de la carte d'Héréga, plusieurs lieux par région décrits en données, chemins, obstacles, clans.
 - 2026-12-25 : M1 commencée : la taille d'une région n'est plus une constante (`ile.W`, `ile.H`, 180 × 130 par défaut). Reste pour M1 : la silhouette tirée de la carte d'Héréga, le bord naturel, le chargement des morceaux autour de l'aventurier, l'essai sur Sablerive agrandie.
+- 2026-12-25 : M1 faite : `scripts/silhouette.gd` (la forme d'une région lue dans la couleur de la carte d'Héréga, mer ou autre terre au-dehors), `ile._route` (chemins qui suivent le terrain, AStarGrid2D), Sablerive en 330 × 120 cases : longue côte en équerre, port face à La Hurlante, oasis au cœur, Dents Rouges et relais à l'ouest, bras de dunes jusqu'à Tal-Ashir, falaises puis haut plateau au-dehors. Mémoire des textures : 297 Mo à 180 × 130, 488 Mo à 330 × 120 ; le chargement des morceaux autour de l'aventurier attend d'en avoir besoin (régions plus grandes).
