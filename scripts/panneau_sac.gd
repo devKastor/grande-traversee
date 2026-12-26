@@ -19,7 +19,6 @@ var surcout := 1.0              # 1,5 pour un aventurier marqué : les marchands
 static var rachats: Array = []
 var matieres: Array = []        # des matières à vendre : [clé du sac, nom, prix, icône]
 var ventes: Array = []          # l'équipement à vendre : [pièce, prix]
-var places_vendues: Array = []  # les compartiments dont ce marchand vend des places (ids de Sac.COMPARTIMENTS)
 var potion_en_vente := true
 var rachat_rare := 1.0          # Yara, la nuit : les objets rares (degré 2 et plus) se rachètent plus cher
 var onglet := "sac"             # le compartiment affiché
@@ -107,6 +106,7 @@ func ouvrir(p_etat: Dictionary, p_boutique := false) -> void:
 func _maj() -> void:
 	_pieces.text = " %d" % int(etat.get("pieces", 0))
 	for c in _grille.get_children():
+		_grille.remove_child(c)    # retirée tout de suite : la grille ne garde pas l'ancienne image dessous
 		c.queue_free()
 	for c in _onglets.get_children():
 		c.queue_free()
@@ -121,8 +121,8 @@ func _maj() -> void:
 		b.toggle_mode = true
 		b.button_pressed = id == onglet
 		b.focus_mode = Control.FOCUS_NONE
-		b.tooltip_text = "%s : %d place%s sur %d. Places en vente chez %s." % [comp[1], Sac.places(etat, id),
-			"s" if Sac.places(etat, id) > 1 else "", Sac.PLACES_MAX, comp[5]]
+		b.tooltip_text = "%s : %d place%s. La case « + » en ajoute une." % [comp[1], Sac.places(etat, id),
+			"s" if Sac.places(etat, id) > 1 else ""]
 		if Sac.utilisees(etat, id) >= Sac.places(etat, id):
 			b.add_theme_color_override("font_color", Color("e0a070"))    # plein : la couleur prévient
 		b.pressed.connect(func():
@@ -138,8 +138,8 @@ func _maj() -> void:
 		while q > 0:
 			cases.append([o, mini(q, Sac.PAR_PLACE)])
 			q -= Sac.PAR_PLACE
-	# Les rangées ouvertes, plus une rangée verrouillée pour montrer ce qui reste à gagner.
-	var visibles := mini(Sac.PLACES_MAX, (ceili(Sac.places(etat, onglet) / 6.0) + 1) * 6)
+	# Les places ouvertes, puis la case « + » qui en achète une de plus, ici, sans plafond.
+	var visibles := Sac.places(etat, onglet) + 1
 	var rangees := mini(ceili(visibles / 6.0), 2 if boutique else 4)
 	_defile_sac.custom_minimum_size = Vector2(488, rangees * 80 - 8)    # 472 de grille et la place de la barre de défilement
 	for k in visibles:
@@ -201,11 +201,7 @@ func _maj() -> void:
 			n.position = Vector2(50, 46)
 			dedans.add_child(n)
 		elif not ouverte:
-			var v := TextureRect.new()
-			v.texture = Style.icone("verrou")
-			v.modulate = Color(1, 1, 1, 0.35)
-			v.position = Vector2(19, 17)
-			dedans.add_child(v)
+			_case_plus(case, dedans, s)
 		_grille.add_child(case)
 	for c in _achats.get_children():
 		c.queue_free()
@@ -217,17 +213,6 @@ func _maj() -> void:
 				func():
 					etat["pieces"] = pieces - potion
 					etat["potions"] = int(etat.get("potions", 0)) + 1)
-		for id in places_vendues:
-			var comp: Array = Sac.fiche(id)
-			var prix := _prix(Sac.prix_place(etat, id))
-			if Sac.places(etat, id) < Sac.PLACES_MAX:
-				_achat("Une place de plus — %s (%d/%d) — %d pièces" % [comp[1], Sac.places(etat, id), Sac.PLACES_MAX, prix], comp[2], pieces >= prix,
-					func():
-						etat["pieces"] = pieces - prix
-						Sac.agrandir(etat, id)
-						onglet = id)
-			else:
-				_achat("%s : aussi grand qu'il peut l'être" % comp[1], comp[2], false, func(): pass)
 		for mt in matieres:
 			var cle: String = mt[0]
 			var prix_mt := _prix(int(mt[2]))
@@ -404,6 +389,58 @@ func _annoncer(txt: String) -> void:
 	tw.tween_property(l, "position:y", l.position.y + 24, 1.1)
 	tw.tween_property(l, "modulate:a", 0.0, 1.1).set_delay(0.4)
 	tw.chain().tween_callback(l.queue_free)
+
+
+## La case « + » au bout du compartiment : un cercle doré, le prix dessous. Un premier clic demande
+## « Acheter ? », le second paie : une place ne s'achète pas par mégarde.
+var _a_confirmer := ""
+
+
+func _case_plus(case: PanelContainer, dedans: Control, s: StyleBoxFlat) -> void:
+	var prix := _prix(Sac.prix_place(etat, onglet))
+	var assez := int(etat.get("pieces", 0)) >= prix
+	var comp: Array = Sac.fiche(onglet)
+	var confirme := _a_confirmer == onglet
+	s.bg_color = Color(0.25, 0.18, 0.08, 0.55) if confirme else Color(0, 0, 0, 0.25)
+	s.border_color = Color("f0cf7f") if confirme else Color("7a5a32")
+	var anneau := Control.new()
+	anneau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	anneau.custom_minimum_size = Vector2(72, 72)
+	anneau.draw.connect(func():
+		var or_ := Color("f0cf7f") if assez else Color("6a5c48")
+		anneau.draw_circle(Vector2(36, 28), 17.0, Color(0, 0, 0, 0.35))
+		anneau.draw_arc(Vector2(36, 28), 17.0, 0, TAU, 40, or_, 2.5, true)
+		anneau.draw_line(Vector2(28, 28), Vector2(44, 28), or_, 3.0)
+		anneau.draw_line(Vector2(36, 20), Vector2(36, 36), or_, 3.0))
+	dedans.add_child(anneau)
+	var l := Label.new()
+	l.text = "Acheter ?" if confirme else "%d" % prix
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.size = Vector2(72, 16)
+	l.position = Vector2(0, 50)
+	l.set_meta("chiffres", not confirme)
+	l.add_theme_font_size_override("font_size", 13)
+	l.add_theme_color_override("font_color", Color("ffe08a") if assez else Color("8a7a5c"))
+	l.add_theme_color_override("font_outline_color", Color("1a120b"))
+	l.add_theme_constant_override("outline_size", 3)
+	dedans.add_child(l)
+	dedans.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	case.tooltip_text = ("Une place de plus dans « %s » : %d pièces.\nClic, puis clic encore pour confirmer." % [comp[1], prix]) if assez \
+		else "Une place de plus dans « %s » : %d pièces. Il t'en manque %d." % [comp[1], prix, prix - int(etat.get("pieces", 0))]
+	if not assez:
+		return
+	case.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	case.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			if _a_confirmer != onglet:
+				_a_confirmer = onglet
+				Style.jouer("clic", -8.0)
+			else:
+				_a_confirmer = ""
+				etat["pieces"] = int(etat.get("pieces", 0)) - prix
+				Sac.agrandir(etat, onglet)
+				Style.jouer("piece")
+			_maj.call_deferred())
 
 
 func _prix(base: int) -> int:

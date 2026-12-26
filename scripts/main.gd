@@ -5,6 +5,7 @@ extends Node
 ##   --capture-creation <fichier.png>  capture le menu de création
 ##   --capture-monde <fichier.png>     capture le départ à Ambiosse
 
+const Sac = preload("res://scripts/sac.gd")
 const Ile = preload("res://scripts/ile.gd")
 const Monde = preload("res://scripts/monde.gd")
 const Creation = preload("res://scripts/creation.gd")
@@ -1032,6 +1033,20 @@ func _ready() -> void:
 			m.combat.onglet = args[args.find("--onglet") + 1]
 			m.combat._maj()
 			await get_tree().create_timer(0.3).timeout
+		if "--plus" in args:     # deux clics sur la case « + » du compartiment affiché : « Acheter ? », puis la place
+			m.combat._a_confirmer = m.combat.onglet
+			m.combat._maj()
+			await get_tree().create_timer(0.2).timeout
+			if "--payer" in args:
+				var avant: int = Sac.places(m.quetes, m.combat.onglet)
+				var pieces: int = m.quetes["pieces"]
+				m.combat._a_confirmer = m.combat.onglet
+				var ev := InputEventMouseButton.new()
+				ev.pressed = true
+				ev.button_index = MOUSE_BUTTON_LEFT
+				m.combat._grille.get_child(avant).gui_input.emit(ev)
+				await get_tree().create_timer(0.3).timeout
+				print("PLACES=", avant, "->", Sac.places(m.quetes, m.combat.onglet), " PIECES=", pieces, "->", m.quetes["pieces"])
 		if "--vendre" in args:
 			m.combat._vendre("sac_branche", 2, 5)
 			m.combat._vendre("potions", 5, 1)

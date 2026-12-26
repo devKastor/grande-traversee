@@ -262,12 +262,15 @@ func _places_sac() -> void:
 	verifier(S.prix_place({}, "sac") == 30, "la première place achetée d'un compartiment coûte 30 pièces")
 	var avant := 0
 	var croit := true
-	for n in range(S.fiche("sac")[3], S.PLACES_MAX):
+	for n in range(S.fiche("sac")[3], S.fiche("sac")[3] + 8):
 		var p: int = S.prix_place({"places_sac": n}, "sac")
 		croit = croit and p > avant
 		avant = p
 	verifier(croit, "le prix des places monte à chaque place")
-	verifier(avant > 100 and avant < 400, "la dernière place du sac coûte cher sans être hors d'atteinte (%d)" % avant)
+	verifier(avant > 100 and avant < 400, "la huitième place achetée coûte cher sans être hors d'atteinte (%d)" % avant)
+	var grand := {"places_sac": 40}
+	S.agrandir(grand, "sac")
+	verifier(S.places(grand, "sac") == 41, "pas de plafond : une place s'ajoute toujours")
 	# Chaque objet se range dans un compartiment qui existe.
 	var ids: Array = S.COMPARTIMENTS.map(func(c): return c[0])
 	var sans: Array = S.OBJETS.filter(func(o): return not S.compartiment(o[0]) in ids)

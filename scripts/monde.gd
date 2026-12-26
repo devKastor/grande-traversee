@@ -1234,7 +1234,6 @@ func _ouvrir_sac(boutique: bool, colporteur := false, epices := false, places_me
 	add_child(p)
 	p.aventurier = aventurier_etat
 	p.ventes = preload("res://scripts/equipement.gd").SOUK if region == "sablerive" else [["dague", 25]]
-	p.places_vendues = ["sac", "materiaux"]    # le marchand du village ; les maîtres de métier vendent le reste
 	if region == "sablerive":
 		p.nom_boutique = "Le souk de Saïna"
 	elif region == "nefra":
@@ -1249,29 +1248,25 @@ func _ouvrir_sac(boutique: bool, colporteur := false, epices := false, places_me
 		p.ventes = [["sandales", 28], ["turban", 42]]
 		p.matieres = [["sac_sel", "Fleur de sel", 8, "sel"], ["sac_argile", "Argile de l'oued", 5, "argile"], ["sac_fer", "Minerai de fer", 14, "fer"], ["sac_indigo", "Pain d'indigo de Néfra", 18, "indigo"]]
 		p.nom_boutique = "Les bosses de Fadil"
-		p.places_vendues = []
 	if epices:    # le comptoir de Mansour, rouvert grâce aux jarres retrouvées
 		p.ventes = []
 		p.matieres = [["sac_armoise", "Armoise des dunes", 6, "armoise"], ["sac_sel", "Fleur de sel", 7, "sel"], ["sac_the", "Thé du désert", 20, "the"]]
 		p.nom_boutique = "Le comptoir d'épices de Mansour"
-		p.places_vendues = []
 	if yara:    # les curiosités de Yara, au souk de nuit : une seule pièce à vendre, et les objets rares rachetés plus cher
 		p.ventes = []
 		p.matieres = []
 		p.potion_en_vente = false
-		p.places_vendues = []
 		p.rachat_rare = 1.25
 		p.nom_boutique = "Les curiosités de Yara"
 		if _yara_offre != "":
 			for o in Sac.OBJETS:
 				if o[0] == _yara_offre:
 					p.matieres = [[o[0], "%s (%s)" % [o[1], Rarete.nom(o[0]).to_lower()], Rarete.PRIX[Rarete.degre(o[0])] * 3, o[2]]]
-	if places_metier != "":    # un maître de métier : seulement les places de son compartiment
+	if places_metier != "":    # un maître de métier : son compartiment ouvert, la case « + » pour l'agrandir
 		var comp: Array = Sac.fiche(places_metier)
 		p.ventes = []
 		p.matieres = []
 		p.potion_en_vente = false
-		p.places_vendues = [places_metier]
 		p.onglet = places_metier
 		p.nom_boutique = "%s — %s" % [comp[1], str(comp[5])]
 	if marque() and region != "hurlante":
@@ -2129,15 +2124,11 @@ func _fin_dialogue() -> void:
 			if Equipement.existe(piece):
 				Equipement.ajouter(aventurier_etat, piece)
 				hud.dire("Tu reçois : %s (C : Équipement)." % Equipement.piece(piece)[0], "quete")
-	# La bourse de filet d'Annaig : une place de plus dans le sac (ou, s'il les a déjà toutes, les pièces cachées au fond).
+	# La bourse de filet d'Annaig : une place de plus dans le sac.
 	if int(quetes.get("bourse_annaig", 0)) == 1:
 		quetes["bourse_annaig"] = 2
-		if Sac.places(quetes, "sac") < Sac.PLACES_MAX:
-			quetes["places_sac"] = Sac.places(quetes, "sac") + 1
-			hud.dire("La bourse de filet d'Annaig : une place de plus dans ton sac.", "sac")
-		else:
-			quetes["pieces"] = int(quetes.get("pieces", 0)) + 100
-			hud.dire("La bourse de filet d'Annaig : ton sac avait déjà toutes ses places, mais cent pièces de Varech dormaient au fond.", "sac")
+		Sac.agrandir(quetes, "sac")
+		hud.dire("La bourse de filet d'Annaig : une place de plus dans ton sac.", "sac")
 	# Un relayeur centaure t'emmène d'un relais de poste à l'autre.
 	if quetes.has("relais_aller"):
 		var dest: String = ["camp", "gue", "collines", "sud"][clampi(int(quetes["relais_aller"]) - 1, 0, 3)]

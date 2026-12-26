@@ -1,10 +1,10 @@
 extends RefCounted
 ## Le paquetage : plusieurs compartiments (le sac, les herbes, les soins, le minerai…), chacun ses places,
 ## 99 objets par place. Les quantités vivent dans l'état des quêtes (sauvegardé) : « potions », « sac_branche ».
-## Le marchand du village vend les places du sac et des matériaux ; chaque maître de métier, celles de son compartiment.
+## Une place de plus s'achète partout, d'un clic sur la case « + » au bout de chaque compartiment, sans plafond :
+## seul le prix, qui grimpe à chaque place, garde un défi.
 
 const PAR_PLACE := 99    # une pile par place (l'auteur : 5, c'était trop peu)
-const PLACES_MAX := 12    # par compartiment : deux rangées ; le prix grimpe (prix_place) pour garder un défi
 ## [id, nom, icône, places de départ, métier qui en vend les places ("" : le marchand du village), qui les vend]
 const COMPARTIMENTS := [
 	["sac", "Sac", "sac", 4, "", "le marchand du village"],
@@ -172,9 +172,9 @@ static func prix_place(etat: Dictionary, comp := "sac") -> int:
 	return int(round(p / 5.0)) * 5
 
 
-## Ajoute des places à un compartiment, sans dépasser le maximum.
+## Ajoute des places à un compartiment.
 static func agrandir(etat: Dictionary, comp: String, n := 1) -> void:
-	etat["places_" + comp] = mini(places(etat, comp) + n, PLACES_MAX)
+	etat["places_" + comp] = places(etat, comp) + n
 
 
 ## Une partie d'avant les compartiments : les places achetées vont au sac, et aucun compartiment
@@ -184,6 +184,6 @@ static func migrer(etat: Dictionary) -> void:
 		return
 	var achetees := maxi(0, int(etat["sac_places"]) - 6)
 	etat.erase("sac_places")
-	etat["places_sac"] = mini(int(fiche("sac")[3]) + achetees, PLACES_MAX)
+	etat["places_sac"] = int(fiche("sac")[3]) + achetees
 	for c in COMPARTIMENTS:
 		etat["places_" + c[0]] = maxi(places(etat, c[0]), utilisees(etat, c[0]))
