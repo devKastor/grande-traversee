@@ -105,6 +105,7 @@ var _flairee := false          # le message « elles ont flairé ta marque » n'
 var equipe: Array = []        # [{id, niveau}] : les créatures qui suivent l'aventurier (6 au plus)
 var compagnes: Array = []
 var morceaux: Array = []     # [texture, position] : la carte, pour le décor des combats
+var _voile_devant: ShaderMaterial    # la couche des cimes et des toits, éclaircie autour de l'aventurier
 var _dessus: Array = []      # [texture, position] : relief et objets d'une région aux sols peints (pour le plan)
 var aventurier_etat: Dictionary = {"niveau": 1, "xp": 0}
 var combat = null
@@ -162,6 +163,16 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 			s.position = m[1]
 			add_child(s)
 			_dessus.append([s.texture, m[1]])
+		_voile_devant = ShaderMaterial.new()
+		_voile_devant.shader = preload("res://scripts/devant.gdshader")
+		for m in ile.devant:    # cimes et toits par-dessus les personnages : on se voit passer derrière
+			var s := Sprite2D.new()
+			s.material = _voile_devant
+			s.texture = ImageTexture.create_from_image(m[0])
+			s.centered = false
+			s.position = m[1]
+			s.z_index = 20
+			add_child(s)
 	for m in ile.morceaux:
 		var tex := ImageTexture.create_from_image(m[0])
 		if sols_peints == null:
@@ -173,6 +184,7 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 		morceaux.append([tex, m[1]])
 	ile.morceaux.clear()
 	ile.dessus.clear()
+	ile.devant.clear()
 
 	# Personnages triés par profondeur : qui est plus bas passe devant.
 	entites = Node2D.new()
@@ -2389,6 +2401,8 @@ func _process(_delta: float) -> void:
 	if joueur == null:
 		return
 	quetes["temps_jeu"] = float(quetes.get("temps_jeu", 0.0)) + _delta    # le temps de la partie, montré à l'accueil
+	if _voile_devant:
+		_voile_devant.set_shader_parameter("joueur", joueur.position + Vector2(0, -22))    # le buste, pas les pieds
 	_vivre_caravane(_delta)
 	_maj_niveau_joueur()
 	_verifier_hauts_faits(_delta)

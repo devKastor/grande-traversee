@@ -749,6 +749,11 @@ func _ready() -> void:
 		if "--lieu" in args:    # l'aventurier posé à un lieu de la région (le grand monde)
 			m.joueur.position = m.ile.lieu(args[args.find("--lieu") + 1], -4 if "--haut" in args else 0, 2 if "--haut" in args else 6)
 			await get_tree().create_timer(1.0).timeout
+		if "--decale" in args:    # l'aventurier déplacé de « dx,dy » pixels (derrière une maison, un arbre…)
+			var dd: PackedStringArray = args[args.find("--decale") + 1].split(",")
+			m.joueur.position += Vector2(float(dd[0]), float(dd[1]))
+			m._camera(true)
+			await get_tree().create_timer(0.5).timeout
 		if "--memoire" in args:    # la mémoire des textures et le temps de construction (le grand monde, M1)
 			print("TEXTURES_MO=", Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
 				" STATIQUE_MO=", Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, " CASES=", m.ile.W, "x", m.ile.H)

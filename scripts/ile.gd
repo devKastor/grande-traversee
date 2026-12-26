@@ -100,6 +100,11 @@ var rampe := PackedByteArray()    # cases du sentier qui grimpent d'un palier à
 var pied := PackedByteArray()     # pied de falaise : infranchissable, sauf sur la rampe
 var morceaux: Array = []  # [Image, position en pixels]
 var dessus: Array = []    # [Image, position] : relief, quai et objets seuls (fond transparent), si les sols sont peints
+## Le haut des objets (cimes, toits, Ressac…), au-dessus de leur pied : le monde le pose par-dessus les personnages,
+## pour qu'on se voie passer derrière. [Image rognée, position] ; vide sans sols peints.
+var devant: Array = []
+var _devant: Image
+const PIED_DEVANT := 32    # ce qui dépasse le pied d'un objet de plus d'une case passe devant qui marche derrière
 var depart := Vector2.ZERO
 var rng := RandomNumberGenerator.new()
 var batiments: Array = []  # [type, x tuile, y tuile, variante]
@@ -188,6 +193,12 @@ func _lire_cache(cle: String) -> bool:
 			if img == null:
 				return false
 			dessus.append([img, d["morceaux"][k]])
+	devant.clear()
+	for k in d.get("devant", []).size():
+		var img := Image.load_from_file(ProjectSettings.globalize_path("%s/devant_%d.png" % [chemin, k]))
+		if img == null:
+			return false
+		devant.append([img, d["devant"][k]])
 	return true
 
 
@@ -213,13 +224,17 @@ func _ecrire_cache(cle: String) -> void:
 		if k < dessus.size():
 			(dessus[k][0] as Image).save_png("%s/dessus_%d.png" % [chemin, k])
 		positions.append(morceaux[k][1])
+	var pos_devant: Array = []
+	for k in devant.size():
+		(devant[k][0] as Image).save_png("%s/devant_%d.png" % [chemin, k])
+		pos_devant.append(devant[k][1])
 	# Le fichier de données est écrit en dernier : s'il existe, les images sont complètes.
 	var f := FileAccess.open(chemin + "/donnees.bin", FileAccess.WRITE)
 	if f == null:
 		return
 	f.store_var({"sol": sol, "deco": deco, "zone": zone, "niveau": niveau, "rampe": rampe, "pied": pied,
 		"depart": depart, "batiments": batiments, "arbres": arbres, "vx": vx, "vy": vy, "cote": cote, "lieux": lieux,
-		"morceaux": positions})
+		"morceaux": positions, "devant": pos_devant})
 	f.close()
 
 
@@ -755,6 +770,8 @@ func _rendre() -> void:
 	var haut := Image.create(W * T, H * T, false, Image.FORMAT_RGBA8) if sols_peints() else image
 	_dessiner_relief(haut)
 	_quai(haut)
+	devant.clear()
+	_devant = Image.create(W * T, H * T, false, Image.FORMAT_RGBA8) if haut != image else null
 	_objets(haut)
 	if haut != image:
 		image.blend_rect(haut, Rect2i(0, 0, W * T, H * T), Vector2i.ZERO)
@@ -766,6 +783,12 @@ func _rendre() -> void:
 			morceaux.append([image.get_region(Rect2i(mx, my, w, h)), Vector2(mx, my)])
 			if haut != image:
 				dessus.append([haut.get_region(Rect2i(mx, my, w, h)), Vector2(mx, my)])
+			if _devant != null:    # rognée à ce qui est dessiné : la plupart des morceaux n'ont presque rien devant
+				var dv := _devant.get_region(Rect2i(mx, my, w, h))
+				var u := dv.get_used_rect()
+				if u.size.x > 0:
+					devant.append([dv.get_region(u), Vector2(mx + u.position.x, my + u.position.y)])
+	_devant = null
 
 
 ## Les régions dont les sols sont peints (assets/sols/) ; les autres gardent les tuiles LPC.
@@ -1093,13 +1116,19 @@ const PORTES_PIXEL := {"desert_maison_1": 0.40, "desert_maison_2": 0.57, "desert
 	"sylve_maison_2": 0.49, "sylve_maison_3": 0.55, "steppe_maison_1": 0.5, "steppe_maison_2": 0.5, "steppe_maison_3": 0.5}
 
 
-func _poser_image(image: Image, pi: Array, pied: Vector2i, porte: float, ombre := true) -> void:
+## base : le bas de l'emprise au sol (les maisons peintes débordent dessous avec leur cour) ; par défaut, le pied.
+func _poser_image(image: Image, pi: Array, pied: Vector2i, porte: float, ombre := true, base := -1) -> void:
 	var p: Image = pi[0]
 	var o: Image = pi[1]
 	# Pas d'ombre ovale sous les bâtiments (retour de l'auteur : elle les faisait flotter) ; la peinture porte son appui.
 	if ombre:
 		image.blend_rect(o, Rect2i(Vector2i.ZERO, o.get_size()), pied - Vector2i(o.get_width() / 2, o.get_height() / 2 + 1))
-	image.blend_rect(p, Rect2i(Vector2i.ZERO, p.get_size()), pied - Vector2i(roundi(p.get_width() * porte), p.get_height()))
+	var coin := pied - Vector2i(roundi(p.get_width() * porte), p.get_height())
+	image.blend_rect(p, Rect2i(Vector2i.ZERO, p.get_size()), coin)
+	if _devant != null:    # le haut de l'objet, aussi sur la couche qui passe devant les personnages
+		var h := (pied.y if base < 0 else base) - PIED_DEVANT - coin.y
+		if h > 0:
+			_devant.blend_rect(p, Rect2i(0, 0, p.get_width(), mini(h, p.get_height())), coin)
 
 
 ## Une peinture du décor réduite (sur la hauteur ou la largeur), en miroir au besoin, et son ombre ; mise en cache.
@@ -1137,12 +1166,12 @@ func _batiment(image: Image, b: Array) -> void:
 				var mx: Array = MAISONS_PIXEL[int(b[3]) % MAISONS_PIXEL.size()]
 				var nm := px_nom(mx[0])
 				var pm: Array = _peinture(nm, mx[3], false, false, 0.95)
-				_poser_image(image, pm, Vector2i(x + 5 * T / 2, y + 5 * T + roundi(pm[0].get_height() * mx[2])), PORTES_PIXEL.get(nm, mx[1]), false)
+				_poser_image(image, pm, Vector2i(x + 5 * T / 2, y + 5 * T + roundi(pm[0].get_height() * mx[2])), PORTES_PIXEL.get(nm, mx[1]), false, y + 5 * T)
 				return
 			"halle" when Pixel.ACTIF and (style_region() == "" or px_existe(style_region() + "_halle_1")):
 				var nh := px_nom(HALLE_PIXEL[0])
 				var ph: Array = _peinture(nh, HALLE_PIXEL[3], false, false, 0.95)
-				_poser_image(image, ph, Vector2i(x + 7 * T / 2, y + 6 * T + roundi(ph[0].get_height() * HALLE_PIXEL[2])), PORTES_PIXEL.get(nh, HALLE_PIXEL[1]), false)
+				_poser_image(image, ph, Vector2i(x + 7 * T / 2, y + 6 * T + roundi(ph[0].get_height() * HALLE_PIXEL[2])), PORTES_PIXEL.get(nh, HALLE_PIXEL[1]), false, y + 6 * T)
 				return
 			"maison" when not Pixel.ACTIF:
 				var mp: Array = MAISONS_PEINTES[int(b[3]) % MAISONS_PEINTES.size()]
@@ -1170,7 +1199,7 @@ func _batiment(image: Image, b: Array) -> void:
 			var w: int = int(b[4]) * T
 			var pp: Array = _peinture(nom, roundi(w * 1.28) + 8, false, false, 0.95)
 			var dessous := 0.13 if nom.ends_with("halle_1") else 0.11
-			_poser_image(image, pp, Vector2i(x + w / 2, y + int(b[5]) * T + roundi(pp[0].get_height() * dessous)), PORTES_PIXEL.get(nom, 0.5), false)
+			_poser_image(image, pp, Vector2i(x + w / 2, y + int(b[5]) * T + roundi(pp[0].get_height() * dessous)), PORTES_PIXEL.get(nom, 0.5), false, y + int(b[5]) * T)
 		"sprite":
 			# [« sprite », x, y, image, largeur, hauteur occupée] : posé au bas de son emprise, centré.
 			var p := _tuile(str(b[3]))
