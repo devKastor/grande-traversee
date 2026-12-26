@@ -151,6 +151,14 @@ func _cle_cache(graine: int) -> String:
 		for n in noms:
 			if n.ends_with(".png"):
 				empreinte += "|" + FileAccess.get_md5("res://assets/tuiles/" + n)
+	# Les dessins du pixel art (bâtiments, Ressac…) : leur date suffit, les relire tous coûterait trop.
+	var px := DirAccess.open("res://assets/pixel")
+	if px:
+		var noms := Array(px.get_files())
+		noms.sort()
+		for n in noms:
+			if n.ends_with(".webp"):
+				empreinte += "|%s:%d" % [n, FileAccess.get_modified_time("res://assets/pixel/" + n)]
 	return region + "_" + empreinte.md5_text()
 
 
@@ -1076,7 +1084,7 @@ const SPRITES_PIXEL := {"desert_maison": "desert_maison_1", "desert_maison2": "d
 	"khazdur_hall": "pierre_halle_1", "azurea_maison": "azur_maison_1", "azurea_maison2": "azur_maison_2",
 	"elenwe_maison": "sylve_maison_1", "elenwe_maison2": "sylve_maison_3", "orvent_tente": "steppe_maison_1",
 	"orvent_tente2": "steppe_maison_2", "orvent_conseil": "steppe_halle_1", "houle_maison": "maison_2",
-	"houle_maison2": "maison_1", "houle_halle": "halle_1"}
+	"houle_maison2": "maison_1", "houle_halle": "halle_1", "dragon_paria": "dragon_paria"}
 ## Les bâtiments des régions : où tombe le milieu de leur porte (part de la largeur), relevé sur chaque image.
 const PORTES_PIXEL := {"desert_maison_1": 0.40, "desert_maison_2": 0.57, "desert_maison_3": 0.41,
 	"pierre_maison_1": 0.36, "pierre_maison_2": 0.52, "pierre_maison_3": 0.63, "pierre_halle_1": 0.49,

@@ -523,3 +523,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-26 : fiche des objets partout (`Sac.fiche_objet`) : coffre du ranch, Ewen, sac et achats chez les marchands disent ce qu'est l'objet, son effet de potion, les ouvrages et quêtes qui le demandent, sa valeur.
 - 2026-12-26 : grands soins épiques de rang maître (Grande eau de lotus 75 %, Élixir de braise-vive 100 % + guérison, Rosée d'orage 60 % à l'équipe), beaucoup d'ingrédients rares ; demandes de l'atelier bornées (défilent au-delà de 230 px).
 - 2026-12-26 : pièces forgées pareilles distinctes (`Equipement._libre` : numéro « #2 »… ; `distinguer` au chargement) : l'atelier les montre toutes (démonter, enchanter), la rune ne va qu'à la pièce gravée.
+- 2026-12-26 : Ressac redessiné en pixel art LPC enrichi (`pixel_hd.py dragon_paria`, rocher sec sans écume) ; la clé du cache de carte suit la date des dessins de `assets/pixel`.

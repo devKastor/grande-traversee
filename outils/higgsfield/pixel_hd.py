@@ -46,6 +46,11 @@ OBJETS = {
     "rocher_2": "a cluster of two dark volcanic basalt stones with a little lichen and grass tufts at their base",
     "buisson_1": "a small round compact shrub of olive-green leaves",
     "tonneau_1": "a single upright wooden barrel with iron hoops",
+    # Ressac, le dragon paria de la Côte des Sept Mers : chassé par la Matriarche, il regarde la mer sur son rocher.
+    "dragon_paria": ("a lone weary sea dragon sitting on a dark cliff-top boulder, seen in three-quarter view and turned to the left "
+                     "toward the sea, long neck slightly lowered, deep teal and sea-green scales with a pale belly, "
+                     "folded ragged bat-like wings, a crest of worn ivory horns, one golden eye, tail curled around the rock, "
+                     "a few dry tufts of sea grass at the foot of the boulder, no water, no foam, proud but tired"),
 }
 
 # Les régions de l'Illgarde (scripts/ile.gd, style_region et px_nom) : le sol ou l'objet préfixé du style de la région

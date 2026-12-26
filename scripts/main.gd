@@ -747,7 +747,7 @@ func _ready() -> void:
 					m.parler(h)
 			await get_tree().create_timer(1.5).timeout
 		if "--lieu" in args:    # l'aventurier posé à un lieu de la région (le grand monde)
-			m.joueur.position = m.ile.lieu(args[args.find("--lieu") + 1], 0, 6)
+			m.joueur.position = m.ile.lieu(args[args.find("--lieu") + 1], -4 if "--haut" in args else 0, 2 if "--haut" in args else 6)
 			await get_tree().create_timer(1.0).timeout
 		if "--memoire" in args:    # la mémoire des textures et le temps de construction (le grand monde, M1)
 			print("TEXTURES_MO=", Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
