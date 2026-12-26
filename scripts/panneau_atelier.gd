@@ -5,6 +5,7 @@ extends CanvasLayer
 signal ferme
 
 const Sac = preload("res://scripts/sac.gd")
+const Potions = preload("res://scripts/potions.gd")
 const Metiers = preload("res://scripts/metiers.gd")
 const Equipement = preload("res://scripts/equipement.gd")
 const Rarete = preload("res://scripts/rarete.gd")
@@ -78,6 +79,51 @@ func ouvrir(p_etat: Dictionary, p_metier: String) -> void:
 	col.add_child(aide)
 	Style.jouer("ouvrir")
 	_maj()
+
+
+## L'effet de ce que la recette produit, en une ligne : les bonus d'une pièce de forge à ton niveau, l'effet
+## d'une potion en combat, ou, pour un matériau, les ouvrages qui s'en servent.
+func _effet(r: Array) -> String:
+	var cle := str(r[0])
+	if cle.begins_with("eq_"):
+		return Equipement.texte_bonus(Equipement.creer(cle.substr(3), int(aventurier.get("niveau", 1)), 0)) + " (au plus commun)"
+	if cle.begins_with("en_") or cle.begins_with("de_"):
+		return ""    # l'enchantement et le démontage disent déjà leur effet dans leur nom et leur bulle
+	if Potions.CATALOGUE.has(cle):
+		return Potions.texte(cle)
+	var usages := _usages(cle)
+	if not usages.is_empty():
+		return "Sert à : " + ", ".join(usages) + ("" if usages[-1].ends_with("…") else ".")
+	return str(r[5])    # le thé, l'onguent… : leur effet est dans leur description
+
+
+## Les ouvrages de tous les métiers qui demandent cet objet (forge comprise), sans doublon.
+func _usages(cle: String) -> Array:
+	var l: Array = []
+	for m in Metiers.RECETTES:
+		for rec in Metiers.RECETTES[m]:
+			if rec[3].has(cle) and not l.has(rec[1]):
+				l.append(rec[1])
+	for f in Equipement.FORGE:
+		if f[1].has(cle) and l.size() < 8:
+			var n: String = Equipement.PIECES[f[0]][0]
+			if not l.has(n):
+				l.append(n)
+	if l.size() > 4:    # quatre suffisent pour savoir à quoi il sert ; la bulle de l'ingrédient en dit autant
+		l = l.slice(0, 4)
+		l[3] = l[3] + "…"
+	return l
+
+
+## La bulle d'un ingrédient : son nom, ce qu'on en dit, et à quoi d'autre il sert.
+func _fiche_ingredient(cle: String) -> String:
+	var t := _nom(cle)
+	if Sac.NOTES.has(cle):
+		t += "\n" + str(Sac.NOTES[cle])
+	var u := _usages(cle)
+	if not u.is_empty():
+		t += "\nSert à : " + ", ".join(u) + ("" if u[-1].ends_with("…") else ".")
+	return t
 
 
 func _nom(cle: String) -> String:
@@ -179,18 +225,30 @@ func _maj() -> void:
 		produit.custom_minimum_size = Vector2(36, 36)
 		ligne.add_child(produit)
 		var nom := Label.new()
-		nom.text = r[1] if int(r[2]) == 0 or str(r[0]).begins_with("eq_") else "%s ×%d" % [r[1], r[2]]
+		nom.text = r[1] if int(r[2]) <= 1 or str(r[0]).begins_with("eq_") else "%s ×%d" % [r[1], r[2]]    # « ×1 » ne dit rien
 		nom.custom_minimum_size = Vector2(200, 0)
 		nom.add_theme_font_size_override("font_size", 16)
 		nom.tooltip_text = r[5]
 		produit.tooltip_text = r[5]
 		produit.mouse_filter = Control.MOUSE_FILTER_PASS
-		if str(r[0]).begins_with("eq_"):    # sous le nom : ce que la pièce donne au plus commun, à ton niveau
-			var b := str(r[0]).substr(3)
-			nom.text += "\n" + Equipement.texte_bonus(Equipement.creer(b, int(aventurier.get("niveau", 1)), 0))
-			nom.add_theme_font_size_override("font_size", 14)
 		nom.mouse_filter = Control.MOUSE_FILTER_PASS
-		ligne.add_child(nom)
+		# Sous le nom : ce que l'on fabrique fait vraiment (bonus de la pièce, effet de la potion, usage du matériau).
+		var bloc := VBoxContainer.new()
+		bloc.add_theme_constant_override("separation", 0)
+		bloc.custom_minimum_size = Vector2(270, 0)
+		bloc.add_child(nom)
+		var effet := _effet(r)
+		if effet != "":
+			var e := Label.new()
+			e.text = effet
+			e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			e.custom_minimum_size = Vector2(270, 0)
+			e.add_theme_font_size_override("font_size", 12)
+			e.add_theme_color_override("font_color", Color("9fd8a0"))
+			e.mouse_filter = Control.MOUSE_FILTER_PASS
+			e.tooltip_text = r[5]
+			bloc.add_child(e)
+		ligne.add_child(bloc)
 		var possible := true
 		for cle in r[3]:
 			var a := int(etat.get(cle, 0))
@@ -199,7 +257,7 @@ func _maj() -> void:
 			ing.texture = Style.icone(_icone(cle))
 			ing.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 			ing.custom_minimum_size = Vector2(30, 30)
-			ing.tooltip_text = _nom(cle)
+			ing.tooltip_text = _fiche_ingredient(cle)
 			ligne.add_child(ing)
 			var q := Label.new()
 			q.text = "%d/%d" % [a, faut]
