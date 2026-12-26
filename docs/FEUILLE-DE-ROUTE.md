@@ -527,3 +527,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-26 : on passe derrière les objets : le haut des cimes, toits et sprites (plus d'une case au-dessus du pied) va sur une couche `ile.devant` posée sur les personnages (z 20), éclaircie autour de l'aventurier (`devant.gdshader`) ; +60 Mo de textures à Ambiosse.
 - 2026-12-26 : outils du testeur sur le plan (M) : GPS des créatures par rareté (pastilles, bilan, la plus proche, y aller) et « Régénérer » (`regenerer_creatures`, `_semer_sauvages`).
 - 2026-12-26 : combat : chaque cadre de vie au-dessus de sa bête (la tienne à gauche, l'adversaire à droite), en tête « TA CRÉATURE », « TOI » ou « ADVERSAIRE », le niveau dans une pastille en chiffres lisibles (rouge si l'adversaire te dépasse de 3, vert s'il est 3 sous toi).
+- 2026-12-26 : cadres de vie du combat remis à leur place d'avant (choix de l'auteur), sans en-tête ; la pastille du niveau lisible reste.

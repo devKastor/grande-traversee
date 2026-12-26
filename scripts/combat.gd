@@ -181,8 +181,8 @@ func _interface() -> void:
 	var taille := get_viewport().get_visible_rect().size
 	_socle(Vector2(taille.x * 0.72, taille.y * 0.42), 110)
 	_socle(Vector2(taille.x * 0.27, taille.y * 0.7), 130)
-	info_ennemi = _fiche_vie(Vector2(taille.x - 400, 24), true)    # chaque cadre au-dessus de sa bête : l'adversaire à droite
-	info_actif = _fiche_vie(Vector2(40, 24), false)
+	info_ennemi = _fiche_vie(Vector2(40, 40), true)
+	info_actif = _fiche_vie(Vector2(taille.x - 400, taille.y * 0.5), false)
 	_survol(info_ennemi, false)
 	_survol(info_actif, true)
 	var bas := PanelContainer.new()
@@ -215,8 +215,7 @@ func _interface() -> void:
 	droite.add_child(liste)
 
 
-## Le cadre de vie d'une bête : à qui elle est (en tête), son nom, son niveau à part dans une pastille lisible,
-## ses PV. Chaque cadre est du côté de sa bête (la tienne à gauche, l'adversaire à droite).
+## Le cadre de vie d'une bête : son nom, son niveau à part dans une pastille lisible, ses PV.
 func _fiche_vie(pos: Vector2, adversaire: bool) -> Dictionary:
 	var p := PanelContainer.new()
 	p.position = pos
@@ -225,11 +224,6 @@ func _fiche_vie(pos: Vector2, adversaire: bool) -> Dictionary:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 2)
 	p.add_child(col)
-	var camp := Label.new()
-	camp.text = "ADVERSAIRE" if adversaire else "TA CRÉATURE"
-	camp.add_theme_font_size_override("font_size", 12)
-	camp.add_theme_color_override("font_color", Color("ee8a74") if adversaire else Color("8fd18a"))
-	col.add_child(camp)
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 6)
 	col.add_child(ligne)
@@ -281,7 +275,7 @@ func _fiche_vie(pos: Vector2, adversaire: bool) -> Dictionary:
 	chiffres.add_theme_color_override("font_color", Color("c9b48a"))
 	col.add_child(chiffres)
 	return {"panneau": p, "nom": nom, "icone": icone, "barre": barre, "plein": plein, "chiffres": chiffres,
-		"niveau": niveau, "pastille": sp, "adversaire": adversaire, "camp": camp}
+		"niveau": niveau, "pastille": sp, "adversaire": adversaire}
 
 
 func _maj_vie(info: Dictionary, c: Dictionary, anime := true) -> void:
@@ -296,8 +290,6 @@ func _maj_vie(info: Dictionary, c: Dictionary, anime := true) -> void:
 	info["nom"].text = "%s%s" % [c["nom"], "  · %s" % Rarete.DEGRES[deg][1].to_lower() if deg > 0 else ""] \
 		+ ("   (%s)" % ", ".join(etats) if etats else "")
 	info["niveau"].text = "Niv. %d" % int(c["niveau"])
-	if not info.get("adversaire", false):    # l'aventurier qui se bat lui-même : c'est toi, pas ta créature
-		info["camp"].text = "TOI" if c.get("aventurier", false) else "TA CRÉATURE"
 	# L'adversaire : sa pastille rougit s'il te dépasse de 3 niveaux ou plus, verdit s'il est 3 niveaux sous la tienne.
 	var ecart := int(c["niveau"]) - int(actif.get("niveau", c["niveau"])) if info.get("adversaire", false) else 0
 	info["niveau"].add_theme_color_override("font_color", Color("ff8a70") if ecart >= 3 else (Color("9be08f") if ecart <= -3 else Color("fff4d6")))
