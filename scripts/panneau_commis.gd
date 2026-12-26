@@ -66,7 +66,7 @@ func ouvrir(p_etat: Dictionary, p_secondes: float) -> void:
 	_envoyer.pressed.connect(_partir)
 	bas.add_child(_envoyer)
 	var aide := Label.new()
-	aide.text = Touches.texte("Clic : une pile de plus · clic droit : une de moins · Échap : fermer")
+	aide.text = Touches.texte("Clic : une pile de plus · clic droit : une de moins · survol : à quoi sert l'objet · Échap : fermer")
 	aide.add_theme_font_size_override("font_size", 13)
 	aide.add_theme_color_override("font_color", Color("9a8a6c"))
 	col.add_child(aide)
@@ -87,6 +87,8 @@ func _maj() -> void:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 10)
 		_liste.add_child(h)
+		h.tooltip_text = Sac.fiche_objet(o[0])    # ce que c'est et à quoi ça sert, au survol de la ligne
+		h.mouse_filter = Control.MOUSE_FILTER_PASS
 		var ic := TextureRect.new()
 		ic.texture = Style.icone(o[2])
 		ic.custom_minimum_size = Vector2(28, 28)

@@ -91,39 +91,8 @@ func _effet(r: Array) -> String:
 		return ""    # l'enchantement et le démontage disent déjà leur effet dans leur nom et leur bulle
 	if Potions.CATALOGUE.has(cle):
 		return Potions.texte(cle)
-	var usages := _usages(cle)
-	if not usages.is_empty():
-		return "Sert à : " + ", ".join(usages) + ("" if usages[-1].ends_with("…") else ".")
-	return str(r[5])    # le thé, l'onguent… : leur effet est dans leur description
-
-
-## Les ouvrages de tous les métiers qui demandent cet objet (forge comprise), sans doublon.
-func _usages(cle: String) -> Array:
-	var l: Array = []
-	for m in Metiers.RECETTES:
-		for rec in Metiers.RECETTES[m]:
-			if rec[3].has(cle) and not l.has(rec[1]):
-				l.append(rec[1])
-	for f in Equipement.FORGE:
-		if f[1].has(cle) and l.size() < 8:
-			var n: String = Equipement.PIECES[f[0]][0]
-			if not l.has(n):
-				l.append(n)
-	if l.size() > 4:    # quatre suffisent pour savoir à quoi il sert ; la bulle de l'ingrédient en dit autant
-		l = l.slice(0, 4)
-		l[3] = l[3] + "…"
-	return l
-
-
-## La bulle d'un ingrédient : son nom, ce qu'on en dit, et à quoi d'autre il sert.
-func _fiche_ingredient(cle: String) -> String:
-	var t := _nom(cle)
-	if Sac.NOTES.has(cle):
-		t += "\n" + str(Sac.NOTES[cle])
-	var u := _usages(cle)
-	if not u.is_empty():
-		t += "\nSert à : " + ", ".join(u) + ("" if u[-1].ends_with("…") else ".")
-	return t
+	var u := Sac.utilite(cle)
+	return u if u != "" else str(r[5])    # le thé, l'onguent… : leur effet est dans leur description
 
 
 func _nom(cle: String) -> String:
@@ -257,7 +226,7 @@ func _maj() -> void:
 			ing.texture = Style.icone(_icone(cle))
 			ing.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 			ing.custom_minimum_size = Vector2(30, 30)
-			ing.tooltip_text = _fiche_ingredient(cle)
+			ing.tooltip_text = Sac.fiche_objet(cle)
 			ligne.add_child(ing)
 			var q := Label.new()
 			q.text = "%d/%d" % [a, faut]

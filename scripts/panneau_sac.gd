@@ -157,6 +157,8 @@ func _maj() -> void:
 		if k < cases.size():
 			var o: Array = cases[k][0]
 			var note: String = Sac.NOTES.get(o[0], "")
+			if Sac.utilite(o[0]) != "":    # à quoi il sert : ouvrages et quêtes qui le demandent
+				note += "\n" + Sac.utilite(o[0])
 			if str(o[0]).begins_with("sac_p_"):    # une potion d'alchimie : ce qu'elle fait en combat
 				note = preload("res://scripts/potions.gd").texte(o[0]) + " En combat (bouton Potion)."
 			var deg: int = Rarete.degre(o[0])
@@ -212,14 +214,14 @@ func _maj() -> void:
 			_achat("Potion de soin — %d pièces" % potion, "potion", pieces >= potion and Sac.peut_ajouter(etat, "potions"),
 				func():
 					etat["pieces"] = pieces - potion
-					etat["potions"] = int(etat.get("potions", 0)) + 1)
+					etat["potions"] = int(etat.get("potions", 0)) + 1, Sac.fiche_objet("potions"))
 		for mt in matieres:
 			var cle: String = mt[0]
 			var prix_mt := _prix(int(mt[2]))
 			_achat("%s — %d pièces" % [mt[1], prix_mt], str(mt[3]), pieces >= prix_mt and Sac.peut_ajouter(etat, cle),
 				func():
 					etat["pieces"] = pieces - prix_mt
-					etat[cle] = int(etat.get(cle, 0)) + 1)
+					etat[cle] = int(etat.get(cle, 0)) + 1, Sac.fiche_objet(cle))
 		var a_deja: Array = aventurier.get("equipements", []) + aventurier.get("porte", {}).values()
 		var niv := int(aventurier.get("niveau", 1))
 		for v in ventes:
@@ -470,9 +472,10 @@ func _ventes_paquetage() -> void:
 				_annoncer.call_deferred("+%d pièces" % gain))
 
 
-func _achat(txt: String, icone: String, possible: bool, f: Callable) -> void:
+func _achat(txt: String, icone: String, possible: bool, f: Callable, info := "") -> void:
 	var b := Button.new()
 	b.text = txt
+	b.tooltip_text = info
 	b.icon = Style.icone(icone)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.disabled = not possible

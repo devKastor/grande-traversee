@@ -72,7 +72,7 @@ func ouvrir(p_equipe: Array, p_ranch: Array, p_fiches: Dictionary, nom: String, 
 	_note.add_theme_color_override("font_color", Color("e8a05a"))
 	col.add_child(_note)
 	var aide := Label.new()
-	aide.text = Touches.texte("{parler} ou Échap : fermer")
+	aide.text = Touches.texte("Survole un objet du coffre : à quoi il sert · {parler} ou Échap : fermer")
 	aide.add_theme_font_size_override("font_size", 13)
 	aide.add_theme_color_override("font_color", Color("9a8a6c"))
 	col.add_child(aide)
@@ -144,6 +144,8 @@ func _maj_coffre() -> void:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 10)
 		_coffre.add_child(h)
+		h.tooltip_text = Sac.fiche_objet(o[0])    # ce que c'est et à quoi ça sert, au survol de la ligne
+		h.mouse_filter = Control.MOUSE_FILTER_PASS
 		var ic := TextureRect.new()
 		ic.texture = Style.icone(o[2])
 		ic.custom_minimum_size = Vector2(28, 28)

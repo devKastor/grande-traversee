@@ -32,6 +32,7 @@ func _init() -> void:
 	_peuples()
 	_cortege()
 	_signes_champions()
+	_fiches_objets()
 	_rune_bodrik()
 	_quetes_realisables()
 	_sauvegarde()
@@ -219,6 +220,13 @@ func _peuples() -> void:
 	P.gagner(e, "nains", 50)
 	verifier(P.rep(e, "nains") == 100 and P.force(e, "nains") > P.force(e, "marcheurs"), "frère d'armes : renfort plus fort, plafond 100")
 	verifier(P.gagner(e, "", 10) == "", "réputation sans peuple : rien")
+
+
+func _fiches_objets() -> void:
+	var S = preload("res://scripts/sac.gd")
+	verifier(S.fiche_objet("sac_pollen").contains("Onguent de veille"), "la fiche du pollen dit qu'il sert à l'onguent de veille")
+	verifier(S.fiche_objet("sac_indigo").contains("Le tapis de Zineb"), "la fiche de l'indigo nomme la quête qui le demande")
+	verifier(S.fiche_objet("sac_p_remede").contains("hors combat"), "une potion de soin d'alchimie dit qu'elle sert aussi hors combat")
 
 
 func _signes_champions() -> void:

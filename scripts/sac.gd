@@ -117,6 +117,60 @@ const NOTES := {
 const BOISSONS := {"sac_the": ["Boire", "le boire"], "sac_onguent": ["Appliquer", "l'appliquer"]}
 const QUETE := ["sac_epices", "sac_gourde", "sac_feuille", "sac_huile", "sac_meche"]
 const PRECIEUX := ["sac_ecaille", "sac_arcanium", "sac_eclat_fil", "sac_eclat_envers", "sac_encre_runique", "sac_lingot_arcanium", "sac_lingot_argent"]
+## Ce qu'on fait d'un objet : les ouvrages de tous les métiers qui le demandent (pièces de forge comprises)
+## et les quêtes qui le réclament. Chargé à la demande (load) : sac.gd reste sans dépendance au chargement.
+static func usages(cle: String) -> Array:
+	var l: Array = []
+	var recettes: Dictionary = load("res://scripts/metiers.gd").RECETTES
+	for m in recettes:
+		for rec in recettes[m]:
+			if rec[3].has(cle) and not l.has(rec[1]):
+				l.append(rec[1])
+	var eq = load("res://scripts/equipement.gd")
+	for f in eq.FORGE:
+		if f[1].has(cle) and not l.has(eq.PIECES[f[0]][0]):
+			l.append(eq.PIECES[f[0]][0])
+	for q in load("res://scripts/quetes.gd").QUETES:
+		var demande: bool = q.get("compte", "") == cle or q.get("aussi", []).any(func(a): return a[0] == cle)
+		if demande and not l.has("quête « %s »" % q["titre"]):
+			l.append("quête « %s »" % q["titre"])
+	return l
+
+
+## « Sert à : a, b, c… » en une ligne (au plus n usages), ou "" si l'objet ne sert à rien de fabriqué.
+static func utilite(cle: String, n := 4) -> String:
+	var u := usages(cle)
+	if u.is_empty():
+		return ""
+	var plus := u.size() > n
+	return "Sert à : " + ", ".join(u.slice(0, n)) + ("…" if plus else ".")
+
+
+## La fiche d'un objet pour une bulle : son nom, ce qu'on en dit, son effet de potion, à quoi il sert, sa valeur.
+static func fiche_objet(cle: String) -> String:
+	var t := ""
+	for o in OBJETS:
+		if o[0] == cle:
+			t = o[1]
+	if cle == "potions":
+		t = "Potion de soin"
+	if NOTES.has(cle):
+		t += "\n" + str(NOTES[cle])
+	var pot: Dictionary = load("res://scripts/potions.gd").CATALOGUE
+	if pot.has(cle) and not NOTES.has(cle):
+		t += "\nEn combat : " + load("res://scripts/potions.gd").texte(cle)
+		if pot[cle].has("soin") or pot[cle].has("soin_pct"):
+			t += "\nSoigne aussi hors combat (fiche C, onglet Équipe)."
+	var u := utilite(cle, 8)
+	if u != "":
+		t += "\n" + u
+	elif not pot.has(cle) and not cle in QUETE:
+		t += "\nNe sert à aucun ouvrage : il se vend."
+	if valeur(cle) > 0:
+		t += "\nSe vend %d pièce%s." % [valeur(cle), "s" if valeur(cle) > 1 else ""]
+	return t
+
+
 static func valeur(cle: String) -> int:
 	if cle in QUETE:
 		return 0
