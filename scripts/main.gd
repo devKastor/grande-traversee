@@ -101,7 +101,18 @@ func _ready() -> void:
 				m._ouvrir_atelier(args[args.find("--atelier") + 1])
 				await get_tree().process_frame
 				if "--fabriquer" in args:
+					if "--defiler" in args:    # la liste défilée : elle doit rester là après la fabrication
+						for i in 4:
+							await get_tree().process_frame
+						m.combat._defile.scroll_vertical = 150
+						await get_tree().process_frame
+						print("MAX=", m.combat._defile.get_v_scroll_bar().max_value)
+						print("AVANT=", m.combat._defile.scroll_vertical)
 					m.combat._fabriquer(m.combat._recettes()[0])
+					if "--defiler" in args:
+						for i in 4:
+							await get_tree().process_frame
+						print("APRES=", m.combat._defile.scroll_vertical)
 				if "--remettre" in args:    # la première quête de métier remise
 					await get_tree().process_frame
 					for b in m.combat._demandes.get_child(0).find_children("*", "Button", true, false):

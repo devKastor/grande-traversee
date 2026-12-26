@@ -53,15 +53,15 @@ func ouvrir(p_etat: Dictionary, p_metier: String) -> void:
 	_demandes = VBoxContainer.new()
 	_demandes.add_theme_constant_override("separation", 6)
 	col.add_child(_demandes)
-	var defile := ScrollContainer.new()    # la liste défile : la forge a plus de recettes que l'écran n'a de place
-	defile.custom_minimum_size = Vector2(0, 330)
-	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	defile.follow_focus = true
-	col.add_child(defile)
+	_defile = ScrollContainer.new()    # la liste défile : la forge a plus de recettes que l'écran n'a de place
+	_defile.custom_minimum_size = Vector2(0, 330)
+	_defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_defile.follow_focus = true
+	col.add_child(_defile)
 	var marge := MarginContainer.new()    # de l'air entre les boutons et la barre de défilement
 	marge.add_theme_constant_override("margin_right", 16)
 	marge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	defile.add_child(marge)
+	_defile.add_child(marge)
 	_liste = VBoxContainer.new()
 	_liste.add_theme_constant_override("separation", 6)
 	_liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -163,8 +163,12 @@ func _maj() -> void:
 	var rang_focus := -1
 	if focus != null and focus.has_meta("rang"):
 		rang_focus = int(focus.get_meta("rang"))
+	var haut := _defile.scroll_vertical if _defile else 0
 	for c in _liste.get_children():
+		_liste.remove_child(c)    # retirée tout de suite : sinon l'ancienne liste reste une image sous la nouvelle et le défilement saute en bas
 		c.queue_free()
+	if _defile:
+		_garder_defilement.call_deferred(haut)
 	var k := 0
 	for r in _recettes():
 		var ligne := HBoxContainer.new()
@@ -231,6 +235,15 @@ func _maj() -> void:
 		if k == rang_focus or (rang_focus < 0 and k == 0):
 			b.grab_focus.call_deferred()
 		k += 1
+
+
+## Après fabrication, la liste reste où on la regardait.
+var _defile: ScrollContainer
+
+
+func _garder_defilement(haut: int) -> void:
+	await get_tree().process_frame
+	_defile.scroll_vertical = haut
 
 
 ## Les demandes de l'atelier : les quêtes de métier (une carte avec le récit du maître), puis la commande du jour.
