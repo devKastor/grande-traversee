@@ -96,11 +96,18 @@ func _ready() -> void:
 				if "--niveau" in args:    # un héros de ce niveau, assez de fer pour forger
 					m.aventurier_etat["niveau"] = int(args[args.find("--niveau") + 1])
 					m.quetes.merge({"sac_lingot_fer": 9, "sac_lingot_cuivre": 6}, true)
+				if "--maitre" in args:    # rang maître, de quoi faire un grand soin ; la liste défile jusqu'en bas
+					m.quetes.merge({"alchimie_rang": 3, "sac_lotus": 4, "sac_veilleuse": 2, "sac_perle_cendre": 2, "sac_ambre_dune": 1}, true)
 				if args[args.find("--atelier") + 1] == "enchant":
 					m.aventurier_etat["porte"] = {"arme": "epee_fer", "tete": "casque_cuivre"}
 					m.aventurier_etat["equipements"] = ["gants_cuir"]
 				m._ouvrir_atelier(args[args.find("--atelier") + 1])
 				await get_tree().process_frame
+				if "--maitre" in args:
+					await get_tree().process_frame
+					var at := get_tree().root.find_children("*", "ScrollContainer", true, false)
+					for sc in at:
+						sc.scroll_vertical = 100000
 				if "--fabriquer" in args:
 					if "--defiler" in args:    # la liste défilée : elle doit rester là après la fabrication
 						for i in 4:

@@ -27,6 +27,11 @@ const CATALOGUE := {
 	"sac_p_lichen": {"nom": "Infusion de lichen", "icone": "lichen_givre", "cible": "equipe", "protege": 3},
 	"sac_p_ilyas": {"nom": "Élixir d'Ilyas", "icone": "potion", "cible": "equipe", "soin": 20},
 	"sac_p_azur": {"nom": "Élixir d'azur", "icone": "fleur_azur", "cible": "equipe", "soin_pct": 0.3},
+	# Les grands soins (rang maître) : boire coûte le tour, un soin de 50 % ne sauve pas toujours ; ceux-ci
+	# remettent sur pied, mais chacun demande un ingrédient rare ou épique et ne donne qu'une ou deux doses.
+	"sac_p_grand_lotus": {"nom": "Grande eau de lotus", "icone": "p_grand_lotus", "cible": "une", "soin_pct": 0.75},
+	"sac_p_braise": {"nom": "Élixir de braise-vive", "icone": "p_braise", "cible": "une", "soin_pct": 1.0, "guerit": true},
+	"sac_p_orage": {"nom": "Rosée d'orage", "icone": "p_orage", "cible": "equipe", "soin_pct": 0.6},
 }
 
 const STATS := {"attaque": "Attaque", "defense": "Défense", "vitesse": "Vitesse"}
@@ -40,7 +45,7 @@ static func texte(cle: String) -> String:
 	if p.has("soin"):
 		bouts.append("rend %d PV" % p["soin"])
 	if p.has("soin_pct"):
-		bouts.append("rend %d %% des PV" % roundi(p["soin_pct"] * 100))
+		bouts.append("rend tous les PV" if p["soin_pct"] >= 1.0 else "rend %d %% des PV" % roundi(p["soin_pct"] * 100))
 	if p.get("guerit", false):
 		bouts.append("guérit brûlure, poison et sommeil")
 	if p.has("renfort"):

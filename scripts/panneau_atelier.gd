@@ -21,6 +21,7 @@ var _rang: Label
 var _message: Label
 var region := ""                 # pour la commande du jour
 var jour := 0
+var _cadre_demandes: ScrollContainer
 var _demandes: VBoxContainer     # les quêtes de métier et la commande du jour, au-dessus des recettes
 var _forgee := ""                 # la dernière pièce sortie de la forge
 
@@ -53,7 +54,11 @@ func ouvrir(p_etat: Dictionary, p_metier: String) -> void:
 	col.add_child(_rang)
 	_demandes = VBoxContainer.new()
 	_demandes.add_theme_constant_override("separation", 6)
-	col.add_child(_demandes)
+	_demandes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cadre_demandes = ScrollContainer.new()    # beaucoup de demandes : elles défilent, l'atelier reste dans l'écran
+	_cadre_demandes.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_cadre_demandes.add_child(_demandes)
+	col.add_child(_cadre_demandes)
 	_defile = ScrollContainer.new()    # la liste défile : la forge a plus de recettes que l'écran n'a de place
 	_defile.custom_minimum_size = Vector2(0, 330)
 	_defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -276,7 +281,9 @@ func _garder_defilement(haut: int) -> void:
 ## Les demandes de l'atelier : les quêtes de métier (une carte avec le récit du maître), puis la commande du jour.
 func _maj_demandes() -> void:
 	for c in _demandes.get_children():
+		_demandes.remove_child(c)
 		c.queue_free()
+	_borner_demandes.call_deferred()
 	for q in Commandes.quetes(etat, metier):
 		_carte("Quête de métier · %s — %s" % [q[2], q[3]], q[4], q[5], Color("f0cf7f"), func():
 			Commandes.retirer(etat, aventurier, q[5])
@@ -306,6 +313,12 @@ func _maj_demandes() -> void:
 
 
 ## La réputation gagnée, dite si elle franchit un degré (le message suit celui de la remise).
+## Les demandes prennent leur hauteur, mais pas plus de deux cartes et demie : au-delà, elles défilent.
+func _borner_demandes() -> void:
+	_cadre_demandes.custom_minimum_size.y = minf(_demandes.get_combined_minimum_size().y, 230.0)
+	_cadre_demandes.visible = _demandes.get_child_count() > 0
+
+
 func _reputation(peuple: String, n: int) -> void:
 	var d := Peuples.gagner(etat, peuple, n)
 	if d != "":

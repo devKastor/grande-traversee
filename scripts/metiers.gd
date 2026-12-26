@@ -80,6 +80,12 @@ const RECETTES := {
 			"Le remède de la caravane, appris d'Ilyas : deux doses qui soignent toute l'équipe.", "sig_elixir_ilyas"],
 		["sac_p_azur", "Élixir d'azur", 2, {"sac_fiole": 1, "sac_fleur_azur": 2, "sac_veilleuse": 1}, 3,
 			"La recette de Mirelle : deux doses dans une seule fiole, mais d'une lueur si dense qu'elles soignent toute l'équipe. Rang maître."],
+		["sac_p_grand_lotus", "Grande eau de lotus", 1, {"sac_fiole": 1, "sac_lotus": 4, "sac_veilleuse": 2, "sac_perle_cendre": 2, "sac_ambre_dune": 1}, 3,
+			"Quatre lotus réduits à une seule dose, liés par la perle de cendre et l'ambre : rend les trois quarts des PV. Épique ; rang maître."],
+		["sac_p_braise", "Élixir de braise-vive", 1, {"sac_fiole": 1, "sac_lotus": 4, "sac_veilleuse": 2, "sac_ecaille": 2, "sac_eclat_fil": 1, "sac_coeur_braise": 1}, 3,
+			"Un cœur de braise qui bat dans la fiole : la créature se relève entière, tous ses PV rendus, guérie de tout. Une dose ; épique ; rang maître."],
+		["sac_p_orage", "Rosée d'orage", 2, {"sac_fiole": 1, "sac_fleur_azur": 3, "sac_veilleuse": 2, "sac_perle_cendre": 1, "sac_verre_foudre": 1}, 3,
+			"Le verre de foudre fondu dans la rosée d'azur : deux doses qui rendent plus de la moitié des PV à toute l'équipe. Épique ; rang maître."],
 	],
 	# Les pièces à enchanter sont listées par l'atelier lui-même (celles du paquetage).
 	"enchant": [],

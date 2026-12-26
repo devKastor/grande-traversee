@@ -226,6 +226,12 @@ func _fiches_objets() -> void:
 	var S = preload("res://scripts/sac.gd")
 	verifier(S.fiche_objet("sac_pollen").contains("Onguent de veille"), "la fiche du pollen dit qu'il sert à l'onguent de veille")
 	verifier(S.fiche_objet("sac_indigo").contains("Le tapis de Zineb"), "la fiche de l'indigo nomme la quête qui le demande")
+	var M = preload("res://scripts/metiers.gd")
+	for g in ["sac_p_grand_lotus", "sac_p_braise", "sac_p_orage"]:
+		var rec: Array = M.RECETTES["alchimie"].filter(func(x): return x[0] == g)
+		verifier(rec.size() == 1 and int(rec[0][4]) == 3, "grand soin %s : une recette de rang maître" % g)
+		verifier(S.RANGEMENT.get(g, "") == "soins" and S.valeur(g) >= 40, "grand soin %s : rangé dans Soins, épique, vendu au prix de sa rareté" % g)
+	verifier(preload("res://scripts/potions.gd").texte("sac_p_braise").contains("tous les PV"), "l'élixir de braise-vive rend tous les PV")
 	verifier(S.fiche_objet("sac_p_remede").contains("hors combat"), "une potion de soin d'alchimie dit qu'elle sert aussi hors combat")
 
 

@@ -22,6 +22,7 @@ const OBJETS := {
 	"sac_perle_cendre": 2, "sac_ambre_dune": 2,
 	"sac_eclat_envers": 3, "sac_coeur_braise": 3, "sac_verre_foudre": 3,
 	"sac_eclat_etoile": 4,
+	"sac_p_grand_lotus": 3, "sac_p_braise": 3, "sac_p_orage": 3,
 }
 
 ## Ce qu'une créature vaincue peut laisser, par région et par degré (vide : rien de ce degré-là ici).
