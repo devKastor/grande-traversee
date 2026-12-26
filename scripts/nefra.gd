@@ -110,9 +110,14 @@ func _chemins() -> void:
 	for y in range(vy + 13, H - 1):
 		if not _sentier(vx + int(sin(y * 0.15) * 2.0), y):
 			break
+	var fin := Vector2i(vx + 13, vy)
 	for x in range(vx + 13, int(W * 0.8)):
-		if not _sentier(x, vy - int((x - vx - 13) * 0.55) + int(sin(x * 0.2) * 2.0)):
+		var y := vy - int((x - vx - 13) * 0.55) + int(sin(x * 0.2) * 2.0)
+		if not _sentier(x, y):
 			break
+		fin = Vector2i(x, y)
+	if lieux.has("nid"):    # la piste va jusqu'au nid, en contournant les aiguilles
+		_route(fin, lieux["nid"])
 
 
 ## À l'ouest, au bout de la piste : la Porte d'Orvent, deux pierres levées par les centaures, aux
@@ -143,6 +148,9 @@ func _nid_khamsin() -> void:
 	_occuper(nid.x, nid.y + 1, 4, 2)
 	batiments.append(["sprite", nid.x, nid.y + 1, "rocs_nid", 4, 2])
 	lieux["nid"] = Vector2i(nid.x + 2, nid.y + 3)
+	# Le point de la quête « Les Rocs sur la carte » : devant le nid, sur la terre dure. Le centre des Rocs
+	# tombait sur une aiguille de roche (un plateau sans rampe) : on ne pouvait pas s'en approcher.
+	lieux["rocs"] = lieux["nid"]
 	var pris: Array = [nid]
 	for k in 3:
 		var g := _plateau(rx + [-6, 7, 0][k], ry + [-2, -3, 5][k], 3, 2, pris)
