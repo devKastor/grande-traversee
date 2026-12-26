@@ -31,6 +31,7 @@ func _init() -> void:
 	_commandes()
 	_peuples()
 	_cortege()
+	_signes_champions()
 	_rune_bodrik()
 	_quetes_realisables()
 	_sauvegarde()
@@ -218,6 +219,13 @@ func _peuples() -> void:
 	P.gagner(e, "nains", 50)
 	verifier(P.rep(e, "nains") == 100 and P.force(e, "nains") > P.force(e, "marcheurs"), "frère d'armes : renfort plus fort, plafond 100")
 	verifier(P.gagner(e, "", 10) == "", "réputation sans peuple : rien")
+
+
+func _signes_champions() -> void:
+	var Q = preload("res://scripts/quetes.gd")
+	verifier(Q.signe("brynja", "Brynja", {}) == "", "pas de « ! » sur la 2e championne tant que le 1er n'est pas battu (détour « trop tôt »)")
+	verifier(Q.signe("brynja", "Brynja", {"arene_13": 1}) == "!", "le « ! » passe à la championne suivante une fois le 1er battu")
+	verifier(Q.signe("halvard", "Halvard", {}) == "!", "le premier champion porte le « ! »")
 
 
 func _cortege() -> void:

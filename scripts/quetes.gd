@@ -195,28 +195,38 @@ static func donneurs() -> Dictionary:
 		ids[q["id"]] = true
 	var re_si := RegEx.create_from_string("^\\[si (\\w+) (==|!=|>=|<=|>|<) (-?\\d+)\\]")
 	var re_set := RegEx.create_from_string("^set (\\w+) = 1$")
+	var re_bool := RegEx.create_from_string("^\\[si (!?)(\\w+)\\]")    # [si clé] (non nulle), [si !clé] (nulle)
 	for f in DirAccess.get_files_at("res://dialogues"):
 		if not f.ends_with(".dialogue"):
 			continue
 		var pnj := f.get_basename()
 		var noeud := ""
-		var donne := []           # [quête, nœud]
+		var gardes := []          # les détours « [si …] => ailleurs » vus avant, dans ce nœud : le « set » n'a lieu que s'ils sont faux
+		var donne := []           # [quête, nœud, gardes]
 		var vers := {}            # nœud -> [condition ou null, …]
 		for ligne in FileAccess.get_file_as_string("res://dialogues/" + f).split("\n"):
 			ligne = ligne.strip_edges()
 			if ligne.begins_with("~ "):
 				noeud = ligne.substr(2).strip_edges()
+				gardes = []
 				continue
 			var m := re_set.search(ligne)
-			if m and ids.has(m.get_string(1)):
-				donne.append([m.get_string(1), noeud])
+			# « trop tôt » : le dialogue note la quête, mais la personne n'a encore rien à confier (pas de « ! »).
+			if m and ids.has(m.get_string(1)) and not noeud.begins_with("trop_tot"):
+				donne.append([m.get_string(1), noeud, gardes.duplicate()])
 			var i := ligne.find("=> ")
 			if i >= 0:
 				var cible := ligne.substr(i + 3).strip_edges()
 				var c := re_si.search(ligne)
+				var cond = [c.get_string(1), c.get_string(2), int(c.get_string(3))] if c else null
+				var b := re_bool.search(ligne) if c == null else null
+				if b:
+					cond = [b.get_string(2), "==" if b.get_string(1) == "!" else "!=", 0]
 				if not vers.has(cible):
 					vers[cible] = []
-				vers[cible].append([noeud, [c.get_string(1), c.get_string(2), int(c.get_string(3))] if c else null])
+				vers[cible].append([noeud, cond])
+				if cond != null and ligne.find("] - ") < 0:
+					gardes.append(cond)    # un détour (pas un choix de réponse) : s'il est pris, le « set » plus bas n'a pas lieu
 		if not donne.is_empty():
 			_donneurs[pnj] = {"donne": donne, "vers": vers}
 	return _donneurs
@@ -288,7 +298,8 @@ static func signe(pnj_id: String, nom: String, etat: Dictionary) -> String:
 			return "?"
 	var g: Dictionary = donneurs().get(pnj_id, {})
 	for d in g.get("donne", []):
-		if int(etat.get(d[0], 0)) == 0 and _atteint(d[1], g["vers"], etat, {}):
+		if int(etat.get(d[0], 0)) == 0 and _atteint(d[1], g["vers"], etat, {}) \
+				and not d[2].any(func(c): return _vrai(c, etat)):    # un détour pris avant le « set » : rien à confier
 			return "!"
 	return ""
 
