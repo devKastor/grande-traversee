@@ -1487,7 +1487,23 @@ func _maj_suivi() -> void:
 	var r_q: String = q.get("def", {}).get("region", region)
 	if c == Vector2.INF and r_q != region:
 		ailleurs = PanneauBestiaire.REGIONS.get(r_q, r_q.capitalize())
-	suivi.montrer(q["titre"], q["but"], c - joueur.position if c != Vector2.INF else Vector2.INF, auto_marche, _a_suivre().size() > 1, ailleurs)
+	suivi.montrer(q["titre"], q["but"], c - joueur.position if c != Vector2.INF else Vector2.INF, auto_marche, _a_suivre().size() > 1, ailleurs,
+		_conseil(q) if c == Vector2.INF and ailleurs == "" else "")
+
+
+## Une quête qui attend un moment (la nuit, une étoile) : le suivi dit quoi faire, au lieu de « rien à viser ».
+func _conseil(q: Dictionary) -> String:
+	match str(q.get("def", {}).get("id", "")):
+		"etoiles":
+			if not _cycle_nuit:
+				var reste := JOUR_SECONDES - fmod(_horloge, JOUR_SECONDES + NUIT_SECONDES)
+				return "Attends la nuit (dans %d s), hors des rues pavées : une étoile peut tomber près de toi." % maxi(1, roundi(reste))
+			if _sur_les_paves():
+				return "Quitte les rues pavées : les lanternes cachent le ciel."
+			if _etoile_t < 0.0:
+				return "Pas d'étoile cette nuit : le ciel reste muet. Retente la nuit prochaine."
+			return "Guette le ciel, loin des lanternes : une étoile va tomber."
+	return ""
 
 
 ## Repères des quêtes de lieu, calculés une fois : la côte noire, et le cœur de chaque coin de l'île.

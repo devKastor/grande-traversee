@@ -368,6 +368,11 @@ func _ready() -> void:
 			for i in 8:
 				m._lire_le_ciel(1.0)
 			print("CIEL ", m.region, "=", m.quetes.get("constellation_" + m.region, 0), " total=", m.quetes.get("constellations", 0))
+		if "--guetter" in args:     # la quête des étoiles suivie, de jour : le suivi dit d'attendre la nuit
+			m.quetes.merge({"etoiles": 1, "suivie": "etoiles"}, true)
+			for i in 20:
+				await get_tree().process_frame
+			print("CONSEIL=", m.suivi.distance.text)
 		if "--etoile" in args:     # une étoile tombe tout de suite, le héros hors des rues
 			m.quetes["etoiles"] = 1
 			if "--lieu" not in args:

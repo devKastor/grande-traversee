@@ -89,14 +89,15 @@ func _ready() -> void:
 
 
 ## d : cible moins position de l'aventurier, en pixels ; auto : la marche automatique est en cours.
-func montrer(p_titre: String, p_but: String, d: Vector2, auto: bool, plusieurs: bool, ailleurs := "") -> void:
+## conseil : sans cible ici, ce qu'il faut faire en attendant (la nuit, quitter les rues…).
+func montrer(p_titre: String, p_but: String, d: Vector2, auto: bool, plusieurs: bool, ailleurs := "", conseil := "") -> void:
 	visible = true
 	titre.text = p_titre
 	but.text = p_but
 	aide.text = Touches.texte("{quete} : changer · clic : toutes les quêtes" if plusieurs else "Clic : toutes les quêtes")
 	if d == Vector2.INF:    # rien à viser ici : la quête se poursuit ailleurs, ou plus tard
 		fleche.visible = false
-		distance.text = ("À faire à %s." % ailleurs) if ailleurs != "" else "Pas d'objectif à viser ici."
+		distance.text = ("À faire à %s." % ailleurs) if ailleurs != "" else (conseil if conseil != "" else "Pas d'objectif à viser ici.")
 		bouton.text = Touches.texte("Y aller ({aller})")
 		bouton.disabled = true
 		return
