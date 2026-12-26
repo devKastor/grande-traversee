@@ -36,6 +36,40 @@ var _vole := false
 var reduction := 1.0           # compagne : la taille choisie pour le cortège (avant _ready), la peinture refaite à cette taille
 
 static var _cartes: Dictionary = {}
+static var _halos: Dictionary = {}
+static var _ADDITIF := CanvasItemMaterial.new()
+
+
+## Le halo d'une image, calculé une fois et gardé : sa silhouette floue, blanche (la couleur vient de
+## self_modulate), posée en mode additif. Avant, un shader refaisait ce flou (49 lectures par pixel) à chaque
+## image pour chaque bête : trop lourd pour une petite carte graphique, la marche en ondulait.
+static func halo(tex: Texture2D) -> Texture2D:
+	var cle := tex.get_rid().get_id()
+	if not _halos.has(cle):
+		_ADDITIF.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		var img := tex.get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.clear_mipmaps()
+		img.convert(Image.FORMAT_RGBA8)
+		var w := img.get_width()
+		var h := img.get_height()
+		# Le flou sans boucle : l'image réduite au quart puis agrandie en douceur (fonctions natives, rapides).
+		var out := Image.create(w, h, false, Image.FORMAT_RGBA8)
+		out.fill(Color(1, 1, 1, 0))
+		out.blend_rect(img, Rect2i(0, 0, w, h), Vector2i.ZERO)
+		var petite: Image = out.duplicate()
+		petite.resize(maxi(1, w / 4), maxi(1, h / 4), Image.INTERPOLATE_BILINEAR)
+		petite.resize(w, h, Image.INTERPOLATE_CUBIC)
+		# Blanc partout : seule l'opacité floue compte, la couleur vient de self_modulate.
+		var d: PackedByteArray = petite.get_data()
+		for i in range(0, d.size(), 4):
+			d[i] = 255
+			d[i + 1] = 255
+			d[i + 2] = 255
+			d[i + 3] = int(d[i + 3] * 0.85)
+		_halos[cle] = ImageTexture.create_from_image(Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, d))
+	return _halos[cle]
 
 
 ## La peinture réduite pour la carte (128 px au plus, marge transparente pour la lueur, mipmaps), mise en cache.
@@ -94,18 +128,16 @@ func _ready() -> void:
 	if fiche["lueur"] != "" or rarete > 0:
 		# Lueur : la même silhouette, floue de couleur, en mode additif derrière la créature.
 		_lueur = Sprite2D.new()
-		_lueur.texture = tex
+		_lueur.texture = halo(tex)
 		_lueur.hframes = _sprite.hframes
 		_lueur.vframes = _sprite.vframes
-		_lueur.texture_filter = _sprite.texture_filter
+		_lueur.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_lueur.offset = _sprite.offset
 		_lueur.scale = _sprite.scale * 1.18
-		var lm := ShaderMaterial.new()
-		lm.shader = preload("res://scripts/lueur.gdshader")
-		lm.set_shader_parameter("couleur", Rarete.DEGRES[rarete][2] if rarete > 0 else Color(fiche["lueur"]))
+		_lueur.material = _ADDITIF
+		_lueur.self_modulate = Rarete.DEGRES[rarete][2] if rarete > 0 else Color(fiche["lueur"])
 		if _peint and rarete == 0:
 			_lueur.self_modulate.a = 0.5    # la peinture porte déjà sa lumière : un halo plus discret
-		_lueur.material = lm
 		add_child(_lueur)
 	add_child(_sprite)
 	_etiquette = Label.new()
@@ -132,18 +164,16 @@ func fixer_rarete(r: int) -> void:
 	_etiquette.add_theme_color_override("font_color", Rarete.DEGRES[rarete][2])
 	if _lueur == null:
 		_lueur = Sprite2D.new()
-		_lueur.texture = _sprite.texture
+		_lueur.texture = halo(_sprite.texture)
 		_lueur.hframes = _sprite.hframes
 		_lueur.vframes = _sprite.vframes
-		_lueur.texture_filter = _sprite.texture_filter
+		_lueur.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_lueur.offset = _sprite.offset
 		_lueur.scale = _sprite.scale * 1.18
-		_lueur.material = ShaderMaterial.new()
+		_lueur.material = _ADDITIF
 		add_child(_lueur)
 		move_child(_lueur, _sprite.get_index())
-	(_lueur.material as ShaderMaterial).shader = preload("res://scripts/lueur.gdshader")
-	(_lueur.material as ShaderMaterial).set_shader_parameter("couleur", Rarete.DEGRES[rarete][2])
-	_lueur.self_modulate.a = 1.0
+	_lueur.self_modulate = Rarete.DEGRES[rarete][2]
 
 
 func _nom() -> String:

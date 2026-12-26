@@ -236,7 +236,9 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	cam.limit_top = 0
 	cam.limit_right = ile.W * Ile.T
 	cam.limit_bottom = ile.H * Ile.T
-	cam.position_smoothing_enabled = true
+	# Caméra fixée sur l'aventurier, sans amorti : avec le rendu accroché au pixel, l'amorti arrondissait la caméra
+	# et les objets différemment d'une image à l'autre, et tout ondulait d'un pixel pendant une marche continue.
+	cam.position_smoothing_enabled = false
 	joueur.add_child(cam)
 
 	_hud()
