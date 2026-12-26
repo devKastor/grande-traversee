@@ -181,8 +181,8 @@ func _interface() -> void:
 	var taille := get_viewport().get_visible_rect().size
 	_socle(Vector2(taille.x * 0.72, taille.y * 0.42), 110)
 	_socle(Vector2(taille.x * 0.27, taille.y * 0.7), 130)
-	info_ennemi = _fiche_vie(Vector2(40, 40))
-	info_actif = _fiche_vie(Vector2(taille.x - 400, taille.y * 0.5))
+	info_ennemi = _fiche_vie(Vector2(taille.x - 400, 24), true)    # chaque cadre au-dessus de sa bête : l'adversaire à droite
+	info_actif = _fiche_vie(Vector2(40, 24), false)
 	_survol(info_ennemi, false)
 	_survol(info_actif, true)
 	var bas := PanelContainer.new()
@@ -215,13 +215,21 @@ func _interface() -> void:
 	droite.add_child(liste)
 
 
-func _fiche_vie(pos: Vector2) -> Dictionary:
+## Le cadre de vie d'une bête : à qui elle est (en tête), son nom, son niveau à part dans une pastille lisible,
+## ses PV. Chaque cadre est du côté de sa bête (la tienne à gauche, l'adversaire à droite).
+func _fiche_vie(pos: Vector2, adversaire: bool) -> Dictionary:
 	var p := PanelContainer.new()
 	p.position = pos
 	p.custom_minimum_size = Vector2(360, 0)
 	add_child(p)
 	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 2)
 	p.add_child(col)
+	var camp := Label.new()
+	camp.text = "ADVERSAIRE" if adversaire else "TA CRÉATURE"
+	camp.add_theme_font_size_override("font_size", 12)
+	camp.add_theme_color_override("font_color", Color("ee8a74") if adversaire else Color("8fd18a"))
+	col.add_child(camp)
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 6)
 	col.add_child(ligne)
@@ -234,7 +242,22 @@ func _fiche_vie(pos: Vector2) -> Dictionary:
 	var nom := Label.new()
 	nom.add_theme_font_size_override("font_size", 20)
 	nom.add_theme_color_override("font_color", Color("f0cf7f"))
+	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ligne.add_child(nom)
+	var pastille := PanelContainer.new()    # le niveau, en chiffres lisibles (pas la police pixel des titres)
+	var sp := StyleBoxFlat.new()
+	sp.bg_color = Color(0.05, 0.03, 0.02, 0.8)
+	sp.set_corner_radius_all(5)
+	sp.set_border_width_all(1)
+	sp.border_color = Color("8a6a3a")
+	sp.content_margin_left = 8
+	sp.content_margin_right = 8
+	pastille.add_theme_stylebox_override("panel", sp)
+	ligne.add_child(pastille)
+	var niveau := Label.new()
+	niveau.set_meta("chiffres", true)
+	niveau.add_theme_font_size_override("font_size", 19)
+	pastille.add_child(niveau)
 	var barre := ProgressBar.new()
 	barre.show_percentage = false
 	barre.custom_minimum_size = Vector2(330, 16)
@@ -257,7 +280,8 @@ func _fiche_vie(pos: Vector2) -> Dictionary:
 	chiffres.add_theme_font_size_override("font_size", 14)
 	chiffres.add_theme_color_override("font_color", Color("c9b48a"))
 	col.add_child(chiffres)
-	return {"panneau": p, "nom": nom, "icone": icone, "barre": barre, "plein": plein, "chiffres": chiffres}
+	return {"panneau": p, "nom": nom, "icone": icone, "barre": barre, "plein": plein, "chiffres": chiffres,
+		"niveau": niveau, "pastille": sp, "adversaire": adversaire, "camp": camp}
 
 
 func _maj_vie(info: Dictionary, c: Dictionary, anime := true) -> void:
@@ -269,8 +293,16 @@ func _maj_vie(info: Dictionary, c: Dictionary, anime := true) -> void:
 		if int(c.get(e[0], 0)) > 0:
 			etats.append(e[1])
 	var deg := int(c.get("rarete", 0))
-	info["nom"].text = "%s%s   niv. %d" % [c["nom"], "  · %s" % Rarete.DEGRES[deg][1].to_lower() if deg > 0 else "", c["niveau"]] \
+	info["nom"].text = "%s%s" % [c["nom"], "  · %s" % Rarete.DEGRES[deg][1].to_lower() if deg > 0 else ""] \
 		+ ("   (%s)" % ", ".join(etats) if etats else "")
+	info["niveau"].text = "Niv. %d" % int(c["niveau"])
+	if not info.get("adversaire", false):    # l'aventurier qui se bat lui-même : c'est toi, pas ta créature
+		info["camp"].text = "TOI" if c.get("aventurier", false) else "TA CRÉATURE"
+	# L'adversaire : sa pastille rougit s'il te dépasse de 3 niveaux ou plus, verdit s'il est 3 niveaux sous la tienne.
+	var ecart := int(c["niveau"]) - int(actif.get("niveau", c["niveau"])) if info.get("adversaire", false) else 0
+	info["niveau"].add_theme_color_override("font_color", Color("ff8a70") if ecart >= 3 else (Color("9be08f") if ecart <= -3 else Color("fff4d6")))
+	info["niveau"].tooltip_text = ("Niveau %d : %s" % [int(c["niveau"]), "plus fort que ta créature" if ecart >= 3 else ("plus faible que ta créature" if ecart <= -3 else "à peu près ton niveau")]) if info.get("adversaire", false) else "Niveau %d" % int(c["niveau"])
+	info["niveau"].mouse_filter = Control.MOUSE_FILTER_PASS
 	if deg > 0:
 		info["nom"].add_theme_color_override("font_color", Rarete.DEGRES[deg][2])
 	else:
