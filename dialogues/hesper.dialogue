@@ -3,6 +3,7 @@
 [si marque == 1] Hesper: Tu portes la marque devant le Conclave ? Nous jugeons les actes, pas les ombres. Mais nous les voyons.
 [si conseil == 1] => conseil
 [si conseil == 2] => apres_conseil
+[si ligue_suivant > 0] => entre_deux
 [si acte1 == 1] => fini
 [si ligue_annoncee == 1] => pret
 Hesper: Approche. Laisse-moi voir tes sceaux… Oui. Six peuples. C'est rare.
@@ -24,7 +25,7 @@ Hesper: Leurs pierres attendent. Toi, tu portes leurs sceaux. C'est peut-être l
 ~ suite
 set ligue_annoncee = 1
 Hesper: Maintenant, les Gardiens voudront te mesurer. Pas pour te faire tomber : pour savoir jusqu'où tu peux tenir.
-Hesper: Ce sera la Ligue du Conclave : Sarkan, Iselde, Brom, Vaëlle, puis moi. Les uns après les autres, sans soin entre deux.
+Hesper: Ce sera la Ligue du Conclave : Sarkan, Iselde, Brom, Vaëlle, puis moi. Les uns après les autres, sans le feu du dais entre deux : seulement ce que tu portes dans ton sac.
 Hesper: Si tu tombes, tout recommence depuis Sarkan. Soigne tes créatures, emplis ton sac, et reviens me voir quand tu seras prêt.
 => FIN
 
@@ -34,8 +35,19 @@ Hesper: Le feu est prêt. Les Gardiens aussi. Et toi ?
 - Pourquoi deux pierres sans Gardien ? => vides
 - Pas encore. => FIN
 
+~ entre_deux
+Hesper: Tu as le temps de souffler. Le feu, lui, attend. Tes potions sont à toi : sers-t'en.
+- Je suis prêt. Au suivant. => reprendre
+- Encore un moment. => FIN
+
+~ reprendre
+set ligue_reprendre = 1
+Hesper: Avance. Le Conclave regarde.
+=> FIN
+
 ~ ligue
 set ligue = 1
+set ligue_suivant = 0
 set defi = 19
 Hesper: Sarkan, avance. Que le désert parle le premier.
 => FIN

@@ -98,7 +98,7 @@ const QUETES := [
 	{"id": "repentir", "titre": "Le repentir", "qui": "Frère Aldric", "region": "hurlante",
 		"but": "Vaincre 5 bêtes défaites dans les marches de la Brèche, puis rapporter 3 éclats de l'Envers à Frère Aldric, qui les scellera.", "compte": "repentir_vaincues", "sur": 5},
 	{"id": "ligue", "titre": "La Ligue du Conclave", "qui": "Hesper", "region": "conclave", "cap": "dais",
-		"but": "Battre à la suite Sarkan, Iselde, Brom, Vaëlle, puis Hesper, la Doyenne, sans soin entre deux combats.", "compte": "gardiens_gagnes", "sur": 5},
+		"but": "Battre à la suite Sarkan, Iselde, Brom, Vaëlle, puis Hesper, la Doyenne. Entre deux, pas de feu du dais : tes potions seulement, puis reparle à Hesper.", "compte": "gardiens_gagnes", "sur": 5},
 	{"id": "epreuve_houle", "titre": "L'Épreuve de la Houle", "qui": "Nolwenn", "region": "septmers", "cap": "capitainerie",
 		"but": "Battre Gwenn, puis Morgane, puis Nolwenn, la Mère de la Houle, à l'Épreuve de la Houle.", "compte": "houles_gagnees", "sur": 3},
 	{"id": "mailles", "titre": "Les mailles d'Annaig", "qui": "Annaig", "region": "septmers", "cap": "greves",

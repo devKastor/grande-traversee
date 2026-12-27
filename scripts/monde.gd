@@ -2227,6 +2227,9 @@ func _fin_dialogue() -> void:
 		_maj_marque()
 		_appliquer_lien()
 		hud.dire("La marque pâlit, puis s'efface. Ta main est de nouveau la tienne.", "quete")
+	if int(quetes.get("ligue_reprendre", 0)) == 1:
+		quetes["ligue_reprendre"] = 0
+		quetes["defi"] = int(quetes.get("ligue_suivant", 0))
 	if int(quetes.get("defi", 0)) > 0:
 		var n := int(quetes["defi"])
 		quetes["defi"] = 0
@@ -3134,12 +3137,12 @@ func _fin_epreuve(resultat: String, n: int, premier) -> void:
 			var compte := "gardiens_gagnes" if n > 18 else "houles_gagnees" if n > 15 else "nords_gagnes" if n > 12 else "fils_gagnes" if n > 9 else ("enclumes_gagnees" if n > 6 else ("courses_gagnees" if n > 3 else "arenes_gagnees"))
 			quetes[compte] = int(quetes.get(compte, 0)) + 1
 		Style.jouer("quete", -2.0)
-		# La Ligue : le Gardien suivant s'avance aussitôt, sans soin entre deux.
+		# La Ligue : pas de feu du dais entre deux Gardiens, mais le temps de sortir ses potions.
+		# Le suivant attend que l'on reparle à Hesper.
 		if n >= 19 and n < 23 and int(quetes.get("ligue", 0)) == 1:
-			hud.dire("%s s'incline. Sans repos : %s s'avance." % [e["dresseur"], Arene.EPREUVES[n]["dresseur"]], "quete")
+			quetes["ligue_suivant"] = n + 1
+			hud.dire("%s s'incline. Soigne-toi avec tes potions (C, onglet Équipe), puis parle à Hesper : %s attend." % [e["dresseur"], Arene.EPREUVES[n]["dresseur"]], "quete")
 			sauver()
-			await get_tree().create_timer(1.8).timeout
-			_epreuve(n + 1)
 			return
 		if n == 3 and premiere:
 			quetes["sceaux"] = int(quetes.get("sceaux", 0)) + 1
@@ -3196,6 +3199,7 @@ func _fin_epreuve(resultat: String, n: int, premier) -> void:
 				% [Regles.niveau_max(int(quetes["sceaux"])), gain], "quete")
 		elif n == 23:
 			quetes["ligue"] = 0
+			quetes["ligue_suivant"] = 0
 			if premiere:
 				quetes["acte1"] = 1
 				await _cinematique(ScenesOvox.acte1(donnees), "aventure")
@@ -3218,6 +3222,7 @@ func _fin_epreuve(resultat: String, n: int, premier) -> void:
 			hud.dire("La foule se lève : %s est vaincu%s. +%d pièces." % [e["dresseur"], "e" if e.get("f", false) or e["dresseur"] == "Samira" else "", gain], "piece")
 	elif n > 18:
 		quetes["ligue"] = 0
+		quetes["ligue_suivant"] = 0
 		hud.dire("Hesper relève tes créatures au feu du dais. La Ligue reprendra depuis Sarkan, quand tu voudras.", "potion")
 	elif n > 15:
 		hud.dire("Annaig relève tes créatures d'un bouillon d'algue. %s t'attend quand tu voudras." % e["dresseur"], "potion")

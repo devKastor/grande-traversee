@@ -515,7 +515,13 @@ func _ready() -> void:
 				cb.fini.emit("victoire")
 				cb.queue_free()
 				await get_tree().create_timer(10.5).timeout
-				if m.combat != null and m.combat.get("epreuve") != null:
+				if "--ligue" in args:
+					# Entre deux Gardiens : une pause (potions), puis la reprise par Hesper.
+					print("PAUSE COMBAT=", m.combat != null and is_instance_valid(m.combat) and m.combat.is_inside_tree(), " SUIVANT=", m.quetes.get("ligue_suivant"))
+					m.quetes["ligue_reprendre"] = 1
+					m._fin_dialogue()
+					await get_tree().create_timer(6.0).timeout
+				if m.combat != null and is_instance_valid(m.combat) and m.combat.get("epreuve") != null:
 					print("ENCHAINE ENNEMI=", m.combat.ennemi["nom"], " DRESSEUR=", m.combat.epreuve.get("dresseur"))
 				print("SCEAUX=", m.quetes.get("sceaux"), " COURSES=", m.quetes.get("courses_gagnees"), " VENTS=", m.quetes.get("sceau_vents"),
 					" ENCLUMES=", m.quetes.get("enclumes_gagnees"), " ENCLUME=", m.quetes.get("sceau_enclume"),
