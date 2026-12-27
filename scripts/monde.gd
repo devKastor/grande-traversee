@@ -144,6 +144,12 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	region = partie.get("region", "hurlante")
 	if not REGIONS.has(region):
 		region = "hurlante"
+	# Après le premier acte, la route des marches : en cours tant qu'on n'y a pas mis les pieds.
+	if int(quetes.get("acte1", 0)) == 1 and not quetes.has("vers_marches") and int(quetes.get("bastion", 0)) == 0:
+		quetes["vers_marches"] = 1
+	if region == "marches" and int(quetes.get("vers_marches", 0)) == 1:
+		quetes["marches_atteintes"] = 1
+		quetes["vers_marches"] = 2
 	for c in Apparence.CLASSES:
 		if c[0] == donnees["classe"]:
 			donnees["classe_nom"] = c[1]
@@ -3202,6 +3208,7 @@ func _fin_epreuve(resultat: String, n: int, premier) -> void:
 			quetes["ligue_suivant"] = 0
 			if premiere:
 				quetes["acte1"] = 1
+				quetes["vers_marches"] = 1
 				await _cinematique(ScenesOvox.acte1(donnees), "aventure")
 				hud.dire("Fin du premier acte. Les marches de la Brèche t'attendent, au nord-est de l'Illgarde. +%d pièces." % gain, "quete")
 			else:

@@ -847,7 +847,9 @@ func _ready() -> void:
 		print("APRES=", m.quetes.get(cle), " RESTE=", m.objets.size())
 		if "--sceaux" in args:    # la quête du Conclave en cours, deux sceaux sur six
 			m.quetes.merge({"conclave": 1, "sceaux": 2, "sceau_marcheurs": 1, "sceau_vents": 1}, true)
-		m.hud.basculer_journal(m.Quetes.journal(m.quetes, "conclave" if "--sceaux" in args else ""))
+		if "--acte1" in args:     # le premier acte fini : la route des marches
+			m.quetes.merge({"acte1": 1, "vers_marches": 1, "conclave": 2, "ligue": 0}, true)
+		m.hud.basculer_journal(m.Quetes.journal(m.quetes, "conclave" if "--sceaux" in args else ("vers_marches" if "--acte1" in args else "")))
 		await _capturer(args[args.find("--capture-journal") + 1])
 		return
 	if "--capture-carnet" in args:     # l'onglet « Carnet » du journal, après quelques jours de route

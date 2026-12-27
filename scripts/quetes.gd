@@ -109,6 +109,8 @@ const QUETES := [
 		"but": "Descendre dans la Caverne figée, au nord-est des glaces, et y affronter le froid de la Brèche qui s'éveille.", "compte": "caverne_givre_boss", "sur": 1},
 	{"id": "conseil", "titre": "Le récit de la Faille", "qui": "Hesper", "region": "conclave", "cap": "dais",
 		"but": "Porter au Conclave le récit de la Faille : Hesper et les Gardiens attendent au dais.", "compte": "conseil_tenu", "sur": 1},
+	{"id": "vers_marches", "titre": "Les marches de la Brèche", "qui": "Ansel", "region": "conclave",
+		"but": "Ovox l'a dit devant le feu : la Brèche s'élargit, au nord-est. Au Conclave, demande à Ansel, à la porte, de te mener aux marches ; Lucan t'attendra à l'entrée.", "compte": "marches_atteintes", "sur": 1},
 	{"id": "bastion", "titre": "Le Bastion des Marches", "qui": "Merrick", "region": "marches", "cap": "camp",
 		"but": "Rapporter à Merrick 8 branches de vrai bois (pas les troncs gris d'ici) et 4 fers, pour fermer la palissade.", "compte": "sac_branche", "sur": 8, "aussi": [["sac_fer", 4, "fers"]], "nom_compte": "branches"},
 	{"id": "message_yselle", "titre": "Le message d'Yselle", "qui": "", "region": "sablerive", "cap": "capitainerie",
