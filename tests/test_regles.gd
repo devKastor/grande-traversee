@@ -34,6 +34,7 @@ func _init() -> void:
 	_signes_champions()
 	_fiches_objets()
 	_seize_elements()
+	_rattrapage()
 	_sceaux_journal()
 	_doublons_forges()
 	_rune_bodrik()
@@ -684,3 +685,14 @@ func _vider(dossier: String) -> void:
 	for f in DirAccess.get_files_at(dossier):
 		DirAccess.remove_absolute(dossier.path_join(f))
 	DirAccess.remove_absolute(dossier)
+
+
+## Le rattrapage : un aventurier sous le niveau de la région apprend plus vite, jamais plus de ×5 ;
+## à niveau égal, trois quêtes font à peu près un niveau.
+func _rattrapage() -> void:
+	var R = preload("res://scripts/regles_combat.gd")
+	verifier(is_equal_approx(R.rattrapage(20, 20), 1.0) and is_equal_approx(R.rattrapage(30, 20), 1.0), "rattrapage nul à niveau égal ou au-dessus")
+	verifier(is_equal_approx(R.rattrapage(1, 60), 5.0), "rattrapage plafonné à ×5")
+	var trois := 3 * R.xp_quete(30, 30)
+	verifier(trois >= R.seuil(30) * 0.9 and trois <= R.seuil(30) * 1.1, "trois quêtes au niveau de la région ≈ un niveau")
+	verifier(R.xp_quete(19, 43) >= R.seuil(19) * 3, "une quête aux marches relève vite un aventurier niveau 19")

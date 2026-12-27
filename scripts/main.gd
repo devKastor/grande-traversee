@@ -972,6 +972,16 @@ func _ready() -> void:
 		if "--competence" in args:
 			m.combat._tour({"type": "competence"})
 			await get_tree().create_timer(2.6).timeout
+		if "--xp" in args:     # une victoire sur une bête niveau 20 avec un aventurier niveau 5 : le rattrapage doit jouer
+			var cb = m.combat
+			cb.heros["niveau"] = 5
+			m.aventurier_etat["niveau"] = 5
+			m.aventurier_etat["xp"] = 0
+			cb.ennemi["niveau"] = 20
+			cb.ennemi["pv"] = 1
+			cb._tour({"type": "attaque", "attaque": cb.actif["attaques"][0]})
+			await get_tree().create_timer(9.0).timeout
+			print("XP HEROS niveau=", m.aventurier_etat["niveau"], " xp=", m.aventurier_etat["xp"], " points=", m.aventurier_etat.get("points"))
 		if "--etats" in args:     # le cadre chargé : rareté et quatre états, pour voir qu'il reste à l'écran
 			var cb = m.combat
 			cb.actif.merge({"rarete": 3, "brulure": 2, "poison": 2, "epuise": 2, "ralenti": 2, "bouclier": 1}, true)

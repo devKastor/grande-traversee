@@ -346,3 +346,19 @@ static func niveau_max(sceaux: int) -> int:
 
 static func seuil(niveau: int) -> int:
 	return 30 + niveau * niveau * 6
+
+
+## Le rattrapage de l'aventurier : sous le niveau des bêtes qu'il affronte, il apprend plus vite
+## (+25 % par niveau d'écart, ×5 au plus). Celui qui capture plutôt que de grinder suit quand même le voyage.
+static func rattrapage(niveau_heros: int, niveau_ref: int) -> float:
+	return clampf(1.0 + 0.25 * (niveau_ref - niveau_heros), 1.0, 5.0)
+
+
+## L'expérience d'une quête rendue, pour l'aventurier : un tiers du seuil au niveau des bêtes de la région,
+## avec le rattrapage. Au niveau de la région, trois quêtes font à peu près un niveau.
+static func xp_quete(niveau_heros: int, niveau_region: int) -> int:
+	return int(seuil(niveau_region) / 3.0 * rattrapage(niveau_heros, niveau_region))
+
+
+## Dans une épreuve, l'aventurier regarde ses créatures se battre : il apprend moitié moins qu'elles.
+const PART_HEROS_EPREUVE := 0.5

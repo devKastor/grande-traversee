@@ -278,6 +278,8 @@ func _hud() -> void:
 		sauver())
 	hud.teleporter.connect(_teleporter)
 	hud.plan_vue.fournir_creatures = gps_creatures
+	hud.plan_vue.niveau_heros.connect(fixer_niveau_heros)
+	hud.plan_vue.niveau_actuel = func(): return int(aventurier_etat["niveau"])
 	hud.plan_vue.regenerer.connect(func():
 		regenerer_creatures()
 		hud.plan_vue.maj_gps())
@@ -415,6 +417,42 @@ func regenerer_creatures() -> void:
 
 
 ## Testeur : le GPS du plan. [position, rareté, nom, niveau, traquée] des bêtes de la nature.
+## Le niveau des bêtes de la région : le plus haut niveau des bêtes qui y errent (sert de repère au rattrapage).
+func niveau_region() -> int:
+	var n := 1
+	for f in fiches_creatures.values():
+		if str(f.get("region", "")) == region and int(f.get("nombre", 0)) > 0:
+			n = maxi(n, int(f["niveaux"][1]))
+	return n
+
+
+## De l'expérience pour l'aventurier hors combat (une quête rendue) ; ses niveaux montent comme au combat.
+func _xp_aventurier(gain: int, pourquoi: String) -> void:
+	var a := aventurier_etat
+	a["xp"] = int(a.get("xp", 0)) + gain
+	var avant := int(a["niveau"])
+	while int(a["xp"]) >= Regles.seuil(int(a["niveau"])):
+		a["xp"] = int(a["xp"]) - Regles.seuil(int(a["niveau"]))
+		a["niveau"] = int(a["niveau"]) + 1
+		a["points"] = int(a.get("points", 0)) + Regles.POINTS_PAR_NIVEAU
+	var monte := int(a["niveau"]) - avant
+	hud.dire("« %s » : +%d d'expérience pour %s.%s" % [pourquoi, gain, donnees["nom"],
+		(" Niveau %d ! %d points d'attribut à répartir." % [int(a["niveau"]), monte * Regles.POINTS_PAR_NIVEAU]) if monte > 0 else ""], "quete")
+
+
+## Testeur : fixe le niveau de l'aventurier (les points d'attribut suivent, l'expérience repart de zéro).
+func fixer_niveau_heros(n: int) -> void:
+	var a := aventurier_etat
+	var avant := int(a["niveau"])
+	n = clampi(n, 1, 99)
+	a["niveau"] = n
+	a["xp"] = 0
+	a["points"] = maxi(0, int(a.get("points", 0)) + (n - avant) * Regles.POINTS_PAR_NIVEAU)
+	a.erase("pv")    # PV pleins au nouveau niveau
+	hud.dire("Testeur : %s passe au niveau %d." % [donnees["nom"], n], "quete")
+	sauver()
+
+
 func gps_creatures() -> Array:
 	var l: Array = []
 	for c in sauvages:
@@ -2076,6 +2114,7 @@ func _fin_dialogue() -> void:
 		if apres != avant:
 			if apres == 2:
 				carnet("J'ai mené à bien « %s », pour %s." % [q["titre"], q["qui"]])
+				_xp_aventurier(Regles.xp_quete(int(aventurier_etat["niveau"]), niveau_region()), q["titre"])
 			hud.dire(("Nouvelle quête : %s  (J : journal)" if apres == 1 else "Quête accomplie : %s") % q["titre"], "quete")
 			Style.jouer("quete", -4.0)
 	if int(quetes.get("ranch", 0)) == 1 and ranch_lieu == null:

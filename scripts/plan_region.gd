@@ -5,6 +5,9 @@ extends Control
 
 signal teleporter(pos_px: Vector2)
 signal regenerer    # testeur : ressemer les bêtes de la région
+signal niveau_heros(n: int)    # testeur : fixer le niveau de l'aventurier
+var niveau_actuel: Callable    # testeur : le niveau de l'aventurier, pour garnir le sélecteur
+var _niveau: SpinBox
 
 const Rarete = preload("res://scripts/rarete.gd")
 ## Le GPS des créatures (testeur) : ce que montre le sélecteur. [libellé, raretés montrées ; -1 : la chasse du jour]
@@ -98,6 +101,22 @@ func _barre_testeur() -> void:
 	regen.tooltip_text = "Ressème toutes les bêtes de la région : autres places, nouvelles raretés (gardiens et bêtes de quête restent)"
 	regen.pressed.connect(func(): regenerer.emit())
 	h.add_child(regen)
+	var h2 := HBoxContainer.new()
+	h2.add_theme_constant_override("separation", 6)
+	col.add_child(h2)
+	var et := Label.new()
+	et.text = "Niveau de l'aventurier"
+	et.add_theme_font_size_override("font_size", 14)
+	h2.add_child(et)
+	_niveau = SpinBox.new()
+	_niveau.min_value = 1
+	_niveau.max_value = 99
+	_niveau.tooltip_text = "Testeur : le niveau de ton aventurier (points d'attribut ajustés, PV pleins)"
+	h2.add_child(_niveau)
+	var fixer := Button.new()
+	fixer.text = "Fixer"
+	fixer.pressed.connect(func(): niveau_heros.emit(int(_niveau.value)))
+	h2.add_child(fixer)
 	_bilan = Label.new()
 	_bilan.add_theme_font_size_override("font_size", 13)
 	col.add_child(_bilan)
@@ -175,6 +194,12 @@ func garnir(morceaux: Array, sols: Node2D, dessus: Array) -> void:
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		_contenu.add_child(s)
 		_contenu.move_child(s, _traces.get_index())
+
+
+## Le sélecteur du testeur reprend le niveau actuel de l'aventurier à chaque ouverture du plan.
+func garnir_niveau() -> void:
+	if _niveau and niveau_actuel.is_valid():
+		_niveau.value = int(niveau_actuel.call())
 
 
 func mettre_testeur(oui: bool) -> void:

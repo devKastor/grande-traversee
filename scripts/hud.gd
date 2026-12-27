@@ -350,6 +350,7 @@ func basculer_plan() -> void:
 	plan.visible = not plan.visible
 	if plan.visible:
 		plan_vue.recadrer()
+		plan_vue.garnir_niveau()
 	Style.jouer("ouvrir" if plan.visible else "fermer")
 	_apparaitre(plan)
 

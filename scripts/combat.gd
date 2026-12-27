@@ -1212,17 +1212,19 @@ func _terminer() -> void:
 		var monte: Array = []
 		var plafond := R.niveau_max(int(monde.quetes.get("sceaux", 0)))
 		# Une équipe reste une équipe : celles qui ont combattu gagnent tout, les autres la moitié.
-		# L'aventurier gagne tout, sauf dans une épreuve, qui ne regarde que les créatures.
+		# L'aventurier gagne tout (la moitié dans une épreuve, où ses créatures se battent),
+		# avec le rattrapage s'il est sous le niveau de la bête.
 		var reste := int(gain * R.PART_EQUIPE)
 		var qui: Array = equipe.duplicate()
-		if epreuve.is_empty() or epreuve.has("rival"):
-			qui.append(heros)
+		qui.append(heros)
+		var gain_heros := int(gain * (2.0 if epreuve.has("rival") else (1.0 if epreuve.is_empty() else R.PART_HEROS_EPREUVE))
+			* R.rattrapage(int(heros["niveau"]), int(ennemi["niveau"])))
 		for c in qui:
 			if c["pv"] <= 0 and c != heros:
 				continue
 			var entree: Dictionary = c["entree"] if c.has("entree") else monde.aventurier_etat
 			# Un duel d'aventuriers fait grandir le héros deux fois plus : c'est lui qu'on y mesure.
-			var part := (gain * (2 if epreuve.has("rival") else 1)) if c == heros else (gain if _participants.has(c) else reste)
+			var part := gain_heros if c == heros else (gain if _participants.has(c) else reste)
 			entree["xp"] = int(entree.get("xp", 0)) + part
 			if c != heros and int(entree["niveau"]) >= plafond:
 				# Les sceaux des peuples fixent la limite de niveau des créatures.
@@ -1240,7 +1242,7 @@ func _terminer() -> void:
 					monte.append(Touches.texte("%d points d'attribut à répartir : touche {aventurier}.") % R.POINTS_PAR_NIVEAU)
 		var repos := equipe.filter(func(c): return c["pv"] > 0 and not _participants.has(c)).size()
 		await _dire(("Victoire ! " if _fin == "victoire" else "") + "Ceux qui ont combattu gagnent %d points d'expérience" % gain
-			+ (", le reste de l'équipe %d." % reste if repos > 0 else "."))
+			+ (", le reste de l'équipe %d." % reste if repos > 0 else ".") + (" %s : %d." % [heros["nom"], gain_heros] if gain_heros != gain else ""))
 		for m in monte:
 			Style.jouer("quete", -6.0)
 			await _dire(m)
