@@ -245,6 +245,14 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [ ] M9. Khazdur et le Nordhal : cité naine, villages miniers, cols enneigés.
 - [ ] M10. Azuréa et les Sept Mers : la ville, la Tour, les ports de pêche, brumes et eaux profondes.
 
+### Étape 5 — les attaques et les livres (demande de l'auteur, 2026-12-26 ; plan : `docs/gdd/03-attaques-et-livres.md`)
+
+- [x] L1. Seize éléments, table des forces, attaques et icônes ; créatures réattribuées ; attaques fortes avec contrepartie.
+- [ ] L2. Le livre d'attaques des créatures : tout ce qu'elles apprennent y reste, quatre équipées, choisies dans la fiche C.
+- [ ] L3. Enseigner : élixirs d'enseignement (alchimie) et parchemins runiques (enchantement), compatibilité par élément, puissance bornée par le rang.
+- [ ] L4. Le livre du héros : une compétence active et une passive par classe, débloquées par les métiers.
+- [ ] L5. De nouvelles créatures pour Foudre, Combat, Fusion, Plasma, Eau, Dragon et Feu, avec leurs images.
+
 ### Étape 3 — livrer sur Steam (mandat final de l'auteur, 2026-12-25 ; plan et coûts : `docs/PLAN-STEAM.md`)
 
 - [x] S1. La rareté de l'équipement : pièces à niveau et à degré (commun gris, normal vert, rare bleu, épique violet, légendaire orange), statistiques selon le niveau et le degré, aucune légendaire avant le niveau 50 ; la nature (4 %, surtout du commun), les maisons (une sur quatre) et les donjons (jusqu'à l'épique) en donnent ; le souk vend du commun à ta mesure.
