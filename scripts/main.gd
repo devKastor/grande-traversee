@@ -972,6 +972,13 @@ func _ready() -> void:
 		if "--competence" in args:
 			m.combat._tour({"type": "competence"})
 			await get_tree().create_timer(2.6).timeout
+		if "--etats" in args:     # le cadre chargé : rareté et quatre états, pour voir qu'il reste à l'écran
+			var cb = m.combat
+			cb.actif.merge({"rarete": 3, "brulure": 2, "poison": 2, "epuise": 2, "ralenti": 2, "bouclier": 1}, true)
+			cb.ennemi.merge({"rarete": 2, "sommeil": 2, "affaibli": 2}, true)
+			cb._maj_vie(cb.info_actif, cb.actif, false)
+			cb._maj_vie(cb.info_ennemi, cb.ennemi, false)
+			await get_tree().create_timer(0.5).timeout
 		if "--renfort" in args:    # un Élixir d'ambre bu, puis trois attaques : le renfort doit tenir les trois
 			m.quetes["sac_p_ambre"] = 1
 			m.combat.ennemi["pv"] = 9999

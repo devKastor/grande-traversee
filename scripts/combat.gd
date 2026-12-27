@@ -181,7 +181,16 @@ func _interface() -> void:
 	_socle(Vector2(taille.x * 0.72, taille.y * 0.42), 110)
 	_socle(Vector2(taille.x * 0.27, taille.y * 0.7), 130)
 	info_ennemi = _fiche_vie(Vector2(40, 40), true)
-	info_actif = _fiche_vie(Vector2(taille.x - 400, taille.y * 0.5), false)
+	info_actif = _fiche_vie(Vector2.ZERO, false)
+	# Ton cadre : collé au bord droit, juste au-dessus du panneau d'actions ; il grandit vers le haut et la gauche.
+	var pa: PanelContainer = info_actif["panneau"]
+	pa.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	pa.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	pa.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	pa.offset_right = -24
+	pa.offset_bottom = -198
+	pa.offset_left = -24
+	pa.offset_top = -198
 	_survol(info_ennemi, false)
 	_survol(info_actif, true)
 	var bas := PanelContainer.new()
@@ -236,6 +245,8 @@ func _fiche_vie(pos: Vector2, adversaire: bool) -> Dictionary:
 	nom.add_theme_font_size_override("font_size", 20)
 	nom.add_theme_color_override("font_color", Color("f0cf7f"))
 	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nom.clip_text = true    # un nom long se coupe d'une ellipse, le cadre ne s'élargit pas
+	nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	ligne.add_child(nom)
 	var pastille := PanelContainer.new()    # le niveau, en chiffres lisibles (pas la police pixel des titres)
 	var sp := StyleBoxFlat.new()
@@ -272,6 +283,8 @@ func _fiche_vie(pos: Vector2, adversaire: bool) -> Dictionary:
 	var chiffres := Label.new()
 	chiffres.add_theme_font_size_override("font_size", 14)
 	chiffres.add_theme_color_override("font_color", Color("c9b48a"))
+	chiffres.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART    # les états reviennent à la ligne, dans le cadre
+	chiffres.custom_minimum_size = Vector2(330, 0)
 	col.add_child(chiffres)
 	return {"panneau": p, "nom": nom, "icone": icone, "barre": barre, "plein": plein, "chiffres": chiffres,
 		"niveau": niveau, "pastille": sp, "adversaire": adversaire}
@@ -287,8 +300,8 @@ func _maj_vie(info: Dictionary, c: Dictionary, anime := true) -> void:
 		if int(c.get(e[0], 0)) > 0:
 			etats.append(e[1])
 	var deg := int(c.get("rarete", 0))
-	info["nom"].text = "%s%s" % [c["nom"], "  · %s" % Rarete.DEGRES[deg][1].to_lower() if deg > 0 else ""] \
-		+ ("   (%s)" % ", ".join(etats) if etats else "")
+	info["nom"].text = "%s%s" % [c["nom"], "  · %s" % Rarete.DEGRES[deg][1].to_lower() if deg > 0 else ""]
+	info["nom"].tooltip_text = info["nom"].text
 	info["niveau"].text = "Niv. %d" % int(c["niveau"])
 	# L'adversaire : sa pastille rougit s'il te dépasse de 3 niveaux ou plus, verdit s'il est 3 niveaux sous la tienne.
 	var ecart := int(c["niveau"]) - int(actif.get("niveau", c["niveau"])) if info.get("adversaire", false) else 0
@@ -303,7 +316,7 @@ func _maj_vie(info: Dictionary, c: Dictionary, anime := true) -> void:
 	var ratio := float(c["pv"]) / float(c["pv_max"])
 	info["plein"].bg_color = Color("5cc456") if ratio > 0.5 else (Color("e8b947") if ratio > 0.2 else Color("d9473a"))
 	info["plein"].border_color = info["plein"].bg_color.lightened(0.35)
-	info["chiffres"].text = "%d / %d PV" % [c["pv"], c["pv_max"]]
+	info["chiffres"].text = "%d / %d PV" % [c["pv"], c["pv_max"]] + ("   ·   %s" % ", ".join(etats) if etats else "")
 	if anime:
 		create_tween().tween_property(info["barre"], "value", c["pv"], 0.35)
 	else:
