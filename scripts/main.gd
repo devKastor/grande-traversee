@@ -763,6 +763,10 @@ func _ready() -> void:
 			m.hud.basculer_plan()
 			m.hud.plan_vue._filtre.select(int(args[args.find("--gps") + 1]))
 			m.hud.plan_vue.maj_gps()
+			var degres := [0, 0, 0, 0]
+			for g in m.gps_creatures():
+				degres[int(g[1])] += 1
+			print("GPS DEGRES=", degres)
 			await get_tree().create_timer(0.6).timeout
 		if "--decale" in args:    # l'aventurier déplacé de « dx,dy » pixels (derrière une maison, un arbre…)
 			var dd: PackedStringArray = args[args.find("--decale") + 1].split(",")

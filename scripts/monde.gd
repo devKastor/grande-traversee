@@ -392,7 +392,7 @@ func _semer_sauvages(graine: int) -> void:
 			c.fiche = f
 			c.ile = ile
 			c.niveau = rng.randi_range(f["niveaux"][0], f["niveaux"][1])
-			if f.get("capturable", true) and not f.get("defaite", false):
+			if f.get("capturable", true):    # les défaites de la Brèche aussi : les marches ont leurs bêtes d'exception
 				c.rarete = Regles.tirer_rarete(randf())    # une sur 12 normale, sur 40 rare, sur 150 épique
 			c.position = Vector2(i % ile.W, i / ile.W) * ile.T + Vector2(16, 24)
 			c.gite = c.position
@@ -437,7 +437,7 @@ func _chasse() -> void:
 	var jour := int(float(quetes.get("temps_jeu", 0.0)) / (JOUR_SECONDES + NUIT_SECONDES))
 	if quetes.has("chasse_%s_%d" % [region, jour]) or Peuples.de_region(region) == "":
 		return
-	var l: Array = sauvages.filter(func(c): return c.fiche.get("capturable", true) and not c.fiche.get("defaite", false) and not gardiens.has(c))
+	var l: Array = sauvages.filter(func(c): return c.fiche.get("capturable", true) and not gardiens.has(c))
 	if l.is_empty():
 		return
 	var c = l[absi(hash("%s%d" % [region, jour])) % l.size()]
@@ -5696,7 +5696,7 @@ func _butin_creature(c) -> void:
 	var rare := int(c.rarete)    # une bête rare laisse toujours quelque chose, et de meilleur degré
 	if not gardien and rare == 0 and randf() > Rarete.CHANCE_BUTIN:
 		return
-	var t := _tirer_butin(Rarete.BONUS_GARDIEN if gardien else 1.0 + rare * 1.5, gardien or rare >= 2)
+	var t := _tirer_butin((Rarete.BONUS_GARDIEN if gardien else 1.0) + rare * 1.5, gardien or rare >= 2)
 	if t != "":
 		hud.dire("%s laisse derrière elle : %s" % [c.fiche["nom"], t], "sac")
 
