@@ -95,6 +95,12 @@ Le temps de développement passe par Claude Code (abonnement déjà payé par l'
 
 **Prix conseillé** : 14,99 $ US (≈ 19,99 $ CA) ; 20 % de rabais au lancement. Revenu net par copie ≈ 10,50 $ US avant impôt. Seuil de rentabilité : de 15 à 60 copies selon les dépenses retenues.
 
+**Décision de l'auteur du 2026-12-26 : le jeu en actes.** Le jeu de base (l'Illgarde, acte I) se vend
+à très petit prix pour attirer du monde. Chaque continent suivant est une extension (DLC) à petit prix :
+le Nordhal (acte II), puis le Réhème (acte III). Le multijoueur vient après, quand une communauté existe.
+Plan : `docs/gdd/04-actes-et-monde-ouvert.md`. Le prix conseillé plus haut est à revoir dans ce sens
+(proposition : de 4,99 à 7,99 $ US pour le jeu de base, de 3,99 à 5,99 $ US par extension).
+
 ## 4. Et si l'offre devenait en ligne ?
 
 | Option | Ce que ça demande | Coût mensuel | Verdict |

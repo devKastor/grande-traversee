@@ -220,12 +220,12 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 
 - [x] 161c. Le plan et le testeur (demande de l'auteur, 2026-12-24) : le plan de la région (M) montre la vraie carte (sols peints compris), zoom à la molette autour du curseur, déplacement en glissant ; mode testeur dans le menu Échap (seulement quand le jeu tourne en DEBUG) : clic droit sur le plan pour s'y téléporter, clic sur une région de la carte du monde pour y aller.
 
-### Étape 2 — finir l'acte II (décision de l'auteur, 2026-12-24 ; les questions ouvertes suivent les propositions du plan, l'auteur ajustera)
+### Étape 2 — les quêtes secondaires de l'acte I, après le Conclave (décision de l'auteur, 2026-12-26 : la suite prévue de l'acte II devient du contenu secondaire ; l'acte II est le Nordhal, plan : `docs/gdd/04-actes-et-monde-ouvert.md`)
 
 - [ ] 171. Apaiser une bête défaite (bloc 12) : une potion et un rite d'herboriste au lieu de la chasse ; la bête retrouve ses couleurs et rejoint le bestiaire sous sa forme saine. Moins d'expérience, mais des quêtes et la confiance des Exilés ; la marque de la Brèche l'empêche.
 - [ ] 172. La Rive de la Matriarche (bloc 14) : au large des Sept Mers, un dragon paria de l'équipe regagne de la force en revoyant la mer de sa mère ; quête : porter à la Matriarche la parole d'un paria. Elle ne répond pas encore.
 - [ ] 173. La cathédrale du Bastion : la version longue du repentir voulue par l'auteur (déclarer le vol, accepter le jugement, la quête complexe du prêtre) ; frère Aldric y envoie ceux dont la marque revient. Aucun symbole d'une religion réelle.
-- [ ] 174. Le port vers le second continent (bloc 15) : la traversée vers un autre continent de la carte du monde, fermée tant que l'acte II n'est pas fini ; le continent est choisi dans le plan avant toute ligne de code.
+- [ ] 174. *Remplacée le 2026-12-26 :* Ressac, la porte de l'acte II : réconcilié par la Matriarche (172), le dragon paria porte l'aventurier jusqu'aux falaises du Nordhal (verrouillé tant que l'extension n'est pas là). Ancien texte, le port vers le second continent (bloc 15) : la traversée vers un autre continent de la carte du monde, fermée tant que l'acte II n'est pas fini ; le continent est choisi dans le plan avant toute ligne de code.
 
 ### Ensuite
 
@@ -545,3 +545,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-26 : les défaites de la Brèche tirent aussi leur rareté (et peuvent être la chasse du jour) ; leur butin de gardien gagne le bonus de rareté. Vérifié aux marches : 3 régénérations, [commune, normale, rare, épique] = [19,1,1,0], [17,2,2,0], [19,1,1,0].
 - 2026-12-26 : cadres de combat : les états passent sous la barre et reviennent à la ligne, le nom long se coupe d'une ellipse ; ton cadre est collé au bord droit, juste au-dessus du panneau d'actions, et grandit vers le haut (vérifié avec cinq états et une rareté).
 - 2026-12-26 : rééquilibrage du niveau de l'aventurier : rattrapage (+25 % d'expérience par niveau sous la bête, ×5 au plus), expérience à chaque quête rendue (un tiers du seuil au niveau de la région, avec rattrapage), moitié de l'expérience dans les épreuves ; testeur : sélecteur « Niveau de l'aventurier » sur le plan. Vérifié : niv. 5 bat une bête niv. 20 → 408 d'expérience, niveau 6.
+- 2026-12-27 : plan sur papier des actes (`docs/gdd/04-actes-et-monde-ouvert.md`) : I Illgarde (jeu de base), II Nordhal (DLC : froid, serment, raids de clan, grandes chasses), III Réhème (DLC : Lumière ou Ombre, lune Kavalor, infiltration), puis le monde ouvert (villages communs, raids, Ovox l'immortel, le Réveil de la Brèche) ; 171-174 deviennent des quêtes secondaires de l'acte I, Ressac porte l'aventurier au Nordhal ; PLAN-STEAM : le jeu en actes.
