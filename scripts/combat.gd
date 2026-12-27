@@ -535,7 +535,7 @@ func _boire(cle: String) -> void:
 				c.erase(etat)
 	_maj_vie(info_actif, actif)
 	if Potions.dure(cle):
-		_actives.append({"cle": cle, "cible": "equipe" if p["cible"] == "equipe" else actif,
+		_actives.append({"cle": cle, "cible": "equipe" if p["cible"] == "equipe" else actif, "neuve": true,
 			"tours": int(p.get("renfort", [0, 0, 0])[2]) if p.has("renfort") else int(p.get("regen", [0, 0])[1]) if p.has("regen") else int(p.get("protege", 0))})
 	var qui: String = "toute l'équipe" if p["cible"] == "equipe" else str(actif["nom"])
 	await _dire("%s : %s." % [p["nom"], Potions.texte(cle).split(" : ")[1].trim_suffix(".")] if p["cible"] == "equipe"
@@ -1059,6 +1059,9 @@ func _apres_tour() -> void:
 			c["pv"] = mini(c["pv_max"], c["pv"] + maxi(1, roundi(float(p["regen"][0]) * c["pv_max"])))
 			if c == actif:
 				_maj_vie(info_actif, actif)
+		if a.get("neuve", false):    # le tour où on la boit ne compte pas : « 3 tours », ce sont trois attaques de ta créature
+			a["neuve"] = false
+			continue
 		a["tours"] -= 1
 		if a["tours"] <= 0:
 			_actives.erase(a)

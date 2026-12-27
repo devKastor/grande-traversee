@@ -960,6 +960,17 @@ func _ready() -> void:
 		if "--competence" in args:
 			m.combat._tour({"type": "competence"})
 			await get_tree().create_timer(2.6).timeout
+		if "--renfort" in args:    # un Élixir d'ambre bu, puis trois attaques : le renfort doit tenir les trois
+			m.quetes["sac_p_ambre"] = 1
+			m.combat.ennemi["pv"] = 9999
+			m.combat.ennemi["pv_max"] = 9999
+			m.combat._tour({"type": "potion", "cle": "sac_p_ambre"})
+			await get_tree().create_timer(6.0).timeout
+			for k in 3:
+				print("RENFORT avant attaque ", k + 1, " : ", m.combat._actives.map(func(x): return x["tours"]))
+				m.combat._tour({"type": "attaque", "attaque": m.combat.actif["attaques"][0]})
+				await get_tree().create_timer(7.0).timeout
+			print("RENFORT après : ", m.combat._actives.size())
 		if "--apprendre" in args:    # la créature au combat connaît les attaques d'un élément, au niveau 12
 			m.combat.actif["attaques"] = preload("res://scripts/regles_combat.gd").attaques_apprises(args[args.find("--apprendre") + 1], 12)
 		if "--effet" in args:

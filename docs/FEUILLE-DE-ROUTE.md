@@ -539,3 +539,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-26 : Ewen en selle : la selle de son chameau passe par-dessus lui (comme pour Dune), ses jambes ne marchent plus sur le dos de la bête.
 - 2026-12-26 : journal, quête du Conclave : les six sceaux listés, obtenus en vert, à faire en gris avec leur peuple (`Quetes.liste_sceaux`).
 - 2026-12-26 : seize éléments (Eau, Glace, Foudre, Combat, Ombre, Arcane, Dragon, Fusion, Plasma en plus), table des forces, 4 attaques et une icône chacun (`icones_elements.py`), gestes de combat ; 38 créatures réattribuées (dragons, bêtes de givre, Fil, Envers…) ; attaques fortes 65-80 avec contrepartie (imprecis, recul, epuise, lent), effets deux fois plus sûrs sous 30 de puissance ; tableau du bestiaire resserré.
+- 2026-12-26 : potions qui durent : le tour où on la boit ne compte plus, « 3 tours » = trois attaques de ta créature (vérifié : Élixir d'ambre 3, 2, 1 avant chaque attaque).
