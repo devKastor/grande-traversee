@@ -8,8 +8,7 @@ const R = preload("res://scripts/regles_combat.gd")
 const Bestiaire = preload("res://scripts/panneau_bestiaire.gd")
 const EQUIPE_MAX := 6
 const Potions = preload("res://scripts/potions.gd")
-const ELEMENTS := {"feu": "Feu", "air": "Air", "lumiere": "Lumière", "plante": "Plante", "terre": "Terre",
-	"poison": "Poison", "esprit": "Esprit", "neutre": "Neutre"}
+const ELEMENTS: Dictionary = preload("res://scripts/regles_combat.gd").NOMS_ELEMENTS    # les seize éléments, nommés au même endroit
 const GRIS := Color("9a8a6c")
 
 var equipe: Array

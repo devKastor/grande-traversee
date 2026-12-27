@@ -789,7 +789,7 @@
   "id": "ombre_citerne",
   "nom": "Ombre des citernes",
   "famille": "Esprits",
-  "element": "esprit",
+  "element": "ombre",
   "image": "sirocombre_ia",
   "cadre": [
    40,
@@ -895,7 +895,7 @@
   "id": "ventrille",
   "nom": "Ventrille",
   "famille": "Ailés",
-  "element": "air",
+  "element": "foudre",
   "image": "plumaube_ia",
   "cadre": [
    49,
@@ -931,7 +931,7 @@
   "id": "rocharde",
   "nom": "Rocharde",
   "famille": "Insectes",
-  "element": "feu",
+  "element": "combat",
   "image": "scorbrase_ia",
   "cadre": [
    52,
@@ -1107,7 +1107,7 @@
   "id": "sans_trace",
   "nom": "Sans-Trace",
   "famille": "Esprits",
-  "element": "esprit",
+  "element": "ombre",
   "image": "sablovore_ia",
   "cadre": [
    62,
@@ -1143,7 +1143,7 @@
   "id": "rodeur_herbes",
   "nom": "Rôdeur des herbes",
   "famille": "Esprits",
-  "element": "esprit",
+  "element": "ombre",
   "image": "scorbrase_ia",
   "cadre": [
    52,
@@ -1635,7 +1635,7 @@
   "id": "seve_noire",
   "nom": "Sève noire",
   "famille": "Gelées",
-  "element": "poison",
+  "element": "ombre",
   "image": "braisille_ia",
   "cadre": [
    57,
@@ -1705,7 +1705,7 @@
   "id": "givrelin",
   "nom": "Givrelin",
   "famille": "Esprits",
-  "element": "air",
+  "element": "glace",
   "image": "hurlevent_ia",
   "cadre": [
    47,
@@ -1775,7 +1775,7 @@
   "id": "congere",
   "nom": "Congère",
   "famille": "Gelées",
-  "element": "terre",
+  "element": "glace",
   "image": "dunerale_ia",
   "cadre": [
    61,
@@ -1882,7 +1882,7 @@
   "id": "glacivore",
   "nom": "Glacivore",
   "famille": "Vers",
-  "element": "terre",
+  "element": "glace",
   "image": "sinuane_ia",
   "cadre": [
    38,
@@ -1951,7 +1951,7 @@
   "id": "bulle_fil",
   "nom": "Bulle de Fil",
   "famille": "Gelées",
-  "element": "lumiere",
+  "element": "arcane",
   "image": "mirajelle_ia",
   "cadre": [
    59,
@@ -2092,7 +2092,7 @@
   "id": "lacrimel",
   "nom": "Lacrimel",
   "famille": "Gelées",
-  "element": "esprit",
+  "element": "arcane",
   "image": "mirajelle_ia",
   "cadre": [
    59,
@@ -2127,7 +2127,7 @@
   "id": "mantelac",
   "nom": "Mantelac",
   "famille": "Reptiles",
-  "element": "lumiere",
+  "element": "eau",
   "image": "sinuane_ia",
   "cadre": [
    38,
@@ -2162,7 +2162,7 @@
   "id": "glyphelin",
   "nom": "Glyphelin",
   "famille": "Esprits",
-  "element": "esprit",
+  "element": "arcane",
   "image": "veilbrume_ia",
   "cadre": [
    40,
@@ -2198,7 +2198,7 @@
   "id": "filandre",
   "nom": "Filandre",
   "famille": "Insectes",
-  "element": "lumiere",
+  "element": "arcane",
   "image": "lucibee_ia",
   "cadre": [
    50,
@@ -2233,7 +2233,7 @@
   "id": "trame_noire",
   "nom": "Trame noire",
   "famille": "Gelées",
-  "element": "poison",
+  "element": "arcane",
   "image": "mirajelle_ia",
   "cadre": [
    59,
@@ -2267,7 +2267,7 @@
   "id": "glyphe_defait",
   "nom": "Glyphe défait",
   "famille": "Esprits",
-  "element": "esprit",
+  "element": "ombre",
   "image": "veilbrume_ia",
   "cadre": [
    40,
@@ -2302,7 +2302,7 @@
   "id": "tisserand",
   "nom": "Le Tisserand défait",
   "famille": "Esprits",
-  "element": "lumiere",
+  "element": "arcane",
   "image": "vitrogarde_ia",
   "cadre": [
    62,
@@ -2338,7 +2338,7 @@
   "id": "cornebise",
   "nom": "Cornebise",
   "famille": "Reptiles",
-  "element": "terre",
+  "element": "glace",
   "image": "sablovore_ia",
   "cadre": [
    62,
@@ -2409,7 +2409,7 @@
   "id": "harfroid",
   "nom": "Harfroid",
   "famille": "Ailés",
-  "element": "air",
+  "element": "glace",
   "image": "brumaile_ia",
   "cadre": [
    65,
@@ -2480,7 +2480,7 @@
   "id": "brumelaine",
   "nom": "Brumelaine",
   "famille": "Esprits",
-  "element": "air",
+  "element": "glace",
   "image": "hurlevent_ia",
   "cadre": [
    47,
@@ -2515,7 +2515,7 @@
   "id": "scorgivre",
   "nom": "Scorgivre",
   "famille": "Insectes",
-  "element": "poison",
+  "element": "glace",
   "image": "scorbrase_ia",
   "cadre": [
    52,
@@ -2551,7 +2551,7 @@
   "id": "fige",
   "nom": "Figé",
   "famille": "Gelées",
-  "element": "esprit",
+  "element": "glace",
   "image": "braisille_ia",
   "cadre": [
    57,
@@ -2585,7 +2585,7 @@
   "id": "pilier_givre",
   "nom": "Pilier de givre",
   "famille": "Esprits",
-  "element": "terre",
+  "element": "glace",
   "image": "sirocombre_ia",
   "cadre": [
    40,
@@ -2619,7 +2619,7 @@
   "id": "coeur_fige",
   "nom": "Le Cœur figé",
   "famille": "Esprits",
-  "element": "air",
+  "element": "glace",
   "image": "vitrogarde_ia",
   "cadre": [
    62,
@@ -2655,7 +2655,7 @@
   "id": "ecaillon",
   "nom": "Écaillon",
   "famille": "Dragons",
-  "element": "air",
+  "element": "dragon",
   "image": "cendraile_ia",
   "cadre": [
    48,
@@ -2690,7 +2690,7 @@
   "id": "ondelin",
   "nom": "Ondelin",
   "famille": "Dragons",
-  "element": "esprit",
+  "element": "dragon",
   "image": "sinuane_ia",
   "cadre": [
    38,
@@ -2725,7 +2725,7 @@
   "id": "pincegreve",
   "nom": "Pincegrève",
   "famille": "Insectes",
-  "element": "terre",
+  "element": "combat",
   "image": "scorbrase_ia",
   "cadre": [
    52,
@@ -2865,7 +2865,7 @@
   "id": "embrunelle",
   "nom": "Embrunelle",
   "famille": "Esprits",
-  "element": "air",
+  "element": "eau",
   "image": "sirocombre_ia",
   "cadre": [
    40,
@@ -2900,7 +2900,7 @@
   "id": "sablovore_defait",
   "nom": "Sablovore défait",
   "famille": "Vers",
-  "element": "esprit",
+  "element": "ombre",
   "image": "sablovore_ia",
   "cadre": [
    62,
@@ -2937,7 +2937,7 @@
   "id": "venturne_defaite",
   "nom": "Venturne défaite",
   "famille": "Ailés",
-  "element": "esprit",
+  "element": "ombre",
   "image": "cendraile_ia",
   "cadre": [
    48,
@@ -3011,7 +3011,7 @@
   "id": "azurine_defaite",
   "nom": "Azurine défaite",
   "famille": "Ailés",
-  "element": "esprit",
+  "element": "ombre",
   "image": "plumaube_ia",
   "cadre": [
    49,
@@ -3048,7 +3048,7 @@
   "id": "harfroid_defait",
   "nom": "Harfroid défait",
   "famille": "Ailés",
-  "element": "air",
+  "element": "glace",
   "image": "brumaile_ia",
   "cadre": [
    65,
@@ -3086,7 +3086,7 @@
   "id": "lucibee_defaite",
   "nom": "Lucibée défaite",
   "famille": "Insectes",
-  "element": "esprit",
+  "element": "ombre",
   "image": "lucibee_ia",
   "cadre": [
    50,
@@ -3200,7 +3200,7 @@
   "id": "echo_envers",
   "nom": "Écho de l'Envers",
   "famille": "Esprits",
-  "element": "esprit",
+  "element": "ombre",
   "image": "cendraile_ia",
   "cadre": [
    48,
@@ -3236,7 +3236,7 @@
   "id": "appeleur",
   "nom": "L'Appeleur",
   "famille": "Esprits",
-  "element": "esprit",
+  "element": "ombre",
   "image": "gueulombre_ia",
   "cadre": [
    68,
@@ -3311,7 +3311,7 @@
   "indice_nuit": "Sur la grève du quai d'Ambiosse, le matin qui suit une passe de nuit.",
   "nom": "Fondelune",
   "famille": "Esprits",
-  "element": "esprit",
+  "element": "eau",
   "image": "fondelune_ia",
   "cadre": [
    40,
@@ -3462,7 +3462,7 @@
   "indice_nuit": "Sur la route du col de Khazdur, quand les braseros des portes brûlent.",
   "nom": "Nivelune",
   "famille": "Esprits",
-  "element": "air",
+  "element": "glace",
   "image": "veilbrume_ia",
   "cadre": [
    40,
@@ -3649,7 +3649,7 @@
   "indice_nuit": "Dans les terres grises des marches, quand plus rien ne brille.",
   "nom": "Rôde-sans-nom",
   "famille": "Esprits",
-  "element": "esprit",
+  "element": "ombre",
   "image": "veilbrume_ia",
   "cadre": [
    40,

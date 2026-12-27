@@ -2,15 +2,33 @@ extends RefCounted
 ## Règles du combat, sans affichage : combattants, attaques, types, dégâts, capture, expérience.
 ## Valeurs provisoires, à équilibrer (tâche 8g).
 
+## Les seize éléments (demande de l'auteur, 2026-12-26 : plus de variété, plus de techniques), dans l'ordre du tableau.
+const ORDRE_ELEMENTS := ["feu", "eau", "plante", "terre", "air", "foudre", "glace", "poison", "combat",
+	"lumiere", "ombre", "esprit", "arcane", "dragon", "fusion", "plasma"]
+const NOMS_ELEMENTS := {"feu": "Feu", "eau": "Eau", "plante": "Plante", "terre": "Terre", "air": "Air", "foudre": "Foudre",
+	"glace": "Glace", "poison": "Poison", "combat": "Combat", "lumiere": "Lumière", "ombre": "Ombre", "esprit": "Esprit",
+	"arcane": "Arcane", "dragon": "Dragon", "fusion": "Fusion", "plasma": "Plasma", "neutre": "Neutre", "soin": "Soin"}
+
 ## Forces des éléments : l'attaquant fait ×1,5 contre ceux de sa liste, ×0,67 dans l'autre sens.
+## Chaque élément a au moins une faiblesse ; Lumière et Ombre se blessent l'une l'autre, comme les dragons entre eux.
+## Les éléments composés (Fusion : feu et terre ; Plasma : foudre et feu) sont rares et n'ont qu'une ou deux faiblesses.
 const FORT := {
-	"feu": ["plante"],
-	"plante": ["terre"],
-	"terre": ["feu", "poison"],
+	"feu": ["plante", "glace"],
+	"eau": ["feu", "terre", "fusion"],
+	"plante": ["terre", "eau"],
+	"terre": ["feu", "poison", "foudre", "plasma"],
 	"poison": ["plante"],
-	"air": ["terre"],
-	"lumiere": ["esprit"],
-	"esprit": ["air"],
+	"air": ["terre", "combat"],
+	"foudre": ["eau", "air"],
+	"glace": ["plante", "air", "dragon"],
+	"lumiere": ["esprit", "ombre"],
+	"esprit": ["air", "combat"],
+	"ombre": ["esprit", "arcane", "lumiere"],
+	"arcane": ["poison", "combat"],
+	"combat": ["glace", "fusion"],
+	"dragon": ["dragon", "arcane"],
+	"fusion": ["glace", "plante"],
+	"plasma": ["eau", "air"],
 }
 
 ## Attaque d'élément de chaque créature : [nom, élément, puissance]
@@ -22,6 +40,15 @@ const ATTAQUES := {
 	"terre": ["Ruée de sable", "terre", 45],
 	"poison": ["Morsure venimeuse", "poison", 45],
 	"esprit": ["Regard troublant", "esprit", 45],
+	"eau": ["Jet d'eau", "eau", 45],
+	"glace": ["Éclat de givre", "glace", 45],
+	"foudre": ["Étincelle", "foudre", 45],
+	"combat": ["Coup de poing", "combat", 45],
+	"ombre": ["Griffe d'ombre", "ombre", 45],
+	"arcane": ["Trait arcanique", "arcane", 45],
+	"dragon": ["Souffle draconique", "dragon", 45],
+	"fusion": ["Jet de magma", "fusion", 45],
+	"plasma": ["Arc de plasma", "plasma", 45],
 }
 const COUP := ["Coup", "neutre", 35]
 
@@ -33,19 +60,42 @@ const COUP := ["Coup", "neutre", 35]
 ## À venir : choisir laquelle oublier, des parchemins et des maîtres pour en apprendre d'autres.
 const MAX_ATTAQUES := 4
 const APPRISES := {
-	"feu": [[4, ["Cendres brûlantes", "feu", 30, "brulure"]], [8, ["Lave collante", "terre", 40, "affaiblir"]], [12, ["Souffle ardent", "feu", 55, ""]]],
-	"air": [[4, ["Sifflement aigu", "air", 30, "affaiblir"]], [8, ["Lame de vent", "air", 45, ""]], [12, ["Bourrasque", "air", 55, ""]]],
-	"lumiere": [[4, ["Éclat apaisant", "soin", 0, ""]], [8, ["Rayon vif", "lumiere", 40, "etourdi"]], [12, ["Rayon d'aube", "lumiere", 55, ""]]],
-	"plante": [[4, ["Spores dormantes", "plante", 25, "sommeil"]], [8, ["Racines voraces", "plante", 40, "drain"]], [12, ["Fouet épineux", "plante", 55, ""]]],
-	"terre": [[4, ["Jet de sable", "terre", 30, "affaiblir"]], [8, ["Éboulis", "terre", 45, ""]], [12, ["Séisme", "terre", 55, ""]]],
-	"poison": [[4, ["Dard", "poison", 30, "poison"]], [8, ["Nuée acide", "poison", 40, "affaiblir"]], [12, ["Brume toxique", "poison", 55, ""]]],
-	"esprit": [[4, ["Cri hanté", "esprit", 30, "etourdi"]], [8, ["Drain d'âme", "esprit", 40, "drain"]], [12, ["Murmure hanté", "esprit", 55, ""]]],
+	"feu": [[4, ["Cendres brûlantes", "feu", 30, "brulure"]], [8, ["Lave collante", "terre", 40, "affaiblir"]], [12, ["Souffle ardent", "feu", 70, "recul"]]],
+	"air": [[4, ["Sifflement aigu", "air", 30, "affaiblir"]], [8, ["Lame de vent", "air", 45, ""]], [12, ["Bourrasque", "air", 75, "imprecis"]]],
+	"lumiere": [[4, ["Éclat apaisant", "soin", 0, ""]], [8, ["Rayon vif", "lumiere", 40, "etourdi"]], [12, ["Rayon d'aube", "lumiere", 70, "lent"]]],
+	"plante": [[4, ["Spores dormantes", "plante", 25, "sommeil"]], [8, ["Racines voraces", "plante", 40, "drain"]], [12, ["Fouet épineux", "plante", 70, "recul"]]],
+	"terre": [[4, ["Jet de sable", "terre", 30, "affaiblir"]], [8, ["Éboulis", "terre", 45, ""]], [12, ["Séisme", "terre", 75, "epuise"]]],
+	"poison": [[4, ["Dard", "poison", 30, "poison"]], [8, ["Nuée acide", "poison", 40, "affaiblir"]], [12, ["Brume toxique", "poison", 65, "lent"]]],
+	"esprit": [[4, ["Cri hanté", "esprit", 30, "etourdi"]], [8, ["Drain d'âme", "esprit", 40, "drain"]], [12, ["Murmure hanté", "esprit", 75, "imprecis"]]],
+	"eau": [[4, ["Écume", "eau", 30, "ralentir"]], [8, ["Vague", "eau", 45, ""]], [12, ["Raz-de-marée", "eau", 75, "epuise"]]],
+	"glace": [[4, ["Souffle gelé", "glace", 30, "ralentir"]], [8, ["Pic de glace", "glace", 40, "etourdi"]], [12, ["Blizzard", "glace", 75, "imprecis"]]],
+	"foudre": [[4, ["Décharge", "foudre", 30, "etourdi"]], [8, ["Arc électrique", "foudre", 45, ""]], [12, ["Coup de tonnerre", "foudre", 75, "imprecis"]]],
+	"combat": [[4, ["Balayage", "combat", 30, "etourdi"]], [8, ["Pluie de coups", "combat", 14, "multi"]], [12, ["Frappe brisante", "combat", 70, "recul"]]],
+	"ombre": [[4, ["Voile noir", "ombre", 25, "sommeil"]], [8, ["Morsure de l'Envers", "ombre", 40, "drain"]], [12, ["Nuit sans fin", "ombre", 70, "lent"]]],
+	"arcane": [[4, ["Rune d'usure", "arcane", 30, "affaiblir"]], [8, ["Onde du Fil", "arcane", 40, "perce"]], [12, ["Tempête arcanique", "arcane", 75, "epuise"]]],
+	"dragon": [[4, ["Rugissement", "dragon", 30, "affaiblir"]], [8, ["Charge du dragon", "dragon", 40, "perce"]], [12, ["Colère des anciens", "dragon", 80, "epuise"]]],
+	"fusion": [[4, ["Scories", "fusion", 30, "brulure"]], [8, ["Coulée ardente", "fusion", 40, "affaiblir"]], [12, ["Cœur de lave", "fusion", 70, "recul"]]],
+	"plasma": [[4, ["Éclair brûlant", "plasma", 30, "brulure"]], [8, ["Faisceau", "plasma", 40, "perce"]], [12, ["Nova", "plasma", 80, "recul"]]],
 }
 ## Chance qu'un effet prenne (affaiblir et drain : toujours).
 const CHANCE_EFFET := {"brulure": 0.4, "poison": 0.5, "sommeil": 0.3, "etourdi": 0.3, "ralentir": 0.6}
+## Les attaques faibles (puissance 30 au plus) placent leur effet deux fois plus souvent : on les choisit pour lui.
+## Les fortes (65 et plus) se paient : imprecis (touche 7 fois sur 10), recul (un quart des dégâts pour soi),
+## epuise (son attaque ×0,8 trois tours), lent (frappe toujours en dernier). Demande de l'auteur (2026-12-26) :
+## qu'aucune attaque ne soit simplement meilleure qu'une autre.
+const PRECISION_IMPRECIS := 0.7
+const PART_RECUL := 0.25
+
+
+static func chance_effet(attaque: Array) -> float:
+	var effet: String = attaque[3] if attaque.size() > 3 else ""
+	if not CHANCE_EFFET.has(effet):
+		return 1.0
+	return minf(1.0, float(CHANCE_EFFET[effet]) * (2.0 if int(attaque[2]) <= 30 else 1.0))
 const NOMS_EFFETS := {"brulure": "brûlure", "poison": "poison", "sommeil": "sommeil", "etourdi": "étourdit",
 	"affaiblir": "affaiblit", "drain": "draine la vie", "perce": "perce la défense", "critique": "coup double",
-	"priorite": "frappe en premier", "multi": "de 2 à 4 coups", "ralentir": "ralentit"}
+	"priorite": "frappe en premier", "multi": "de 2 à 4 coups", "ralentir": "ralentit",
+	"imprecis": "touche 7 fois sur 10", "recul": "blesse aussi le lanceur", "epuise": "épuise le lanceur", "lent": "frappe en dernier"}
 
 ## L'attaque propre à chaque famille (demande de l'auteur : des attaques moins semblables). Elle remplace le Coup :
 ## deux créatures du même élément mais de familles différentes ne se battent plus pareil.
@@ -251,7 +301,8 @@ static func maree(tour: int, de_mon_cote: bool) -> float:
 
 static func degats(att: Dictionary, def: Dictionary, attaque: Array, alea := 1.0) -> int:
 	var puissance := float(attaque[2])
-	var force := float(att["attaque"]) * (1.5 if att["furie"] > 0 else 1.0) * float(att.get("mod_attaque", 1.0))
+	var force := float(att["attaque"]) * (1.5 if att["furie"] > 0 else 1.0) * float(att.get("mod_attaque", 1.0)) \
+		* (0.8 if int(att.get("epuise", 0)) > 0 else 1.0)
 	var defense := float(def["defense"]) * float(def.get("mod_defense", 1.0)) * (2.0 if int(def.get("garde", 0)) > 0 else 1.0) \
 		* (0.75 if int(def.get("affaibli", 0)) > 0 else 1.0)
 	var special: String = attaque[3] if attaque.size() > 3 else ""

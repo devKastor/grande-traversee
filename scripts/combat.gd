@@ -17,8 +17,7 @@ const Peuples = preload("res://scripts/peuples.gd")
 const Ile = preload("res://scripts/ile.gd")
 const Personnage = preload("res://scripts/personnage.gd")
 const Bestiaire = preload("res://scripts/panneau_bestiaire.gd")
-const ELEMENTS := {"feu": "Feu", "air": "Air", "lumiere": "Lumière", "plante": "Plante", "terre": "Terre",
-	"poison": "Poison", "esprit": "Esprit", "neutre": "Neutre", "soin": "Soin"}
+const ELEMENTS: Dictionary = preload("res://scripts/regles_combat.gd").NOMS_ELEMENTS    # les seize éléments, nommés au même endroit
 
 var monde
 var _actives: Array = []     # les potions qui agissent encore : [{cle, cible (« equipe » ou le combattant), tours}], trois au plus
@@ -283,7 +282,8 @@ func _maj_vie(info: Dictionary, c: Dictionary, anime := true) -> void:
 	info["icone"].tooltip_text = ELEMENTS.get(c["element"], "")
 	var etats: Array = []
 	for e in [["furie", "furie"], ["bouclier", "bouclier"], ["garde", "garde"], ["sommeil", "endormi"],
-			["brulure", "brûlé"], ["poison", "empoisonné"], ["affaibli", "affaibli"], ["ralenti", "ralenti"], ["etourdi", "étourdi"]]:
+			["brulure", "brûlé"], ["poison", "empoisonné"], ["affaibli", "affaibli"], ["ralenti", "ralenti"], ["etourdi", "étourdi"],
+			["epuise", "épuisé"]]:
 		if int(c.get(e[0], 0)) > 0:
 			etats.append(e[1])
 	var deg := int(c.get("rarete", 0))
@@ -698,7 +698,10 @@ func _tour(action: Dictionary) -> void:
 	var sa_vitesse: float = R.vitesse(ennemi)
 	var ma_prio: bool = action["type"] == "attaque" and action["attaque"].size() > 3 and action["attaque"][3] == "priorite"
 	var sa_prio: bool = riposte.size() > 3 and riposte[3] == "priorite"
-	var moi_d_abord: bool = action["type"] != "attaque" or (ma_prio and not sa_prio) or (ma_prio == sa_prio
+	# Une attaque lente (les plus fortes) passe en dernier : comme une priorité à l'envers.
+	var mon_rang: int = (1 if ma_prio else 0) - (1 if action["type"] == "attaque" and action["attaque"].size() > 3 and action["attaque"][3] == "lent" else 0)
+	var son_rang: int = (1 if sa_prio else 0) - (1 if riposte.size() > 3 and riposte[3] == "lent" else 0)
+	var moi_d_abord: bool = action["type"] != "attaque" or mon_rang > son_rang or (mon_rang == son_rang
 		and (ma_vitesse > sa_vitesse or (ma_vitesse == sa_vitesse and randf() < 0.5)))
 	if moi_d_abord:
 		await _agir(action)
@@ -726,7 +729,7 @@ func _decrire(a: Array) -> String:
 	if effet != "":
 		t += " · " + str(R.NOMS_EFFETS.get(effet, effet))
 		if R.CHANCE_EFFET.has(effet):
-			t += " (%d %%)" % int(R.CHANCE_EFFET[effet] * 100)
+			t += " (%d %%)" % roundi(R.chance_effet(a) * 100)
 	return t
 
 
@@ -860,7 +863,7 @@ func _attaquer(att: Dictionary, def: Dictionary, attaque: Array, de_mon_cote: bo
 	await _dire("%s utilise [b]%s[/b] !" % [att["nom"], attaque[0]], false)
 	var special: String = attaque[3] if attaque.size() > 3 else ""
 	# Les attaques à distance ont leur geste (boule de feu, rafales, rayon, crachat, âmes) ; les autres, l'élan.
-	if attaque[1] in ["feu", "air", "lumiere", "poison", "esprit"]:
+	if attaque[1] in ["feu", "air", "lumiere", "poison", "esprit", "eau", "glace", "foudre", "ombre", "arcane", "dragon", "fusion", "plasma"]:
 		await _animer(vue_att, vue_def, str(attaque[1]))
 	elif vue_att.has_method("attaquer"):
 		await vue_att.attaquer(vue_def.position).finished
@@ -874,6 +877,9 @@ func _attaquer(att: Dictionary, def: Dictionary, attaque: Array, de_mon_cote: bo
 	# Les renforts des potions (ton côté seulement) : attaque de qui frappe, défense de qui encaisse.
 	att["mod_attaque"] = Potions.facteur(_actives, att, "attaque") if _de_mon_cote(att) else 1.0
 	def["mod_defense"] = Potions.facteur(_actives, def, "defense") if _de_mon_cote(def) else 1.0
+	if special == "imprecis" and randf() >= R.PRECISION_IMPRECIS:    # une attaque forte mais hasardeuse
+		await _dire("%s manque son coup !" % att["nom"])
+		return
 	var coups := randi_range(2, 4) if special == "multi" else 1
 	var n := 0
 	for k in coups:
@@ -924,7 +930,19 @@ func _effet(att: Dictionary, def: Dictionary, attaque: Array, n: int, de_mon_cot
 	var effet: String = attaque[3] if attaque.size() > 3 else ""
 	if effet == "" or effet in ["perce", "critique"]:
 		return
-	if R.CHANCE_EFFET.has(effet) and randf() >= float(R.CHANCE_EFFET[effet]):
+	if effet == "recul" and n > 0:    # la contrepartie d'une attaque forte : un quart des dégâts pour soi
+		att["pv"] = maxi(1, int(att["pv"]) - maxi(1, roundi(n * R.PART_RECUL)))
+		_maj_vie(info_actif if de_mon_cote else info_ennemi, att)
+		await _dire("%s se blesse dans l'élan." % att["nom"])
+		return
+	if effet == "epuise":
+		att["epuise"] = 3
+		_maj_vie(info_actif if de_mon_cote else info_ennemi, att, false)
+		await _dire("%s s'épuise : ses coups faiblissent." % att["nom"])
+		return
+	if effet in ["imprecis", "lent"]:
+		return
+	if R.CHANCE_EFFET.has(effet) and randf() >= R.chance_effet(attaque):
 		return
 	var info_def: Dictionary = info_ennemi if de_mon_cote else info_actif
 	if effet in ["brulure", "poison", "sommeil"] and _de_mon_cote(def) and Potions.protege(_actives):
@@ -965,7 +983,8 @@ func _effet(att: Dictionary, def: Dictionary, attaque: Array, n: int, de_mon_cot
 
 
 const COULEURS_ELEMENTS := {"feu": "ff7a2a", "air": "cfe8ff", "lumiere": "fff0a0", "plante": "8fe06a", "terre": "c8a070",
-		"poison": "b46aff", "esprit": "7ad8ff"}
+		"poison": "b46aff", "esprit": "7ad8ff", "eau": "3a8cff", "glace": "bff4ff", "foudre": "ffe94a", "combat": "ff5a4a",
+		"ombre": "6a3a9a", "arcane": "9a7aff", "dragon": "3ad0a0", "fusion": "ff9a3a", "plasma": "ff6ae8"}
 
 
 ## L'éclat de l'élément sur la cible touchée : une gerbe d'étincelles de sa couleur.
@@ -1055,7 +1074,7 @@ func _apres_tour() -> void:
 				c["pv"] = maxi(0, c["pv"] - maxi(1, int(c["pv_max"]) / int(b[1])))
 				_maj_vie(info, c)
 				await _dire(b[2] % c["nom"])
-		for etat in ["affaibli", "ralenti"]:
+		for etat in ["affaibli", "ralenti", "epuise"]:
 			if int(c.get(etat, 0)) > 0:
 				c[etat] -= 1
 				_maj_vie(info, c, false)
@@ -1299,6 +1318,61 @@ func _animer(vue_att: Node2D, vue_def: Node2D, element: String) -> void:
 				var depart := b + Vector2.from_angle(TAU * k / 6.0) * 120.0
 				_projectile(depart, b, Color(0.55, 0.85, 1.0), 0.0, 7.0, 0.4)
 			await get_tree().create_timer(0.42).timeout
+		"eau":
+			for k in 3:     # un jet, puis deux gouttes qui suivent
+				_projectile(a, b + Vector2(0, (k - 1) * 10.0), Color(0.25, 0.6, 1.0), 40.0, 14.0 - k * 3.0, 0.36)
+				await get_tree().create_timer(0.06).timeout
+			await get_tree().create_timer(0.3).timeout
+		"glace":
+			for k in 3:     # trois éclats de givre, droits et rapides
+				_projectile(a + Vector2(0, (k - 1) * 14.0), b + Vector2(0, (k - 1) * 10.0), Color(0.8, 0.97, 1.0), 0.0, 6.0, 0.2)
+				await get_tree().create_timer(0.07).timeout
+			await get_tree().create_timer(0.18).timeout
+		"foudre":
+			var arc := Line2D.new()     # un éclair en zigzag, d'un coup
+			var pts := PackedVector2Array([a])
+			for k in range(1, 7):
+				pts.append(a.lerp(b, k / 7.0) + Vector2(randf_range(-10, 10), randf_range(-22, 22)))
+			pts.append(b)
+			arc.points = pts
+			arc.width = 5.0
+			arc.default_color = Color(1.0, 0.95, 0.4)
+			arc.material = _additif()
+			scene.add_child(arc)
+			_eclair(Color(1, 1, 0.7, 0.5), 0.2)
+			Style.jouer("coup", -8.0)
+			var t3 := create_tween()
+			t3.tween_property(arc, "default_color:a", 0.0, 0.3)
+			t3.finished.connect(arc.queue_free)
+			await get_tree().create_timer(0.15).timeout
+		"ombre":
+			_eclair(Color(0.0, 0.0, 0.0, 0.5), 0.6)    # la lumière s'éteint un instant
+			for k in 5:     # des griffes d'ombre qui se referment
+				_projectile(b + Vector2.from_angle(TAU * k / 5.0 + 0.6) * 100.0, b, Color(0.45, 0.2, 0.65), 0.0, 8.0, 0.34)
+			await get_tree().create_timer(0.36).timeout
+		"arcane":
+			_eclair(Color(0.5, 0.4, 1.0, 0.25), 0.4)
+			await _projectile(a, b, Color(0.65, 0.5, 1.0), 70.0, 12.0, 0.5)    # un trait qui décrit une courbe
+		"dragon":
+			_secouer(scene, 6.0, 0.25)
+			await _projectile(a, b, Color(0.2, 0.85, 0.65), 20.0, 26.0, 0.42)    # un souffle lourd
+		"fusion":
+			await _projectile(a, b, Color(1.0, 0.55, 0.15), 120.0, 18.0, 0.5)    # une motte de magma qui retombe
+			_secouer(scene, 5.0, 0.2)
+		"plasma":
+			var faisceau := Line2D.new()
+			faisceau.points = PackedVector2Array([a, b])
+			faisceau.width = 18.0
+			faisceau.default_color = Color(1.0, 0.45, 0.95, 0.0)
+			faisceau.material = _additif()
+			scene.add_child(faisceau)
+			var t4 := create_tween()
+			t4.tween_property(faisceau, "default_color:a", 1.0, 0.06)
+			t4.tween_property(faisceau, "width", 3.0, 0.3)
+			t4.parallel().tween_property(faisceau, "default_color:a", 0.0, 0.3)
+			t4.finished.connect(faisceau.queue_free)
+			_eclair(Color(1, 0.6, 1, 0.35), 0.25)
+			await get_tree().create_timer(0.14).timeout
 
 
 ## Une boule lumineuse et sa traînée, de a à b (arc : hauteur de la courbe).

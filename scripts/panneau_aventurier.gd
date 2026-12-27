@@ -10,8 +10,7 @@ const Personnage = preload("res://scripts/personnage.gd")
 const OngletEquipe = preload("res://scripts/onglet_equipe.gd")
 const OngletEquipement = preload("res://scripts/onglet_equipement.gd")
 const Equipement = preload("res://scripts/equipement.gd")
-const ELEMENTS := {"feu": "Feu", "air": "Air", "lumiere": "Lumière", "plante": "Plante", "terre": "Terre",
-	"poison": "Poison", "esprit": "Esprit", "neutre": "Neutre"}
+const ELEMENTS: Dictionary = preload("res://scripts/regles_combat.gd").NOMS_ELEMENTS    # les seize éléments, nommés au même endroit
 
 var donnees: Dictionary
 var etat: Dictionary

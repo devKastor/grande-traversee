@@ -3,9 +3,8 @@ extends VBoxContainer
 ## chaque classe d'aventurier apporte. Lu dans regles_combat.gd : il suit les règles d'elles-mêmes.
 
 const R = preload("res://scripts/regles_combat.gd")
-const ORDRE := ["feu", "plante", "terre", "air", "poison", "lumiere", "esprit"]
-const NOMS := {"feu": "Feu", "air": "Air", "lumiere": "Lumière", "plante": "Plante", "terre": "Terre",
-	"poison": "Poison", "esprit": "Esprit", "neutre": "Neutre"}
+const ORDRE: Array = R.ORDRE_ELEMENTS
+const NOMS: Dictionary = R.NOMS_ELEMENTS
 const NOMS_CLASSES := {"mage": "Mage", "pretre": "Prêtre", "barde": "Barde", "barbare": "Barbare",
 	"paladin": "Paladin", "assassin": "Assassin", "archer": "Archer"}
 const VERT := Color("5fae4e")
@@ -28,20 +27,20 @@ func _grille() -> Control:
 	_petit(col, "Ligne : l'élément de l'attaque. Colonne : celui de la cible.", Color("c9b48a"))
 	var g := GridContainer.new()
 	g.columns = ORDRE.size() + 1
-	g.add_theme_constant_override("h_separation", 3)
-	g.add_theme_constant_override("v_separation", 3)
+	g.add_theme_constant_override("h_separation", 2)
+	g.add_theme_constant_override("v_separation", 2)
 	col.add_child(g)
 	g.add_child(Control.new())
 	for cible in ORDRE:
-		g.add_child(_icone(cible, "Cible : " + NOMS[cible]))
+		g.add_child(_icone(cible, "Cible : " + NOMS[cible], 22))
 	for att in ORDRE:
-		g.add_child(_icone(att, "Attaque : " + NOMS[att]))
+		g.add_child(_icone(att, "Attaque : " + NOMS[att], 22))
 		for cible in ORDRE:
 			g.add_child(_case(R.efficacite(att, cible), att, cible))
 	var legende := HBoxContainer.new()
 	legende.add_theme_constant_override("separation", 14)
 	col.add_child(legende)
-	for l in [[VERT, "×1,5  très efficace"], [ROUGE, "×0,67  peu efficace"], [Color(0, 0, 0, 0.3), "×1  normal"]]:
+	for l in [[VERT, "+  très efficace (×1,5)"], [ROUGE, "−  peu efficace (×0,67)"], [Color(0, 0, 0, 0.3), "normal (×1)"]]:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 5)
 		var c := ColorRect.new()
@@ -60,18 +59,20 @@ func _case(e: float, att: String, cible: String) -> Control:
 	var txt := ""
 	if e > 1.0:
 		fond = VERT
-		txt = "×1,5"
+		txt = "+"    # seize éléments : des signes au lieu des chiffres, la légende les explique
 	elif e < 1.0:
 		fond = ROUGE
-		txt = "×0,67"
-	p.add_theme_stylebox_override("panel", Style.boite(fond, fond.lightened(0.2) if txt != "" else Color(1, 1, 1, 0.06), 1, 3))
-	p.custom_minimum_size = Vector2(44, 32)
+		txt = "−"
+	var st: StyleBox = Style.boite(fond, fond.lightened(0.2) if txt != "" else Color(1, 1, 1, 0.06), 1, 3)
+	st.set_content_margin_all(0)    # seize lignes : la case garde sa taille, sans marge autour du signe
+	p.add_theme_stylebox_override("panel", st)
+	p.custom_minimum_size = Vector2(26, 22)
 	p.tooltip_text = "%s contre %s : %s" % [NOMS[att], NOMS[cible], "très efficace" if e > 1.0 else ("peu efficace" if e < 1.0 else "normal")]
 	var l := Label.new()
 	l.text = txt
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", 12)
+	l.add_theme_font_size_override("font_size", 13)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(l)
 	return p

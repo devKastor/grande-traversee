@@ -33,6 +33,7 @@ func _init() -> void:
 	_cortege()
 	_signes_champions()
 	_fiches_objets()
+	_seize_elements()
 	_sceaux_journal()
 	_doublons_forges()
 	_rune_bodrik()
@@ -242,6 +243,17 @@ func _sceaux_journal() -> void:
 	var Q = preload("res://scripts/quetes.gd")
 	var t: String = Q.journal({"conclave": 1, "sceaux": 2, "sceau_marcheurs": 1, "sceau_vents": 1})
 	verifier(t.contains("[color=#8dffb0]✓ Sceau des Vents") and t.contains("[color=#8a8478]○ Sceau de la Houle"), "le Conclave : sceaux obtenus en vert, à faire en gris")
+
+
+func _seize_elements() -> void:
+	var R = preload("res://scripts/regles_combat.gd")
+	verifier(R.ORDRE_ELEMENTS.size() == 16, "seize éléments")
+	for e in R.ORDRE_ELEMENTS:
+		verifier(R.FORT.has(e) and R.ATTAQUES.has(e) and R.APPRISES.get(e, []).size() == 3 and R.NOMS_ELEMENTS.has(e), "élément %s : forces, attaque, trois attaques apprises, nom" % e)
+		verifier(FileAccess.file_exists("res://assets/icones/elements/%s.png" % e), "icône de l'élément " + e)
+		verifier(R.ORDRE_ELEMENTS.any(func(a): return R.efficacite(a, e) > 1.0), "l'élément %s a au moins une faiblesse" % e)
+	for f in JSON.parse_string(FileAccess.get_file_as_string("res://donnees/creatures.json")):
+		verifier(R.ORDRE_ELEMENTS.has(f["element"]), "%s : élément connu (%s)" % [f["id"], f["element"]])
 
 
 func _fiches_objets() -> void:
