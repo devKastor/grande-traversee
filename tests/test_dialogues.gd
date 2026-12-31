@@ -38,6 +38,7 @@ func _init() -> void:
 	verifier(fichiers > 100, "les dialogues sont trouvés (%d)" % fichiers)
 	_parcours_bastien()
 	_parcours_halvard()
+	_parcours_ressac()
 	print("DIALOGUES : %d fichiers, %s" % [fichiers, "tous valides" if echecs == 0 else "%d échec(s)" % echecs])
 	quit(1 if echecs > 0 else 0)
 
@@ -108,3 +109,16 @@ func _parcours_halvard() -> void:
 	etat["sac_lichen_givre"] = 4
 	_causer("halvard", etat, ["réparer", "Voici quatre"])
 	verifier(etat["feux_veille"] == 2 and etat["parole_feux"] == 4 and etat["sac_lichen_givre"] == 0, "quatre lichens réparent la parole")
+
+
+## Ressac : il emmène ceux qu'il accepte (cinq sceaux) à chaque rencontre, et le testeur tout de suite.
+func _parcours_ressac() -> void:
+	for cas in [[{"sceaux": 5}, true], [{"sceaux": 5, "vu_ressac": 1}, true], [{"sceaux": 6, "sceau_houle": 1}, true]]:
+		_causer("ressac", cas[0], ["Emmène-moi", "Je monte"])
+		verifier(cas[0].get("vol_ressac") == 1, "Ressac emmène l'aventurier : %s" % [cas[0]])
+	var essai := {"testeur": 1}
+	_causer("ressac", essai, ["Je monte"])
+	verifier(essai.get("vol_ressac") == 1, "Ressac emmène le testeur")
+	var refus := {"sceaux": 4}
+	_causer("ressac", refus, [])
+	verifier(not refus.has("vol_ressac"), "à quatre sceaux, Ressac refuse encore")

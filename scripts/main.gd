@@ -733,6 +733,30 @@ func _ready() -> void:
 			for i in 10:
 				await get_tree().process_frame
 			var quoi: String = args[args.find("--ressac") + 1]
+			if quoi == "parler":    # avec --region septmers : on marche jusqu'à lui, on lui parle, on monte, on quitte
+				m.quetes["testeur"] = 1
+				for h in m.habitants:
+					if h.donnees["id"] == "ressac":
+						m.joueur.position = h.position + Vector2(0, 40)
+				for i in 30:
+					await get_tree().process_frame
+				print("VOL proche=", m.proche.donnees["nom"] if m.proche else "personne")
+				if m.proche == null:
+					return
+				m.parler(m.proche)
+				while m.dialogue.visible:
+					if m.dialogue.etape["type"] == "choix":
+						m.dialogue._montrer_choix(0)
+					else:
+						m.dialogue._montrer(m.dialogue.lecteur.suivant())
+				await get_tree().create_timer(3.0).timeout
+				print("VOL parti=", m.combat != null and m.combat.avance > 0.0, " monde=", m.visible)
+				get_viewport().get_texture().get_image().save_png(args[args.find("--capture-monde") + 1])
+				m.combat.fini.emit("quitte")
+				await get_tree().create_timer(0.5).timeout
+				print("VOL retour : libre=", not m.joueur.bloque, " monde=", m.visible, " reste=", m.quetes.has("vol_ressac"))
+				get_tree().quit()
+				return
 			if quoi == "menu":      # comme un joueur : le menu du testeur, puis Échap (pause), Reprendre, Échap, Quitter
 				m.hud.basculer_menu()
 				m.hud.mettre_testeur(true)

@@ -1,6 +1,7 @@
 # Ressac, le dragon paria, sur son rocher des falaises : il ne parle qu'à ceux qui ont vu du pays.
 ~ debut
 [si sceaux >= 5] => parle
+[si testeur == 1] => envol
 Ressac: (Le dragon tourne à peine la tête. Un souffle chaud, salé. Il regarde de nouveau la mer.)
 Ressac: (Il ne veut pas de toi ici. Pas encore.)
 => FIN
@@ -12,6 +13,7 @@ Ressac: (Le dragon te regarde, longtemps. Ses yeux sont dorés, et très fatigu�
 Ressac: Cinq peuples t'ont jugé. Le vent le dit. Alors je te parlerai, une fois.
 - Pourquoi as-tu quitté la Matriarche ? => pourquoi
 - Qu'est-ce que tu regardes ? => mer
+- Emmène-moi au-dessus de l'eau. => envol
 - Je te laisse. => FIN
 
 ~ pourquoi
@@ -28,11 +30,25 @@ set vu_ressac = 1
 
 ~ revoir
 Ressac: Tu reviens. Les humains reviennent toujours. C'est ce que j'aime le moins chez vous. Et le plus.
-=> FIN
+- Emmène-moi au-dessus de l'eau. => envol
+- Je passais te voir. => FIN
 
 ~ salue
 Ressac: (Le dragon se lève sur son rocher. Il déplie une aile, lentement, comme on salue.)
 Ressac: La Houle t'a donné son coquillage. Six peuples, maintenant. Même elle, au large, l'a entendu.
 Ressac: Je ne suis plus si las, quand tu passes. Je ne sais pas pourquoi. Va. Reviens.
 set vu_ressac = 1
+- Emmène-moi au-dessus de l'eau. => envol
+- À bientôt. => FIN
+
+~ envol
+Ressac: (Le dragon baisse une épaule jusqu'à la pierre. L'eau gronde, entre les falaises.)
+Ressac: Entre les parois, pas plus loin. Au large, c'est Elle. Et le chenal se resserre. Toujours.
+- Je monte. => vol
+- Pas maintenant. => FIN
+
+~ vol
+set vu_ressac = 1
+set vol_ressac = 1
+Ressac: Tiens-toi bas. Et tiens-toi bien.
 => FIN

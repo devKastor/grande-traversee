@@ -259,7 +259,7 @@ N1 est faite d'avance, à la demande de l'auteur ; la suite vient après 171 à 
 
 - [x] N1. L'essai, au Guet du Nord : le froid, un blizzard, un feu et une promesse avec délai (« Je le jure »).
 - [ ] N2. Le combat à deux créatures, essayé sur une seule bête géante.
-- [ ] V1 à V5. Le vol de Ressac, la traversée vers le Nordhal, un palier à la fois avec un arrêt après chacun : V1 les falaises (bâti le 2026-12-30, à essayer par l'auteur : mode testeur, menu, « Essai : le vol de Ressac »), V2 les vents, V3 la brume, V4 la poursuite, V5 la Mer de glaces, les hauts faits et le départ des Sept Mers.
+- [ ] V1 à V5. Le vol de Ressac, la traversée vers le Nordhal, un palier à la fois avec un arrêt après chacun : V1 les falaises (bâti le 2026-12-30, à essayer par l'auteur : parler à Ressac sur son rocher des Sept Mers, à cinq sceaux ou en mode testeur ; ou le menu du testeur), V2 les vents, V3 la brume, V4 la poursuite, V5 la Mer de glaces, les hauts faits et le départ des Sept Mers.
 - [ ] N3. Les Fjords de Nacre, du début à la fin (Ousmakaka, le clan de la Nacre).
 - [ ] N4. Les toundras et les cols : pelletier, grandes chasses, raids de clan (Hilda, Ulfar, Bjorn, Skadi).
 - [ ] N5. Le Trône de Givre : le Thing et le grand serment.

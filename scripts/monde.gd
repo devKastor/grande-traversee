@@ -1814,7 +1814,7 @@ func _cinematique(etapes: Array, piste := "rite") -> void:
 	Style.musique(_piste_zone(ile.zone_px(joueur.position)))
 
 
-## Le vol de Ressac, par-dessus le monde (pour l'instant, depuis le menu du testeur).
+## Le vol de Ressac, par-dessus le monde (en lui parlant sur son rocher des Sept Mers, ou depuis le menu du testeur).
 func _voler(automate := false) -> void:
 	if combat != null or dialogue.visible:
 		return
@@ -2215,7 +2215,10 @@ func _fin_dialogue() -> void:
 	if int(quetes.get("puits_sec", 0)) == 2 and int(_avant_dialogue.get("puits_sec", 0)) == 1:
 		_poser_puits()
 		hud.dire("La nuit suivante, les garçons de Hamid creusent la rigole. L'eau revient au relais du désert.", "lieu")
-	if int(quetes.get("traversee", 0)) == 1:
+	if int(quetes.get("vol_ressac", 0)) == 1:
+		quetes.erase("vol_ressac")
+		_voler()
+	elif int(quetes.get("traversee", 0)) == 1:
 		_traversee()
 	elif int(quetes.get("caravane", 0)) == 1:
 		quetes["caravane"] = 0
