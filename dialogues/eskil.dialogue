@@ -1,4 +1,4 @@
-# Eskil, guerrier du Nord, au cairn : la route des Nains s'arrête ici ; le Nordhal, plus haut.
+# Eskil, guerrier du Nord, au cairn : la route des Nains s'arrête ici ; le Guet du Nord, plus haut.
 ~ debut
 [si sceau_enclume == 1] => juge
 Eskil: Arrête-toi. Ici finit la route des Nains.

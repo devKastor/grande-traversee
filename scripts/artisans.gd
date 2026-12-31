@@ -1,7 +1,7 @@
 extends RefCounted
 ## Les artisans des villages (demande de l'auteur, 2026-12-24) : un métier d'atelier appris (forge, alchimie,
 ## enchantement), et chaque village d'Héréga a désormais quelqu'un qui en tient l'atelier. Ce n'est pas
-## séquentiel : appris à Sablerive, on forge aussi à Ambiosse, à Néfra, au Nordhal… Là où le maître du métier
+## séquentiel : appris à Sablerive, on forge aussi à Ambiosse, à Néfra, au Guet du Nord… Là où le maître du métier
 ## vit déjà (Kadir et Ilyas à Sablerive, Hilde à Khazdur, Mirelle et Cassien à Azuréa), pas de doublon.
 ## Leur parler ouvre l'atelier tout de suite. Noms provisoires (liste du dossier de design).
 
@@ -43,9 +43,9 @@ const VILLAGES := {
 	"azurea": ["village", [
 		["forge", "Aurèle", "forgeron des Arcanistes", {"sexe": "homme", "classe": "paladin", "peau": "olive", "coiffure": "ch_courte", "cheveux": "dark_brown", "yeux": "blue", "barbe": "barbe_courte", "tenue": "blue"}]]],
 	"nordhal": ["feu", [
-		["forge", "Ragnhild", "forgeronne du Nordhal", {"sexe": "femme", "classe": "barbare", "peau": "light", "coiffure": "ch_tresse", "cheveux": "blonde", "yeux": "blue", "barbe": "", "tenue": "gray"}],
-		["alchimie", "Ulfar", "rebouteux du Nordhal", {"sexe": "homme", "classe": "pretre", "peau": "light", "coiffure": "ch_longue", "cheveux": "ginger", "yeux": "gray", "barbe": "barbe_pleine", "tenue": "brown"}],
-		["enchant", "Sölvi", "graveuse de runes du Nordhal", {"sexe": "femme", "classe": "mage", "peau": "light", "coiffure": "ch_queue", "cheveux": "white", "yeux": "blue", "barbe": "", "tenue": "navy"}]]],
+		["forge", "Ragnhild", "forgeronne du Guet du Nord", {"sexe": "femme", "classe": "barbare", "peau": "light", "coiffure": "ch_tresse", "cheveux": "blonde", "yeux": "blue", "barbe": "", "tenue": "gray"}],
+		["alchimie", "Torstein", "rebouteux du Guet du Nord", {"sexe": "homme", "classe": "pretre", "peau": "light", "coiffure": "ch_longue", "cheveux": "ginger", "yeux": "gray", "barbe": "barbe_pleine", "tenue": "brown"}],
+		["enchant", "Sölvi", "graveuse de runes du Guet du Nord", {"sexe": "femme", "classe": "mage", "peau": "light", "coiffure": "ch_queue", "cheveux": "white", "yeux": "blue", "barbe": "", "tenue": "navy"}]]],
 	"septmers": ["capitainerie", [
 		["forge", "Morvan", "forgeron du port", {"sexe": "homme", "classe": "barbare", "peau": "taupe", "coiffure": "ch_ebouriffee", "cheveux": "black", "yeux": "gray", "barbe": "barbe_courte", "tenue": "navy"}],
 		["alchimie", "Soazig", "alchimiste des grèves", {"sexe": "femme", "classe": "pretre", "peau": "light", "coiffure": "ch_bouclee", "cheveux": "chestnut", "yeux": "blue", "barbe": "", "tenue": "teal"}],

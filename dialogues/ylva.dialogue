@@ -1,4 +1,4 @@
-# Ylva, guérisseuse du Nordhal : le lichen de la toundra, et la recette de l'infusion.
+# Ylva, guérisseuse du Guet du Nord : le lichen de la toundra, et la recette de l'infusion.
 ~ debut
 [si lichen == 2] => fini
 [si lichen == 1] => attente

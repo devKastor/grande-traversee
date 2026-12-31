@@ -645,7 +645,7 @@ func _debut_halte(fadil) -> void:
 	var s := Sprite2D.new()
 	s.texture = ImageTexture.create_from_image(img)
 	s.offset = Vector2(0, -img.get_height() / 2.0 + 4)
-	s.scale = Vector2(0.5, 0.5)    # un feu de colporteur, pas le grand feu des Nordhal
+	s.scale = Vector2(0.5, 0.5)    # un feu de colporteur, pas le grand feu des gens du Nord
 	_feu_halte.add_child(s)
 	var lueur := Sprite2D.new()
 	var g := GradientTexture2D.new()
@@ -1754,7 +1754,7 @@ func _voyager(dest: String) -> void:
 		"elenwe": "Sous l'arche, l'air change : résine, mousse, et un silence très ancien.",
 		"khazdur": "Deux jours de montée. Le vent coupe, la neige crisse : voici les Monts Khazdur.",
 		"azurea": "La route des crêtes descend vers un lac qui luit. Au bord, une tour blanche : Azuréa.",
-		"nordhal": "Passé le cairn, le vent change de voix. Une fumée monte au-dessus des sapins : le Nordhal.",
+		"nordhal": "Passé le cairn, le vent change de voix. Une fumée monte au-dessus des sapins : le Guet du Nord.",
 		"septmers": "Trois jours de route vers l'est. L'air sent le sel ; au bout des landes, la mer : la côte des Sept Mers.",
 		"conclave": "Ansel ouvre la porte avec les six sceaux. Une allée de feux monte vers un plateau : le Conclave des Gardiens.",
 		"marches": "Quatre jours vers le nord-est. L'herbe perd sa couleur, puis les oiseaux se taisent : les marches de la Brèche."}
@@ -2437,7 +2437,7 @@ func _verifier_hauts_faits(delta: float) -> void:
 		return
 	_hf_t = 2.0
 	if not quetes.has("region_" + region):
-		var lieu: String = HautsFaits.ZONES.get(region, region)    # « à Orvent », « au Nordhal », « aux Sept Mers »
+		var lieu: String = HautsFaits.ZONES.get(region, region)    # « à Orvent », « au Guet du Nord », « aux Sept Mers »
 		lieu = ("au " + lieu.substr(3)) if lieu.begins_with("le ") else (("aux " + lieu.substr(4)) if lieu.begins_with("les ") else "à " + lieu)
 		carnet("J'ai posé le pied %s." % lieu)
 	quetes["region_" + region] = 1
@@ -2693,7 +2693,7 @@ func _lister_portes() -> void:
 				if h.donnees["id"] == "merrick":
 					qui = h    # Merrick travaille à l'établi
 		elif lieu == "capitainerie":
-			nom = {"nefra": "le caravansérail", "elenwe": "le Grand Arbre du conseil", "khazdur": "le Grand Hall de Khazdur", "azurea": "la Tour d'Azur", "nordhal": "le Grand Hall du Nordhal", "septmers": "la Maison de la Houle", "conclave": "la Salle du Conclave"}.get(region, "la capitainerie")
+			nom = {"nefra": "le caravansérail", "elenwe": "le Grand Arbre du conseil", "khazdur": "le Grand Hall de Khazdur", "azurea": "la Tour d'Azur", "nordhal": "le Grand Hall du Guet du Nord", "septmers": "la Maison de la Houle", "conclave": "la Salle du Conclave"}.get(region, "la capitainerie")
 		_portes.append({"n": i, "genre": genre, "px": Vector2(case) * ile.T + Vector2(16, 14), "qui": qui, "nom": nom})
 
 
@@ -3229,7 +3229,7 @@ func _fin_epreuve(resultat: String, n: int, premier) -> void:
 			quetes["sceau_nord"] = 1
 			quetes["epreuve_nord"] = 2
 			await _cinematique_sceau(["Hrolf plante sa hache dans la neige, près du grand feu. Tout le village se lève.",
-				"« Le Nordhal se battra à tes côtés, %s, le jour où il le faudra. »" % donnees["nom"],
+				"« Le Guet du Nord se battra à tes côtés, %s, le jour où il le faudra. »" % donnees["nom"],
 				"Il te passe au cou un croc de Cornebise, lié d'un lacet de cuir :\nle Sceau du Nord."])
 			hud.dire("Sceau du Nord ! Niveau max. des créatures : %d. +%d pièces."
 				% [Regles.niveau_max(int(quetes["sceaux"])), gain], "quete")
@@ -4092,7 +4092,7 @@ const MOTS_NUIT := {
 	"khazdur": ["La nuit tombe sur les Monts. Les forges de Khazdur rougeoient plus fort dans le noir.", "L'aube blanchit les neiges. Les marteaux reprennent."],
 	"elenwe": ["La nuit tombe sous la Sylve. Des lucioles montent entre les troncs.", "L'aube perce la canopée. Elenwë s'éveille."],
 	"azurea": ["La nuit tombe sur Azuréa. Les glyphes de la Tour s'allument un à un.", "L'aube pâlit le lac de mana. Azuréa s'éveille."],
-	"nordhal": ["La nuit tombe sur le Nordhal. Au-dessus des glaces, le ciel se met à onduler.", "L'aube rosit la toundra. Le Nordhal s'éveille."],
+	"nordhal": ["La nuit tombe sur le Guet du Nord. Au-dessus des glaces, le ciel se met à onduler.", "L'aube rosit la toundra. Le Guet du Nord s'éveille."],
 	"septmers": ["La nuit tombe sur les Sept Mers. Le phare de Varech s'allume.", "L'aube monte sur la mer. Varech s'éveille."],
 	"marches": ["La nuit tombe sur les marches. Ici, le ciel n'a presque pas d'étoiles. Quelque chose bouge, au loin.", "Une aube grise revient sur les marches. Rien n'a changé, et c'est déjà ça."],
 }
@@ -4607,7 +4607,7 @@ const PNJ_NUIT_ILLGARDE := {
 	"azurea": {"id": "ombeline", "nom": "Ombeline", "role": "veilleuse des glyphes de la Tour", "lieu": ["tour", 3, 4], "rayon": 0,
 		"apparence": {"sexe": "femme", "classe": "pretre", "peau": "taupe", "coiffure": "ch_longue_raie", "cheveux": "blue", "yeux": "purple",
 			"barbe": "", "tenue": "lavender", "style": "normale", "fantaisie": ""}},
-	"nordhal": {"id": "halla", "nom": "Halla", "role": "conteuse du hall du Nordhal", "lieu": ["feu", 2, 2], "rayon": 0,
+	"nordhal": {"id": "halla", "nom": "Halla", "role": "conteuse du hall du Guet du Nord", "lieu": ["feu", 2, 2], "rayon": 0,
 		"apparence": {"sexe": "femme", "classe": "barbare", "peau": "light", "coiffure": "ch_chignon", "cheveux": "platinum", "yeux": "blue",
 			"barbe": "", "tenue": "forest", "style": "normale", "fantaisie": ""}},
 	"septmers": {"id": "maiwenn", "nom": "Maïwenn", "role": "gardienne du phare de Varech", "lieu": ["phare", 2, 2], "rayon": 0,
@@ -4740,7 +4740,7 @@ func _nuit_illgarde() -> void:
 var _lucioles: CPUParticles2D = null
 
 
-## L'aurore du Nordhal : trois voiles verts et mauves qui ondulent en haut de l'écran, la nuit.
+## L'aurore du Guet du Nord : trois voiles verts et mauves qui ondulent en haut de l'écran, la nuit.
 func _aurore() -> void:
 	var couche := CanvasLayer.new()
 	couche.layer = 0
@@ -4987,7 +4987,7 @@ const RECITS_EWEN := {
 	"elenwe": "Sous la Sylve, j'ai parlé tout bas sans savoir pourquoi. L'Aïeul écoute, je crois.",
 	"khazdur": "À Khazdur, un nain m'a demandé si je savais porter. J'ai dit oui. J'ai encore mal au dos.",
 	"azurea": "À Azuréa, même les fontaines ont l'air de lire.",
-	"nordhal": "Au Nordhal, il faisait si froid que mes histoires gelaient avant de sortir.",
+	"nordhal": "Au Guet du Nord, il faisait si froid que mes histoires gelaient avant de sortir.",
 	"septmers": "Chez la Houle, ils touchent une planche pour la chance. J'ai touché aussi. On ne sait jamais.",
 	"conclave": "Au Conclave, tout le monde parle en même temps, et personne ne lève la voix.",
 	"marches": "Dans les marches, je n'ai pas raconté d'histoires. Personne n'en avait envie."}

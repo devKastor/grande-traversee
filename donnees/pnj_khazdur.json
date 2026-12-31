@@ -28,7 +28,7 @@
   "secours": [
    "La cité est droit au nord, au pied de la falaise.",
    "Les mines, à l'ouest et à l'est. On n'y descend pas sans lanterne.",
-   "Le cairn du Nordhal, tout au nord, dans les neiges. Au-delà, ce sont les Guerriers du Nord."
+   "Le cairn du Nord, tout au nord, dans les neiges. Au-delà, ce sont les Guerriers du Nord."
   ]
  },
  {
@@ -123,7 +123,7 @@
   "salut": "Le Hall t'accueille, voyageur. Ôte ta cape : ici, la pierre est chaude.",
   "secours": [
    "Mille hivers que le Hall est taillé.",
-   "Le Nordhal ? Les Guerriers du Nord ne descendent jamais. Ils gardent quelque chose, là-haut.",
+   "Le Guet du Nord ? Les Guerriers du Nord ne descendent jamais. Ils gardent quelque chose, là-haut.",
    "Nos morts dorment sous le Hall, dans la pierre."
   ]
  },
@@ -187,7 +187,7 @@
   "salut": "T'as vu ? Le brasero a fait pschhh !",
   "secours": [
    "Brann dit que la mine de l'est est fermée. Il y a des bruits.",
-   "Le cairn du Nordhal, j'y suis allée une fois. Il faisait si froid que mes tresses ont gelé.",
+   "Le cairn du Nord, j'y suis allée une fois. Il faisait si froid que mes tresses ont gelé.",
    "Les gardiens de pierre du Hall, ils bougent la nuit. C'est vrai !"
   ]
  },
@@ -314,7 +314,7 @@
   "quotidien": "Il regarde le sud, et il attend.",
   "salut": "Arrête-toi. Ici finit la route des Nains.",
   "secours": [
-   "Au-delà du cairn, c'est le Nordhal.",
+   "Au-delà du cairn, c'est le Guet du Nord.",
    "Nous gardons ce qui doit rester fermé.",
    "Reviens quand le nord t'appellera. Il appelle rarement."
   ]

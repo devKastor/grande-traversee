@@ -36,14 +36,14 @@ const EPREUVES := [
 	{"dresseur": "Corisande", "f": true, "gain": 170, "equipe": [["mantelac", 26], ["glyphelin", 27], ["lacrimel", 27]],
 		"regles": {"trois": true, "interdit": "poison",
 			"texte": "L'épreuve du Fil : trois créatures, et rien qui défasse. Pas d'attaque de poison : le poison défait le Fil, comme la Brèche."}},
-	# L'Épreuve du Nordhal, autour du grand feu : la dernière donne le Sceau du Nord.
+	# L'Épreuve du Guet du Nord, autour du grand feu : la dernière donne le Sceau du Nord.
 	{"dresseur": "Halvard", "gain": 100, "equipe": [["harfroid", 28], ["cornebise", 29]],
 		"regles": {"sans_potion": true, "texte": "L'épreuve du froid : dans les glaces, on n'a rien à boire. Ni potion ni remède."}},
 	{"dresseur": "Brynja", "f": true, "gain": 110, "equipe": [["sapinelle", 29], ["mousseneige", 29], ["scorgivre", 30]],
 		"regles": {"trois": true, "interdit": "lumiere", "texte": "L'épreuve de la nuit polaire : trois créatures, et pas de lumière. L'hiver, ici, le soleil ne se lève pas."}},
 	{"dresseur": "Hrolf", "gain": 190, "equipe": [["cornebise", 30], ["brumelaine", 31], ["scorgivre", 31]],
 		"regles": {"trois": true, "sans_potion": true,
-			"texte": "L'épreuve du Nordhal : trois créatures, ni potion ni remède. Le froid et le nombre, comme dans une vraie bataille."}},
+			"texte": "L'épreuve du Guet du Nord : trois créatures, ni potion ni remède. Le froid et le nombre, comme dans une vraie bataille."}},
 	# L'Épreuve de la Houle, à la Maison de la Houle : la dernière donne le Sceau de la Houle.
 	{"dresseur": "Gwenn", "f": true, "gain": 110, "equipe": [["goelame", 30], ["pincegreve", 31]],
 		"regles": {"maree": true, "texte": "L'épreuve de la marée : l'avantage change de camp tous les deux tours. Frappe quand la mer est avec toi."}},

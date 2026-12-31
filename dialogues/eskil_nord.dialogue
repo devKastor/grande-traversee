@@ -1,6 +1,6 @@
-# Eskil, au cairn côté Nordhal : l'accueil, et le retour vers les Monts.
+# Eskil, au cairn côté Guet du Nord : l'accueil, et le retour vers les Monts.
 ~ debut
-Eskil: Te voilà au Nordhal. Le village est au nord, au milieu des sapins. Suis la fumée.
+Eskil: Te voilà au Guet du Nord. Le village est au nord, au milieu des sapins. Suis la fumée.
 - Que trouve-t-on ici ? => nordhal
 - Redescendons aux Monts. => retour
 - Merci. => FIN

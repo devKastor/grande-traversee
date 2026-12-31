@@ -1,6 +1,6 @@
-# Halla, conteuse du hall du Nordhal : la nuit, au grand feu, quand le ciel ondule au-dessus des glaces.
+# Halla, conteuse du hall du Guet du Nord : la nuit, au grand feu, quand le ciel ondule au-dessus des glaces.
 ~ debut
-Halla: Viens près du feu, {nom}. Au Nordhal, on ne parle pas avant d'avoir chaud aux mains. C'est la règle, et c'est une bonne règle.
+Halla: Viens près du feu, {nom}. Au Guet du Nord, on ne parle pas avant d'avoir chaud aux mains. C'est la règle, et c'est une bonne règle.
 - Qu'est-ce qui ondule ainsi dans le ciel ? => aurore
 - Raconte-moi une histoire du Nord. => histoire
 - Bonne nuit, Halla. => FIN

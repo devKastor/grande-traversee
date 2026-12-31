@@ -1,7 +1,7 @@
 extends "res://scripts/ile.gd"
 ## Les Monts Khazdur, cinquième bloc de l'Illgarde : les montagnes des Nains, au nord des Steppes.
 ## Au sud, les contreforts d'herbe rase où débouche le col ; au milieu, les pentes de roche grise
-## et leurs éperons ; au nord, les neiges et les lacs gelés, d'où part la piste du Nordhal. La cité
+## et leurs éperons ; au nord, les neiges et les lacs gelés, d'où part la piste du Guet du Nord. La cité
 ## naine s'adosse à une falaise : le Grand Hall y est taillé, les maisons de pierre fument autour
 ## de la place. Deux mines s'ouvrent dans les pentes, à l'ouest et à l'est.
 
@@ -48,7 +48,7 @@ func _terrain(graine: int) -> void:
 				z = Zone.CONTREFORTS
 				s = Sol.LANDE if f > -0.25 else Sol.HERBE_SECHE
 			elif y < H * 0.3 + b * 10.0:
-				# Les neiges : la piste du Nordhal, et des lacs gelés dans les creux.
+				# Les neiges : la piste du Guet du Nord, et des lacs gelés dans les creux.
 				z = Zone.NEIGES_KHAZDUR
 				s = Sol.SABLE
 				if n3.get_noise_2d(x, y) > 0.42:
@@ -130,7 +130,7 @@ func _ambiosse() -> void:
 	batiments.append(["sprite", borne.x, borne.y, "azurea_borne", 3, 2])
 	lieux["borne"] = Vector2i(borne.x + 1, borne.y + 2)
 	_abords.append(Rect2i(borne.x - 5, borne.y - 5, 12, 13))
-	# Le cairn du Nordhal, tout au nord : là s'arrête la route des Nains.
+	# Le cairn du Nord, tout au nord : là s'arrête la route des Nains.
 	var cairn := Vector2i(vx - 22, 6)
 	_occuper(cairn.x, cairn.y, 2, 2)
 	batiments.append(["sprite", cairn.x, cairn.y, "khazdur_cairn", 2, 2])
@@ -140,7 +140,7 @@ func _ambiosse() -> void:
 
 
 func _chemins() -> void:
-	# La route du col à la cité, puis aux deux mines et jusqu'au cairn du Nordhal. Là où elle passe
+	# La route du col à la cité, puis aux deux mines et jusqu'au cairn du Nord. Là où elle passe
 	# un éperon, ses cases servent de rampe.
 	var traces := [[Vector2(vx, H - 7), Vector2(vx, vy + 12)],
 		[Vector2(vx - 20, vy), lieux["mine_ouest"] + Vector2i(0, 1)],

@@ -56,10 +56,10 @@ const NOMS_ZONES := {
 	Zone.LAC_MANA: "Le lac de mana",
 	Zone.JARDINS_AZUR: "Les jardins suspendus",
 	Zone.RUINES_FIL: "Les ruines du Fil",
-	Zone.NORDHAL: "Le Nordhal — le village des Guerriers du Nord",
-	Zone.TOUNDRA: "La toundra du Nordhal",
+	Zone.NORDHAL: "Le Guet du Nord — le village des Guerriers du Nord",
+	Zone.TOUNDRA: "La toundra du Guet du Nord",
 	Zone.TAIGA: "La taïga",
-	Zone.GLACES: "Les glaces du Nordhal",
+	Zone.GLACES: "Les glaces du Guet du Nord",
 	Zone.SEPTMERS: "Varech — le port des Gens de la Houle",
 	Zone.GREVES: "Les grèves des Sept Mers",
 	Zone.LANDES_SALEES: "Les landes salées",
@@ -126,7 +126,7 @@ var steppe := false   # les Steppes : les buissons deviennent de l'herbe haute
 var sylve := false    # la Sylve : les buissons deviennent des fougères
 var buisson := ""     # une image de tuiles/ qui remplace les buissons (Azuréa : des fleurs d'azur)
 var pierre := false   # les Monts : les maisons sont de pierre, dedans comme dehors
-var nord := false     # le Nordhal : des maisons de bois, dedans comme dehors
+var nord := false     # le Guet du Nord : des maisons de bois, dedans comme dehors
 var arcane := false   # Azuréa : des dalles blanches et des cristaux qui luisent dans les maisons
 var couleurs_carte := {}   # les couleurs propres à une région sur la carte du coin (la neige des Monts)
 ## Lieux nommés de la région (nom -> case), en plus de ceux d'Ambiosse.
@@ -1086,7 +1086,7 @@ func _poser_peint(image: Image, sorte: int, x: int, y: int) -> void:
 	var h := (x * 7349 + y * 1931) & 0xffff
 	var nom: String = px_nom(d[0][h % d[0].size()])
 	if Pixel.ACTIF and sorte == Deco.BUISSON_SEC and buisson != "" and px_existe(buisson):
-		nom = buisson     # les buissons propres à la région : givre du Nordhal, fleurs d'azur, ronces de la Brèche…
+		nom = buisson     # les buissons propres à la région : givre du Guet du Nord, fleurs d'azur, ronces de la Brèche…
 	# Les arbres se règlent sur la hauteur, rochers et buissons sur la largeur ; une taille sur deux un peu plus grande.
 	var but: float = float(d[1]) * (1.1 if (h >> 3) % 2 == 1 else 1.0)
 	var pi: Array = _peinture(nom, but, d[2], (h >> 5) % 2 == 1, float(d[3]))

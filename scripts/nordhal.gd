@@ -1,5 +1,5 @@
 extends "res://scripts/ile.gd"
-## Le Nordhal, septième bloc de l'Illgarde : au-delà du cairn, au nord des Monts Khazdur. Au sud, la
+## Le Guet du Nord, septième bloc de l'Illgarde : au-delà du cairn, au nord des Monts Khazdur. Au sud, la
 ## toundra rase où l'on arrive ; au centre, la taïga de sapins sombres et, dans une clairière, le
 ## village des Guerriers du Nord : de longues maisons de bois autour d'un grand feu, le Grand Hall
 ## au nord. Plus haut encore, les glaces : des lacs gelés, des rochers, le vent.

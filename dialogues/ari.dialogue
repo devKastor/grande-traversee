@@ -1,4 +1,4 @@
-# Ari, enfant du Nordhal.
+# Ari, enfant du Guet du Nord.
 ~ debut
 Ari: Tu viens d'où ? Du sud ? Il fait chaud, au sud ? Combien chaud ?
 - Assez pour ne pas porter de cape. => chaud
@@ -6,7 +6,7 @@ Ari: Tu viens d'où ? Du sud ? Il fait chaud, au sud ? Combien chaud ?
 - Salut, Ari. => FIN
 
 ~ chaud
-Ari: Pas de cape ! Je n'y crois pas. Un jour j'irai voir. Avec Sigrun. Quand je saurai tirer.
+Ari: Pas de cape ! Je n'y crois pas. Un jour j'irai voir. Avec Astrid. Quand je saurai tirer.
 => FIN
 
 ~ quoi

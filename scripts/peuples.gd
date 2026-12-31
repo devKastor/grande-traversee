@@ -12,7 +12,7 @@ const PEUPLES := {
 	"nains": ["Les Nains de Khazdur", "Brann", "le maître mineur", "frappe", ["khazdur"]],
 	"arcanistes": ["Les Arcanistes d'Azuréa", "Cassien", "le maître enchanteur", "frappe", ["azurea"]],
 	"sylvains": ["Les Sylvains d'Elenwë", "Talwë", "la maîtresse herboriste", "soin", ["elenwe"]],
-	"nordiques": ["Les gens du Nordhal", "Sigrun", "la chasseresse", "frappe", ["nordhal"]],
+	"nordiques": ["Les gens du Guet", "Astrid", "la chasseresse", "frappe", ["nordhal"]],
 	"septmers": ["Les gens des Sept Mers", "Morgane", "la gardienne du phare", "soin", ["septmers"]],
 	"eclaireurs": ["Les éclaireurs des marches", "Garance", "la cheffe des éclaireurs", "frappe", ["marches", "conclave"]],
 }

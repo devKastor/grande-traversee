@@ -25,12 +25,12 @@ Ansel: Parce que tu voyages. Ceux qui restent chez eux ne voient qu'une part du 
 ~ entrer
 set conclave = 1
 Ansel: La porte du Conclave ne s'ouvre qu'aux sceaux de six peuples. Il t'en manque deux.
-Ansel: Les Guerriers du Nord, au-delà du cairn du Nordhal. Et d'autres, plus loin, que la carte ne montre pas encore.
+Ansel: Les Guerriers du Nord, au-delà du cairn du Nord. Et d'autres, plus loin, que la carte ne montre pas encore.
 Ansel: Regarde ta carte du monde : la porte est marquée, au cœur de l'Illgarde. Elle restera scellée tant que tu n'auras pas les six.
 => FIN
 
 ~ rappel
-Ansel: Six sceaux. La porte, au cœur de l'Illgarde. Les Guerriers du Nord t'attendent au-delà du cairn du Nordhal.
+Ansel: Six sceaux. La porte, au cœur de l'Illgarde. Les Guerriers du Nord t'attendent au-delà du cairn du Nord.
 => FIN
 
 ~ six

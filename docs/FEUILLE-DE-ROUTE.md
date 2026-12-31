@@ -253,6 +253,19 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - [ ] L4. Le livre du héros : une compétence active et une passive par classe, débloquées par les métiers.
 - [ ] L5. De nouvelles créatures pour Foudre, Combat, Fusion, Plasma, Eau, Dragon et Feu, avec leurs images.
 
+### Étape 6 — l'acte II, le Nordhal (plan validé par l'auteur le 2026-12-30 : `docs/gdd/05-acte-2-nordhal.md`)
+
+À commencer après 171 à 174. Un arrêt après chaque tâche, pour que l'auteur essaie.
+
+- [ ] N1. L'essai, au Guet du Nord : le froid, un blizzard, un feu et une promesse avec délai (« Je le jure »).
+- [ ] N2. Le combat à deux créatures, essayé sur une seule bête géante.
+- [ ] N3. Les Fjords de Nacre, du début à la fin (Ousmakaka, le clan de la Nacre).
+- [ ] N4. Les toundras et les cols : pelletier, grandes chasses, raids de clan (Hilda, Ulfar, Bjorn, Skadi).
+- [ ] N5. Le Trône de Givre : le Thing et le grand serment.
+- [ ] N6. La Banquise du Silence : les plaques qui dérivent et le donjon de glace (Frigga, Sigrun).
+- [ ] N7. La Garde du Nord : la grande bataille, Gorvak, la fin.
+- [ ] N8. Équilibre, sons, finition, verrou d'extension.
+
 ### Étape 3 — livrer sur Steam (mandat final de l'auteur, 2026-12-25 ; plan et coûts : `docs/PLAN-STEAM.md`)
 
 - [x] S1. La rareté de l'équipement : pièces à niveau et à degré (commun gris, normal vert, rare bleu, épique violet, légendaire orange), statistiques selon le niveau et le degré, aucune légendaire avant le niveau 50 ; la nature (4 %, surtout du commun), les maisons (une sur quatre) et les donjons (jusqu'à l'épique) en donnent ; le souk vend du commun à ta mesure.
@@ -546,3 +559,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-26 : cadres de combat : les états passent sous la barre et reviennent à la ligne, le nom long se coupe d'une ellipse ; ton cadre est collé au bord droit, juste au-dessus du panneau d'actions, et grandit vers le haut (vérifié avec cinq états et une rareté).
 - 2026-12-26 : rééquilibrage du niveau de l'aventurier : rattrapage (+25 % d'expérience par niveau sous la bête, ×5 au plus), expérience à chaque quête rendue (un tiers du seuil au niveau de la région, avec rattrapage), moitié de l'expérience dans les épreuves ; testeur : sélecteur « Niveau de l'aventurier » sur le plan. Vérifié : niv. 5 bat une bête niv. 20 → 408 d'expérience, niveau 6.
 - 2026-12-27 : plan sur papier des actes (`docs/gdd/04-actes-et-monde-ouvert.md`) : I Illgarde (jeu de base), II Nordhal (DLC : froid, serment, raids de clan, grandes chasses), III Réhème (DLC : Lumière ou Ombre, lune Kavalor, infiltration), puis le monde ouvert (villages communs, raids, Ovox l'immortel, le Réveil de la Brèche) ; 171-174 deviennent des quêtes secondaires de l'acte I, Ressac porte l'aventurier au Nordhal ; PLAN-STEAM : le jeu en actes.
+- 2026-12-30 : plan de l'acte II validé par l'auteur (`docs/gdd/05-acte-2-nordhal.md` : les sept nouveautés, trois clans, Gorvak le Jarl maudit) ; noms de l'acte I accordés au coffre : la région « Nordhal » devient le Guet du Nord (l'identifiant `nordhal` reste, pour les sauvegardes), Sigrun devient Astrid, Ulfar devient Torstein ; Hrolf raconte d'où viennent les siens ; tâches N1 à N8 ajoutées.

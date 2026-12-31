@@ -89,12 +89,12 @@ const QUETES := [
 		"but": "Battre Thibaut, puis Solène, puis Corisande à l'Épreuve du Fil, sur la place d'Azuréa.", "compte": "fils_gagnes", "sur": 3},
 	{"id": "conclave", "titre": "Le Conclave des Gardiens", "qui": "Ansel", "region": "azurea",
 		"but": "Réunir les sceaux de six peuples pour que s'ouvre la porte du Conclave, au cœur de l'Illgarde.", "compte": "sceaux", "sur": 6},
-	{"id": "chasse", "titre": "Le grand gibier", "qui": "Sigrun", "region": "nordhal", "cap": "taiga",
-		"but": "Vaincre 3 Cornebises dans la taïga, autour du village, pour la chasse de Sigrun.", "compte": "vaincu_cornebise", "sur": 3},
+	{"id": "chasse", "titre": "Le grand gibier", "qui": "Astrid", "region": "nordhal", "cap": "taiga",
+		"but": "Vaincre 3 Cornebises dans la taïga, autour du village, pour la chasse d'Astrid.", "compte": "vaincu_cornebise", "sur": 3},
 	{"id": "lichen", "titre": "Le lichen de la toundra", "qui": "Ylva", "region": "nordhal",
 		"but": "Cueillir 4 lichens de givre dans les touffes d'herbe gelée de la toundra, au sud, pour Ylva.", "compte": "sac_lichen_givre", "sur": 4},
-	{"id": "epreuve_nord", "titre": "L'Épreuve du Nordhal", "qui": "Hrolf", "region": "nordhal", "cap": "feu",
-		"but": "Battre Halvard, puis Brynja, puis le jarl Hrolf à l'Épreuve du Nordhal, autour du grand feu.", "compte": "nords_gagnes", "sur": 3},
+	{"id": "epreuve_nord", "titre": "L'Épreuve du Guet du Nord", "qui": "Hrolf", "region": "nordhal", "cap": "feu",
+		"but": "Battre Halvard, puis Brynja, puis le jarl Hrolf à l'Épreuve du Guet du Nord, autour du grand feu.", "compte": "nords_gagnes", "sur": 3},
 	{"id": "repentir", "titre": "Le repentir", "qui": "Frère Aldric", "region": "hurlante",
 		"but": "Vaincre 5 bêtes défaites dans les marches de la Brèche, puis rapporter 3 éclats de l'Envers à Frère Aldric, qui les scellera.", "compte": "repentir_vaincues", "sur": 5},
 	{"id": "ligue", "titre": "La Ligue du Conclave", "qui": "Hesper", "region": "conclave", "cap": "dais",
@@ -357,7 +357,7 @@ static func page_ciel(etat: Dictionary) -> String:
 ## Les six sceaux des peuples (les champions des arènes) : [clé, nom, peuple].
 const SCEAUX := [["sceau_marcheurs", "Sceau des Marcheurs", "les Marcheurs des sables"], ["sceau_vents", "Sceau des Vents", "le clan des Vents"],
 	["sceau_enclume", "Sceau de l'Enclume", "les Nains de Khazdur"], ["sceau_fil", "Sceau de la Tour", "les Arcanistes d'Azuréa"],
-	["sceau_nord", "Sceau du Nord", "les gens du Nordhal"], ["sceau_houle", "Sceau de la Houle", "les gens des Sept Mers"]]
+	["sceau_nord", "Sceau du Nord", "les gens du Guet"], ["sceau_houle", "Sceau de la Houle", "les gens des Sept Mers"]]
 
 
 ## Le détail des sceaux sous la quête du Conclave : obtenus en vert, à faire en gris.

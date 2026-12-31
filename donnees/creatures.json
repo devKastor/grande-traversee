@@ -2367,7 +2367,7 @@
    "defense": 22,
    "vitesse": 10
   },
-  "texte": "Le grand gibier du Nordhal : une bête ronde sous une carapace de givre. Un seul nourrit un village une semaine ; il faut trois chasseurs pour l'approcher.",
+  "texte": "Le grand gibier du Guet du Nord : une bête ronde sous une carapace de givre. Un seul nourrit un village une semaine ; il faut trois chasseurs pour l'approcher.",
   "region": "nordhal"
  },
  {
@@ -2473,7 +2473,7 @@
    "defense": 19,
    "vitesse": 10
   },
-  "texte": "Une boule de lichen et de neige qui roule au gré du vent. Les enfants du Nordhal la suivent pour trouver les meilleures touffes.",
+  "texte": "Une boule de lichen et de neige qui roule au gré du vent. Les enfants du Guet du Nord la suivent pour trouver les meilleures touffes.",
   "region": "nordhal"
  },
  {
@@ -3077,7 +3077,7 @@
    "defense": 17,
    "vitesse": 30
   },
-  "texte": "Le froid du Nordhal et le gris de la Brèche, ensemble. Il gèle ce qu'il frôle, et le gel ne fond plus.",
+  "texte": "Le froid du Guet du Nord et le gris de la Brèche, ensemble. Il gèle ce qu'il frôle, et le gel ne fond plus.",
   "region": "marches",
   "defaite": true,
   "perdu": "le dégel"
@@ -3571,7 +3571,7 @@
  {
   "id": "aurorin",
   "nuit": true,
-  "indice_nuit": "Sur les glaces du Nordhal, quand l'aurore danse.",
+  "indice_nuit": "Sur les glaces du Guet du Nord, quand l'aurore danse.",
   "nom": "Aurorin",
   "famille": "Esprits",
   "element": "lumiere",
@@ -3603,7 +3603,7 @@
    "defense": 14,
    "vitesse": 20
   },
-  "texte": "Un esprit qui descend de l'aurore les nuits où le ciel ondule. Il glisse sur les glaces sans y laisser de trace, et remonte avant l'aube. Les gens du Nordhal ne le chassent pas : ils disent qu'il porte les nouvelles des morts.",
+  "texte": "Un esprit qui descend de l'aurore les nuits où le ciel ondule. Il glisse sur les glaces sans y laisser de trace, et remonte avant l'aube. Les gens du Guet ne le chassent pas : ils disent qu'il porte les nouvelles des morts.",
   "region": "nordhal"
  },
  {

@@ -114,7 +114,7 @@ const VOUTES := [
 ]
 const TRESORS_VOUTES := {1: "chapeau_azur", 2: "robe_trame"}
 
-## La Caverne figée, sous les glaces du Nordhal : le froid de la Brèche y dort, gardé par les Guerriers.
+## La Caverne figée, sous les glaces du Guet du Nord : le froid de la Brèche y dort, gardé par les Guerriers.
 const CAVERNE := [
 	{"nom": "Caverne figée — la bouche de glace", "etage": 1,
 		"texte": "Des glaçons comme des crocs. Le froid, ici, ne mord pas : il serre, et il ne lâche plus.",

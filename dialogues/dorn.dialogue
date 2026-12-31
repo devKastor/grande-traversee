@@ -1,8 +1,8 @@
-# Dorn, gardien du Grand Hall : les noms gravés, les morts dans la pierre, et le Nordhal.
+# Dorn, gardien du Grand Hall : les noms gravés, les morts dans la pierre, et le Guet du Nord.
 ~ debut
 Dorn: Le Hall t'accueille, voyageur. Ôte ta cape : ici, la pierre est chaude.
 - Parle-moi du Hall. => hall
-- Qu'y a-t-il au Nordhal ? => nordhal
+- Qu'y a-t-il au Guet du Nord ? => nordhal
 - Au revoir. => FIN
 
 ~ hall

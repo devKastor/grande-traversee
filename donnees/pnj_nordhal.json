@@ -24,7 +24,7 @@
   "personnalite": "Silencieux, immobile comme le cairn, il ne sourit jamais.",
   "raison": "Que personne ne passe le cairn sans y être invité.",
   "quotidien": "Il regarde vers le sud, vers les Monts, appuyé sur sa hache.",
-  "salut": "Te voilà au Nordhal. Le village est au nord, au milieu des sapins. Suis la fumée.",
+  "salut": "Te voilà au Guet du Nord. Le village est au nord, au milieu des sapins. Suis la fumée.",
   "secours": [
    "Le village est au nord, dans la clairière.",
    "Les glaces sont plus haut. N'y va pas seul la première fois.",
@@ -34,7 +34,7 @@
  {
   "id": "hrolf",
   "nom": "Hrolf",
-  "role": "jarl du Nordhal",
+  "role": "jarl du Guet du Nord",
   "lieu": [
    "hall",
    0,
@@ -54,7 +54,7 @@
    "fantaisie": ""
   },
   "personnalite": "Rude, juste, il rit fort et décide vite.",
-  "raison": "Que le Nordhal tienne, quoi qu'il arrive au sud.",
+  "raison": "Que le Guet du Nord tienne, quoi qu'il arrive au sud.",
   "quotidien": "Il juge les querelles devant le Grand Hall, assis sur un tonneau.",
   "salut": "Un voyageur du sud ! Tu as l'air gelé. C'est bon signe : tu as marché.",
   "secours": [
@@ -64,8 +64,8 @@
   ]
  },
  {
-  "id": "sigrun",
-  "nom": "Sigrun",
+  "id": "astrid",
+  "nom": "Astrid",
   "role": "chasseresse",
   "lieu": [
    "village",
@@ -118,7 +118,7 @@
    "fantaisie": ""
   },
   "personnalite": "Douce, patiente, elle parle aux malades comme à des enfants.",
-  "raison": "Que personne ne meure de froid au Nordhal.",
+  "raison": "Que personne ne meure de froid au Guet du Nord.",
   "quotidien": "Elle fait chauffer des infusions au bord du grand feu.",
   "salut": "Approche du feu. Tu trembles. Assieds-toi.",
   "secours": [
@@ -162,7 +162,7 @@
  {
   "id": "halvard",
   "nom": "Halvard",
-  "role": "premier champion de l'Épreuve du Nordhal",
+  "role": "premier champion de l'Épreuve du Guet du Nord",
   "lieu": [
    "feu",
    -5,
@@ -194,7 +194,7 @@
  {
   "id": "brynja",
   "nom": "Brynja",
-  "role": "deuxième championne de l'Épreuve du Nordhal",
+  "role": "deuxième championne de l'Épreuve du Guet du Nord",
   "lieu": [
    "feu",
    5,
@@ -226,7 +226,7 @@
  {
   "id": "ari",
   "nom": "Ari",
-  "role": "enfant du Nordhal",
+  "role": "enfant du Guet du Nord",
   "lieu": [
    "village",
    6,
@@ -246,12 +246,12 @@
    "fantaisie": ""
   },
   "personnalite": "Curieux, intrépide, il veut tout voir.",
-  "raison": "Devenir chasseur comme Sigrun.",
+  "raison": "Devenir chasseur comme Astrid.",
   "quotidien": "Il suit les Mousseneiges dans la toundra.",
   "salut": "Tu viens d'où ? Du sud ? Il fait chaud, au sud ? Combien chaud ?",
   "secours": [
    "Les Mousseneiges trouvent le meilleur lichen.",
-   "Sigrun m'apprend à tirer. Je rate encore.",
+   "Astrid m'apprend à tirer. Je rate encore.",
    "Les glaces, c'est interdit. Mais je regarde de loin."
   ]
  }

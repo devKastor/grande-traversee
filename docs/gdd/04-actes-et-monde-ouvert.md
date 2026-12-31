@@ -34,7 +34,7 @@ du contenu secondaire de l'acte I) :
    dragon paria de la falaise.
 3. **La cathédrale du Bastion** : la version longue du repentir.
 4. **Ressac, la porte de l'acte II** : il remplace le port prévu. Réconcilié avec la mer de sa mère,
-   Ressac accepte de braver la Mer de Glace et porte l'aventurier jusqu'aux falaises du Nordhal. Par mer
+   Ressac accepte de traverser la Mer d'Azur et porte l'aventurier jusqu'aux falaises du Nordhal. Par mer
    très calme, on voit ces falaises depuis la côte nord-ouest de l'Illgarde : c'est elles que Ressac
    regarde depuis sa falaise.
 
@@ -74,7 +74,9 @@ s'étend la **Banquise du Silence** : glace éternelle, aurores, et le pèlerina
   clans pèsent.
 - **Le métier qui s'ajoute** (proposition) : le **pelletier**, ou un travail de l'os et de la corne.
 
-**Le fil de l'acte** : la Brèche a franchi la Mer de Glace. La Garde du Nord, premier rempart, ne tient
+**Le plan détaillé, validé le 2026-12-30 : `05-acte-2-nordhal.md`.**
+
+**Le fil de l'acte** : la Brèche s'est ouverte au Nordhal. La Garde du Nord, premier rempart, ne tient
 plus seule. L'aventurier doit unir des clans qui ne s'unissent jamais.
 
 ## 4. Acte III — le Réhème : la Lumière et l'Ombre
@@ -138,8 +140,6 @@ crevasse abyssale à la pesanteur étrange, où réside le dragon **Umbrys**.
 
 ## 7. Questions pour l'auteur
 
-1. La région « Nordhal » de l'acte I devient-elle l'avant-poste des clans sur la côte de l'Illgarde ?
-   Sous quel nom ?
-2. Les régions du Nordhal : les cinq proposées te conviennent-elles ?
-3. Les trois clans du serment : des noms à toi, ou des propositions ?
+1 à 3. *Réglées le 2026-12-30 :* la région de l'acte I s'appelle le Guet du Nord ; régions et clans : voir
+   `05-acte-2-nordhal.md`.
 4. La race de la Brèche : son nom, et d'où elle vient. Le coffre ne le dit pas encore.

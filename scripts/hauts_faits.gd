@@ -7,7 +7,7 @@ const Quetes = preload("res://scripts/quetes.gd")
 
 ## Le nom des zones, dans l'ordre du voyage.
 const ZONES := {"hurlante": "La Hurlante", "sablerive": "Sablerive", "nefra": "Néfra", "orvent": "Orvent",
-	"elenwe": "Elenwë", "khazdur": "Khazdur", "azurea": "Azuréa", "nordhal": "le Nordhal",
+	"elenwe": "Elenwë", "khazdur": "Khazdur", "azurea": "Azuréa", "nordhal": "le Guet du Nord",
 	"septmers": "les Sept Mers", "conclave": "le Conclave", "marches": "les marches de la Brèche"}
 ## Les objets à lire de chaque zone (leurs id, comme dans donnees/lectures.json).
 const LECTURES_ZONE := {"hurlante": ["carte_exil", "registre_familles", "registre_aveux", "cogue_journal", "lettre_maelle"], "sablerive": ["livre_caravane", "conte_fadil", "empreintes_khamsin", "cogue_registre"],

@@ -46,7 +46,7 @@ const AMENAGEMENTS := {
 		["tabouret", 3, 5], ["coffre", 8, 6], ["panier", 7, 7]]],
 	# La maison des aveux de Frère Aldric : l'autel, les bancs, le registre (dessinés), deux vases, un panier d'offrandes.
 	"chapelle": [Vector2i(10, 9), [["vase", 1, 3], ["vase", 8, 3], ["panier", 1, 8]]],
-	# Le Grand Hall du Nordhal : le long feu, les bancs des Guerriers (dessinés), les trophées et les boucliers.
+	# Le Grand Hall du Guet du Nord : le long feu, les bancs des Guerriers (dessinés), les trophées et les boucliers.
 	"hall_nord": [Vector2i(14, 10), [["coffre", 12, 9], ["panier", 1, 9], ["tabouret", 3, 9], ["tabouret", 10, 9]]],
 	# Le Grand Hall de Khazdur : l'enclume des ancêtres sur son socle, les runes de la forge (dessinées).
 	"hall_nain": [Vector2i(14, 9), [["etagere", 1, 3], ["etagere", 11, 3], ["coffre", 12, 8], ["coffre", 1, 8],
@@ -414,7 +414,7 @@ func _chapelle() -> void:
 				bloque[(5 + rang * 2) * lw + x] = 1
 
 
-## Le Grand Hall du Nordhal : au milieu, le long feu dans sa fosse de pierres ; aux murs, les trophées
+## Le Grand Hall du Guet du Nord : au milieu, le long feu dans sa fosse de pierres ; aux murs, les trophées
 ## de la Grande Chasse (bois de cerf, peaux tendues) et les boucliers ronds des familles ; deux longs bancs.
 func _hall_nord() -> void:
 	var rng := RandomNumberGenerator.new()

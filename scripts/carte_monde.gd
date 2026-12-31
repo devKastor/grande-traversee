@@ -12,7 +12,7 @@ const BLOCS := [
 	["elenwe", "Sylve d'Elenwë", "Sylvains", Vector2(124, 226)],
 	["khazdur", "Monts Khazdur", "Nains, Guerriers du Nord", Vector2(282, 112)],
 	["azurea", "Azuréa", "Arcanistes", Vector2(470, 112)],
-	["nordhal", "Nordhal", "Guerriers du Nord", Vector2(214, 40)],
+	["nordhal", "Guet du Nord", "Guerriers du Nord", Vector2(214, 40)],
 	["septmers", "Côte des Sept Mers", "Gens de la Houle", Vector2(528, 176)],
 	["marches", "Marches de la Brèche", "les éclaireurs", Vector2(392, 44)],
 ]
@@ -104,7 +104,7 @@ func preparer(region: String) -> void:
 		for t in [t0, t0 + 0.07]:
 			pointille.add_point((BLOCS[5][3].lerp(BLOCS[6][3], t) + Vector2(50, 0).lerp(Vector2(-50, 0), t) + Vector2(0, sin(t * PI) * -12)) * ECHELLE)
 		add_child(pointille)
-	# La piste du cairn, des Monts vers le Nordhal : des pointillés gris, dans la neige.
+	# La piste du cairn, des Monts vers le Guet du Nord : des pointillés gris, dans la neige.
 	for k in 6:
 		var t0 := k / 6.0
 		var pointille := Line2D.new()

@@ -1,9 +1,10 @@
-# Hrolf, jarl du Nordhal : l'accueil du village, ce que les Guerriers gardent, et la dernière épreuve.
+# Hrolf, jarl du Guet du Nord : l'accueil du village, ce que les Guerriers gardent, et la dernière épreuve.
 ~ debut
 [si sceau_nord == 1] => fini
 Hrolf: Un voyageur du sud ! Tu as l'air gelé. C'est bon signe : tu as marché.
-- Je viens pour l'Épreuve du Nordhal. => defier
+- Je viens pour l'Épreuve du Guet du Nord. => defier
 - Que gardez-vous, ici ? => garde
+- D'où venez-vous ? => origine
 - Au revoir. => FIN
 
 ~ garde
@@ -11,10 +12,15 @@ Hrolf: Les glaces, au nord. Quand la Brèche s'est ouverte, le froid est venu av
 Hrolf: Il dort dans une caverne, sous les glaces. Nous veillons pour qu'il ne descende pas. C'est tout. C'est beaucoup.
 => debut
 
+~ origine
+Hrolf: Du Nordhal. Le vrai : l'autre continent, de l'autre côté de la Mer d'Azur. Nos pères ont traversé pour tenir ce Guet, et nous le tenons encore.
+Hrolf: Par mer très calme, on voit ses falaises depuis la côte. Moi, je n'y suis jamais retourné.
+=> debut
+
 ~ defier
 [si arene_14 < 1] => trop_tot
 set epreuve_nord = 1
-Hrolf: L'épreuve du Nordhal : trois créatures, ni potion ni remède. Le froid et le nombre, comme dans une vraie bataille.
+Hrolf: L'épreuve du Guet du Nord : trois créatures, ni potion ni remède. Le froid et le nombre, comme dans une vraie bataille.
 - Au combat. => defi
 - Pas encore. => FIN
 
