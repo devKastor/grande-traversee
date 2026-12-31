@@ -729,6 +729,42 @@ func _ready() -> void:
 			for i in 10:
 				await get_tree().process_frame
 			m._etabli_portatif()
+		if "--froid" in args:     # l'essai du froid : « marche » (d'un feu à l'autre, seul), « image » (blizzard, loin d'un feu), « chute »
+			for i in 10:
+				await get_tree().process_frame
+			var mode: String = args[args.find("--froid") + 1]
+			m._repit = 9999.0
+			m.quetes.merge({"tuto_fait": 1, "feux_veille": 1, "parole_feux": 1, "suivie": "feux_veille"}, true)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			if mode == "marche":
+				Engine.time_scale = 4.0
+				m.joueur.position = m.ile.lieu("feu", 0, 3)    # de chez Halvard, comme un joueur
+				var t0 := float(m.quetes["temps_jeu"])
+				var bas := 100.0
+				var chutes := 0
+				while int(m.quetes.get("feux_allumes", 0)) < 3 and float(m.quetes["temps_jeu"]) - t0 < 400.0:
+					if not m.auto_marche:
+						m._partir_auto()
+					if m.froid.proche() >= 0:
+						m._arreter_auto()
+						print("FEU ", m.froid.proche(), " T=", int(float(m.quetes["temps_jeu"]) - t0), " CHALEUR=", int(m.froid.chaleur))
+						m.froid.allumer(m.froid.proche())
+						while m.froid.chaleur < 95.0 and m.froid.en_cours():
+							await get_tree().process_frame
+					bas = minf(bas, m.froid.chaleur)
+					if m.froid.chaleur == 60.0:
+						chutes += 1
+					await get_tree().process_frame
+				print("FROID FEUX=", m.quetes.get("feux_allumes"), " PAROLE=", m.quetes.get("parole_feux"), " T=", int(float(m.quetes["temps_jeu"]) - t0), " PLUS_BAS=", int(bas), " CHUTES=", chutes)
+				Engine.time_scale = 1.0
+			else:
+				m.joueur.position = m.froid.cible()
+				m._camera(true)
+				m.froid.chaleur = 22.0 if mode == "image" else 0.5
+				m.froid.souffle = -20.0
+				await get_tree().create_timer(2.2).timeout
+				print("FROID ", mode, " CHALEUR=", int(m.froid.chaleur), " RESTE=", m.quetes.get("parole_feux_reste"), " POS=", m.joueur.position)
 		if "--parler" in args:     # parler à un habitant, avec --tete <créature> en tête de l'équipe
 			for i in 10:
 				await get_tree().process_frame

@@ -93,6 +93,8 @@ const QUETES := [
 		"but": "Vaincre 3 Cornebises dans la taïga, autour du village, pour la chasse d'Astrid.", "compte": "vaincu_cornebise", "sur": 3},
 	{"id": "lichen", "titre": "Le lichen de la toundra", "qui": "Ylva", "region": "nordhal",
 		"but": "Cueillir 4 lichens de givre dans les touffes d'herbe gelée de la toundra, au sud, pour Ylva.", "compte": "sac_lichen_givre", "sur": 4},
+	{"id": "feux_veille", "titre": "Les feux de veille", "qui": "Halvard", "region": "nordhal",
+		"but": "Rallumer les trois feux de veille : dans la taïga, au bord du lac gelé et sur les glaces. Le froid mord : passe d'un feu à l'autre.", "compte": "feux_allumes", "sur": 3},
 	{"id": "epreuve_nord", "titre": "L'Épreuve du Guet du Nord", "qui": "Hrolf", "region": "nordhal", "cap": "feu",
 		"but": "Battre Halvard, puis Brynja, puis le jarl Hrolf à l'Épreuve du Guet du Nord, autour du grand feu.", "compte": "nords_gagnes", "sur": 3},
 	{"id": "repentir", "titre": "Le repentir", "qui": "Frère Aldric", "region": "hurlante",

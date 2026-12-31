@@ -38,6 +38,7 @@ func _init() -> void:
 	_sceaux_journal()
 	_doublons_forges()
 	_rune_bodrik()
+	_froid()
 	_quetes_realisables()
 	_sauvegarde()
 	_commis_et_duels()
@@ -696,3 +697,24 @@ func _rattrapage() -> void:
 	var trois := 3 * R.xp_quete(30, 30)
 	verifier(trois >= R.seuil(30) * 0.9 and trois <= R.seuil(30) * 1.1, "trois quêtes au niveau de la région ≈ un niveau")
 	verifier(R.xp_quete(19, 43) >= R.seuil(19) * 3, "une quête aux marches relève vite un aventurier niveau 19")
+
+
+## L'essai de l'acte II : la chaleur, le délai d'une parole, et ce que coûte une chute dans la neige.
+func _froid() -> void:
+	const F = preload("res://scripts/froid_regles.gd")
+	verifier(F.perte(true, false, false, false) > F.perte(false, false, false, false), "le blizzard vole plus de chaleur")
+	verifier(F.perte(true, true, true, true) < F.perte(true, true, false, false), "la fourrure et une bête de feu protègent")
+	verifier(F.heures(F.DELAI) == 16, "le délai annoncé est de seize heures")
+	var e := {"parole_feux": 1, "parole_feux_reste": F.DELAI}
+	verifier(not F.user_delai(e, F.RETARD), "tomber une fois ne rompt pas la parole")
+	verifier(not F.rallumer(e, 0) and not F.rallumer(e, 0) and int(e["feux_allumes"]) == 1, "un feu ne compte qu'une fois")
+	F.rallumer(e, 1)
+	verifier(F.rallumer(e, 2) and int(e["parole_feux"]) == 2, "trois feux à temps : parole tenue")
+	verifier(not F.user_delai(e, 9999.0) and int(e["parole_feux"]) == 2, "une parole tenue ne se rompt plus")
+	var r := {"parole_feux": 1, "parole_feux_reste": F.DELAI}
+	F.user_delai(r, F.RETARD)
+	verifier(F.user_delai(r, F.RETARD) and int(r["parole_feux"]) == 3, "tomber deux fois : parole rompue")
+	for n in 3:
+		verifier(not F.rallumer(r, n), "des feux trop tardifs ne tiennent pas la parole")
+	var s := {}
+	verifier(not F.user_delai(s, 9999.0) and not s.has("parole_feux"), "sans promesse, aucun délai")

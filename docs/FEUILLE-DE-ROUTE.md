@@ -255,9 +255,9 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 
 ### Étape 6 — l'acte II, le Nordhal (plan validé par l'auteur le 2026-12-30 : `docs/gdd/05-acte-2-nordhal.md`)
 
-À commencer après 171 à 174. Un arrêt après chaque tâche, pour que l'auteur essaie.
+N1 est faite d'avance, à la demande de l'auteur ; la suite vient après 171 à 174. Un arrêt après chaque tâche, pour que l'auteur essaie.
 
-- [ ] N1. L'essai, au Guet du Nord : le froid, un blizzard, un feu et une promesse avec délai (« Je le jure »).
+- [x] N1. L'essai, au Guet du Nord : le froid, un blizzard, un feu et une promesse avec délai (« Je le jure »).
 - [ ] N2. Le combat à deux créatures, essayé sur une seule bête géante.
 - [ ] N3. Les Fjords de Nacre, du début à la fin (Ousmakaka, le clan de la Nacre).
 - [ ] N4. Les toundras et les cols : pelletier, grandes chasses, raids de clan (Hilda, Ulfar, Bjorn, Skadi).
@@ -560,3 +560,4 @@ Images par Gemini (`outils/creatures_gemini.py`, environ 0,04 $US l'image) : not
 - 2026-12-26 : rééquilibrage du niveau de l'aventurier : rattrapage (+25 % d'expérience par niveau sous la bête, ×5 au plus), expérience à chaque quête rendue (un tiers du seuil au niveau de la région, avec rattrapage), moitié de l'expérience dans les épreuves ; testeur : sélecteur « Niveau de l'aventurier » sur le plan. Vérifié : niv. 5 bat une bête niv. 20 → 408 d'expérience, niveau 6.
 - 2026-12-27 : plan sur papier des actes (`docs/gdd/04-actes-et-monde-ouvert.md`) : I Illgarde (jeu de base), II Nordhal (DLC : froid, serment, raids de clan, grandes chasses), III Réhème (DLC : Lumière ou Ombre, lune Kavalor, infiltration), puis le monde ouvert (villages communs, raids, Ovox l'immortel, le Réveil de la Brèche) ; 171-174 deviennent des quêtes secondaires de l'acte I, Ressac porte l'aventurier au Nordhal ; PLAN-STEAM : le jeu en actes.
 - 2026-12-30 : plan de l'acte II validé par l'auteur (`docs/gdd/05-acte-2-nordhal.md` : les sept nouveautés, trois clans, Gorvak le Jarl maudit) ; noms de l'acte I accordés au coffre : la région « Nordhal » devient le Guet du Nord (l'identifiant `nordhal` reste, pour les sauvegardes), Sigrun devient Astrid, Ulfar devient Torstein ; Hrolf raconte d'où viennent les siens ; tâches N1 à N8 ajoutées.
+- 2026-12-30 : N1 faite, à essayer par l'auteur — Halvard, au Guet du Nord : « Les feux de veille » (`scripts/froid.gd`, règles pures dans `froid_regles.gd`). Jauge de chaleur, blizzard qui ralentit et cache la vue, givre au bord de l'écran, trois feux à rallumer qui deviennent des abris ; « Je le jure : avant seize heures » (200 s de jeu) ou partir sans promettre ; tomber de froid coûte huit heures, rien d'autre ; parole tenue (+15 de réputation, 150 pièces la première fois) ou rompue (−10, puis quatre lichens pour réparer) ; Hrolf, Ylva et Knut en parlent. La quête peut se refaire. Hors de cette quête, le Guet ne change pas. Mesuré par un automate sans combat (`--froid marche`, quatre essais depuis le village) : 72 à 104 s selon les blizzards, chaleur au plus bas de 24 à 58 %, aucune chute.

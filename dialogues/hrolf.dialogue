@@ -1,5 +1,7 @@
 # Hrolf, jarl du Guet du Nord : l'accueil du village, ce que les Guerriers gardent, et la dernière épreuve.
 ~ debut
+[si parole_feux == 2] Hrolf: Les trois feux brûlent, et tu avais juré. Ici, ça vaut plus qu'un combat gagné.
+[si parole_feux == 3] Hrolf: Tu as juré à Halvard, et les feux étaient morts. Va réparer ça avant de me demander quoi que ce soit.
 [si sceau_nord == 1] => fini
 Hrolf: Un voyageur du sud ! Tu as l'air gelé. C'est bon signe : tu as marché.
 - Je viens pour l'Épreuve du Guet du Nord. => defier

@@ -37,6 +37,7 @@ func _init() -> void:
 					"%s, ligne %d : condition mal formée « %s »" % [f, n, c.get_string(1)])
 	verifier(fichiers > 100, "les dialogues sont trouvés (%d)" % fichiers)
 	_parcours_bastien()
+	_parcours_halvard()
 	print("DIALOGUES : %d fichiers, %s" % [fichiers, "tous valides" if echecs == 0 else "%d échec(s)" % echecs])
 	quit(1 if echecs > 0 else 0)
 
@@ -64,3 +65,46 @@ func _parcours_bastien() -> void:
 		e = b.suivant()
 	verifier(int(etat.get("bois", 0)) == 2, "Bastien reçoit les trois branches")
 	verifier(int(etat.get("sac_branche", 0)) == 0, "les trois branches quittent le sac")
+
+
+## Mène une conversation depuis le début : à chaque choix, la première option qui contient un des mots donnés.
+func _causer(pnj: String, etat: Dictionary, mots: Array) -> void:
+	var l = L.new(FileAccess.get_file_as_string("res://dialogues/%s.dialogue" % pnj))
+	var e = l.commencer("debut", etat, {"nom": "Lia"})
+	var pas := 0
+	while e["type"] != "fin" and pas < 40:
+		pas += 1
+		if e["type"] == "ligne":
+			e = l.suivant()
+			continue
+		var i := -1
+		for k in e["options"].size():
+			if not mots.is_empty() and e["options"][k].contains(mots[0]):
+				i = k
+		if i < 0:
+			verifier(mots.is_empty(), "%s : pas de réponse « %s » dans %s" % [pnj, mots[0] if not mots.is_empty() else "", e["options"]])
+			return
+		mots.pop_front()
+		e = l.choisir(i)
+	verifier(pas < 40, "%s : la conversation tourne en rond" % pnj)
+
+
+## Halvard : la parole donnée puis tenue, sans promesse, et rompue puis réparée ; la prime une seule fois.
+func _parcours_halvard() -> void:
+	var etat := {}
+	_causer("halvard", etat, ["bois", "seize heures ?", "Je le jure"])
+	verifier(etat.get("feux_veille") == 1 and etat.get("parole_feux") == 1, "Halvard prend la parole")
+	etat.merge({"feux_allumes": 3, "parole_feux": 2}, true)
+	_causer("halvard", etat, [])
+	verifier(etat["feux_veille"] == 2 and etat.get("pieces") == 150, "parole tenue : quête rendue et 150 pièces")
+	_causer("halvard", etat, ["bois", "ne promets rien"])
+	verifier(etat["feux_veille"] == 1 and etat["parole_feux"] == 0 and etat["feux_allumes"] == 0, "on peut recommencer, sans promettre")
+	etat["feux_allumes"] = 3
+	_causer("halvard", etat, [])
+	verifier(etat["feux_veille"] == 2 and etat["pieces"] == 150, "la prime n'est donnée qu'une fois")
+	etat.merge({"feux_veille": 1, "parole_feux": 3, "sac_lichen_givre": 0}, true)
+	_causer("halvard", etat, ["réparer", "J'y vais"])
+	verifier(etat["feux_veille"] == 1, "sans lichen, la parole reste rompue")
+	etat["sac_lichen_givre"] = 4
+	_causer("halvard", etat, ["réparer", "Voici quatre"])
+	verifier(etat["feux_veille"] == 2 and etat["parole_feux"] == 4 and etat["sac_lichen_givre"] == 0, "quatre lichens réparent la parole")

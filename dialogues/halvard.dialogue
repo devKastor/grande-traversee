@@ -1,8 +1,10 @@
 # Halvard, premier champion de l'Épreuve du Guet du Nord : l'épreuve du froid.
 ~ debut
 [si marque == 1] Halvard: Marqué. On ne se bat pas moins bien pour autant. Mais au Guet du Nord, on te regarde de travers.
+[si feux_veille == 1] => feux_attente
 [si arene_13 == 1] => fini
 Halvard: Hm.
+- Tu fends beaucoup de bois. => feux
 - Qu'est-ce que l'Épreuve du Guet du Nord ? => quoi
 - Je te défie. => defier
 - Au revoir. => FIN
@@ -30,4 +32,88 @@ Halvard: Viens.
 ~ fini
 Halvard: Bien. Brynja, maintenant. Tu ne la verras pas venir.
 - Une revanche ? => defi
+- Tu fends beaucoup de bois. => feux
 - À plus tard. => FIN
+
+~ feux
+[si feux_veille == 2] => feux_encore
+Halvard: Trois feux de veille. Dans la taïga, au lac, sur les glaces. Le blizzard les a soufflés. Sans eux, un chasseur perdu ne revient pas.
+Halvard: J'ai le bois. Je n'ai pas les jambes. Ici, on ne promet pas à moitié : si tu jures, le Guet s'en souviendra.
+=> feux_choix
+
+~ feux_encore
+Halvard: Le blizzard est revenu. Les trois feux sont encore morts.
+=> feux_choix
+
+~ feux_choix
+- « Je le jure : rallumés avant seize heures. » => feux_jure
+- J'irai, mais je ne promets rien. => feux_simple
+- Combien de temps, seize heures ? => feux_temps
+- Pas maintenant. => FIN
+
+~ feux_temps
+Halvard: De l'aube au milieu de la nuit. Assez, si tu ne tombes pas. Celui qui tombe de froid, on le ramène, mais huit heures sont perdues.
+=> feux_choix
+
+~ feux_jure
+set feu_veille_0 = 0
+set feu_veille_1 = 0
+set feu_veille_2 = 0
+set feux_allumes = 0
+set parole_feux = 1
+set feux_veille = 1
+Halvard: Ta parole est prise. Voici trois fagots. Un feu rallumé te réchauffera : va de l'un à l'autre.
+=> FIN
+
+~ feux_simple
+set feu_veille_0 = 0
+set feu_veille_1 = 0
+set feu_veille_2 = 0
+set feux_allumes = 0
+set parole_feux = 0
+set feux_veille = 1
+Halvard: C'est honnête. Voici trois fagots. Un feu rallumé te réchauffera : va de l'un à l'autre.
+=> FIN
+
+~ feux_attente
+[si feux_allumes >= 3] => feux_rendre
+[si parole_feux == 1] Halvard: Tu as juré. Je t'attends.
+[si parole_feux == 3] Halvard: Le délai est passé. Les feux restent à rallumer.
+[si parole_feux == 0] Halvard: Taïga, lac, glaces. Suis la fumée de l'un pour trouver l'autre.
+=> FIN
+
+~ feux_rendre
+[si parole_feux == 3] => feux_rompue
+set feux_veille = 2
+[si parole_feux == 2] => feux_tenue
+[si feux_deja != 1] set pieces += 60
+set feux_deja = 1
+Halvard: Trois feux. Bien. Tu n'avais rien promis, je ne te dois rien de plus. Prends quand même ça.
+=> FIN
+
+~ feux_tenue
+[si feux_deja != 1] set pieces += 150
+set feux_deja = 1
+Halvard: Trois feux, dans le délai. Tu as dit, et tu as fait. Ce soir, au grand feu, ton nom sera dit avant le mien.
+=> FIN
+
+~ feux_rompue
+Halvard: Trois feux. Trop tard. Un homme a dormi dehors parce que j'avais dit que tu viendrais.
+- Comment réparer ? => feux_reparer
+- Pardon. => FIN
+
+~ feux_reparer
+Halvard: Pas avec des mots. Ylva manque de lichen de givre pour le soigner. Quatre brins, de la toundra. Après, on n'en parlera plus.
+[si sac_lichen_givre >= 4] => feux_lichen
+- J'y vais. => FIN
+
+~ feux_lichen
+- Voici quatre lichens. => feux_repare
+- Pas tout de suite. => FIN
+
+~ feux_repare
+set sac_lichen_givre += -4
+set parole_feux = 4
+set feux_veille = 2
+Halvard: Bien. C'est rendu. Une parole cassée se recolle, mais on voit la fente. Fais attention à la prochaine.
+=> FIN

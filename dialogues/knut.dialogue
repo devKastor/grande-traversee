@@ -1,5 +1,7 @@
 # Knut, skald du Guet du Nord : les chants du froid, de la Brèche et des dragons seuls.
 ~ debut
+[si parole_feux == 2] Knut: « Trois feux dans la nuit, une parole au vent, / et celui qui jura revint à temps. » J'en suis assez fier.
+[si parole_feux == 3] Knut: J'avais une chanson sur toi. Je l'ai rangée. Règle ça avec Halvard, et je la ressors.
 Knut: Un nouveau visage ! Il me faut une rime en « -euse ». Voyageuse ? Voyageur ? Peu importe, ça viendra.
 - Chante-moi le Nordhal. => nordhal
 - Chante-moi la Brèche. => breche

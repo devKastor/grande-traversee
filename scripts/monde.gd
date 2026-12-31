@@ -39,6 +39,7 @@ const PanneauCommis = preload("res://scripts/panneau_commis.gd")
 const Equipement = preload("res://scripts/equipement.gd")
 const Peuples = preload("res://scripts/peuples.gd")
 const Metiers = preload("res://scripts/metiers.gd")
+const Froid = preload("res://scripts/froid.gd")
 const Recolte = preload("res://scripts/recolte.gd")
 const PanneauAtelier = preload("res://scripts/panneau_atelier.gd")
 const SAC_DE := {"bois_ramasse": "sac_branche", "mousses_ramassees": "sac_mousse", "palmes_ramassees": "sac_palme",
@@ -118,6 +119,7 @@ var ranch: Array = []          # créatures au ranch : {id, niveau, xp}
 var ranch_lieu = null          # le pré clos, une fois l'aventurier établi
 var _ranch_betes: Array = []
 var _pres_du_ranch := false
+var froid                      # le froid et la parole donnée (froid.gd)
 var suivi                      # le suivi de quête, sous la carte ronde
 var auto_marche := false
 var _astar: AStarGrid2D
@@ -262,6 +264,9 @@ func preparer(d: Dictionary, partie: Dictionary = {}) -> void:
 	joueur.add_child(cam)
 
 	_hud()
+	froid = Froid.new()
+	add_child(froid)
+	froid.preparer(self)
 
 
 func _hud() -> void:
@@ -1454,6 +1459,8 @@ func _cible(q: Dictionary) -> Vector2:
 			for o in objets:
 				if is_instance_valid(o) and o.compteur == compteur and joueur.position.distance_to(o.position) < joueur.position.distance_to(meilleur):
 					meilleur = o.position
+		"feux_veille" when region == "nordhal":    # le feu éteint le plus proche
+			return froid.cible()
 		"empreintes" when region == "sablerive":    # l'empreinte suivante, puis l'écaille
 			var n := int(quetes.get("empreintes_suivies", 0))
 			if n < _empreintes.size():
@@ -1853,6 +1860,8 @@ func _indice() -> String:
 		return Touches.texte("{parler} : t'occuper de ton ranch")
 	if _recolte_proche != null:
 		return _indice_recolte(_recolte_proche)
+	if froid.proche() >= 0:
+		return Touches.texte("{parler} : rallumer le feu de veille")
 	if _pres_borne_cogue():
 		return Touches.texte("{parler} : examiner — %s") % BORNE_COGUE[3]
 	if _pres_epave():
@@ -2038,6 +2047,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			parler(proche)
 		elif _pres_du_ranch and not hud.ouvert() and combat == null:
 			_ouvrir_ranch()
+		elif froid.proche() >= 0 and not hud.ouvert() and combat == null:
+			froid.allumer(froid.proche())
 		elif _recolte_proche != null and not hud.ouvert() and combat == null and _coupe <= 0.0:
 			_recolter(_recolte_proche)
 		elif dedans != null and _pres_coffre and not hud.ouvert():
@@ -2503,6 +2514,7 @@ func _process(_delta: float) -> void:
 	if combat != null:
 		hud.indice.text = ""    # un panneau ou un combat est ouvert : l'indice ne transparaît pas dessous
 		return
+	froid.vivre(_delta)
 	_repit = maxf(0.0, _repit - _delta)
 	_sac_plein_dit = maxf(0.0, _sac_plein_dit - _delta)
 	if dedans != null:
@@ -2891,7 +2903,7 @@ func _voile(oui: bool, force := 0.62) -> void:
 		_voile_tempete = CanvasLayer.new()
 		_voile_tempete.layer = 0
 		var r := ColorRect.new()
-		r.color = Color(0.86, 0.68, 0.42, 0.0)
+		r.color = Color(0.93, 0.96, 1.0, 0.0) if ile.nord else Color(0.86, 0.68, 0.42, 0.0)
 		r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_voile_tempete.add_child(r)
@@ -2909,7 +2921,7 @@ func _voile(oui: bool, force := 0.62) -> void:
 		sable.gravity = Vector2.ZERO
 		sable.scale_amount_min = 1.0
 		sable.scale_amount_max = 2.5
-		sable.color = Color(0.95, 0.82, 0.58, 0.7)
+		sable.color = Color(1.0, 1.0, 1.0, 0.85) if ile.nord else Color(0.95, 0.82, 0.58, 0.7)
 		sable.emitting = false
 		_sable_tempete = sable
 		add_child(_voile_tempete)

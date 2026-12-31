@@ -1,5 +1,7 @@
 # Ylva, guérisseuse du Guet du Nord : le lichen de la toundra, et la recette de l'infusion.
 ~ debut
+[si parole_feux == 2] Ylva: Un chasseur est rentré cette nuit, en suivant tes feux. Je tenais à te le dire.
+[si parole_feux == 3] Ylva: L'homme aux feux éteints va vivre. Il lui manquera deux doigts. Parle à Halvard.
 [si lichen == 2] => fini
 [si lichen == 1] => attente
 Ylva: Approche du feu. Tu trembles. Assieds-toi.
