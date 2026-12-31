@@ -40,6 +40,7 @@ func _init() -> void:
 	_rune_bodrik()
 	_froid()
 	_vol()
+	_vol_vents()
 	_quetes_realisables()
 	_sauvegarde()
 	_commis_et_duels()
@@ -748,3 +749,39 @@ func _vol() -> void:
 			var avant: Dictionary = V.PALIERS[n - 1]
 			var ici: Dictionary = V.PALIERS[n]
 			verifier(ici["vitesse"][0] >= avant["vitesse"][1] and ici["couloir"][0] <= avant["couloir"][1], "palier %d : repart d'où finit le précédent" % (n + 1))
+
+
+## Le palier 2 : une route existe jusqu'au soleil, même pour un pilote en retard ; battre des ailes ne suffit pas ;
+## et tout durcit à mesure qu'on monte.
+func _vol_vents() -> void:
+	const V = preload("res://scripts/vol_vents_regles.gd")
+	for doux in [false, true]:
+		for retard in [0, 6, 12, 18]:    # en soixantièmes de seconde
+			var v = V.new(doux)
+			var file: Array = []
+			var fait := ""
+			var chocs := 0
+			while v.temps < 120.0 and fait != "haut":
+				file.append(v.pilote())
+				fait = v.avancer(1.0 / 60.0, file.pop_front() if file.size() > retard else Vector2.ZERO)
+				chocs += int(fait in ["foudroye", "orage"])
+			verifier(fait == "haut" and chocs < 3, "tempête%s, retard %d : le pilote passe avec un cœur ou plus (%s, %d chocs)" % [" douce" if doux else "", retard, fait, chocs])
+	var tete := V.new()
+	var pris := 0
+	while tete.temps < 60.0 and pris < 3 and tete.sommet < V.HAUT:
+		pris += int(tete.avancer(1.0 / 60.0, Vector2(0, 1)) in ["foudroye", "orage"])
+	verifier(pris == 3 and tete.progres() < 0.5, "battre des ailes sans chercher le vent ne mène nulle part")
+	var p := V.new()    # le plongeon : de la vitesse, rendue en partie seulement
+	p.h = 3000.0
+	p.colonnes = []
+	for n in 48:
+		p.avancer(1.0 / 60.0, Vector2(0, -1))
+	var creux: float = p.h
+	for n in 60:
+		p.avancer(1.0 / 60.0, Vector2.ZERO)
+	verifier(p.h > creux + 100.0 and p.h < 3000.0, "relâcher après un plongeon fait remonter, moins haut qu'au départ")
+	for n in 10:
+		var a := n / 10.0
+		var b := (n + 1) / 10.0
+		verifier(V.vitesse_orage(b) > V.vitesse_orage(a) and V.avance_max(b) < V.avance_max(a) and V.delai_foudre(b) < V.delai_foudre(a)
+			and V.force_rafale(b) > V.force_rafale(a) and V.delai_rafale(b) < V.delai_rafale(a), "tempête : plus dur à %d %% qu'à %d %%" % [b * 100, a * 100])

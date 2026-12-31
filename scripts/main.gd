@@ -733,6 +733,7 @@ func _ready() -> void:
 			for i in 10:
 				await get_tree().process_frame
 			var quoi: String = args[args.find("--ressac") + 1]
+			var palier := int(args[args.find("--palier") + 1]) - 1 if "--palier" in args else 0
 			if quoi == "parler":    # avec --region septmers : on marche jusqu'à lui, on lui parle, on monte, on quitte
 				m.quetes["testeur"] = 1
 				for h in m.habitants:
@@ -750,7 +751,7 @@ func _ready() -> void:
 					else:
 						m.dialogue._montrer(m.dialogue.lecteur.suivant())
 				await get_tree().create_timer(3.0).timeout
-				print("VOL parti=", m.combat != null and m.combat.avance > 0.0, " monde=", m.visible)
+				print("VOL parti=", m.combat != null and m.combat.progres() > 0.0, " monde=", m.visible)
 				get_viewport().get_texture().get_image().save_png(args[args.find("--capture-monde") + 1])
 				m.combat.fini.emit("quitte")
 				await get_tree().create_timer(0.5).timeout
@@ -761,8 +762,8 @@ func _ready() -> void:
 				m.hud.basculer_menu()
 				m.hud.mettre_testeur(true)
 				await get_tree().process_frame
-				print("VOL bouton visible=", m.hud.bouton_vol.is_visible_in_tree())
-				m.hud.bouton_vol.pressed.emit()
+				print("VOL bouton visible=", m.hud.boutons_vol[palier].is_visible_in_tree())
+				m.hud.boutons_vol[palier].pressed.emit()
 				for tour in 2:
 					await get_tree().create_timer(0.6).timeout
 					var ev := InputEventKey.new()
@@ -777,18 +778,20 @@ func _ready() -> void:
 				await get_tree().create_timer(0.3).timeout
 				print("VOL quitté=", m.combat == null, " hud=", m.hud.visible)
 				return
-			m._voler(quoi != "choc")
+			m._voler(palier, quoi != "choc")
 			var v = m.combat
 			if quoi == "fin":
 				Engine.time_scale = 4.0
 			var ips := 999.0
 			var t0 := Time.get_ticks_msec()
-			while v.etat != "panneau" and (quoi in ["fin", "choc"] or v.temps < float(quoi)) and Time.get_ticks_msec() - t0 < 60000:
+			while is_instance_valid(m.combat) and m.combat.etat != "panneau" and (quoi in ["fin", "choc"] or v.temps < float(quoi)) and Time.get_ticks_msec() - t0 < 60000:
 				await get_tree().process_frame
+				if m.combat != null:    # le palier suivant s'enchaîne
+					v = m.combat
 				if v.temps > 2.0:
 					ips = minf(ips, Engine.get_frames_per_second())
 			Engine.time_scale = 1.0
-			print("VOL ", v.etat, " T=", snappedf(v.temps, 0.1), " AVANCE=", int(v.avance), " COEURS=", v.coeurs, " CHOCS=", v.chocs, " ECHECS=", v.echecs, " IPS_MIN=", ips)
+			print("VOL ", v.etat, " T=", snappedf(v.temps, 0.1), " PALIER=", v.palier + 1, " PROGRES=", snappedf(v.progres(), 0.01), " COEURS=", v.coeurs, " CHOCS=", v.chocs, " ECHECS=", v.echecs, " IPS_MIN=", ips)
 		if "--froid" in args:     # l'essai du froid : « marche » (d'un feu à l'autre, seul), « image » (blizzard, loin d'un feu), « chute »
 			for i in 10:
 				await get_tree().process_frame

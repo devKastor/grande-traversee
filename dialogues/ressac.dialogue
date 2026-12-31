@@ -43,9 +43,16 @@ set vu_ressac = 1
 
 ~ envol
 Ressac: (Le dragon baisse une épaule jusqu'à la pierre. L'eau gronde, entre les falaises.)
-Ressac: Entre les parois, pas plus loin. Au large, c'est Elle. Et le chenal se resserre. Toujours.
+Ressac: Entre les parois, d'abord. Le chenal se resserre. Toujours. Après, c'est l'orage.
 - Je monte. => vol
+[si vol_palier >= 1] - Droit vers l'orage. => orage
 - Pas maintenant. => FIN
+
+~ orage
+set vu_ressac = 1
+set vol_ressac = 2
+Ressac: On ne passe pas dessous. Le vent monte, par endroits. Trouve-le.
+=> FIN
 
 ~ vol
 set vu_ressac = 1

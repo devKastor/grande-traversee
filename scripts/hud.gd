@@ -7,7 +7,7 @@ signal quitter
 signal accueil          # retour au feu de camp (changer de partie sans quitter le jeu)
 signal apparence_demande  # changer d'allure (et de portrait de combat) en cours de partie
 signal etabli_demande    # l'établi portatif, depuis le menu
-signal vol_demande
+signal vol_demande(palier: int)
 signal testeur_demande   # le mode testeur (jeu lancé en DEBUG seulement)
 signal teleporter(pos_px: Vector2)          # testeur : clic droit sur le plan
 signal voyager_vers(region: String)         # testeur : clic sur une région de la carte du monde
@@ -39,7 +39,7 @@ signal sac_demande
 
 var plan_vue: Control      # le plan de la région, zoomable (plan_region.gd)
 var bouton_testeur: Button
-var bouton_vol: Button      # testeur : essayer le vol de Ressac
+var boutons_vol: Array = []  # testeur : essayer un palier du vol de Ressac
 
 
 ## Redessine la carte du coin et le grand plan (un sentier vient d'être appris, par exemple).
@@ -204,14 +204,16 @@ func preparer(p_ile, titre: String) -> void:
 		bouton_testeur.custom_minimum_size = Vector2(240, 42)
 		bouton_testeur.pressed.connect(func(): testeur_demande.emit())
 		col.add_child(bouton_testeur)
-		bouton_vol = Button.new()
-		bouton_vol.text = "Essai : le vol de Ressac"
-		bouton_vol.icon = Style.icone("dragon")
-		bouton_vol.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		bouton_vol.custom_minimum_size = Vector2(240, 42)
-		bouton_vol.visible = false
-		bouton_vol.pressed.connect(func(): vol_demande.emit())
-		col.add_child(bouton_vol)
+		for n in 2:
+			var b := Button.new()
+			b.text = ["Vol 1 : les falaises", "Vol 2 : la tempête"][n]
+			b.icon = Style.icone("dragon")
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.custom_minimum_size = Vector2(240, 42)
+			b.visible = false
+			b.pressed.connect(func(): vol_demande.emit(n))
+			col.add_child(b)
+			boutons_vol.append(b)
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 8)
 	var nm := _etiquette(16)
@@ -446,4 +448,5 @@ func mettre_testeur(oui: bool) -> void:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE    # le clic va à la carte elle-même
 	if bouton_testeur:
 		bouton_testeur.text = "Mode testeur : " + ("oui" if oui else "non")
-		bouton_vol.visible = oui
+		for b in boutons_vol:
+			b.visible = oui

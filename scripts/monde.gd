@@ -40,7 +40,7 @@ const Equipement = preload("res://scripts/equipement.gd")
 const Peuples = preload("res://scripts/peuples.gd")
 const Metiers = preload("res://scripts/metiers.gd")
 const Froid = preload("res://scripts/froid.gd")
-const Vol = preload("res://scripts/vol.gd")
+const VOLS := [preload("res://scripts/vol.gd"), preload("res://scripts/vol_vents.gd")]    # les paliers bâtis, dans l'ordre
 const Recolte = preload("res://scripts/recolte.gd")
 const PanneauAtelier = preload("res://scripts/panneau_atelier.gd")
 const SAC_DE := {"bois_ramasse": "sac_branche", "mousses_ramassees": "sac_mousse", "palmes_ramassees": "sac_palme",
@@ -303,9 +303,9 @@ func _hud() -> void:
 	hud.meta_journal.connect(_meta_journal)
 	hud.sac_demande.connect(func(): if combat == null and not dialogue.visible: _ouvrir_sac(false))
 	hud.etabli_demande.connect(_etabli_portatif)
-	hud.vol_demande.connect(func():
+	hud.vol_demande.connect(func(palier):
 		hud.basculer_menu()
-		_voler())
+		_voler(palier))
 	hud.apparence_demande.connect(_ajuster_apparence)
 	hud.sauvegarder.connect(func():
 		hud.dire("Partie sauvegardée." if sauver() else "La sauvegarde a échoué.", "sauver")
@@ -1815,19 +1815,25 @@ func _cinematique(etapes: Array, piste := "rite") -> void:
 
 
 ## Le vol de Ressac, par-dessus le monde (en lui parlant sur son rocher des Sept Mers, ou depuis le menu du testeur).
-func _voler(automate := false) -> void:
+func _voler(depart := 0, automate := false) -> void:
 	if combat != null or dialogue.visible:
 		return
 	_arreter_auto()
 	Style.musique("aventure")
-	var v = Vol.new()
-	v.automate = automate
-	combat = v
 	hud.visible = false
 	visible = false    # rien à dessiner dessous : le vol reste fluide
-	add_child(v)
-	await v.fini
-	v.queue_free()
+	for n in range(depart, VOLS.size()):    # d'un palier au suivant sans toucher le sol
+		var v = VOLS[n].new()
+		v.palier = n
+		v.suite = n + 1 < VOLS.size()
+		v.automate = automate
+		combat = v
+		add_child(v)
+		var resultat: String = await v.fini
+		v.queue_free()
+		if resultat != "arrive":
+			break
+		quetes["vol_palier"] = maxi(int(quetes.get("vol_palier", 0)), n + 1)
 	combat = null
 	visible = true
 	hud.visible = true
@@ -2218,6 +2224,9 @@ func _fin_dialogue() -> void:
 	if int(quetes.get("vol_ressac", 0)) == 1:
 		quetes.erase("vol_ressac")
 		_voler()
+	elif int(quetes.get("vol_ressac", 0)) == 2:    # les falaises sont déjà franchies
+		quetes.erase("vol_ressac")
+		_voler(1)
 	elif int(quetes.get("traversee", 0)) == 1:
 		_traversee()
 	elif int(quetes.get("caravane", 0)) == 1:

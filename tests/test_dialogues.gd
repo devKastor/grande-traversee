@@ -119,6 +119,10 @@ func _parcours_ressac() -> void:
 	var essai := {"testeur": 1}
 	_causer("ressac", essai, ["Je monte"])
 	verifier(essai.get("vol_ressac") == 1, "Ressac emmène le testeur")
+	var essai2 := {"sceaux": 5, "vol_palier": 1}
+	_causer("ressac", essai2, ["Emmène-moi", "Droit vers l'orage"])
+	verifier(essai2.get("vol_ressac") == 2, "les falaises franchies, Ressac mène droit à l'orage")
+	verifier(not essai.has("vol_palier"), "sinon, il commence par les falaises")
 	var refus := {"sceaux": 4}
 	_causer("ressac", refus, [])
 	verifier(not refus.has("vol_ressac"), "à quatre sceaux, Ressac refuse encore")
