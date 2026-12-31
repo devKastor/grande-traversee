@@ -125,6 +125,23 @@ clans jurent ensemble, pour la première fois.
 **La porte de l'acte III.** Skadi est liée aux Pourfendeurs de l'Ombre **[lore]**. Elle part pour le Réhème
 et laisse une marque à qui a su tenir parole.
 
+### La traversée : le vol de Ressac (étape 0, demandé par l'auteur le 2026-12-30)
+
+Un mini-jeu en cinq paliers, cinq façons de voler, pour passer de l'Illgarde au Nordhal. Départ : la falaise des Sept Mers, une fois Ressac réconcilié avec la Matriarche. Arrivée : les Fjords de Nacre, avec le drakkar pris dans la glace en bas.
+
+| Palier | Ce qu'on fait | Ce qui est dur |
+|---|---|---|
+| 1. Les falaises | Se faufiler entre les parois | Chenal qui rétrécit, îlots, pierres qui tombent |
+| 2. Les vents | Passer de courant en courant pour garder l'élan | Rafales de côté, fatigue hors des courants |
+| 3. La brume | Le cri de Ressac montre les rochers un instant | Choisir quand crier, retenir le chemin |
+| 4. La poursuite | Esquiver les bêtes de la Brèche, cracher le souffle | Elles viennent de partout, le souffle se recharge |
+| 5. La Mer de glaces | Plonger sous la glace, remonter à temps | Icebergs, manque d'air, la dernière faille |
+
+- **La difficulté ne redescend jamais** : aucun début facile, un palier commence au moins aussi dur que la fin du précédent, les dangers s'additionnent, aucune pause entre deux.
+- **Toujours faisable** : un passage existe toujours (les tests le prouvent à chaque palier), trois cœurs, reprise au début du palier en cours, palier plus doux offert après trois échecs.
+- **Hauts faits**, au palier 5 : arriver au Nordhal (nom à trouver, « La Grande Traversée » est déjà pris par la visite des onze régions) et « D'une seule aile » (sans perdre tous ses cœurs).
+- Une fois réussie, Ressac emmène directement ; les paliers se rejouent.
+
 ## 6. Taille visée
 
 Cinq cartes, trois grandes chasses, un donjon, une dizaine d'habitants par clan, une douzaine de nouvelles

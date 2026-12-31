@@ -39,6 +39,7 @@ func _init() -> void:
 	_doublons_forges()
 	_rune_bodrik()
 	_froid()
+	_vol()
 	_quetes_realisables()
 	_sauvegarde()
 	_commis_et_duels()
@@ -718,3 +719,32 @@ func _froid() -> void:
 		verifier(not F.rallumer(r, n), "des feux trop tardifs ne tiennent pas la parole")
 	var s := {}
 	verifier(not F.user_delai(s, 9999.0) and not s.has("parole_feux"), "sans promesse, aucun délai")
+
+
+## Le vol de Ressac : chaque palier passe toujours, et ne fait que durcir, d'un bout à l'autre et de l'un au suivant.
+func _vol() -> void:
+	const V = preload("res://scripts/vol_regles.gd")
+	for n in V.PALIERS.size():
+		for doux in [false, true]:
+			var v = V.new(n, doux)
+			var libre := true
+			var d := 0.0
+			while d <= v.longueur():
+				libre = libre and not v.touche(v.passage(d), d, d)
+				d += 5.0
+			verifier(libre, "palier %d%s : il y a toujours un passage" % [n + 1, " doux" if doux else ""])
+			# Un pilote limité à la vraie vitesse de Ressac, et qui réagit un dixième de seconde trop tard.
+			var x: float = v.passage(0.0)
+			var chocs := 0
+			d = 0.0
+			while d < v.longueur():
+				d += v.vitesse(d) / 60.0
+				x = move_toward(x, v.passage(d - v.vitesse(d) * 0.1), V.LATERAL / 60.0)
+				chocs += int(v.touche(x, d, d))
+			verifier(chocs == 0, "palier %d%s : un pilote en retard passe quand même (%d chocs)" % [n + 1, " doux" if doux else "", chocs])
+		var dur = V.new(n)
+		verifier(dur.vitesse(9000.0) > dur.vitesse(1000.0) and dur.couloir(9000.0) < dur.couloir(1000.0), "palier %d : tout se resserre" % (n + 1))
+		if n > 0:
+			var avant: Dictionary = V.PALIERS[n - 1]
+			var ici: Dictionary = V.PALIERS[n]
+			verifier(ici["vitesse"][0] >= avant["vitesse"][1] and ici["couloir"][0] <= avant["couloir"][1], "palier %d : repart d'où finit le précédent" % (n + 1))

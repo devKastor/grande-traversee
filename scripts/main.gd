@@ -729,6 +729,42 @@ func _ready() -> void:
 			for i in 10:
 				await get_tree().process_frame
 			m._etabli_portatif()
+		if "--ressac" in args:     # le vol de Ressac : « N » secondes de pilote automatique, « fin » (tout le palier) ou « choc » (sans toucher à rien)
+			for i in 10:
+				await get_tree().process_frame
+			var quoi: String = args[args.find("--ressac") + 1]
+			if quoi == "menu":      # comme un joueur : le menu du testeur, puis Échap (pause), Reprendre, Échap, Quitter
+				m.hud.basculer_menu()
+				m.hud.mettre_testeur(true)
+				await get_tree().process_frame
+				print("VOL bouton visible=", m.hud.bouton_vol.is_visible_in_tree())
+				m.hud.bouton_vol.pressed.emit()
+				for tour in 2:
+					await get_tree().create_timer(0.6).timeout
+					var ev := InputEventKey.new()
+					ev.physical_keycode = KEY_ESCAPE
+					ev.keycode = KEY_ESCAPE
+					ev.pressed = true
+					Input.parse_input_event(ev)
+					await get_tree().create_timer(0.3).timeout
+					var pan = m.combat._panneau
+					print("VOL pause=", m.combat.etat, " hud=", m.hud.visible)
+					(pan.get_child(0).get_child(0).get_child(2 + tour) as Button).pressed.emit()
+				await get_tree().create_timer(0.3).timeout
+				print("VOL quitté=", m.combat == null, " hud=", m.hud.visible)
+				return
+			m._voler(quoi != "choc")
+			var v = m.combat
+			if quoi == "fin":
+				Engine.time_scale = 4.0
+			var ips := 999.0
+			var t0 := Time.get_ticks_msec()
+			while v.etat != "panneau" and (quoi in ["fin", "choc"] or v.temps < float(quoi)) and Time.get_ticks_msec() - t0 < 60000:
+				await get_tree().process_frame
+				if v.temps > 2.0:
+					ips = minf(ips, Engine.get_frames_per_second())
+			Engine.time_scale = 1.0
+			print("VOL ", v.etat, " T=", snappedf(v.temps, 0.1), " AVANCE=", int(v.avance), " COEURS=", v.coeurs, " CHOCS=", v.chocs, " ECHECS=", v.echecs, " IPS_MIN=", ips)
 		if "--froid" in args:     # l'essai du froid : « marche » (d'un feu à l'autre, seul), « image » (blizzard, loin d'un feu), « chute »
 			for i in 10:
 				await get_tree().process_frame

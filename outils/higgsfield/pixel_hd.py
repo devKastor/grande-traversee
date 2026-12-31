@@ -86,6 +86,11 @@ SOLS.update({
     "marches_lande": "grey dead heathland, withered shrubs, ash",
     "marches_chemin": "a grey ashen dirt path, dusty, small dark stones",
 })
+SOLS.update({
+    # La traversée vers le Nordhal, sur le dos de Ressac (scripts/vol.gd)
+    "vol_mer": "deep cold open sea water, dark blue and slate teal, small even wave ripples, a few thin white foam lines, no sand, no shore",
+    "vol_falaise": "the rugged top of a dark slate sea cliff, cracked grey-blue rock slabs, lichen, a few tufts of short wind-burnt grass",
+})
 APPUI_SABLE = APPUI.replace("packed earth and gravel", "packed sand and stones")
 APPUI_NEIGE = APPUI.replace("packed earth and gravel", "trampled snow and frozen earth")
 OBJETS.update({

@@ -40,6 +40,7 @@ const Equipement = preload("res://scripts/equipement.gd")
 const Peuples = preload("res://scripts/peuples.gd")
 const Metiers = preload("res://scripts/metiers.gd")
 const Froid = preload("res://scripts/froid.gd")
+const Vol = preload("res://scripts/vol.gd")
 const Recolte = preload("res://scripts/recolte.gd")
 const PanneauAtelier = preload("res://scripts/panneau_atelier.gd")
 const SAC_DE := {"bois_ramasse": "sac_branche", "mousses_ramassees": "sac_mousse", "palmes_ramassees": "sac_palme",
@@ -302,6 +303,9 @@ func _hud() -> void:
 	hud.meta_journal.connect(_meta_journal)
 	hud.sac_demande.connect(func(): if combat == null and not dialogue.visible: _ouvrir_sac(false))
 	hud.etabli_demande.connect(_etabli_portatif)
+	hud.vol_demande.connect(func():
+		hud.basculer_menu()
+		_voler())
 	hud.apparence_demande.connect(_ajuster_apparence)
 	hud.sauvegarder.connect(func():
 		hud.dire("Partie sauvegardée." if sauver() else "La sauvegarde a échoué.", "sauver")
@@ -1806,6 +1810,26 @@ func _cinematique(etapes: Array, piste := "rite") -> void:
 	c.jouer(etapes)
 	await c.fini
 	combat = null
+	hud.visible = true
+	Style.musique(_piste_zone(ile.zone_px(joueur.position)))
+
+
+## Le vol de Ressac, par-dessus le monde (pour l'instant, depuis le menu du testeur).
+func _voler(automate := false) -> void:
+	if combat != null or dialogue.visible:
+		return
+	_arreter_auto()
+	Style.musique("aventure")
+	var v = Vol.new()
+	v.automate = automate
+	combat = v
+	hud.visible = false
+	visible = false    # rien à dessiner dessous : le vol reste fluide
+	add_child(v)
+	await v.fini
+	v.queue_free()
+	combat = null
+	visible = true
 	hud.visible = true
 	Style.musique(_piste_zone(ile.zone_px(joueur.position)))
 
